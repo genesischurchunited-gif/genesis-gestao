@@ -13,33 +13,23 @@
 <button id="theme" class="secondary" type="button">Tema</button><div class="mark"></div><div class="brand">gênesis<span>church</span></div>
 <section class="panel">
 <div id="login"><h1>Bem-vindo</h1><p>Acesse sua conta individual.</p><form id="loginForm"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required><label for="password">Senha</label><input id="password" type="password" autocomplete="current-password" required><button id="enter" type="submit" disabled>Entrar</button></form><p style="margin-top:16px;font-size:13px">Acesso inicial por provisionamento administrativo. Autocadastro e recuperação de senha ainda não habilitados nesta etapa.</p></div>
-<div id="mfa" hidden><h1>Proteja sua conta</h1><p id="mfaText">Confirme sua autenticação em duas etapas.</p><div id="setup" hidden><p>Abra seu aplicativo autenticador e adicione uma conta TOTP usando esta chave. Não compartilhe a chave.</p><div class="notice" id="secret"></div></div><form id="mfaForm"><label for="code">Código de 6 dígitos</label><input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required><button type="submit">Verificar código</button></form></div>
+
 <div id="home" hidden><h1 id="welcome">Minha conta</h1><p id="identity"></p><div id="access"></div><ul id="campuses"></ul><p style="font-size:13px">Ambiente inicial de homologação. Os demais módulos ainda estão em desenvolvimento.</p></div>
 <div id="message" class="notice" role="status" aria-live="polite" hidden></div><button id="logout" class="secondary" hidden>Sair</button>
-</section><footer>gênesis church · versão 0.1.0 · homologação</footer>
+</section><footer>gênesis church · versão 0.1.1 · homologação</footer>
 </div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const show=(id)=>{for(const name of ['login','mfa','home']) $(name).hidden=name!==id; $('logout').hidden=id==='login'};
+const show=(id)=>{for(const name of ['login','home']) $(name).hidden=name!==id; $('logout').hidden=id==='login'};
 const msg=(value)=>{$('message').textContent=value||'';$('message').hidden=!value};
 const setBusy=(on)=>document.querySelectorAll('form button').forEach(b=>b.disabled=on);
 $('theme').onclick=()=>document.body.classList.toggle('dark');
-let client=null,factorId=null;
-function clearPrivate(){factorId=null;$('secret').textContent='';$('setup').hidden=true;$('code').value='';$('password').value='';$('identity').textContent='';$('campuses').replaceChildren();$('access').textContent=''}
+let client=null;
+function clearPrivate(){$('password').value='';$('identity').textContent='';$('campuses').replaceChildren();$('access').textContent=''}
 async function proceed(){
 const {data:u,error:ue}=await client.auth.getUser();if(ue||!u.user)throw Error('Sessão não validada. Entre novamente.');
-const {data:a,error:ae}=await client.auth.mfa.getAuthenticatorAssuranceLevel();if(ae||!a)throw Error('Não foi possível verificar o segundo fator.');
-if(a.currentLevel!=='aal2'){
-show('mfa');const {data:f,error:fe}=await client.auth.mfa.listFactors();if(fe)throw Error('Não foi possível consultar os fatores.');
-const verified=(f.totp||[]).find(x=>x.status==='verified');
-if(verified){factorId=verified.id;$('setup').hidden=true;$('mfaText').textContent='Informe o código do seu aplicativo autenticador.';return}
-const pending=(f.all||[]).filter(x=>x.factor_type==='totp'&&x.status==='unverified');
-for(const p of pending){const {error}=await client.auth.mfa.unenroll({factorId:p.id});if(error)throw Error('Não foi possível reiniciar a configuração do segundo fator.')}
-const {data:e,error:ee}=await client.auth.mfa.enroll({factorType:'totp',friendlyName:'gênesis church'});if(ee||!e?.totp?.secret)throw Error('Não foi possível configurar o segundo fator.');
-factorId=e.id;$('secret').textContent=e.totp.secret;$('setup').hidden=false;$('mfaText').textContent='Configure o segundo fator para continuar.';return;
-}
 clearPrivate();show('home');$('identity').textContent=u.user.email||'Conta autenticada';
 const {data:c,error:ce}=await client.rpc('contexto_pessoas');if(ce){$('access').textContent='Conta autenticada. Não foi possível consultar as permissões.';return}
 if(c?.gestao===true&&c?.tem_gestao===true){$('welcome').textContent='Gênesis United';$('access').textContent='Acesso global de gestão validado pelo banco.'}
@@ -49,7 +39,6 @@ for(const campus of c?.campus||[]){const li=document.createElement('li');li.text
 }
 async function run(action){setBusy(true);msg('');try{await action()}catch(e){msg(e.message||'Não foi possível concluir a operação.')}finally{setBusy(false)}}
 $('loginForm').onsubmit=e=>{e.preventDefault();if(!client)return;run(async()=>{const email=$('email').value.trim(),password=$('password').value;$('password').value='';const {error}=await client.auth.signInWithPassword({email,password});if(error)throw Error('Não foi possível entrar. Confira seu e-mail, senha e ativação da conta.');await proceed()})};
-$('mfaForm').onsubmit=e=>{e.preventDefault();if(!factorId)return;run(async()=>{const code=$('code').value;$('code').value='';const {error}=await client.auth.mfa.challengeAndVerify({factorId,code});if(error)throw Error('Código inválido ou expirado. Tente novamente.');await proceed()})};
 $('logout').onclick=()=>run(async()=>{const {error}=await client.auth.signOut({scope:'local'});clearPrivate();show('login');if(error)msg('Sessão local encerrada. Feche esta página.')});
 try{client=window.supabase.createClient('https://qhofpjdqbirwbpdiffnk.supabase.co',"sb_publishable_8ejNEwWkX4Z2Sn8wrB9_bQ_Geco0GbV",{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}});$('enter').disabled=false}catch(e){msg('Não foi possível carregar o serviço de autenticação. Recarregue a página.')}
 </script></body></html>
