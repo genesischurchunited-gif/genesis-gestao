@@ -8,18 +8,18 @@
 <style>
 :root{color-scheme:light;--bg:#f4f4f4;--fg:#161616;--panel:#fff;--muted:#656565;--line:#d9d9d9;--accent:#ff6300}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}main{min-height:100dvh;display:grid;place-items:center;padding:24px}.wrap{width:min(100%,440px)}.brand{font-weight:800;font-size:36px;letter-spacing:-2px;margin:0 0 24px;line-height:1}.brand span{display:block;font-size:16px;letter-spacing:0;font-weight:600}.mark{height:5px;width:40px;background:var(--accent);margin:0 0 16px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:28px}h1{font-size:24px;margin:0 0 8px;letter-spacing:-.6px}p{margin:0 0 16px;color:var(--muted)}label{display:block;font-weight:600;margin:16px 0 6px}input{width:100%;padding:13px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--fg);font:inherit}button{font:inherit;font-weight:650;border:0;border-radius:7px;background:#161616;color:#fff;padding:13px 17px;cursor:pointer;width:100%;margin-top:14px}button:disabled{opacity:.5;cursor:wait}button.secondary{background:transparent;color:var(--fg);border:1px solid var(--line)}button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}.notice{margin:15px 0 0;padding:12px;border-left:4px solid var(--accent);background:var(--bg);overflow-wrap:anywhere}.hidden,[hidden]{display:none!important}footer{font-size:12px;color:var(--muted);margin-top:18px;text-align:center}#secret{font-family:monospace;overflow-wrap:anywhere;user-select:all}#campuses{padding-left:20px}#campuses li{margin:8px 0}#theme{width:auto;padding:7px 12px;margin:0 0 12px;float:right}body.dark{color-scheme:dark;--bg:#141414;--fg:#f5f5f5;--panel:#202020;--muted:#bababa;--line:#484848}body.dark button:not(.secondary){background:#fff;color:#151515}
 </style>
-</head>
+<link rel="stylesheet" href="app.css"></head>
 <body><main><div class="wrap">
 <button id="theme" class="secondary" type="button">Tema</button><div class="mark"></div><div class="brand">gênesis<span>church</span></div>
 <section class="panel">
 <div id="login"><h1>Bem-vindo</h1><p>Acesse sua conta individual.</p><form id="loginForm"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required><label for="password">Senha</label><input id="password" type="password" autocomplete="current-password" required><button id="enter" type="submit" disabled>Entrar</button></form><p style="margin-top:16px;font-size:13px">Acesso inicial por provisionamento administrativo. Autocadastro e recuperação de senha ainda não habilitados nesta etapa.</p></div>
 
-<div id="home" hidden><h1 id="welcome">Minha conta</h1><p id="identity"></p><div id="access"></div><ul id="campuses"></ul><p style="font-size:13px">Ambiente inicial de homologação. Os demais módulos ainda estão em desenvolvimento.</p></div>
+<div id="home" hidden><h1 id="welcome">Minha conta</h1><p id="identity"></p><div id="access"></div><ul id="campuses"></ul><div id="dashboardRoot"></div><p style="font-size:13px">Ambiente inicial de homologação. Os demais módulos ainda estão em desenvolvimento.</p></div>
 <div id="message" class="notice" role="status" aria-live="polite" hidden></div><button id="logout" class="secondary" hidden>Sair</button>
-</section><footer>gênesis church · versão 0.1.1 · homologação</footer>
+</section><footer>gênesis church · versão 0.2.0 · homologação</footer>
 </div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
-<script>
+<script src="app.js"></script><script>
 'use strict';
 const $=id=>document.getElementById(id);
 const show=(id)=>{for(const name of ['login','home']) $(name).hidden=name!==id; $('logout').hidden=id==='login'};
@@ -27,12 +27,12 @@ const msg=(value)=>{$('message').textContent=value||'';$('message').hidden=!valu
 const setBusy=(on)=>document.querySelectorAll('form button').forEach(b=>b.disabled=on);
 $('theme').onclick=()=>document.body.classList.toggle('dark');
 let client=null;
-function clearPrivate(){$('password').value='';$('identity').textContent='';$('campuses').replaceChildren();$('access').textContent=''}
+function clearPrivate(){document.body.classList.remove('dashboard');$('dashboardRoot').replaceChildren();$('password').value='';$('identity').textContent='';$('campuses').replaceChildren();$('access').textContent=''}
 async function proceed(){
 const {data:u,error:ue}=await client.auth.getUser();if(ue||!u.user)throw Error('Sessão não validada. Entre novamente.');
 clearPrivate();show('home');$('identity').textContent=u.user.email||'Conta autenticada';
 const {data:c,error:ce}=await client.rpc('contexto_pessoas');if(ce){$('access').textContent='Conta autenticada. Não foi possível consultar as permissões.';return}
-if(c?.gestao===true&&c?.tem_gestao===true){$('welcome').textContent='Gênesis United';$('access').textContent='Acesso global de gestão validado pelo banco.'}
+if(c?.gestao===true&&c?.tem_gestao===true){$('welcome').textContent='Gênesis United';$('access').textContent='Acesso global de gestão validado pelo banco.';document.body.classList.add('dashboard');window.mountGenesis(client,c,$('dashboardRoot'));return;}
 else if(Array.isArray(c?.campus)&&c.campus.length){$('welcome').textContent='Minha igreja';$('access').textContent='Campus autorizados:'}
 else{$('welcome').textContent='Minha conta';$('access').textContent='Conta autenticada. Aguardando vinculação e autorização administrativa.'}
 for(const campus of c?.campus||[]){const li=document.createElement('li');li.textContent=campus.nome;$('campuses').append(li)}
