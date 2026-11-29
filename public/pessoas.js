@@ -1,0 +1,243 @@
+'use strict';
+
+window.GenesisPessoas = (() => {
+  const campuses = {
+    bahia: 'Gênesis Bahia',
+    rio: 'Gênesis Rio de Janeiro',
+    buenos_aires: 'Gênesis Argentina',
+    paraguai: 'Gênesis Paraguai'
+  };
+  const professions = ['Administrador', 'Arquiteto', 'Bombeiro Militar', 'Enfermeiro',
+    'Engenheiro Civil', 'Engenheiro Químico', 'Estudante', 'Fisioterapeuta', 'Forças Armadas',
+    'Funcionário público', 'Médico', 'Polícia Militar', 'Professor', 'Químico', 'Outros'];
+  const civil = [['','Selecione'],['solteiro','Solteiro(a)'],['casado','Casado(a)'],
+    ['divorciado','Divorciado(a)'],['viuvo','Viúvo(a)'],['outro','Outro'],['nao_informado','Não informado']];
+  const schooling = ['Educação infantil', 'Fundamental incompleto', 'Fundamental completo',
+    'Médio incompleto', 'Médio completo', 'Técnico', 'Superior incompleto', 'Superior completo',
+    'Especialização', 'Mestrado', 'Doutorado', 'Não informado'];
+
+  function element(tag, value, attributes = {}) {
+    const node = document.createElement(tag);
+    if (value) node.textContent = value;
+    for (const [key, val] of Object.entries(attributes)) node.setAttribute(key, val);
+    return node;
+  }
+
+  function button(text, action) {
+    const node = element('button', text, { type: 'button' });
+    node.addEventListener('click', action);
+    return node;
+  }
+
+  function field(label, name, type = 'text', attributes = {}, options = []) {
+    const group = element('label', label);
+    const input = element(type === 'select' ? 'select' : 'input', '', { name, ...attributes });
+    if (type !== 'select') input.type = type;
+    for (const option of options) {
+      const [value, title] = Array.isArray(option) ? option : [option, option];
+      input.append(element('option', title, { value }));
+    }
+    group.append(input);
+    return group;
+  }
+
+  function check(label, name) {
+    const group = element('label', '', { class: 'gp-check' });
+    group.append(element('input', '', { name, type: 'checkbox', required: '' }), document.createTextNode(label));
+    return group;
+  }
+
+  function isMinor(value) {
+    if (!value) return false;
+    const [year, month, day] = value.split('-').map(Number);
+    const now = new Date();
+    return new Date(year + 18, month - 1, day) > new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  }
+
+  function wizard(root, { terms, people, country, submit }) {
+    const administrative = Array.isArray(people);
+    const form = element('form', '', { class: 'gp-form' });
+    form.noValidate = true;
+    const guardian = administrative ? field('Responsável legal', 'responsavel', 'select', {},
+      [['','Selecione'], ...people.map(p => [p.pessoa_id, p.nome])]) : element('p',
+      'Para menor de idade, o envio deve ser feito pela conta de um responsável com cadastro aprovado neste campus.');
+    const review = element('dl');
+    const accept = terms ? Object.entries({ sistema: 'Sistema e privacidade', genesiano: 'Termo do Gênesiano' }).flatMap(([key, title]) => {
+      const disclosure = element('details');
+      disclosure.append(element('summary', title + ' · ' + terms[key].versao), element('p', terms[key].conteudo, { class: 'gp-term' }));
+      return [disclosure, check('Li e aceito: ' + title, key)];
+    }) : [check('Confirmei a autorização para este cadastro administrativo, inclusive a do responsável legal quando aplicável.', 'autorizado')];
+    const professionsBox = element('fieldset', '', { class: 'gp-professions' });
+    professionsBox.append(element('legend', 'Profissões'));
+    for (const profession of professions) {
+      const label = element('label', '', { class: 'gp-check' });
+      label.append(element('input', '', { type: 'checkbox', name: 'profissoes', value: profession }), document.createTextNode(profession));
+      professionsBox.append(label);
+    }
+
+    const sections = [
+      ['Identificação', [
+        field('Nome completo', 'nome', 'text', { required: '', maxlength: 160, minlength: 2, autocomplete: 'name' }),
+        field('Data de nascimento', 'nascimento', 'date', { required: '' }),
+        field('Apelido', 'apelido', 'text', { maxlength: 80 }),
+        field('Sexo', 'sexo', 'select', {}, [['','Selecione'],['feminino','Feminino'],['masculino','Masculino'],['nao_informado','Não informado']]),
+        field('Naturalidade', 'naturalidade', 'text', { maxlength: 120 }), field('Estado civil', 'estado_civil', 'select', {}, civil),
+        field('Tipo de documento', 'tipo_documento', 'select', {}, [['','Selecione'],'CPF','DNI','Cédula','Passaporte','Outro']),
+        field('Número do documento', 'documento', 'text', { maxlength: 40 }),
+        field('Tipo sanguíneo (opcional)', 'tipo_sanguineo', 'select', {}, [['','Não informado'],'A+','A-','B+','B-','AB+','AB-','O+','O-'])
+      ]],
+      ['Formação e profissões', [
+        field('Escolaridade', 'escolaridade', 'select', {}, [['','Selecione'], ...schooling]),
+        professionsBox, field('Outra profissão', 'profissao_outra', 'text', { maxlength: 120 })
+      ]],
+      ['Contato e endereço', [
+        field('E-mail de contato', 'email_contato', 'email', { maxlength: 254, autocomplete: 'email' }),
+        field('Celular / WhatsApp', 'whatsapp', 'tel', { maxlength: 40, autocomplete: 'tel' }),
+        field('Instagram', 'instagram', 'text', { maxlength: 31, pattern: '@?[a-zA-Z0-9._]{1,30}', placeholder: '@usuario' }),
+        field('País', 'pais_residencia', 'select', {}, [['','Selecione'],['BR','Brasil'],['AR','Argentina'],['PY','Paraguai'],['OUTRO','Outro']]),
+        field('CEP / código postal', 'cep', 'text', { maxlength: 20, autocomplete: 'postal-code' }),
+        button('Buscar CEP brasileiro', () => lookup()),
+        field('Logradouro', 'logradouro', 'text', { maxlength: 160 }),
+        field('Número', 'numero', 'text', { maxlength: 30 }),
+        field('Complemento', 'complemento', 'text', { maxlength: 120 }),
+        field('Bairro', 'bairro', 'text', { maxlength: 120 }),
+        field('Cidade', 'cidade', 'text', { maxlength: 120 }),
+        field('Estado / província', 'estado', 'text', { maxlength: 120 })
+      ]],
+      ['Família', [guardian, field('Nome de familiar', 'familiar', 'text', { maxlength: 160 }),
+        field('Relação familiar', 'vinculo_familiar', 'select', {}, [['','Selecione'],'Cônjuge','Pai','Mãe','Filho(a)','Responsável legal'])]],
+      ['Vida eclesiástica', [
+        field('Declaração de batismo', 'batismo_declarado', 'select', {}, [['','Selecione'],'Sim','Não']),
+        field('Igreja do batismo', 'igreja_batismo', 'text', { maxlength: 160 }),
+        field('Data do batismo', 'data_batismo', 'date'),
+        element('p', 'O reconhecimento do batismo é registrado pela liderança.')
+      ]],
+      ['Aptidões e interesses', [
+        field('Aptidões que deseja declarar', 'aptidoes', 'text', { maxlength: 500 }),
+        field('Ministérios de interesse', 'interesses', 'text', { maxlength: 500 })
+      ]],
+      ['Trilha Gênesis', [field('Participação declarada', 'trilha', 'select', {},
+        [['','Selecione'],'Ainda não participei','Em andamento','Concluída'])]],
+      [terms ? 'Termos e revisão' : 'Autorização e revisão', [review, ...accept]]
+    ];
+    const progress = element('p', '', { 'aria-live': 'polite' });
+    const note = element('p', '', { role: 'status', 'aria-live': 'polite' });
+    const steps = sections.map(([title, fields]) => {
+      const section = element('fieldset', '', { class: 'gp-step' });
+      section.append(element('legend', title), ...fields);
+      return section;
+    });
+    const back = button('Voltar', () => showStep(step - 1));
+    const next = button('Continuar', () => advance());
+    const send = element('button', 'Enviar cadastro', { type: 'submit' });
+    const nav = element('div', '', { class: 'gp-nav' });
+    nav.append(back, next, send);
+    form.append(progress, ...steps, note, nav);
+    root.replaceChildren(form);
+    form.elements.pais_residencia.value = country || '';
+
+    let step = 0;
+    let attempt = null;
+
+    async function lookup() {
+      const zip = form.elements.cep.value.replace(/\D/g, '');
+      if (form.elements.pais_residencia.value !== 'BR' || zip.length !== 8) {
+        note.textContent = 'Selecione Brasil e informe um CEP com oito dígitos.';
+        return;
+      }
+      note.textContent = 'Consultando CEP…';
+      try {
+        const response = await fetch('https://viacep.com.br/ws/' + zip + '/json/', { signal: AbortSignal.timeout(7000) });
+        if (!response.ok) throw Error();
+        const address = await response.json();
+        if (address.erro) throw Error();
+        if (form.elements.pais_residencia.value !== 'BR' || form.elements.cep.value.replace(/\D/g, '') !== zip) return;
+        for (const [key, value] of Object.entries({ logradouro: address.logradouro, bairro: address.bairro, cidade: address.localidade, estado: address.uf })) {
+          if (value) form.elements[key].value = value;
+        }
+        note.textContent = 'CEP localizado. Confira e complete o endereço.';
+      } catch {
+        note.textContent = 'CEP indisponível. Preencha o endereço manualmente.';
+      }
+    }
+
+    function valid(index) {
+      const controls = [...steps[index].querySelectorAll('input,select')];
+      const phone = form.elements.whatsapp;
+      phone.setCustomValidity(phone.value && !/^\d{8,15}$/.test(phone.value.replace(/\D/g, '')) ? 'Informe um número com 8 a 15 dígitos.' : '');
+      const documentNumber = form.elements.documento;
+      documentNumber.setCustomValidity(Boolean(documentNumber.value) !== Boolean(form.elements.tipo_documento.value) ? 'Informe o tipo e o número do documento juntos.' : '');
+      const invalid = controls.find(control => !control.checkValidity());
+      if (!invalid) return true;
+      invalid.reportValidity();
+      note.textContent = 'Confira os campos desta etapa para continuar.';
+      return false;
+    }
+
+    function values() {
+      const entries = new FormData(form);
+      const data = Object.fromEntries(entries);
+      for (const key of ['responsavel','autorizado','sistema','genesiano']) delete data[key];
+      data.profissoes = entries.getAll('profissoes');
+      for (const key of Object.keys(data)) if (typeof data[key] === 'string') data[key] = data[key].trim();
+      return data;
+    }
+
+    function showStep(index, focus = true) {
+      step = index;
+      const minor = isMinor(form.elements.nascimento.value);
+      guardian.hidden = !minor;
+      if (administrative) {
+        form.elements.responsavel.required = minor;
+        if (!minor) form.elements.responsavel.value = '';
+      }
+      form.elements.instagram.required = !administrative && !minor;
+      form.elements.whatsapp.required = !administrative && !minor;
+      steps.forEach((section, i) => { section.hidden = i !== index; });
+      progress.textContent = 'Etapa ' + (index + 1) + ' de ' + steps.length;
+      note.textContent = '';
+      back.hidden = index === 0;
+      next.hidden = index === steps.length - 1;
+      send.hidden = !next.hidden;
+      if (next.hidden) {
+        review.replaceChildren();
+        const data = values();
+        const labels = Object.fromEntries([...form.querySelectorAll('label')].flatMap(label => {
+          const input = label.querySelector('input:not([type=checkbox]),select');
+          return input ? [[input.name, label.firstChild.textContent]] : [];
+        }));
+        for (const [name, value] of Object.entries(data)) {
+          if (value.length) review.append(element('dt', labels[name] || 'Profissões'), element('dd', Array.isArray(value) ? value.join(', ') : value));
+        }
+      }
+      if (focus) {
+        const legend = steps[index].querySelector('legend');
+        legend.tabIndex = -1;
+        legend.focus();
+      }
+    }
+
+    function advance() {
+      if (valid(step)) showStep(step + 1);
+    }
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      if (send.disabled) return;
+      if (step < steps.length - 1) { advance(); return; }
+      if (!valid(step)) return;
+      const data = values();
+      const responsible = administrative ? form.elements.responsavel.value || null : null;
+      const fingerprint = JSON.stringify([data, responsible]);
+      if (attempt?.fingerprint !== fingerprint) attempt = { fingerprint, uuid: crypto.randomUUID() };
+      send.disabled = back.disabled = true;
+      note.textContent = 'Enviando…';
+      try { await submit(data, responsible, attempt.uuid); }
+      catch (error) { note.textContent = error.message || 'Não foi possível salvar. Tente de novo.'; }
+      finally { send.disabled = back.disabled = false; }
+    });
+    showStep(0, false);
+  }
+
+  return { campuses, element, button, wizard };
+})();
