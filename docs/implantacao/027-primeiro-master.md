@@ -1,0 +1,4 @@
+# Primeiro acesso Master United
+29/11/2026
+
+Login real sem segundo fator confirmado por captura de tela da versão 0.1.1. Provisionamento inicial realizado no banco institucional mediante solicitação do titular. Conta individual confirmada vinculada ao cadastro único de pessoa, campus Bahia, situação de membro declarada pelo titular. Atribuições globais united_gestao e united_acessos ativas. Registro bootstrap_master inserido na auditoria, explicitando a origem administrativa do provisionamento. Verificação confirmou usuário ativo, dois papéis globais, quatro campus ativos e um registro de auditoria. Não foram criados dados de batismo ou aceite LGPD fictícios. O cadastro complementar e teste de acesso após vinculação ainda pendem. Nenhuma conta antiga foi alterada neste procedimento. Não incluir credenciais nem identificadores pessoais neste documento.
