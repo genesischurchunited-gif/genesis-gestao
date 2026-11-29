@@ -1,0 +1,1778 @@
+{
+  "tables": [
+    {
+      "rls": true,
+      "table": "aceites_lgpd",
+      "schema": "genesis_private",
+      "force_rls": false
+    },
+    {
+      "rls": true,
+      "table": "atribuicoes_acesso",
+      "schema": "genesis_private",
+      "force_rls": false
+    },
+    {
+      "rls": true,
+      "table": "batismos",
+      "schema": "genesis_private",
+      "force_rls": false
+    },
+    {
+      "rls": true,
+      "table": "eventos_auditoria",
+      "schema": "genesis_private",
+      "force_rls": false
+    },
+    {
+      "rls": true,
+      "table": "historico_situacao_eclesiastica",
+      "schema": "genesis_private",
+      "force_rls": false
+    },
+    {
+      "rls": true,
+      "table": "perfis_funcionais",
+      "schema": "genesis_private",
+      "force_rls": false
+    },
+    {
+      "rls": true,
+      "table": "termos_lgpd",
+      "schema": "genesis_private",
+      "force_rls": false
+    },
+    {
+      "rls": true,
+      "table": "usuarios",
+      "schema": "genesis_private",
+      "force_rls": false
+    },
+    {
+      "rls": true,
+      "table": "vinculos_pessoa_campus",
+      "schema": "genesis_private",
+      "force_rls": false
+    },
+    {
+      "rls": true,
+      "table": "campus",
+      "schema": "public",
+      "force_rls": false
+    },
+    {
+      "rls": true,
+      "table": "componentes_institucionais",
+      "schema": "public",
+      "force_rls": false
+    },
+    {
+      "rls": true,
+      "table": "eixos",
+      "schema": "public",
+      "force_rls": false
+    },
+    {
+      "rls": true,
+      "table": "organizacoes",
+      "schema": "public",
+      "force_rls": false
+    },
+    {
+      "rls": true,
+      "table": "pessoas",
+      "schema": "public",
+      "force_rls": false
+    }
+  ],
+  "columns": [
+    {
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "table_name": "aceites_lgpd",
+      "column_name": "aceite_id",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": "gen_random_uuid()",
+      "ordinal_position": 1
+    },
+    {
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "table_name": "aceites_lgpd",
+      "column_name": "pessoa_id",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 2
+    },
+    {
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "table_name": "aceites_lgpd",
+      "column_name": "termo_id",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 3
+    },
+    {
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "table_name": "aceites_lgpd",
+      "column_name": "aceito_por_pessoa_id",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 4
+    },
+    {
+      "udt_name": "text",
+      "data_type": "text",
+      "table_name": "aceites_lgpd",
+      "column_name": "qualidade_aceitante",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 5
+    },
+    {
+      "udt_name": "text",
+      "data_type": "text",
+      "table_name": "aceites_lgpd",
+      "column_name": "forma",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 6
+    },
+    {
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "table_name": "aceites_lgpd",
+      "column_name": "aceito_em",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 7
+    },
+    {
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "table_name": "aceites_lgpd",
+      "column_name": "registrado_em",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": "now()",
+      "ordinal_position": 8
+    },
+    {
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "table_name": "aceites_lgpd",
+      "column_name": "registrado_por_usuario_id",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 9
+    },
+    {
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "table_name": "aceites_lgpd",
+      "column_name": "revogado_em",
+      "is_nullable": "YES",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 10
+    },
+    {
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "table_name": "aceites_lgpd",
+      "column_name": "revogado_por_pessoa_id",
+      "is_nullable": "YES",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 11
+    },
+    {
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "table_name": "atribuicoes_acesso",
+      "column_name": "atribuicao_id",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": "gen_random_uuid()",
+      "ordinal_position": 1
+    },
+    {
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "table_name": "atribuicoes_acesso",
+      "column_name": "usuario_id",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 2
+    },
+    {
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "table_name": "atribuicoes_acesso",
+      "column_name": "campus_id",
+      "is_nullable": "YES",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 3
+    },
+    {
+      "udt_name": "text",
+      "data_type": "text",
+      "table_name": "atribuicoes_acesso",
+      "column_name": "escopo",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 4
+    },
+    {
+      "udt_name": "text",
+      "data_type": "text",
+      "table_name": "atribuicoes_acesso",
+      "column_name": "papel",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 5
+    },
+    {
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "table_name": "atribuicoes_acesso",
+      "column_name": "inicio_em",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": "now()",
+      "ordinal_position": 6
+    },
+    {
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "table_name": "atribuicoes_acesso",
+      "column_name": "revogado_em",
+      "is_nullable": "YES",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 7
+    },
+    {
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "table_name": "atribuicoes_acesso",
+      "column_name": "concedido_por_usuario_id",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 8
+    },
+    {
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "table_name": "atribuicoes_acesso",
+      "column_name": "revogado_por_usuario_id",
+      "is_nullable": "YES",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 9
+    },
+    {
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "table_name": "batismos",
+      "column_name": "batismo_id",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": "gen_random_uuid()",
+      "ordinal_position": 1
+    },
+    {
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "table_name": "batismos",
+      "column_name": "pessoa_id",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 2
+    },
+    {
+      "udt_name": "date",
+      "data_type": "date",
+      "table_name": "batismos",
+      "column_name": "data_batismo",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 3
+    },
+    {
+      "udt_name": "text",
+      "data_type": "text",
+      "table_name": "batismos",
+      "column_name": "igreja",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 4
+    },
+    {
+      "udt_name": "text",
+      "data_type": "text",
+      "table_name": "batismos",
+      "column_name": "forma",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 5
+    },
+    {
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "table_name": "batismos",
+      "column_name": "reconhecido_por_usuario_id",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 6
+    },
+    {
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "table_name": "batismos",
+      "column_name": "reconhecido_em",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": "now()",
+      "ordinal_position": 7
+    },
+    {
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "table_name": "batismos",
+      "column_name": "campus_contexto_id",
+      "is_nullable": "YES",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 8
+    },
+    {
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "table_name": "eventos_auditoria",
+      "column_name": "evento_id",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": "gen_random_uuid()",
+      "ordinal_position": 1
+    },
+    {
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "table_name": "eventos_auditoria",
+      "column_name": "ator_usuario_id",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 2
+    },
+    {
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "table_name": "eventos_auditoria",
+      "column_name": "campus_id",
+      "is_nullable": "YES",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 3
+    },
+    {
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "table_name": "eventos_auditoria",
+      "column_name": "campus_destino_id",
+      "is_nullable": "YES",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 4
+    },
+    {
+      "udt_name": "text",
+      "data_type": "text",
+      "table_name": "eventos_auditoria",
+      "column_name": "entidade",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 5
+    },
+    {
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "table_name": "eventos_auditoria",
+      "column_name": "registro_id",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 6
+    },
+    {
+      "udt_name": "text",
+      "data_type": "text",
+      "table_name": "eventos_auditoria",
+      "column_name": "acao",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 7
+    },
+    {
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "table_name": "eventos_auditoria",
+      "column_name": "ocorrido_em",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": "now()",
+      "ordinal_position": 8
+    },
+    {
+      "udt_name": "text",
+      "data_type": "text",
+      "table_name": "eventos_auditoria",
+      "column_name": "resultado",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": "'sucesso'::text",
+      "ordinal_position": 9
+    },
+    {
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "table_name": "eventos_auditoria",
+      "column_name": "operacao_id",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 10
+    },
+    {
+      "udt_name": "bytea",
+      "data_type": "bytea",
+      "table_name": "eventos_auditoria",
+      "column_name": "hash_comando",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 11
+    },
+    {
+      "udt_name": "text",
+      "data_type": "text",
+      "table_name": "eventos_auditoria",
+      "column_name": "versao_contrato",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": "'1'::text",
+      "ordinal_position": 12
+    },
+    {
+      "udt_name": "jsonb",
+      "data_type": "jsonb",
+      "table_name": "eventos_auditoria",
+      "column_name": "detalhes",
+      "is_nullable": "YES",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 13
+    },
+    {
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "table_name": "historico_situacao_eclesiastica",
+      "column_name": "historico_id",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": "gen_random_uuid()",
+      "ordinal_position": 1
+    },
+    {
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "table_name": "historico_situacao_eclesiastica",
+      "column_name": "pessoa_id",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 2
+    },
+    {
+      "udt_name": "text",
+      "data_type": "text",
+      "table_name": "historico_situacao_eclesiastica",
+      "column_name": "situacao_codigo",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 3
+    },
+    {
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "table_name": "historico_situacao_eclesiastica",
+      "column_name": "registrada_em",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": "now()",
+      "ordinal_position": 4
+    },
+    {
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "table_name": "historico_situacao_eclesiastica",
+      "column_name": "registrada_por_usuario_id",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 5
+    },
+    {
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "table_name": "historico_situacao_eclesiastica",
+      "column_name": "campus_contexto_id",
+      "is_nullable": "YES",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 6
+    },
+    {
+      "udt_name": "int4",
+      "data_type": "integer",
+      "table_name": "historico_situacao_eclesiastica",
+      "column_name": "sequencia",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 7
+    },
+    {
+      "udt_name": "text",
+      "data_type": "text",
+      "table_name": "perfis_funcionais",
+      "column_name": "codigo",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 1
+    },
+    {
+      "udt_name": "text",
+      "data_type": "text",
+      "table_name": "perfis_funcionais",
+      "column_name": "nome",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 2
+    },
+    {
+      "udt_name": "int2",
+      "data_type": "smallint",
+      "table_name": "perfis_funcionais",
+      "column_name": "ordem",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 3
+    },
+    {
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "table_name": "termos_lgpd",
+      "column_name": "termo_id",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": "gen_random_uuid()",
+      "ordinal_position": 1
+    },
+    {
+      "udt_name": "text",
+      "data_type": "text",
+      "table_name": "termos_lgpd",
+      "column_name": "versao",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 2
+    },
+    {
+      "udt_name": "text",
+      "data_type": "text",
+      "table_name": "termos_lgpd",
+      "column_name": "idioma",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 3
+    },
+    {
+      "udt_name": "text",
+      "data_type": "text",
+      "table_name": "termos_lgpd",
+      "column_name": "conteudo",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 4
+    },
+    {
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "table_name": "termos_lgpd",
+      "column_name": "publicado_em",
+      "is_nullable": "YES",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 5
+    },
+    {
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "table_name": "termos_lgpd",
+      "column_name": "criado_em",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": "now()",
+      "ordinal_position": 6
+    },
+    {
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "table_name": "usuarios",
+      "column_name": "usuario_id",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": "gen_random_uuid()",
+      "ordinal_position": 1
+    },
+    {
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "table_name": "usuarios",
+      "column_name": "auth_user_id",
+      "is_nullable": "YES",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 2
+    },
+    {
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "table_name": "usuarios",
+      "column_name": "pessoa_id",
+      "is_nullable": "YES",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 3
+    },
+    {
+      "udt_name": "bool",
+      "data_type": "boolean",
+      "table_name": "usuarios",
+      "column_name": "ativo",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": "false",
+      "ordinal_position": 4
+    },
+    {
+      "udt_name": "text",
+      "data_type": "text",
+      "table_name": "usuarios",
+      "column_name": "idioma",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": "'pt'::text",
+      "ordinal_position": 5
+    },
+    {
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "table_name": "vinculos_pessoa_campus",
+      "column_name": "vinculo_id",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": "gen_random_uuid()",
+      "ordinal_position": 1
+    },
+    {
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "table_name": "vinculos_pessoa_campus",
+      "column_name": "pessoa_id",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 2
+    },
+    {
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "table_name": "vinculos_pessoa_campus",
+      "column_name": "campus_id",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 3
+    },
+    {
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "table_name": "vinculos_pessoa_campus",
+      "column_name": "inicio_em",
+      "is_nullable": "NO",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 4
+    },
+    {
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "table_name": "vinculos_pessoa_campus",
+      "column_name": "fim_em",
+      "is_nullable": "YES",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 5
+    },
+    {
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "table_name": "vinculos_pessoa_campus",
+      "column_name": "encerrado_por_usuario_id",
+      "is_nullable": "YES",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 6
+    },
+    {
+      "udt_name": "text",
+      "data_type": "text",
+      "table_name": "vinculos_pessoa_campus",
+      "column_name": "motivo_encerramento",
+      "is_nullable": "YES",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 7
+    },
+    {
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "table_name": "vinculos_pessoa_campus",
+      "column_name": "origem_vinculo_id",
+      "is_nullable": "YES",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 8
+    },
+    {
+      "udt_name": "text",
+      "data_type": "text",
+      "table_name": "vinculos_pessoa_campus",
+      "column_name": "autorizacao_simultanea",
+      "is_nullable": "YES",
+      "table_schema": "genesis_private",
+      "column_default": null,
+      "ordinal_position": 9
+    },
+    {
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "table_name": "campus",
+      "column_name": "campus_id",
+      "is_nullable": "NO",
+      "table_schema": "public",
+      "column_default": "gen_random_uuid()",
+      "ordinal_position": 1
+    },
+    {
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "table_name": "campus",
+      "column_name": "organizacao_id",
+      "is_nullable": "NO",
+      "table_schema": "public",
+      "column_default": null,
+      "ordinal_position": 2
+    },
+    {
+      "udt_name": "text",
+      "data_type": "text",
+      "table_name": "campus",
+      "column_name": "codigo",
+      "is_nullable": "NO",
+      "table_schema": "public",
+      "column_default": null,
+      "ordinal_position": 3
+    },
+    {
+      "udt_name": "text",
+      "data_type": "text",
+      "table_name": "campus",
+      "column_name": "nome",
+      "is_nullable": "NO",
+      "table_schema": "public",
+      "column_default": null,
+      "ordinal_position": 4
+    },
+    {
+      "udt_name": "text",
+      "data_type": "text",
+      "table_name": "campus",
+      "column_name": "pais",
+      "is_nullable": "NO",
+      "table_schema": "public",
+      "column_default": null,
+      "ordinal_position": 5
+    },
+    {
+      "udt_name": "text",
+      "data_type": "text",
+      "table_name": "campus",
+      "column_name": "fuso_iana",
+      "is_nullable": "NO",
+      "table_schema": "public",
+      "column_default": null,
+      "ordinal_position": 6
+    },
+    {
+      "udt_name": "bool",
+      "data_type": "boolean",
+      "table_name": "campus",
+      "column_name": "ativo",
+      "is_nullable": "NO",
+      "table_schema": "public",
+      "column_default": "true",
+      "ordinal_position": 7
+    },
+    {
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "table_name": "componentes_institucionais",
+      "column_name": "componente_id",
+      "is_nullable": "NO",
+      "table_schema": "public",
+      "column_default": "gen_random_uuid()",
+      "ordinal_position": 1
+    },
+    {
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "table_name": "componentes_institucionais",
+      "column_name": "eixo_id",
+      "is_nullable": "NO",
+      "table_schema": "public",
+      "column_default": null,
+      "ordinal_position": 2
+    },
+    {
+      "udt_name": "text",
+      "data_type": "text",
+      "table_name": "componentes_institucionais",
+      "column_name": "codigo",
+      "is_nullable": "NO",
+      "table_schema": "public",
+      "column_default": null,
+      "ordinal_position": 3
+    },
+    {
+      "udt_name": "text",
+      "data_type": "text",
+      "table_name": "componentes_institucionais",
+      "column_name": "nome",
+      "is_nullable": "NO",
+      "table_schema": "public",
+      "column_default": null,
+      "ordinal_position": 4
+    },
+    {
+      "udt_name": "text",
+      "data_type": "text",
+      "table_name": "componentes_institucionais",
+      "column_name": "tipo",
+      "is_nullable": "YES",
+      "table_schema": "public",
+      "column_default": null,
+      "ordinal_position": 5
+    },
+    {
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "table_name": "eixos",
+      "column_name": "eixo_id",
+      "is_nullable": "NO",
+      "table_schema": "public",
+      "column_default": "gen_random_uuid()",
+      "ordinal_position": 1
+    },
+    {
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "table_name": "eixos",
+      "column_name": "organizacao_id",
+      "is_nullable": "NO",
+      "table_schema": "public",
+      "column_default": null,
+      "ordinal_position": 2
+    },
+    {
+      "udt_name": "text",
+      "data_type": "text",
+      "table_name": "eixos",
+      "column_name": "codigo",
+      "is_nullable": "NO",
+      "table_schema": "public",
+      "column_default": null,
+      "ordinal_position": 3
+    },
+    {
+      "udt_name": "text",
+      "data_type": "text",
+      "table_name": "eixos",
+      "column_name": "nome",
+      "is_nullable": "NO",
+      "table_schema": "public",
+      "column_default": null,
+      "ordinal_position": 4
+    },
+    {
+      "udt_name": "int2",
+      "data_type": "smallint",
+      "table_name": "eixos",
+      "column_name": "ordem",
+      "is_nullable": "NO",
+      "table_schema": "public",
+      "column_default": null,
+      "ordinal_position": 5
+    },
+    {
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "table_name": "organizacoes",
+      "column_name": "organizacao_id",
+      "is_nullable": "NO",
+      "table_schema": "public",
+      "column_default": "gen_random_uuid()",
+      "ordinal_position": 1
+    },
+    {
+      "udt_name": "text",
+      "data_type": "text",
+      "table_name": "organizacoes",
+      "column_name": "codigo",
+      "is_nullable": "NO",
+      "table_schema": "public",
+      "column_default": null,
+      "ordinal_position": 2
+    },
+    {
+      "udt_name": "text",
+      "data_type": "text",
+      "table_name": "organizacoes",
+      "column_name": "nome",
+      "is_nullable": "NO",
+      "table_schema": "public",
+      "column_default": null,
+      "ordinal_position": 3
+    },
+    {
+      "udt_name": "uuid",
+      "data_type": "uuid",
+      "table_name": "pessoas",
+      "column_name": "pessoa_id",
+      "is_nullable": "NO",
+      "table_schema": "public",
+      "column_default": "gen_random_uuid()",
+      "ordinal_position": 1
+    },
+    {
+      "udt_name": "text",
+      "data_type": "text",
+      "table_name": "pessoas",
+      "column_name": "nome",
+      "is_nullable": "NO",
+      "table_schema": "public",
+      "column_default": null,
+      "ordinal_position": 2
+    },
+    {
+      "udt_name": "timestamptz",
+      "data_type": "timestamp with time zone",
+      "table_name": "pessoas",
+      "column_name": "created_at",
+      "is_nullable": "NO",
+      "table_schema": "public",
+      "column_default": "now()",
+      "ordinal_position": 3
+    },
+    {
+      "udt_name": "int4",
+      "data_type": "integer",
+      "table_name": "pessoas",
+      "column_name": "versao",
+      "is_nullable": "NO",
+      "table_schema": "public",
+      "column_default": "1",
+      "ordinal_position": 4
+    }
+  ],
+  "policies": [
+    {
+      "cmd": "SELECT",
+      "qual": "genesis_private.permite('catalogo'::text, campus_id)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "campus",
+      "permissive": "PERMISSIVE",
+      "policyname": "ler_campus",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "genesis_private.permite('catalogo'::text, NULL::uuid)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "componentes_institucionais",
+      "permissive": "PERMISSIVE",
+      "policyname": "ler_componentes",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "genesis_private.permite('catalogo'::text, NULL::uuid)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "eixos",
+      "permissive": "PERMISSIVE",
+      "policyname": "ler_eixos",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "genesis_private.permite('catalogo'::text, NULL::uuid)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "organizacoes",
+      "permissive": "PERMISSIVE",
+      "policyname": "ler_organizacao",
+      "schemaname": "public",
+      "with_check": null
+    },
+    {
+      "cmd": "SELECT",
+      "qual": "genesis_private.ler_pessoa(pessoa_id)",
+      "roles": [
+        "authenticated"
+      ],
+      "tablename": "pessoas",
+      "permissive": "PERMISSIVE",
+      "policyname": "ler_pessoas",
+      "schemaname": "public",
+      "with_check": null
+    }
+  ],
+  "functions": [
+    {
+      "args": "",
+      "name": "aal2",
+      "schema": "genesis_private",
+      "security_definer": true
+    },
+    {
+      "args": "",
+      "name": "ator",
+      "schema": "genesis_private",
+      "security_definer": true
+    },
+    {
+      "args": "acao text, op uuid, dados jsonb, entidade text, registro uuid, origem uuid, destino uuid",
+      "name": "auditar",
+      "schema": "genesis_private",
+      "security_definer": true
+    },
+    {
+      "args": "acao text, op uuid, dados jsonb",
+      "name": "iniciar",
+      "schema": "genesis_private",
+      "security_definer": true
+    },
+    {
+      "args": "alvo uuid",
+      "name": "ler_pessoa",
+      "schema": "genesis_private",
+      "security_definer": true
+    },
+    {
+      "args": "acao text, alvo uuid",
+      "name": "permite",
+      "schema": "genesis_private",
+      "security_definer": true
+    },
+    {
+      "args": "op uuid, alvo uuid, destino uuid, referencia text, versao_esperada integer",
+      "name": "autorizar_vinculo_simultaneo",
+      "schema": "public",
+      "security_definer": true
+    },
+    {
+      "args": "op uuid, nome_pessoa text, campus_alvo uuid",
+      "name": "cadastrar_pessoa",
+      "schema": "public",
+      "security_definer": true
+    },
+    {
+      "args": "op uuid, usuario_alvo uuid, campus_alvo uuid, novo_papel text",
+      "name": "conceder_acesso",
+      "schema": "public",
+      "security_definer": true
+    },
+    {
+      "args": "campus_alvo uuid",
+      "name": "consultar_auditoria",
+      "schema": "public",
+      "security_definer": true
+    },
+    {
+      "args": "",
+      "name": "contexto_pessoas",
+      "schema": "public",
+      "security_definer": true
+    },
+    {
+      "args": "op uuid, alvo uuid, nome_pessoa text, versao_esperada integer, campus_alvo uuid",
+      "name": "corrigir_cadastro_minimo",
+      "schema": "public",
+      "security_definer": true
+    },
+    {
+      "args": "alvo uuid",
+      "name": "detalhar_pessoa",
+      "schema": "public",
+      "security_definer": true
+    },
+    {
+      "args": "campus_alvo uuid",
+      "name": "extrato_campus",
+      "schema": "public",
+      "security_definer": true
+    },
+    {
+      "args": "op uuid, alvo uuid, situacao text, versao_esperada integer",
+      "name": "registrar_situacao",
+      "schema": "public",
+      "security_definer": true
+    },
+    {
+      "args": "op uuid, alvo uuid",
+      "name": "revogar_acesso",
+      "schema": "public",
+      "security_definer": true
+    },
+    {
+      "args": "",
+      "name": "rls_auto_enable",
+      "schema": "public",
+      "security_definer": true
+    },
+    {
+      "args": "op uuid, alvo uuid, origem uuid, destino uuid, versao_esperada integer",
+      "name": "transferir_vinculo",
+      "schema": "public",
+      "security_definer": true
+    }
+  ],
+  "constraints": [
+    {
+      "name": "aceites_lgpd_aceito_por_pessoa_id_fkey",
+      "table": "aceites_lgpd",
+      "schema": "genesis_private",
+      "definition": "FOREIGN KEY (aceito_por_pessoa_id) REFERENCES pessoas(pessoa_id)"
+    },
+    {
+      "name": "aceites_lgpd_check",
+      "table": "aceites_lgpd",
+      "schema": "genesis_private",
+      "definition": "CHECK ((((qualidade_aceitante = 'propria_pessoa'::text) AND (aceito_por_pessoa_id = pessoa_id)) OR ((qualidade_aceitante = 'responsavel_legal'::text) AND (aceito_por_pessoa_id <> pessoa_id))))"
+    },
+    {
+      "name": "aceites_lgpd_check1",
+      "table": "aceites_lgpd",
+      "schema": "genesis_private",
+      "definition": "CHECK ((aceito_em <= registrado_em))"
+    },
+    {
+      "name": "aceites_lgpd_check2",
+      "table": "aceites_lgpd",
+      "schema": "genesis_private",
+      "definition": "CHECK (((revogado_em IS NULL) = (revogado_por_pessoa_id IS NULL)))"
+    },
+    {
+      "name": "aceites_lgpd_check3",
+      "table": "aceites_lgpd",
+      "schema": "genesis_private",
+      "definition": "CHECK (((revogado_em IS NULL) OR (revogado_em >= aceito_em)))"
+    },
+    {
+      "name": "aceites_lgpd_forma_check",
+      "table": "aceites_lgpd",
+      "schema": "genesis_private",
+      "definition": "CHECK ((forma = ANY (ARRAY['digital'::text, 'papel'::text])))"
+    },
+    {
+      "name": "aceites_lgpd_pessoa_id_fkey",
+      "table": "aceites_lgpd",
+      "schema": "genesis_private",
+      "definition": "FOREIGN KEY (pessoa_id) REFERENCES pessoas(pessoa_id)"
+    },
+    {
+      "name": "aceites_lgpd_pkey",
+      "table": "aceites_lgpd",
+      "schema": "genesis_private",
+      "definition": "PRIMARY KEY (aceite_id)"
+    },
+    {
+      "name": "aceites_lgpd_qualidade_aceitante_check",
+      "table": "aceites_lgpd",
+      "schema": "genesis_private",
+      "definition": "CHECK ((qualidade_aceitante = ANY (ARRAY['propria_pessoa'::text, 'responsavel_legal'::text])))"
+    },
+    {
+      "name": "aceites_lgpd_registrado_por_usuario_id_fkey",
+      "table": "aceites_lgpd",
+      "schema": "genesis_private",
+      "definition": "FOREIGN KEY (registrado_por_usuario_id) REFERENCES genesis_private.usuarios(usuario_id)"
+    },
+    {
+      "name": "aceites_lgpd_revogado_por_pessoa_id_fkey",
+      "table": "aceites_lgpd",
+      "schema": "genesis_private",
+      "definition": "FOREIGN KEY (revogado_por_pessoa_id) REFERENCES pessoas(pessoa_id)"
+    },
+    {
+      "name": "aceites_lgpd_termo_id_fkey",
+      "table": "aceites_lgpd",
+      "schema": "genesis_private",
+      "definition": "FOREIGN KEY (termo_id) REFERENCES genesis_private.termos_lgpd(termo_id)"
+    },
+    {
+      "name": "atribuicoes_acesso_campus_id_fkey",
+      "table": "atribuicoes_acesso",
+      "schema": "genesis_private",
+      "definition": "FOREIGN KEY (campus_id) REFERENCES campus(campus_id)"
+    },
+    {
+      "name": "atribuicoes_acesso_check",
+      "table": "atribuicoes_acesso",
+      "schema": "genesis_private",
+      "definition": "CHECK ((((escopo = 'global'::text) AND (campus_id IS NULL) AND (papel = ANY (ARRAY['united_gestao'::text, 'united_acessos'::text, 'auditor'::text, 'united_leitura'::text]))) OR ((escopo = 'campus'::text) AND (campus_id IS NOT NULL) AND (papel = ANY (ARRAY['visualizador'::text, 'operador'::text, 'admin_campus'::text, 'auditor'::text])))))"
+    },
+    {
+      "name": "atribuicoes_acesso_check1",
+      "table": "atribuicoes_acesso",
+      "schema": "genesis_private",
+      "definition": "CHECK (((revogado_em IS NULL) = (revogado_por_usuario_id IS NULL)))"
+    },
+    {
+      "name": "atribuicoes_acesso_check2",
+      "table": "atribuicoes_acesso",
+      "schema": "genesis_private",
+      "definition": "CHECK (((revogado_em IS NULL) OR (revogado_em >= inicio_em)))"
+    },
+    {
+      "name": "atribuicoes_acesso_concedido_por_usuario_id_fkey",
+      "table": "atribuicoes_acesso",
+      "schema": "genesis_private",
+      "definition": "FOREIGN KEY (concedido_por_usuario_id) REFERENCES genesis_private.usuarios(usuario_id)"
+    },
+    {
+      "name": "atribuicoes_acesso_pkey",
+      "table": "atribuicoes_acesso",
+      "schema": "genesis_private",
+      "definition": "PRIMARY KEY (atribuicao_id)"
+    },
+    {
+      "name": "atribuicoes_acesso_revogado_por_usuario_id_fkey",
+      "table": "atribuicoes_acesso",
+      "schema": "genesis_private",
+      "definition": "FOREIGN KEY (revogado_por_usuario_id) REFERENCES genesis_private.usuarios(usuario_id)"
+    },
+    {
+      "name": "atribuicoes_acesso_usuario_id_fkey",
+      "table": "atribuicoes_acesso",
+      "schema": "genesis_private",
+      "definition": "FOREIGN KEY (usuario_id) REFERENCES genesis_private.usuarios(usuario_id)"
+    },
+    {
+      "name": "batismos_campus_contexto_id_fkey",
+      "table": "batismos",
+      "schema": "genesis_private",
+      "definition": "FOREIGN KEY (campus_contexto_id) REFERENCES campus(campus_id)"
+    },
+    {
+      "name": "batismos_check",
+      "table": "batismos",
+      "schema": "genesis_private",
+      "definition": "CHECK ((data_batismo <= ((reconhecido_em AT TIME ZONE 'UTC'::text))::date))"
+    },
+    {
+      "name": "batismos_forma_check",
+      "table": "batismos",
+      "schema": "genesis_private",
+      "definition": "CHECK ((forma = ANY (ARRAY['imersao'::text, 'aspersao'::text])))"
+    },
+    {
+      "name": "batismos_igreja_check",
+      "table": "batismos",
+      "schema": "genesis_private",
+      "definition": "CHECK ((btrim(igreja) <> ''::text))"
+    },
+    {
+      "name": "batismos_pessoa_id_fkey",
+      "table": "batismos",
+      "schema": "genesis_private",
+      "definition": "FOREIGN KEY (pessoa_id) REFERENCES pessoas(pessoa_id)"
+    },
+    {
+      "name": "batismos_pkey",
+      "table": "batismos",
+      "schema": "genesis_private",
+      "definition": "PRIMARY KEY (batismo_id)"
+    },
+    {
+      "name": "batismos_reconhecido_por_usuario_id_fkey",
+      "table": "batismos",
+      "schema": "genesis_private",
+      "definition": "FOREIGN KEY (reconhecido_por_usuario_id) REFERENCES genesis_private.usuarios(usuario_id)"
+    },
+    {
+      "name": "eventos_auditoria_ator_usuario_id_acao_operacao_id_key",
+      "table": "eventos_auditoria",
+      "schema": "genesis_private",
+      "definition": "UNIQUE (ator_usuario_id, acao, operacao_id)"
+    },
+    {
+      "name": "eventos_auditoria_ator_usuario_id_fkey",
+      "table": "eventos_auditoria",
+      "schema": "genesis_private",
+      "definition": "FOREIGN KEY (ator_usuario_id) REFERENCES genesis_private.usuarios(usuario_id)"
+    },
+    {
+      "name": "eventos_auditoria_campus_destino_id_fkey",
+      "table": "eventos_auditoria",
+      "schema": "genesis_private",
+      "definition": "FOREIGN KEY (campus_destino_id) REFERENCES campus(campus_id)"
+    },
+    {
+      "name": "eventos_auditoria_campus_id_fkey",
+      "table": "eventos_auditoria",
+      "schema": "genesis_private",
+      "definition": "FOREIGN KEY (campus_id) REFERENCES campus(campus_id)"
+    },
+    {
+      "name": "eventos_auditoria_hash_comando_check",
+      "table": "eventos_auditoria",
+      "schema": "genesis_private",
+      "definition": "CHECK ((octet_length(hash_comando) = 32))"
+    },
+    {
+      "name": "eventos_auditoria_pkey",
+      "table": "eventos_auditoria",
+      "schema": "genesis_private",
+      "definition": "PRIMARY KEY (evento_id)"
+    },
+    {
+      "name": "eventos_auditoria_resultado_check",
+      "table": "eventos_auditoria",
+      "schema": "genesis_private",
+      "definition": "CHECK ((resultado = 'sucesso'::text))"
+    },
+    {
+      "name": "historico_situacao_eclesiastica_campus_contexto_id_fkey",
+      "table": "historico_situacao_eclesiastica",
+      "schema": "genesis_private",
+      "definition": "FOREIGN KEY (campus_contexto_id) REFERENCES campus(campus_id)"
+    },
+    {
+      "name": "historico_situacao_eclesiastica_pessoa_id_fkey",
+      "table": "historico_situacao_eclesiastica",
+      "schema": "genesis_private",
+      "definition": "FOREIGN KEY (pessoa_id) REFERENCES pessoas(pessoa_id)"
+    },
+    {
+      "name": "historico_situacao_eclesiastica_pessoa_id_sequencia_key",
+      "table": "historico_situacao_eclesiastica",
+      "schema": "genesis_private",
+      "definition": "UNIQUE (pessoa_id, sequencia)"
+    },
+    {
+      "name": "historico_situacao_eclesiastica_pkey",
+      "table": "historico_situacao_eclesiastica",
+      "schema": "genesis_private",
+      "definition": "PRIMARY KEY (historico_id)"
+    },
+    {
+      "name": "historico_situacao_eclesiastica_registrada_por_usuario_id_fkey",
+      "table": "historico_situacao_eclesiastica",
+      "schema": "genesis_private",
+      "definition": "FOREIGN KEY (registrada_por_usuario_id) REFERENCES genesis_private.usuarios(usuario_id)"
+    },
+    {
+      "name": "historico_situacao_eclesiastica_sequencia_check",
+      "table": "historico_situacao_eclesiastica",
+      "schema": "genesis_private",
+      "definition": "CHECK ((sequencia > 0))"
+    },
+    {
+      "name": "historico_situacao_eclesiastica_situacao_codigo_check",
+      "table": "historico_situacao_eclesiastica",
+      "schema": "genesis_private",
+      "definition": "CHECK ((situacao_codigo = ANY (ARRAY['frequentador'::text, 'genesiano'::text, 'genesiano_membro'::text, 'desligado'::text])))"
+    },
+    {
+      "name": "perfis_funcionais_codigo_check",
+      "table": "perfis_funcionais",
+      "schema": "genesis_private",
+      "definition": "CHECK ((codigo ~ '^[a-z][a-z_]*$'::text))"
+    },
+    {
+      "name": "perfis_funcionais_nome_check",
+      "table": "perfis_funcionais",
+      "schema": "genesis_private",
+      "definition": "CHECK ((btrim(nome) <> ''::text))"
+    },
+    {
+      "name": "perfis_funcionais_nome_key",
+      "table": "perfis_funcionais",
+      "schema": "genesis_private",
+      "definition": "UNIQUE (nome)"
+    },
+    {
+      "name": "perfis_funcionais_ordem_check",
+      "table": "perfis_funcionais",
+      "schema": "genesis_private",
+      "definition": "CHECK (((ordem >= 1) AND (ordem <= 10)))"
+    },
+    {
+      "name": "perfis_funcionais_ordem_key",
+      "table": "perfis_funcionais",
+      "schema": "genesis_private",
+      "definition": "UNIQUE (ordem)"
+    },
+    {
+      "name": "perfis_funcionais_pkey",
+      "table": "perfis_funcionais",
+      "schema": "genesis_private",
+      "definition": "PRIMARY KEY (codigo)"
+    },
+    {
+      "name": "termos_lgpd_check",
+      "table": "termos_lgpd",
+      "schema": "genesis_private",
+      "definition": "CHECK (((publicado_em IS NULL) OR (publicado_em >= criado_em)))"
+    },
+    {
+      "name": "termos_lgpd_conteudo_check",
+      "table": "termos_lgpd",
+      "schema": "genesis_private",
+      "definition": "CHECK ((btrim(conteudo) <> ''::text))"
+    },
+    {
+      "name": "termos_lgpd_idioma_check",
+      "table": "termos_lgpd",
+      "schema": "genesis_private",
+      "definition": "CHECK ((idioma = ANY (ARRAY['pt'::text, 'es'::text, 'en'::text])))"
+    },
+    {
+      "name": "termos_lgpd_pkey",
+      "table": "termos_lgpd",
+      "schema": "genesis_private",
+      "definition": "PRIMARY KEY (termo_id)"
+    },
+    {
+      "name": "termos_lgpd_versao_check",
+      "table": "termos_lgpd",
+      "schema": "genesis_private",
+      "definition": "CHECK ((btrim(versao) <> ''::text))"
+    },
+    {
+      "name": "termos_lgpd_versao_idioma_key",
+      "table": "termos_lgpd",
+      "schema": "genesis_private",
+      "definition": "UNIQUE (versao, idioma)"
+    },
+    {
+      "name": "usuarios_auth_user_id_fkey",
+      "table": "usuarios",
+      "schema": "genesis_private",
+      "definition": "FOREIGN KEY (auth_user_id) REFERENCES auth.users(id) ON DELETE SET NULL"
+    },
+    {
+      "name": "usuarios_auth_user_id_key",
+      "table": "usuarios",
+      "schema": "genesis_private",
+      "definition": "UNIQUE (auth_user_id)"
+    },
+    {
+      "name": "usuarios_idioma_check",
+      "table": "usuarios",
+      "schema": "genesis_private",
+      "definition": "CHECK ((idioma = ANY (ARRAY['pt'::text, 'es'::text, 'en'::text])))"
+    },
+    {
+      "name": "usuarios_pessoa_id_fkey",
+      "table": "usuarios",
+      "schema": "genesis_private",
+      "definition": "FOREIGN KEY (pessoa_id) REFERENCES pessoas(pessoa_id)"
+    },
+    {
+      "name": "usuarios_pessoa_id_key",
+      "table": "usuarios",
+      "schema": "genesis_private",
+      "definition": "UNIQUE (pessoa_id)"
+    },
+    {
+      "name": "usuarios_pkey",
+      "table": "usuarios",
+      "schema": "genesis_private",
+      "definition": "PRIMARY KEY (usuario_id)"
+    },
+    {
+      "name": "vinculos_pessoa_campus_autorizacao_simultanea_check",
+      "table": "vinculos_pessoa_campus",
+      "schema": "genesis_private",
+      "definition": "CHECK (((length(btrim(autorizacao_simultanea)) >= 1) AND (length(btrim(autorizacao_simultanea)) <= 160)))"
+    },
+    {
+      "name": "vinculos_pessoa_campus_campus_id_fkey",
+      "table": "vinculos_pessoa_campus",
+      "schema": "genesis_private",
+      "definition": "FOREIGN KEY (campus_id) REFERENCES campus(campus_id)"
+    },
+    {
+      "name": "vinculos_pessoa_campus_check",
+      "table": "vinculos_pessoa_campus",
+      "schema": "genesis_private",
+      "definition": "CHECK ((origem_vinculo_id IS DISTINCT FROM vinculo_id))"
+    },
+    {
+      "name": "vinculos_pessoa_campus_check1",
+      "table": "vinculos_pessoa_campus",
+      "schema": "genesis_private",
+      "definition": "CHECK (((fim_em IS NULL) OR (fim_em > inicio_em)))"
+    },
+    {
+      "name": "vinculos_pessoa_campus_check2",
+      "table": "vinculos_pessoa_campus",
+      "schema": "genesis_private",
+      "definition": "CHECK (((fim_em IS NULL) = (encerrado_por_usuario_id IS NULL)))"
+    },
+    {
+      "name": "vinculos_pessoa_campus_check3",
+      "table": "vinculos_pessoa_campus",
+      "schema": "genesis_private",
+      "definition": "CHECK (((fim_em IS NULL) = (motivo_encerramento IS NULL)))"
+    },
+    {
+      "name": "vinculos_pessoa_campus_encerrado_por_usuario_id_fkey",
+      "table": "vinculos_pessoa_campus",
+      "schema": "genesis_private",
+      "definition": "FOREIGN KEY (encerrado_por_usuario_id) REFERENCES genesis_private.usuarios(usuario_id)"
+    },
+    {
+      "name": "vinculos_pessoa_campus_motivo_encerramento_check",
+      "table": "vinculos_pessoa_campus",
+      "schema": "genesis_private",
+      "definition": "CHECK ((motivo_encerramento = ANY (ARRAY['transferencia'::text, 'encerramento_autorizado'::text])))"
+    },
+    {
+      "name": "vinculos_pessoa_campus_origem_vinculo_id_key",
+      "table": "vinculos_pessoa_campus",
+      "schema": "genesis_private",
+      "definition": "UNIQUE (origem_vinculo_id)"
+    },
+    {
+      "name": "vinculos_pessoa_campus_origem_vinculo_id_pessoa_id_fkey",
+      "table": "vinculos_pessoa_campus",
+      "schema": "genesis_private",
+      "definition": "FOREIGN KEY (origem_vinculo_id, pessoa_id) REFERENCES genesis_private.vinculos_pessoa_campus(vinculo_id, pessoa_id)"
+    },
+    {
+      "name": "vinculos_pessoa_campus_pessoa_id_fkey",
+      "table": "vinculos_pessoa_campus",
+      "schema": "genesis_private",
+      "definition": "FOREIGN KEY (pessoa_id) REFERENCES pessoas(pessoa_id)"
+    },
+    {
+      "name": "vinculos_pessoa_campus_pkey",
+      "table": "vinculos_pessoa_campus",
+      "schema": "genesis_private",
+      "definition": "PRIMARY KEY (vinculo_id)"
+    },
+    {
+      "name": "vinculos_pessoa_campus_vinculo_id_pessoa_id_key",
+      "table": "vinculos_pessoa_campus",
+      "schema": "genesis_private",
+      "definition": "UNIQUE (vinculo_id, pessoa_id)"
+    },
+    {
+      "name": "campus_codigo_check",
+      "table": "campus",
+      "schema": "public",
+      "definition": "CHECK ((btrim(codigo) <> ''::text))"
+    },
+    {
+      "name": "campus_nome_check",
+      "table": "campus",
+      "schema": "public",
+      "definition": "CHECK ((btrim(nome) <> ''::text))"
+    },
+    {
+      "name": "campus_organizacao_id_codigo_key",
+      "table": "campus",
+      "schema": "public",
+      "definition": "UNIQUE (organizacao_id, codigo)"
+    },
+    {
+      "name": "campus_organizacao_id_fkey",
+      "table": "campus",
+      "schema": "public",
+      "definition": "FOREIGN KEY (organizacao_id) REFERENCES organizacoes(organizacao_id)"
+    },
+    {
+      "name": "campus_pais_check",
+      "table": "campus",
+      "schema": "public",
+      "definition": "CHECK ((pais ~ '^[A-Z]{2}$'::text))"
+    },
+    {
+      "name": "campus_pkey",
+      "table": "campus",
+      "schema": "public",
+      "definition": "PRIMARY KEY (campus_id)"
+    },
+    {
+      "name": "componentes_institucionais_eixo_id_codigo_key",
+      "table": "componentes_institucionais",
+      "schema": "public",
+      "definition": "UNIQUE (eixo_id, codigo)"
+    },
+    {
+      "name": "componentes_institucionais_eixo_id_fkey",
+      "table": "componentes_institucionais",
+      "schema": "public",
+      "definition": "FOREIGN KEY (eixo_id) REFERENCES eixos(eixo_id)"
+    },
+    {
+      "name": "componentes_institucionais_pkey",
+      "table": "componentes_institucionais",
+      "schema": "public",
+      "definition": "PRIMARY KEY (componente_id)"
+    },
+    {
+      "name": "componentes_institucionais_tipo_check",
+      "table": "componentes_institucionais",
+      "schema": "public",
+      "definition": "CHECK ((tipo = ANY (ARRAY['ministerio'::text, 'programa'::text, 'escola'::text, 'subdivisao'::text, 'atividade'::text, 'estrutura_propria'::text])))"
+    },
+    {
+      "name": "eixos_ordem_check",
+      "table": "eixos",
+      "schema": "public",
+      "definition": "CHECK ((ordem > 0))"
+    },
+    {
+      "name": "eixos_organizacao_id_codigo_key",
+      "table": "eixos",
+      "schema": "public",
+      "definition": "UNIQUE (organizacao_id, codigo)"
+    },
+    {
+      "name": "eixos_organizacao_id_fkey",
+      "table": "eixos",
+      "schema": "public",
+      "definition": "FOREIGN KEY (organizacao_id) REFERENCES organizacoes(organizacao_id)"
+    },
+    {
+      "name": "eixos_organizacao_id_ordem_key",
+      "table": "eixos",
+      "schema": "public",
+      "definition": "UNIQUE (organizacao_id, ordem)"
+    },
+    {
+      "name": "eixos_pkey",
+      "table": "eixos",
+      "schema": "public",
+      "definition": "PRIMARY KEY (eixo_id)"
+    },
+    {
+      "name": "organizacoes_codigo_check",
+      "table": "organizacoes",
+      "schema": "public",
+      "definition": "CHECK ((codigo = 'united'::text))"
+    },
+    {
+      "name": "organizacoes_codigo_key",
+      "table": "organizacoes",
+      "schema": "public",
+      "definition": "UNIQUE (codigo)"
+    },
+    {
+      "name": "organizacoes_nome_check",
+      "table": "organizacoes",
+      "schema": "public",
+      "definition": "CHECK ((btrim(nome) <> ''::text))"
+    },
+    {
+      "name": "organizacoes_pkey",
+      "table": "organizacoes",
+      "schema": "public",
+      "definition": "PRIMARY KEY (organizacao_id)"
+    },
+    {
+      "name": "pessoas_nome_check",
+      "table": "pessoas",
+      "schema": "public",
+      "definition": "CHECK (((length(btrim(nome)) >= 1) AND (length(btrim(nome)) <= 160)))"
+    },
+    {
+      "name": "pessoas_pkey",
+      "table": "pessoas",
+      "schema": "public",
+      "definition": "PRIMARY KEY (pessoa_id)"
+    },
+    {
+      "name": "pessoas_versao_check",
+      "table": "pessoas",
+      "schema": "public",
+      "definition": "CHECK ((versao > 0))"
+    }
+  ]
+}
