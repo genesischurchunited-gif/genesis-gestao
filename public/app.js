@@ -5,17 +5,29 @@ window.mountGenesis = function(client,ctx,root) {
  const statusNames={frequentador:'Frequentador',genesiano:'Gênesiano',genesiano_membro:'Gênesiano membro',desligado:'Desligado'};
  const days=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
  const campusList=(ctx.campus||[]).filter(c=>c.ler);
- const united={campus_id:'united',nome:'Gênesis United'};let current=united, page='inicio',serial=0;
- const menu=[['inicio','Visão geral'],['meu','Meu cadastro'],['cadastro','Novo cadastro'],['pessoas','Pessoas'],['vida','Vida eclesiástica'],['gcs','Grupos de Crescimento'],['cultos','Cultos e voluntários'],['estrutura','Estrutura institucional'],['ministerios','Ministérios'],['agenda','Agenda e escalas'],['formacao','Formação'],['eventos','Eventos e ações'],['pastoral','Acompanhamento pastoral'],['biblioteca','Biblioteca'],['documentos','Documentos'],['tesouraria','Tesouraria']];
+ const united={campus_id:'united',nome:'Gênesis United'};const admins=new Set(ctx.ficha?.admin||[]);
+ const global=ctx.gestao===true, options=global?[united,...campusList]:campusList;
+ let current=options[0]||{campus_id:'proprio',nome:'Minha igreja'}, page=campusList.length?'inicio':'meu',serial=0;
+ const menu=[['inicio','Visão geral'],['meu','Meu cadastro'],['cadastro','Novo cadastro'],['solicitacoes','Autocadastros'],['pessoas','Pessoas'],['vida','Vida eclesiástica'],['gcs','Grupos de Crescimento'],['cultos','Cultos e voluntários'],['estrutura','Estrutura institucional'],['ministerios','Ministérios'],['agenda','Agenda e escalas'],['formacao','Formação'],['eventos','Eventos e ações'],['pastoral','Acompanhamento pastoral'],['biblioteca','Biblioteca'],['documentos','Documentos'],['tesouraria','Tesouraria']];
  const nav=el('nav',{class:'gn-nav'}),content=el('div',{class:'gn-content'}),notice=el('div',{class:'gn-notice',role:'status','aria-live':'polite',hidden:''});
- const cp=el('select',{'aria-label':'Selecionar campus'},[united,...campusList].map(c=>el('option',{value:c.campus_id,text:c.nome})));
+ const cp=el('select',{'aria-label':'Selecionar campus'},options.map(c=>el('option',{value:c.campus_id,text:c.nome})));
  if(current)cp.value=current.campus_id;
  const affiliation=el('div',{class:'muted',text:'Consultando vínculo pessoal…'});
- const header=el('div',{class:'gn-head'},[el('div',{},[el('strong',{text:'Master United'}),affiliation]),el('div',{class:'gn-actions'},[button('+ Novo cadastro',()=>{page='cadastro';render()},false),cp])]);
+ const header=el('div',{class:'gn-head'},[el('div',{},[el('strong',{text:global?'Gênesis United':'Minha igreja'}),affiliation]),el('div',{class:'gn-actions'},[...(admins.size?[button('+ Novo cadastro',()=>{page='cadastro';render()},false)]:[]),...(options.length?[cp]:[])])]);
  const aside=el('aside',{class:'gn-sidebar'},[el('div',{class:'gn-side-title',text:'PLATAFORMA'}),nav]);
  const shell=el('div',{class:'gn-shell'},[aside,el('section',{class:'gn-main'},[header,notice,content])]);
  root.replaceChildren(shell);
  const notify=(s)=>{notice.textContent=s||'';notice.hidden=!s};
+ const labels={nome:'Nome',nascimento:'Nascimento',email_contato:'E-mail',whatsapp:'WhatsApp',instagram:'Instagram',
+   escolaridade:'Escolaridade',estado_civil:'Estado civil',naturalidade:'Naturalidade',apelido:'Apelido',
+   sexo:'Sexo',profissao:'Profissão',profissoes:'Profissões',profissao_outra:'Outra profissão',
+   tipo_documento:'Tipo de documento',documento:'Documento',tipo_sanguineo:'Tipo sanguíneo',
+   pais_residencia:'País',cep:'CEP',logradouro:'Logradouro',numero:'Número',complemento:'Complemento',
+   bairro:'Bairro',cidade:'Cidade',estado:'Estado / província',endereco:'Endereço',
+   familiar:'Familiar declarado',vinculo_familiar:'Relação familiar declarada',batismo_declarado:'Batismo declarado',
+   igreja_batismo:'Igreja do batismo',data_batismo:'Data do batismo',aptidoes:'Aptidões',interesses:'Interesses',trilha:'Trilha declarada'};
+ const entries=data=>Object.entries(data).filter(([key,value])=>labels[key]&&value?.length)
+   .map(([key,value])=>[labels[key],Array.isArray(value)?value.join(', '):key==='nascimento'?dateLabel(value):value]);
  const rpc=async(name,args={})=>{const {data,error}=await client.rpc(name,args);if(error)throw Error(error.message||'Operação não concluída');return data};
  const title=(s,desc)=>{content.append(el('h1',{text:s}),el('p',{class:'muted',text:desc}))};
  const panel=(label,children=[])=>el('section',{class:'gn-panel'},[el('h2',{text:label}),...children]);
@@ -37,39 +49,72 @@ window.mountGenesis = function(client,ctx,root) {
  const getCultos=(c)=>rpc('listar_cultos',{campus_alvo:c});
  const getFaixas=()=>rpc('listar_faixas_culto');
  const op=()=>crypto.randomUUID();
- function navRender(){nav.replaceChildren(...menu.map(([id,label])=>{const b=button(label,()=>{page=id;render()},true);b.className='gn-nav-item'+(id===page?' selected':'');if(id===page)b.setAttribute('aria-current','page');return b}))}
- cp.onchange=()=>{current=[united,...campusList].find(c=>c.campus_id===cp.value);render()};
+ function navRender(){nav.replaceChildren(...menu.filter(([id])=>id==='meu'||(['cadastro','solicitacoes'].includes(id)?admins.size:campusList.length)).map(([id,label])=>{const b=button(label,()=>{page=id;render()},true);b.className='gn-nav-item'+(id===page?' selected':'');if(id===page)b.setAttribute('aria-current','page');return b}))}
+ cp.onchange=()=>{current=options.find(c=>c.campus_id===cp.value);render()};
  async function render(){const token=++serial,c=current?.campus_id,local=current?.nome||'Campus';navRender();notify('');content.replaceChildren(el('p',{text:'Carregando…'}));if(!c){content.replaceChildren(el('p',{text:'Nenhum campus autorizado.'}));return}
  try{
  if(page==='meu'){
  const self=await rpc('meu_cadastro_pessoal');if(token!==serial)return;if(!self)throw Error('Seu vínculo não foi localizado.');
  const d=self.dados||{};content.replaceChildren();title('Meu cadastro','Seu cadastro pessoal · o vínculo e a situação eclesiástica não serão alterados.');
- const civil=[['nao_informado','Não informado'],['solteiro','Solteiro(a)'],['casado','Casado(a)'],['divorciado','Divorciado(a)'],['viuvo','Viúvo(a)'],['uniao_estavel','União estável'],['outro','Outro']];
- const specs=[['Identificação',[field('Nome completo (alteração administrativa)','nome','text',self.nome,{readonly:''}),field('Data de nascimento','nascimento','date',d.nascimento||'',{required:'',...(d.nascimento?{readonly:''}:{})}),field('Apelido','apelido','text',d.apelido||'',{maxlength:80}),sel('Sexo','sexo',[['nao_informado','Não informado'],['masculino','Masculino'],['feminino','Feminino']],d.sexo||'nao_informado'),field('Naturalidade','naturalidade','text',d.naturalidade||'',{maxlength:120}),sel('Estado civil','estado_civil',civil,d.estado_civil||'nao_informado'),field('Escolaridade','escolaridade','text',d.escolaridade||'',{maxlength:80}),field('Profissão','profissao','text',d.profissao||'',{maxlength:120})]],['Contato',[field('E-mail de contato (não altera o login)','email_contato','email',d.email_contato||'',{maxlength:254}),field('WhatsApp','whatsapp','tel',d.whatsapp||'',{maxlength:40}),field('Telefone alternativo','telefone_alternativo','tel',d.telefone_alternativo||'',{maxlength:40}),field('Instagram','instagram','text',d.instagram||'',{maxlength:120})]],['Endereço',[field('País','pais_residencia','text',d.pais_residencia||'',{maxlength:80}),field('CEP / código postal','cep','text',d.cep||'',{maxlength:20}),field('Logradouro','logradouro','text',d.logradouro||d.endereco||'',{maxlength:160}),field('Número','numero','text',d.numero||'',{maxlength:30}),field('Complemento','complemento','text',d.complemento||'',{maxlength:120}),field('Bairro','bairro','text',d.bairro||'',{maxlength:120}),field('Cidade','cidade','text',d.cidade||'',{maxlength:120}),field('Estado / província','estado','text',d.estado||'',{maxlength:120})]]];
- const submit=el('button',{type:'submit',class:'small',text:'Salvar meus dados'});const fm=el('form',{},[...specs.map(([n,fields])=>panel(n,[el('div',{class:'gn-form'},fields)])),submit]);fm.onsubmit=async e=>{e.preventDefault();if(submit.disabled)return;submit.disabled=true;try{const v=Object.fromEntries(new FormData(fm));delete v.nome;await rpc('salvar_meu_cadastro',{op:op(),dados:v});notify('Dados pessoais salvos no cadastro existente.');await render();notify('Dados pessoais salvos no cadastro existente.')}catch(e){notify(e.message)}finally{submit.disabled=false}};
+ const civil=[['nao_informado','Não informado'],['solteiro','Solteiro(a)'],['casado','Casado(a)'],['divorciado','Divorciado(a)'],['viuvo','Viúvo(a)'],['outro','Outro']];
+ const specs=[['Identificação',[field('Nome completo (alteração administrativa)','nome','text',self.nome,{readonly:''}),field('Data de nascimento','nascimento','date',d.nascimento||'',{required:'',...(d.nascimento?{readonly:''}:{})}),field('Apelido','apelido','text',d.apelido||'',{maxlength:80}),sel('Sexo','sexo',[['nao_informado','Não informado'],['masculino','Masculino'],['feminino','Feminino']],d.sexo||'nao_informado'),field('Naturalidade','naturalidade','text',d.naturalidade||'',{maxlength:120}),sel('Estado civil','estado_civil',civil,d.estado_civil||'nao_informado'),field('Escolaridade','escolaridade','text',d.escolaridade||'',{maxlength:80}),field('Profissão','profissao','text',d.profissao||'',{maxlength:120})]],['Contato',[field('E-mail de contato (não altera o login)','email_contato','email',d.email_contato||'',{maxlength:254}),field('WhatsApp','whatsapp','tel',d.whatsapp||'',{maxlength:40}),field('Instagram','instagram','text',d.instagram||'',{maxlength:120})]],['Endereço',[field('País','pais_residencia','text',d.pais_residencia||'',{maxlength:80}),field('CEP / código postal','cep','text',d.cep||'',{maxlength:20}),field('Logradouro','logradouro','text',d.logradouro||d.endereco||'',{maxlength:160}),field('Número','numero','text',d.numero||'',{maxlength:30}),field('Complemento','complemento','text',d.complemento||'',{maxlength:120}),field('Bairro','bairro','text',d.bairro||'',{maxlength:120}),field('Cidade','cidade','text',d.cidade||'',{maxlength:120}),field('Estado / província','estado','text',d.estado||'',{maxlength:120})]]];
+ const submit=el('button',{type:'submit',class:'small',text:'Salvar meus dados'});const fm=el('form',{},[...specs.map(([n,fields])=>panel(n,[el('div',{class:'gn-form'},fields)])),submit]);fm.onsubmit=async e=>{e.preventDefault();if(submit.disabled)return;submit.disabled=true;try{const v=Object.fromEntries(new FormData(fm));delete v.nome;v.telefone_alternativo=d.telefone_alternativo||'';if(d.estado_civil==='uniao_estavel'&&!v.estado_civil)v.estado_civil=d.estado_civil;await rpc('salvar_meu_cadastro',{op:op(),dados:v});notify('Dados pessoais salvos no cadastro existente.');await render();notify('Dados pessoais salvos no cadastro existente.')}catch(e){notify(e.message)}finally{submit.disabled=false}};
  content.append(fm,panel('Próximas etapas',[el('p',{text:'Fotografia, documentos, família, aptidões, batismo, Trilha e aceites ainda não estão habilitados neste formulário.'})]));return;
  }
- if(page==='cadastro'){
- content.replaceChildren();title('Novo cadastro de pessoa',local+' · cadastro administrativo');
- const choices=c==='united'?campusList:campusList.filter(x=>x.campus_id===c);
- const target=el('select',{'aria-label':'Campus de vínculo'},choices.map(x=>el('option',{value:x.campus_id,text:x.nome})));
- const holder=el('div');content.append(panel('Campus de vínculo',[el('p',{text:'United é uma visão administrativa. A pessoa deve ser vinculada ao campus em que congrega.'}),target]),holder);
- const drawForm=async()=>{const selected=target.value,site=choices.find(x=>x.campus_id===selected);holder.replaceChildren(el('p',{text:'Carregando pessoas do campus…'}));try{
- const people=await getPeople(selected);if(token!==serial||selected!==target.value)return;
- const guardian=sel('Responsável legal (obrigatório para menores)','responsavel',[['','Não se aplica / selecionar'],...people.map(x=>[x.pessoa_id,x.nome])]);
- const confirmBox=el('label',{class:'gn-check'},[el('input',{type:'checkbox',name:'autorizado',required:''}),el('span',{text:'Confirmo que estou autorizado a cadastrar esta pessoa e tratar os dados informados. Para menores, confirmo a autorização do responsável legal. Este registro não substitui o aceite de termos da própria pessoa.'})]);
- const f=form([field('Nome completo','nome','text','',{required:'',maxlength:160}),field('Data de nascimento','nascimento','date','',{required:''}),field('E-mail de contato (opcional)','email','email','',{maxlength:254}),field('WhatsApp (opcional)','whatsapp','tel','',{maxlength:40}),field('Endereço (opcional)','endereco','text','',{maxlength:400}),field('Profissão (opcional)','profissao','text','',{maxlength:120}),sel('Estado civil','estado',[['nao_informado','Não informado'],['solteiro','Solteiro(a)'],['casado','Casado(a)'],['divorciado','Divorciado(a)'],['viuvo','Viúvo(a)'],['uniao_estavel','União estável'],['outro','Outro']],'nao_informado'),guardian,confirmBox],'Cadastrar pessoa',async v=>{
- const existing=await client.from('pessoas').select('pessoa_id').ilike('nome',v.nome.trim()).limit(1);
- if(existing.error)throw Error('Não foi possível conferir duplicidades.');
- if(existing.data?.length&&!confirm('Existe um registro com nome semelhante. Confirme que é outra pessoa; não recrie cadastro existente.'))return;
- const id=await rpc('cadastrar_pessoa_completo',{op:op(),campus_alvo:selected,nome_pessoa:v.nome,nascimento_pessoa:v.nascimento,email_pessoa:v.email||null,whatsapp_pessoa:v.whatsapp||null,endereco_pessoa:v.endereco||null,profissao_pessoa:v.profissao||null,estado_pessoa:v.estado,responsavel:v.responsavel||null,confirmacao_admin:v.autorizado==='on'});
- const d=await rpc('detalhar_pessoa',{alvo:id});
- if(token!==serial)return;
- const sit=statusNames[d?.historico?.[0]?.situacao_codigo]||'Consultar na plataforma';
- f.reset();holder.prepend(panel('Cadastro concluído',[el('p',{text:'Pessoa cadastrada no banco institucional.'}),extract('*'+site.nome+'*\n*NOVO CADASTRO*\nCadastro concluído.\nSituação inicial: '+sit+'\nConsulte a plataforma para detalhes.'),button('Consultar pessoas',()=>{current=site;cp.value=site.campus_id;page='pessoas';render()})]));notify('Cadastro salvo no Supabase.');});
- holder.replaceChildren(panel('Dados pessoais',[el('p',{text:'Adultos ingressam como Frequentador. Menores precisam de responsável adulto com nascimento cadastrado no mesmo campus. O cadastro não cria conta de login nem registra batismo ou aceite LGPD.'}),f]));
- }catch(e){if(token===serial)holder.replaceChildren(el('p',{text:e.message}),button('Tentar novamente',drawForm))}};
- target.onchange=drawForm;await drawForm();return;
+ if(page==='cadastro'||page==='solicitacoes'){
+ const creating=page==='cadastro';
+ content.replaceChildren();title(creating?'Novo cadastro de pessoa':'Autocadastros',local);
+ const choices=campusList.filter(x=>admins.has(x.campus_id));
+ if(!choices.length){content.append(el('p',{text:'Seu perfil não possui acesso administrativo ao cadastro.'}));return;}
+ const target=el('select',{'aria-label':'Campus'},choices.map(x=>el('option',{value:x.campus_id,text:x.nome})));
+ if(admins.has(c))target.value=c;
+ const holder=el('div');
+ content.append(panel('Campus',[target]),holder);
+ const draw=async()=>{
+   const selected=target.value;
+   holder.replaceChildren(el('p',{text:'Carregando…'}));
+   try{
+     if(creating){
+       const people=await getPeople(selected);
+       if(token!==serial||selected!==target.value)return;
+       const campus=choices.find(x=>x.campus_id===selected);
+       const country=/paraguai/i.test(campus.nome)?'PY':/argentina|buenos aires/i.test(campus.nome)?'AR':'BR';
+       window.GenesisPessoas.wizard(holder,{people,country,submit:async(dados,responsavel,operation)=>{
+         await rpc('cadastrar_ficha_pessoa',{op:operation,campus_alvo:selected,dados,responsavel});
+         if(token!==serial||selected!==target.value)return;
+         holder.replaceChildren(panel('Cadastro concluído',[button('Cadastrar outra pessoa',draw)]));
+         notify('Cadastro salvo no Supabase.');
+       }});
+       return;
+     }
+     const submissions=await rpc('listar_autocadastros',{campus_alvo:selected});
+     if(token!==serial||selected!==target.value)return;
+     if(!submissions.length){holder.replaceChildren(el('p',{text:'Nenhuma solicitação pendente.'}));return;}
+     holder.replaceChildren(...submissions.map(submission=>{
+       const d=submission.dados;
+       const details=el('details',{},[
+         el('summary',{text:d.nome+' · '+stamp(submission.enviado_em)}),
+         table(['Campo','Informação'],entries(d))
+       ]);
+       const actions=[true,false].map(approve=>{
+         const operation=op();
+         return button(approve?'Aprovar cadastro':'Recusar solicitação',async()=>{
+           if(!approve&&!confirm('Recusar esta solicitação e remover os dados enviados?'))return;
+           const controls=[...details.querySelectorAll('button')];
+           controls.forEach(control=>control.disabled=true);notify('');
+           try{
+             await rpc('revisar_autocadastro',{op:operation,solicitacao:submission.solicitacao_id,campus_alvo:selected,aprovar:approve});
+             if(token===serial&&selected===target.value){await draw();notify(approve?'Cadastro aprovado.':'Solicitação recusada.');}
+           }catch(error){if(details.isConnected)notify(error.message);}
+           finally{controls.forEach(control=>control.disabled=false);}
+         });
+       });
+       details.append(el('div',{class:'gn-actions'},actions));
+       return details;
+     }));
+   }catch(error){if(token===serial&&selected===target.value)holder.replaceChildren(el('p',{text:error.message}),button('Tentar novamente',draw));}
+ };
+ target.onchange=draw;await draw();return;
  }
  if(c==='united'&&page!=='estrutura'){
  if(page==='inicio'||page==='pessoas'||page==='vida'){
@@ -92,9 +137,9 @@ window.mountGenesis = function(client,ctx,root) {
  content.append(el('div',{class:'gn-stats'},stats.map(([n,v])=>el('div',{class:'gn-stat'},[el('span',{text:n}),el('strong',{text:v})]))),panel('Situação eclesiástica',[table(['Situação','Pessoas'],Object.entries(statusNames).map(([k,v])=>[v,p.filter(x=>x.situacao===k).length]))]),panel('Últimos cultos',[table(['Culto','Data','Pessoas','Visitantes','Crianças'],cu.slice(0,5).map(x=>[x.tipo_nome,dateLabel(x.data_culto),x.total_pessoas,x.visitantes,x.total_criancas]))]));
  }else if(page==='pessoas'||page==='vida'){
  const p=await getPeople(c);if(token!==serial)return;content.replaceChildren();title(page==='pessoas'?'Pessoas':'Vida eclesiástica',local+' · cadastro e histórico real');
- if(page==='pessoas')content.append(panel('Cadastro',[button('+ Novo cadastro',()=>{page='cadastro';render()},false)]));
+ if(page==='pessoas'&&admins.has(c))content.append(panel('Cadastro',[button('+ Novo cadastro',()=>{page='cadastro';render()},false)]));
  const search=el('input',{type:'search',placeholder:'Buscar por nome','aria-label':'Buscar pessoa'});const grid=el('div');const details=el('div');
- const draw=()=>grid.replaceChildren(table(['Nome','Situação','Ações'],p.filter(x=>x.nome.toLowerCase().includes(search.value.toLowerCase())).map(x=>[x.nome,statusNames[x.situacao]||'Sem registro',button('Detalhar',async()=>{try{const d=await rpc('detalhar_pessoa',{alvo:x.pessoa_id});if(!d)throw Error('Pessoa indisponível.');const cadastro=await rpc('detalhar_cadastro_pessoal',{alvo:x.pessoa_id,campus_alvo:c});details.replaceChildren(personDetail(d,c,local,cadastro));details.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){notify(e.message)}})])));
+ const draw=()=>grid.replaceChildren(table(['Nome','Situação','Ações'],p.filter(x=>x.nome.toLowerCase().includes(search.value.toLowerCase())).map(x=>[x.nome,statusNames[x.situacao]||'Sem registro',button('Detalhar',async()=>{try{const d=await rpc('detalhar_pessoa',{alvo:x.pessoa_id});if(!d)throw Error('Pessoa indisponível.');const cadastro=admins.has(c)?await rpc('ficha_pessoa',{alvo:x.pessoa_id,campus_alvo:c}):null;details.replaceChildren(personDetail(d,c,local,cadastro));details.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){notify(e.message)}})])));
  search.oninput=draw;draw();content.append(panel('Pessoas do campus',[search,grid]),details);
  if(page==='vida')content.append(panel('Fluxos pendentes',[el('p',{text:'Batismo, aprovação da Trilha, consentimento LGPD e exceções eclesiásticas dependem de implementação e homologação. A alteração direta de situação não está liberada nesta interface.'})]));
  }else if(page==='gcs'){
@@ -123,8 +168,14 @@ window.mountGenesis = function(client,ctx,root) {
  }
  }catch(e){if(token===serial){content.replaceChildren(el('h1',{text:'Não foi possível carregar'}),el('p',{text:e.message||'Erro de acesso.'}),button('Tentar novamente',render))}}
  }
- function personDetail(d,c,local,cadastro){const children=[el('p',{text:'Cadastro: '+d.nome}),...(cadastro?[table(['Campo','Informação'],[['Nascimento',dateLabel(cadastro.nascimento)],['E-mail',cadastro.email_contato],['WhatsApp',cadastro.whatsapp],['Endereço',cadastro.endereco],['Profissão',cadastro.profissao],['Estado civil',cadastro.estado_civil]])]:[el('p',{text:'Cadastro anterior sem dados complementares. Atualização complementar ainda pendente.'})]),table(['Campus','Início','Fim'],(d.vinculos||[]).map(v=>[v.nome,stamp(v.inicio_em),stamp(v.fim_em)])),table(['Situação','Registro'],(d.historico||[]).map(v=>[statusNames[v.situacao_codigo]||v.situacao_codigo,stamp(v.registrada_em)])),form([field('Corrigir nome','nome','text',d.nome,{required:'',maxlength:160})],'Salvar correção',async v=>{await rpc('corrigir_cadastro_minimo',{op:op(),alvo:d.pessoa_id,nome_pessoa:v.nome,versao_esperada:d.versao,campus_alvo:c});await afterSave('*'+local+'*\nCorreção cadastral concluída.\nConsulte o registro autorizado na plataforma.');})];
- const origin=(d.vinculos||[]).find(v=>!v.fim_em&&v.campus_id===c);const dest=campusList.filter(z=>z.campus_id!==c);if(origin&&dest.length)children.push(form([sel('Transferir para','destino',dest.map(z=>[z.campus_id,z.nome]),dest[0].campus_id)],'Transferir vínculo',async v=>{if(!confirm('Confirmar transferência? O histórico será preservado.'))return;await rpc('transferir_vinculo',{op:op(),alvo:d.pessoa_id,origem:c,destino:v.destino,versao_esperada:d.versao});await afterSave('*GÊNESIS UNITED*\nTransferência de vínculo concluída.\nOrigem: '+local+'\nDestino: '+dest.find(z=>z.campus_id===v.destino).nome+'\nConsulte o registro autorizado na plataforma.');}));return panel('Detalhes da pessoa',children)}
+ function personDetail(d,c,local,cadastro){const children=[el('p',{text:'Cadastro: '+d.nome}),...(cadastro?[table(['Campo','Informação'],entries(cadastro))]:[el('p',{text:'Cadastro anterior sem dados complementares. Atualização complementar ainda pendente.'})]),table(['Campus','Início','Fim'],(d.vinculos||[]).map(v=>[v.nome,stamp(v.inicio_em),stamp(v.fim_em)])),table(['Situação','Registro'],(d.historico||[]).map(v=>[statusNames[v.situacao_codigo]||v.situacao_codigo,stamp(v.registrada_em)])),form([field('Corrigir nome','nome','text',d.nome,{required:'',maxlength:160})],'Salvar correção',async v=>{await rpc('corrigir_cadastro_minimo',{op:op(),alvo:d.pessoa_id,nome_pessoa:v.nome,versao_esperada:d.versao,campus_alvo:c});await afterSave('*'+local+'*\nCorreção cadastral concluída.\nConsulte o registro autorizado na plataforma.');})];
+ const origin=(d.vinculos||[]).find(v=>!v.fim_em&&v.campus_id===c);const dest=campusList.filter(z=>z.campus_id!==c);if(origin&&dest.length)children.push(form([sel('Transferir para','destino',dest.map(z=>[z.campus_id,z.nome]),dest[0].campus_id)],'Transferir vínculo',async v=>{if(!confirm('Confirmar transferência? O histórico será preservado.'))return;await rpc('transferir_vinculo',{op:op(),alvo:d.pessoa_id,origem:c,destino:v.destino,versao_esperada:d.versao});await afterSave('*GÊNESIS UNITED*\nTransferência de vínculo concluída.\nOrigem: '+local+'\nDestino: '+dest.find(z=>z.campus_id===v.destino).nome+'\nConsulte o registro autorizado na plataforma.');}));if(cadastro?.nascimento&&admins.has(c))children.push(formBox('Corrigir nascimento',[
+   field('Data de nascimento','nascimento','date',cadastro.nascimento,{required:''}),
+   field('Motivo da correção','motivo','text','',{required:'',minlength:5,maxlength:250})
+ ],async value=>{
+   await rpc('corrigir_nascimento_pessoa',{op:op(),alvo:d.pessoa_id,campus_alvo:c,versao_esperada:d.versao,nascimento_novo:value.nascimento,motivo:value.motivo});
+   await render();notify('Nascimento corrigido. Reabra a ficha para conferir.');
+ }));return panel('Detalhes da pessoa',children)}
  rpc('meu_contexto').then(p=>{affiliation.textContent=p?.nome? p.nome+' · Vínculo: '+(p.campus||[]).join(', ')+' · '+(statusNames[p.situacao]||'Situação não informada'):'Vínculo pessoal não localizado.'}).catch(()=>{affiliation.textContent='Não foi possível consultar o vínculo pessoal.'});
  render();
 };
