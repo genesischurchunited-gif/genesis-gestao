@@ -16,3 +16,13 @@ Estado: aprovada pelo usuário; implementação e homologação pendentes.
 - A hierarquia de delegação não substitui o organograma eclesiástico oficial.
 - Decisão 07 permanece pendente de confirmação explícita.
 - Nenhuma alteração de produção no Supabase foi realizada neste registro.
+
+## Complemento — Operador de Ministério
+Aprovado pelo usuário em 29/11/2026.
+- Prever perfil funcional Operador de Ministério, com atribuição individual por ministério e permissões específicas delegadas pelo líder autorizado.
+- Além de consultar escalas, informar disponibilidade e operacionalizar atividades autorizadas, pode criar, editar e encaminhar propostas de conteúdo ou planejamento para deferimento do líder (ex.: repertório do Gênesis Worship).
+- O líder mantém a competência de aprovação final. Operador não pode aprovar a própria proposta nem publicar como definitiva sem deferimento. A delegação para elaborar não equivale a delegação para aprovar.
+- Proposta técnica de estados: rascunho, aguardando aprovação, devolvido para ajustes, aprovado e publicado; alterações materiais após aprovação exigem nova revisão. Registrar autor, responsável pela decisão, data e histórico de versões.
+- A aprovação pertence ao líder competente dentro do escopo do ministério; a definição de substituição formal em sua ausência permanece pendente. O líder pode elaborar e aprovar diretamente seus próprios conteúdos, conforme competência.
+- Implementar autorização no backend por operação e escopo; não depender apenas da interface.
+- Verificar compatibilidade com o catálogo existente de dez perfis (perfil operador genérico e especialização por escopo); não criar perfil duplicado nem alterar catálogo de produção sem aprovação técnica específica. A exigência funcional é obrigatória independentemente da modelagem escolhida.
