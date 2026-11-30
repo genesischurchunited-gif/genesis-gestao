@@ -19,7 +19,7 @@ window.mountGenesis = function(client,ctx,root) {
  root.replaceChildren(shell);
  const notify=(s)=>{notice.textContent=s||'';notice.hidden=!s};
  const labels={nome:'Nome',nascimento:'Nascimento',email_contato:'E-mail',whatsapp:'WhatsApp',instagram:'Instagram',
-   escolaridade:'Escolaridade',estado_civil:'Estado civil',naturalidade:'Naturalidade',apelido:'Apelido',
+   escolaridade:'Escolaridade',como_conheceu:'Como conheceu a Gênesis',origem_detalhe:'Outro motivo',estado_civil:'Estado civil',naturalidade:'Naturalidade',apelido:'Apelido',
    sexo:'Sexo',profissao:'Profissão',profissoes:'Profissões',profissao_outra:'Outra profissão',
    tipo_documento:'Tipo de documento',documento:'Documento',tipo_sanguineo:'Tipo sanguíneo',
    pais_residencia:'País',cep:'CEP',logradouro:'Logradouro',numero:'Número',complemento:'Complemento',

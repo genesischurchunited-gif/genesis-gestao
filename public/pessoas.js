@@ -10,6 +10,8 @@ window.GenesisPessoas = (() => {
   const professions = ['Administrador', 'Arquiteto', 'Bombeiro Militar', 'Enfermeiro',
     'Engenheiro Civil', 'Engenheiro Químico', 'Estudante', 'Fisioterapeuta', 'Forças Armadas',
     'Funcionário público', 'Médico', 'Polícia Militar', 'Professor', 'Químico', 'Outros'];
+  const origins = ['Convite de familiar', 'Convite de amigo', 'Grupo de Crescimento', 'Instagram',
+    'Outras redes sociais', 'Evento da Gênesis', 'Passou em frente à igreja', 'Indicação de outra igreja', 'Outro motivo'];
   const civil = [['','Selecione'],['solteiro','Solteiro(a)'],['casado','Casado(a)'],
     ['divorciado','Divorciado(a)'],['viuvo','Viúvo(a)'],['outro','Outro'],['nao_informado','Não informado']];
   const schooling = ['Educação infantil', 'Fundamental incompleto', 'Fundamental completo',
@@ -54,7 +56,7 @@ window.GenesisPessoas = (() => {
     return new Date(year + 18, month - 1, day) > new Date(now.getFullYear(), now.getMonth(), now.getDate());
   }
 
-  function wizard(root, { terms, people, country, submit }) {
+  function wizard(root, { terms, people, country, accountEmail, submit }) {
     const administrative = Array.isArray(people);
     const form = element('form', '', { class: 'gp-form' });
     form.noValidate = true;
@@ -62,7 +64,7 @@ window.GenesisPessoas = (() => {
       [['','Selecione'], ...people.map(p => [p.pessoa_id, p.nome])]) : element('p',
       'Para menor de idade, o envio deve ser feito pela conta de um responsável com cadastro aprovado neste campus.');
     const review = element('dl');
-    const accept = terms ? Object.entries({ sistema: 'Sistema e privacidade', genesiano: 'Termo do Gênesiano' }).flatMap(([key, title]) => {
+    const accept = terms ? Object.entries({ sistema: 'Privacidade e consentimento' }).flatMap(([key, title]) => {
       const disclosure = element('details');
       disclosure.append(element('summary', title + ' · ' + terms[key].versao), element('p', terms[key].conteudo, { class: 'gp-term' }));
       return [disclosure, check('Li e aceito: ' + title, key)];
@@ -87,7 +89,7 @@ window.GenesisPessoas = (() => {
         field('Tipo sanguíneo (opcional)', 'tipo_sanguineo', 'select', {}, [['','Não informado'],'A+','A-','B+','B-','AB+','AB-','O+','O-'])
       ]],
       ['Formação e profissões', [
-        field('Escolaridade', 'escolaridade', 'select', {}, [['','Selecione'], ...schooling]),
+        field('Escolaridade', 'escolaridade', 'select', administrative ? {} : { required: '' }, [['','Selecione'], ...schooling]),
         professionsBox, field('Outra profissão', 'profissao_outra', 'text', { maxlength: 120 })
       ]],
       ['Contato e endereço', [
@@ -107,7 +109,12 @@ window.GenesisPessoas = (() => {
       ['Família', [guardian, field('Nome de familiar', 'familiar', 'text', { maxlength: 160 }),
         field('Relação familiar', 'vinculo_familiar', 'select', {}, [['','Selecione'],'Cônjuge','Pai','Mãe','Filho(a)','Responsável legal'])]],
       ['Vida eclesiástica', [
-        field('Declaração de batismo', 'batismo_declarado', 'select', {}, [['','Selecione'],'Sim','Não']),
+        field('Como conheceu a Gênesis?', 'como_conheceu', 'select', administrative ? {} : { required: '' },
+          [['','Selecione'], ...origins]),
+        field('Qual motivo?', 'origem_detalhe', 'text', { maxlength: 160 }),
+        field('Você já foi batizado?', 'batismo_declarado', 'select',
+          { 'aria-describedby': 'gp-bapt-note', ...(administrative ? {} : { required: '' }) }, [['','Selecione'],'Sim','Não']),
+        element('small', 'Considere o batismo realizado em igreja evangélica.', { id: 'gp-bapt-note' }),
         field('Igreja do batismo', 'igreja_batismo', 'text', { maxlength: 160 }),
         field('Data do batismo', 'data_batismo', 'date'),
         element('p', 'O reconhecimento do batismo é registrado pela liderança.')
@@ -135,6 +142,24 @@ window.GenesisPessoas = (() => {
     form.append(progress, ...steps, note, nav);
     root.replaceChildren(form);
     form.elements.pais_residencia.value = country || '';
+
+    const origin = form.elements.como_conheceu;
+    const originDetail = form.elements.origem_detalhe;
+    const baptism = form.elements.batismo_declarado;
+    const baptismDetails = [form.elements.igreja_batismo, form.elements.data_batismo];
+    function updateChurchFields() {
+      const other = origin.value === 'Outro motivo';
+      originDetail.closest('label').hidden = !other;
+      originDetail.required = other;
+      if (!other) originDetail.value = '';
+      for (const input of baptismDetails) {
+        input.closest('label').hidden = baptism.value !== 'Sim';
+        if (baptism.value !== 'Sim') input.value = '';
+      }
+    }
+    origin.addEventListener('change', updateChurchFields);
+    baptism.addEventListener('change', updateChurchFields);
+    updateChurchFields();
 
     let step = 0;
     let attempt = null;
@@ -167,7 +192,7 @@ window.GenesisPessoas = (() => {
       phone.setCustomValidity(phone.value && !/^\d{8,15}$/.test(phone.value.replace(/\D/g, '')) ? 'Informe um número com 8 a 15 dígitos.' : '');
       const documentNumber = form.elements.documento;
       documentNumber.setCustomValidity(Boolean(documentNumber.value) !== Boolean(form.elements.tipo_documento.value) ? 'Informe o tipo e o número do documento juntos.' : '');
-      const invalid = controls.find(control => !control.checkValidity());
+      const invalid = controls.find(control => !control.closest('[hidden]') && !control.checkValidity());
       if (!invalid) return true;
       invalid.reportValidity();
       note.textContent = 'Confira os campos desta etapa para continuar.';
@@ -191,8 +216,13 @@ window.GenesisPessoas = (() => {
         form.elements.responsavel.required = minor;
         if (!minor) form.elements.responsavel.value = '';
       }
-      form.elements.instagram.required = !administrative && !minor;
-      form.elements.whatsapp.required = !administrative && !minor;
+      if (!administrative) {
+        const email = form.elements.email_contato;
+        if (!minor) email.value = accountEmail || '';
+        else if (!email.value) email.value = accountEmail || '';
+        email.readOnly = !minor;
+        email.required = true;
+      }
       steps.forEach((section, i) => { section.hidden = i !== index; });
       progress.textContent = 'Etapa ' + (index + 1) + ' de ' + steps.length;
       note.textContent = '';
