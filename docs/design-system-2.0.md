@@ -36,3 +36,9 @@ A visão geral de cada eixo reúne, conforme existam dados autorizados, identifi
 3. **Homologação.** Conferir Gestão como modo inicial, troca de modo na mesma sessão, manutenção do campus e da página, equivalência de rotas, exibição automática de componente novo, perfis United e locais, negação de acesso cruzado e responsividade. Validar que itens pendentes não aparecem como operacionais.
 
 Preservar dados, histórico, isolamento multicampus, segurança e custo adicional de R$ 0.
+
+### Entrega da interface 0.4.0
+
+A primeira entrega usa os contratos existentes do Supabase. A navegação Gestão + Eixos, as visões de catálogo e o indicador de GCs ativos reutilizam as consultas com o escopo já autorizado. As rotas dos fluxos de Pessoas e GCs são compartilhadas. A comparação de GCs ativos na visão United usa apenas os campus autorizados.
+
+Foram verificados a sintaxe JavaScript e o fluxo de navegação com catálogo e APIs simulados, incluindo seleção de campus, rota compartilhada, atualização do catálogo e consultas restritas ao campus local. Liderança, equipes, integrantes, implantação ministerial e demais indicadores ainda dependem dos modelos e permissões correspondentes.
