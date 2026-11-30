@@ -85,7 +85,8 @@ body.dashboard #logout { display: none; }
   }
 }
 @media (max-width: 560px) {
-  .gn-head { padding-inline: 8px; gap: 6px; }
+  .gn-head { display: grid; grid-template-columns: auto minmax(0, 1fr); padding-inline: 8px; gap: 6px; }
+  .gn-head-right { justify-content: flex-end; }
   .gn-head-left, .gn-head-right { gap: 5px; }
   .gn-identity strong { font-size: 16px; }
   .gn-identity span, .gn-user summary span { display: none; }
