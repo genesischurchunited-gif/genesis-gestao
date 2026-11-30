@@ -12,9 +12,9 @@ window.mountGenesis = function(client,ctx,root) {
  let mode='gestao', navSerial=0, catalogRequest, sidebarOpen=!window.matchMedia('(max-width: 850px)').matches;
  const mobile=window.matchMedia('(max-width: 850px)');
  const groups=[
-   ['geral','Visão geral',[['inicio','Visão geral']]],
-   ['pessoas','Pessoas',[['pessoas','Pessoas'],['cadastro','Novo cadastro'],['solicitacoes','Autocadastros'],['vida','Vida eclesiástica']]],
-   ['comunidade','Comunidade',[['gcs','Grupos de Crescimento'],['cultos','Cultos e voluntários']]],
+   ['pessoas','Pessoas',[['pessoas','Pesquisar pessoas'],['cadastro','Novo cadastro'],['solicitacoes','Autocadastros'],['vida','Vida eclesiástica']]],
+   ['comunidade','Grupos de Crescimento',[['gcs','Gerenciar GCs']]],
+   ['cultos','Cultos e voluntários',[['cultos','Gestão de cultos']]],
    ['estrutura','Institucional',[['estrutura','Estrutura institucional']]]
  ];
  const groupIcons={
@@ -23,6 +23,10 @@ window.mountGenesis = function(client,ctx,root) {
    pessoas:'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM2 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 5a3 3 0 0 1 0 6m1 3a4 4 0 0 1 4 4v2',
    comunidade:'M4 20V9l8-5 8 5v11M2 20h20M10 20v-5h4v5',
    estrutura:'M12 3v6m-8 6v-4h16v4M2 15h4v5H2zm8 0h4v5h-4zm8 0h4v5h-4z',
+   culto:'M4 20V9l8-5 8 5v11M2 20h20M12 3v5M10 5h4M10 20v-5h4v5',
+   musica:'M9 18V5l11-2v13M9 18a3 2 0 1 1-6 0 3 2 0 0 1 6 0Zm11-2a3 2 0 1 1-6 0 3 2 0 0 1 6 0Z',
+   producao:'M3 9h18v11H3zM3 9l-1-4 17-3 1 4M7 4l3 4m3-5 3 4',
+   missao:'M12 20l-7-7a4 4 0 0 1 6-6l1 1 1-1a4 4 0 0 1 6 6z',
    usuario:'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2'
  };
  function icon(kind){
@@ -31,7 +35,7 @@ window.mountGenesis = function(client,ctx,root) {
    const path=document.createElementNS('http://www.w3.org/2000/svg','path');
    path.setAttribute('d',groupIcons[kind]);svg.append(path);return svg;
  }
- const expanded=new Set(['geral','pessoas']);
+ const expanded=new Set(['pessoas']);
  const nav=el('nav',{class:'gn-nav','aria-label':'Navegação institucional'});
  const content=el('div',{class:'gn-content',id:'gn-content'});
  const notice=el('div',{class:'gn-notice',role:'status','aria-live':'polite',hidden:''});
@@ -40,7 +44,8 @@ window.mountGenesis = function(client,ctx,root) {
  const affiliation=el('p',{class:'muted',text:'Consultando vínculo pessoal…'});
  const menuToggle=el('button',{type:'button',class:'gn-icon-control','aria-label':'Alternar menu lateral','aria-controls':'gn-sidebar',onclick:()=>setSidebar(!sidebarOpen)},[icon('menu')]);
  const userMenu=el('details',{class:'gn-user'});
- userMenu.append(el('summary',{'aria-label':'Menu do usuário'},[icon('usuario'),el('span',{text:'Minha conta'})]),
+ const initials=el('span',{class:'gn-avatar',text:'G'});
+ userMenu.append(el('summary',{'aria-label':'Menu do usuário'},[initials,el('span',{class:'gn-user-chevron','aria-hidden':'true',text:'⌄'})]),
    el('div',{class:'gn-user-popover'},[
      affiliation,button('Meu cadastro',()=>go('meu')),button('Configurações',()=>go('configuracoes')),
      button('Sair',()=>document.getElementById('logout')?.click())
@@ -51,7 +56,7 @@ window.mountGenesis = function(client,ctx,root) {
  modeControl.hidden=!campusList.length;
  const header=el('header',{class:'gn-head'},[
    el('div',{class:'gn-head-left'},[menuToggle,el('div',{class:'gn-identity'},[
-     el('strong',{text:'gênesis church'}),el('span',{text:'Gestão'})
+     el('strong',{text:'gênesis'}),el('span',{text:'gestão'})
    ])]),
    el('div',{class:'gn-head-right'},[options.length?cp:null,userMenu])
  ]);
@@ -79,7 +84,22 @@ window.mountGenesis = function(client,ctx,root) {
  const entries=data=>Object.entries(data).filter(([key,value])=>labels[key]&&value?.length)
    .map(([key,value])=>[labels[key],Array.isArray(value)?value.join(', '):key==='nascimento'?dateLabel(value):value]);
  const rpc=async(name,args={})=>{const {data,error}=await client.rpc(name,args);if(error)throw Error(error.message||'Operação não concluída');return data};
- const title=(s,desc)=>{content.append(el('h1',{text:s}),el('p',{class:'muted',text:desc}))};
+ function title(name,description){
+   const section=groups.find(([, ,routes])=>routes.some(([id])=>id===page))?.[1];
+   const trail=page==='eixo'?['Eixos',name]:page==='inicio'?['Início','Visão geral']:
+     ['Início',...section&&section!==name?[section]:[],name];
+   content.dataset.page=page;
+   content.append(el('header',{class:'gn-page-heading'},[
+     el('p',{class:'gn-breadcrumb','aria-label':'Localização',text:trail.join(' / ')}),
+     el('h1',{text:name}),el('p',{class:'muted',text:description})
+   ]));
+ }
+ function metrics(items){
+   return el('div',{class:'gn-stats'},items.map(([name,value,tone])=>
+     el('div',{class:'gn-stat','data-tone':tone||'orange'},[
+       el('span',{text:name}),el('strong',{text:String(value??'—')})
+     ])));
+ }
  const panel=(label,children=[])=>el('section',{class:'gn-panel'},[el('h2',{text:label}),...children]);
  const table=(headers,rows)=>el('div',{class:'gn-scroll'},[el('table',{},[el('thead',{},[el('tr',{},headers.map(x=>el('th',{text:x})))]),el('tbody',{},rows.length?rows.map(r=>el('tr',{},r.map(v=>el('td',{},[v instanceof Node?v:String(v??'—')])))):[el('tr',{},[el('td',{colspan:headers.length,text:'Nenhum registro encontrado.'})])])])]);
  const field=(label,name,type='text',value='',attrs={})=>{const i=el('input',{name,type,value,...attrs});return el('label',{class:'gn-field'},[el('span',{text:label}),i])};
@@ -102,7 +122,7 @@ window.mountGenesis = function(client,ctx,root) {
  function allowedPage(id){
    if(id==='meu'||id==='configuracoes')return true;
    if(id==='cadastro'||id==='solicitacoes')return admins.size>0;
-   return campusList.length>0 && (id==='eixo'||groups.some(([, ,items])=>items.some(([key])=>key===id)));
+   return campusList.length>0 && (id==='inicio'||id==='eixo'||groups.some(([, ,items])=>items.some(([key])=>key===id)));
  }
  const componentPages=new Map([['gc',['gcs','Abrir Grupos de Crescimento']],['secretaria',['pessoas','Abrir Pessoas']]]);
  function currentRoute(){
@@ -128,7 +148,7 @@ window.mountGenesis = function(client,ctx,root) {
  function fetchCatalog(refresh=false){
    if(!catalogRequest||refresh){
      catalogRequest=Promise.all([
-       client.from('eixos').select('eixo_id,nome,ordem').order('ordem'),
+       client.from('eixos').select('eixo_id,codigo,nome,ordem').order('ordem'),
        client.from('componentes_institucionais').select('componente_id,eixo_id,codigo,nome,tipo').order('nome')
      ]).then(([axes,components])=>{
        if(axes.error||components.error)throw Error('Não foi possível consultar a estrutura institucional.');
@@ -144,7 +164,7 @@ window.mountGenesis = function(client,ctx,root) {
      text:label,onclick:event=>{if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;event.preventDefault();go(id,axis)}});
  }
  function navGroup(key,label,kind,items,active){
-   const details=el('details',{class:'gn-nav-group',open:expanded.has(key)||active?'':null});
+   const details=el('details',{class:'gn-nav-group'+(active?' active':''),open:expanded.has(key)||active?'':null});
    details.append(el('summary',{},[icon(kind),el('span',{text:label})]),el('div',{class:'gn-nav-sub'},items));
    details.addEventListener('toggle',()=>{if(details.open)expanded.add(key);else expanded.delete(key);});
    return details;
@@ -154,17 +174,22 @@ window.mountGenesis = function(client,ctx,root) {
    [...modeControl.children].forEach((control,index)=>control.setAttribute('aria-pressed',String(index===(mode==='eixos'?1:0))));
    if(!campusList.length){nav.replaceChildren(navItem('Meu cadastro','meu'));return;}
    if(mode==='gestao'){
-     nav.replaceChildren(...groups.map(([key,label,items])=>navGroup(key,label,key,
-       items.filter(([id])=>allowedPage(id)).map(([id,name])=>navItem(name,id)),items.some(([id])=>id===page))));
+     const home=navItem('Visão geral','inicio');
+     home.prepend(icon('geral'));
+     home.classList.add('gn-home-link');
+     nav.replaceChildren(el('p',{class:'gn-nav-label',text:'Principal'}),home,
+       ...groups.map(([key,label,items])=>navGroup(key,label,key==='cultos'?'culto':key,
+         items.filter(([id])=>allowedPage(id)).map(([id,name])=>navItem(name,id)),items.some(([id])=>id===page))));
      return;
    }
    nav.replaceChildren(el('p',{class:'muted',text:'Carregando eixos…'}));
    try{
      const {axes,components}=await fetchCatalog(refresh);
      if(token!==navSerial||!shell.isConnected)return;
-     nav.replaceChildren(...axes.map(axis=>{
+     const axisIcons=['musica','producao','estrutura','pessoas','missao','culto'];
+     nav.replaceChildren(el('p',{class:'gn-nav-label',text:'Estrutura ministerial'}),...axes.map((axis,index)=>{
        const entries=components.filter(x=>x.eixo_id===axis.eixo_id);
-       return navGroup(axis.eixo_id,axis.nome,'estrutura',[
+       return navGroup(axis.eixo_id,axis.nome,axisIcons[index]||'estrutura',[
          navItem('Visão geral','eixo',axis.eixo_id),
          ...entries.map(entry=>{
            const destination=componentPages.get(entry.codigo);
@@ -208,11 +233,24 @@ window.mountGenesis = function(client,ctx,root) {
    if(!axis){title('Eixo indisponível','Consulte a Estrutura institucional.');return;}
    const entries=components.filter(entry=>entry.eixo_id===axis.eixo_id);
    title(axis.nome,local);
-   content.append(panel('Componentes institucionais',[table(['Componente','Tipo','Acesso'],entries.map(entry=>{
+   content.append(metrics([
+     ['Componentes',entries.length],['Implantados',null,'neutral'],
+     ['Líderes',null,'neutral'],['Integrantes',null,'neutral']
+   ]));
+   const cards=entries.map(entry=>{
      const destination=componentPages.get(entry.codigo);
-     return [entry.nome,entry.tipo,destination&&allowedPage(destination[0])?
-       button(destination[1],()=>go(destination[0])):'Disponível no catálogo'];
-   }))]));
+     const available=destination&&allowedPage(destination[0]);
+     const body=el('div',{},[
+       el('strong',{text:entry.nome}),
+       el('p',{class:'muted',text:'Implantação sem registro'})
+     ]);
+     if(!available)return el('li',{class:'gn-component-card'},[body]);
+     return el('li',{},[el('button',{type:'button',class:'gn-component-card',onclick:()=>go(destination[0])},
+       [body,el('span',{class:'gn-component-link',text:destination[1]+' ›'})])]);
+   });
+   content.append(el('section',{class:'gn-section'},[
+     el('h2',{text:'Componentes do eixo'}),el('ul',{class:'gn-components'},cards)
+   ]));
    if(entries.some(entry=>entry.codigo==='gc')&&allowedPage('gcs')){
      try{
        const sites=c==='united'?campusList:[current];
@@ -236,38 +274,63 @@ window.mountGenesis = function(client,ctx,root) {
  content.append(fm,panel('Próximas etapas',[el('p',{text:'Fotografia, documentos, família, aptidões, batismo, Trilha e aceites ainda não estão habilitados neste formulário.'})]));return;
  }
  if(page==='cadastro'||page==='solicitacoes'){
- const creating=page==='cadastro';
- content.replaceChildren();title(creating?'Novo cadastro de pessoa':'Autocadastros',local);
- const choices=campusList.filter(x=>admins.has(x.campus_id));
- if(!choices.length){content.append(el('p',{text:'Seu perfil não possui acesso administrativo ao cadastro.'}));return;}
- const target=el('select',{'aria-label':'Campus'},choices.map(x=>el('option',{value:x.campus_id,text:x.nome})));
- if(admins.has(c))target.value=c;
- const holder=el('div');
- content.append(panel('Campus',[target]),holder);
- const draw=async()=>{
-   const selected=target.value;
-   holder.replaceChildren(el('p',{text:'Carregando…'}));
-   try{
-     if(creating){
-       const people=await getPeople(selected);
-       if(token!==serial||selected!==target.value)return;
-       const campus=choices.find(x=>x.campus_id===selected);
-       const country=/paraguai/i.test(campus.nome)?'PY':/argentina|buenos aires/i.test(campus.nome)?'AR':'BR';
-       window.GenesisPessoas.wizard(holder,{people,country,submit:async(dados,responsavel,operation)=>{
-         await rpc('cadastrar_ficha_pessoa',{op:operation,campus_alvo:selected,dados,responsavel});
-         if(token!==serial||selected!==target.value)return;
-         holder.replaceChildren(panel('Cadastro concluído',[button('Cadastrar outra pessoa',draw)]));
-         notify('Cadastro salvo no Supabase.');
-       }});
+   const creating=page==='cadastro';
+   const choices=campusList.filter(site=>admins.has(site.campus_id));
+   const sites=c==='united'?choices:choices.filter(site=>site.campus_id===c);
+   content.replaceChildren();
+   title(creating?'Novo cadastro':'Autocadastros',local);
+   if(!sites.length){
+     content.append(el('p',{text:'Seu perfil não possui acesso administrativo a esta fila no campus selecionado.'}));
+     return;
+   }
+   if(creating){
+     const site=sites.find(item=>item.campus_id===c);
+     if(!site){
+       content.append(panel('Campus do cadastro',[el('p',{text:'Selecione no cabeçalho a igreja à qual a pessoa será vinculada.'})]));
        return;
      }
-     const submissions=await rpc('listar_autocadastros',{campus_alvo:selected});
-     if(token!==serial||selected!==target.value)return;
-     if(!submissions.length){holder.replaceChildren(el('p',{text:'Nenhuma solicitação pendente.'}));return;}
-     holder.replaceChildren(...submissions.map(submission=>{
+     const holder=el('div');
+     content.append(holder);
+     const draw=async()=>{
+       const people=await getPeople(c);
+       if(token!==serial)return;
+       const country=/paraguai/i.test(site.nome)?'PY':/argentina|buenos aires/i.test(site.nome)?'AR':'BR';
+       window.GenesisPessoas.wizard(holder,{people,country,submit:async(dados,responsavel,operation)=>{
+         await rpc('cadastrar_ficha_pessoa',{op:operation,campus_alvo:c,dados,responsavel});
+         if(token!==serial)return;
+         holder.replaceChildren(panel('Cadastro concluído',[button('Cadastrar outra pessoa',()=>render())]));
+         notify('Cadastro salvo no Supabase.');
+       }});
+     };
+     await draw();
+     return;
+   }
+   const lists=await Promise.all(sites.map(async site=>{
+     const data=await rpc('listar_autocadastros',{campus_alvo:site.campus_id});
+     return data.map(submission=>({...submission,site}));
+   }));
+   if(token!==serial)return;
+   const submissions=lists.flat().sort((a,b)=>String(b.enviado_em).localeCompare(String(a.enviado_em)));
+   const capped=lists.some(items=>items.length===100);
+   content.append(metrics([
+     ['Em aprovação',capped?submissions.length+'+':submissions.length],
+     ['Aprovados',null,'neutral'],['Total recebido',null,'neutral'],['Não aprovados',null,'neutral']
+   ]));
+   const search=el('input',{type:'search',placeholder:'Pesquisar por nome…','aria-label':'Pesquisar autocadastros por nome'});
+   const records=el('div',{class:'gn-request-list'});
+   const note=el('p',{class:'muted',text:'A fila mostra solicitações em aprovação. O histórico por situação ainda não está disponível.'});
+   if(capped)note.textContent+=' Exibindo até 100 solicitações por campus.';
+   function draw(){
+     const term=search.value.trim().toLocaleLowerCase('pt-BR');
+     const found=submissions.filter(item=>item.dados.nome.toLocaleLowerCase('pt-BR').includes(term));
+     records.replaceChildren(...found.map(submission=>{
        const d=submission.dados;
-       const details=el('details',{},[
-         el('summary',{text:d.nome+' · '+stamp(submission.enviado_em)}),
+       const identification=[stamp(submission.enviado_em),...(c==='united'?[submission.site.nome]:[])].join(' · ');
+       const details=el('details',{class:'gn-request'},[
+         el('summary',{},[
+           icon('usuario'),el('div',{},[el('strong',{text:d.nome}),el('p',{class:'muted',text:identification}),
+             el('span',{class:'gn-status',text:'Em aprovação'})])
+         ]),
          table(['Campo','Informação'],entries(d))
        ]);
        const actions=[true,false].map(approve=>{
@@ -277,8 +340,9 @@ window.mountGenesis = function(client,ctx,root) {
            const controls=[...details.querySelectorAll('button')];
            controls.forEach(control=>control.disabled=true);notify('');
            try{
-             await rpc('revisar_autocadastro',{op:operation,solicitacao:submission.solicitacao_id,campus_alvo:selected,aprovar:approve});
-             if(token===serial&&selected===target.value){await draw();notify(approve?'Cadastro aprovado.':'Solicitação recusada.');}
+             await rpc('revisar_autocadastro',{op:operation,solicitacao:submission.solicitacao_id,
+               campus_alvo:submission.site.campus_id,aprovar:approve});
+             if(token===serial){await render();notify(approve?'Cadastro aprovado.':'Solicitação recusada.');}
            }catch(error){if(details.isConnected)notify(error.message);}
            finally{controls.forEach(control=>control.disabled=false);}
          });
@@ -286,9 +350,14 @@ window.mountGenesis = function(client,ctx,root) {
        details.append(el('div',{class:'gn-actions'},actions));
        return details;
      }));
-   }catch(error){if(token===serial&&selected===target.value)holder.replaceChildren(el('p',{text:error.message}),button('Tentar novamente',draw));}
- };
- target.onchange=draw;await draw();return;
+     if(!found.length)records.append(el('p',{class:'gn-empty',text:term?'Nenhum cadastro corresponde à busca.':'Nenhuma solicitação pendente.'}));
+   }
+   search.oninput=draw;
+   content.append(el('section',{class:'gn-section'},[
+     el('div',{class:'gn-section-header'},[el('h2',{text:'Cadastros recebidos'}),button('+ Novo',()=>go('cadastro'))]),
+     search, note, records
+   ]));
+   draw();return;
  }
  if(c==='united'&&page!=='estrutura'){
  if(page==='inicio'||page==='pessoas'||page==='vida'){
@@ -296,7 +365,7 @@ window.mountGenesis = function(client,ctx,root) {
  const all=groups.flatMap(x=>x.p.map(p=>({...p,site:x.site})));const unique=new Map(all.map(x=>[x.pessoa_id,x]));
  content.replaceChildren();title(page==='inicio'?'Visão geral — United':page==='pessoas'?'Pessoas — United':'Vida eclesiástica — United','Consolidado dos campus autorizados');
  if(page==='inicio'){const stats=[['Pessoas únicas',unique.size],['GCs ativos',groups.reduce((s,x)=>s+x.g.filter(z=>z.ativo).length,0)],['Tipos de culto ativos',groups.reduce((s,x)=>s+x.t.filter(z=>z.ativo).length,0)],['Cultos recentes',groups.reduce((s,x)=>s+x.cu.length,0)]];
- content.append(el('div',{class:'gn-stats'},stats.map(([n,v])=>el('div',{class:'gn-stat'},[el('span',{text:n}),el('strong',{text:v})]))),panel('Resumo por campus',[table(['Campus','Pessoas','GCs','Tipos de culto','Cultos recentes','Ação'],groups.map(x=>[x.site.nome,x.p.length,x.g.filter(z=>z.ativo).length,x.t.filter(z=>z.ativo).length,x.cu.length,button('Abrir campus',()=>{current=x.site;cp.value=x.site.campus_id;render()})]))]),panel('Situação eclesiástica',[table(['Situação','Pessoas únicas'],Object.entries(statusNames).map(([k,v])=>[v,[...unique.values()].filter(x=>x.situacao===k).length]))]));}
+ content.append(metrics(stats),panel('Resumo por campus',[table(['Campus','Pessoas','GCs','Tipos de culto','Cultos recentes','Ação'],groups.map(x=>[x.site.nome,x.p.length,x.g.filter(z=>z.ativo).length,x.t.filter(z=>z.ativo).length,x.cu.length,button('Abrir campus',()=>{current=x.site;cp.value=x.site.campus_id;render()})]))]),panel('Situação eclesiástica',[table(['Situação','Pessoas únicas'],Object.entries(statusNames).map(([k,v])=>[v,[...unique.values()].filter(x=>x.situacao===k).length]))]));}
  else{const s=el('input',{type:'search',placeholder:'Buscar pessoa','aria-label':'Buscar pessoa'}),grid=el('div');const draw=()=>grid.replaceChildren(table(['Nome','Campus de vínculo','Situação','Ação'],all.filter(x=>x.nome.toLowerCase().includes(s.value.toLowerCase())).map(x=>[x.nome,x.site.nome,statusNames[x.situacao]||'—',button('Abrir campus',()=>{current=x.site;cp.value=x.site.campus_id;render()})])));s.oninput=draw;draw();content.append(panel('Cadastros dos campus',[s,grid]));}
  }else if(page==='gcs'||page==='cultos'){
  const groups=await Promise.all(campusList.map(async x=>({site:x,items:page==='gcs'?await getGcs(x.campus_id):await getTypes(x.campus_id)})));if(token!==serial)return;content.replaceChildren();title(page==='gcs'?'Grupos de Crescimento — United':'Cultos e voluntários — United','Consulta global. Selecione o campus para administrar os registros.');
@@ -308,7 +377,7 @@ window.mountGenesis = function(client,ctx,root) {
  const [p,g,t,cu]=await Promise.all([getPeople(c),getGcs(c),getTypes(c),getCultos(c)]);if(token!==serial)return;
  content.replaceChildren();title('Visão geral',local+' · dados reais registrados');
  const stats=[['Pessoas vinculadas',p.length],['GCs ativos',g.filter(x=>x.ativo).length],['Tipos de culto ativos',t.filter(x=>x.ativo).length],['Cultos registrados (até 500 recentes)',cu.length]];
- content.append(el('div',{class:'gn-stats'},stats.map(([n,v])=>el('div',{class:'gn-stat'},[el('span',{text:n}),el('strong',{text:v})]))),panel('Situação eclesiástica',[table(['Situação','Pessoas'],Object.entries(statusNames).map(([k,v])=>[v,p.filter(x=>x.situacao===k).length]))]),panel('Últimos cultos',[table(['Culto','Data','Pessoas','Visitantes','Crianças'],cu.slice(0,5).map(x=>[x.tipo_nome,dateLabel(x.data_culto),x.total_pessoas,x.visitantes,x.total_criancas]))]));
+ content.append(metrics(stats),panel('Situação eclesiástica',[table(['Situação','Pessoas'],Object.entries(statusNames).map(([k,v])=>[v,p.filter(x=>x.situacao===k).length]))]),panel('Últimos cultos',[table(['Culto','Data','Pessoas','Visitantes','Crianças'],cu.slice(0,5).map(x=>[x.tipo_nome,dateLabel(x.data_culto),x.total_pessoas,x.visitantes,x.total_criancas]))]));
  }else if(page==='pessoas'||page==='vida'){
  const p=await getPeople(c);if(token!==serial)return;content.replaceChildren();title(page==='pessoas'?'Pessoas':'Vida eclesiástica',local+' · cadastro e histórico real');
  if(page==='pessoas'&&admins.has(c))content.append(panel('Cadastro',[button('+ Novo cadastro',()=>{go('cadastro')},false)]));
@@ -349,7 +418,10 @@ window.mountGenesis = function(client,ctx,root) {
    await rpc('corrigir_nascimento_pessoa',{op:op(),alvo:d.pessoa_id,campus_alvo:c,versao_esperada:d.versao,nascimento_novo:value.nascimento,motivo:value.motivo});
    await render();notify('Nascimento corrigido. Reabra a ficha para conferir.');
  }));return panel('Detalhes da pessoa',children)}
- rpc('meu_contexto').then(p=>{affiliation.textContent=p?.nome? p.nome+' · '+(p.campus||[]).join(', ')+' · '+(statusNames[p.situacao]||'Situação não informada'):'Vínculo pessoal não localizado.'}).catch(()=>{affiliation.textContent='Não foi possível consultar o vínculo pessoal.'});
+ rpc('meu_contexto').then(p=>{
+   const names=p?.nome?.trim().split(/\s+/).filter(Boolean)||[];
+   if(names.length)initials.textContent=(names[0][0]+(names.length>1?names.at(-1)[0]:'')).toUpperCase();
+   affiliation.textContent=p?.nome? p.nome+' · '+(p.campus||[]).join(', ')+' · '+(statusNames[p.situacao]||'Situação não informada'):'Vínculo pessoal não localizado.'}).catch(()=>{affiliation.textContent='Não foi possível consultar o vínculo pessoal.'});
  readRoute();
  history.replaceState(null,'',currentRoute());
  render();
