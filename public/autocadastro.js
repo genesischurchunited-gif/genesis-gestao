@@ -29,8 +29,8 @@
   async function openCampus(code) {
     title.textContent = 'Autocadastro · ' + campuses[code];
     status.textContent = 'Consultando a igreja…';
-    const endpoint = 'https://qhofpjdqbirwbpdiffnk.supabase.co';
-    const key = 'sb_publishable_8ejNEwWkX4Z2Sn8wrB9_bQ_Geco0GbV';
+    const endpoint = 'https://parpcubvauslnoxszdis.supabase.co';
+    const key = 'sb_publishable_mEsVySJOpQZL4g7L7lIZow_s-XefoI7';
     let client;
     let config;
     const language = 'pt';
@@ -56,7 +56,8 @@
       status.textContent = 'Complete as etapas. A secretaria vai revisar sua solicitação.';
       const body = element('div');
       const history = element('ul', '', { 'aria-label': 'Minhas solicitações' });
-      const { data: entries } = await client.rpc('meus_autocadastros', { codigo_campus: code });
+      const { data: entries, error: historyError } = await client.rpc('meus_autocadastros', { codigo_campus: code });
+      if (historyError) history.append(element('li', 'Não foi possível consultar suas solicitações anteriores.'));
       const states = { pendente: 'Em análise', aprovado: 'Aprovado', recusado: 'Não aprovado' };
       for (const entry of entries || []) {
         history.append(element('li', new Date(entry.enviado_em).toLocaleDateString('pt-BR') + ' · ' + states[entry.estado]));
@@ -70,6 +71,7 @@
           sistema: config.termos.sistema.termo_id, genesiano: null, idioma_escolhido: language });
         if (error) throw Error(error.message);
         status.textContent = 'Bem-vindo à ' + campuses[code] + '! Sua solicitação foi enviada para análise.';
+        history.prepend(element('li', new Date().toLocaleDateString('pt-BR') + ' · Em análise'));
         body.replaceChildren(button('Preencher outro cadastro', () => openForm(user)));
       }});
     }
@@ -93,8 +95,13 @@
     }
     const login = element('button', 'Entrar', { type: 'submit' });
     const signup = button('Criar conta', () => authenticate(true));
-    form.append(label('E-mail', email), label('Senha', password), login);
+    const visibility = element('input', '', { type: 'checkbox' });
+    const showPassword = element('label', '', { class: 'gp-check' });
+    showPassword.append(visibility, document.createTextNode('Mostrar senha'));
+    visibility.addEventListener('change', () => { password.type = visibility.checked ? 'text' : 'password'; });
+    form.append(label('E-mail', email), label('Senha', password), showPassword, login);
     if (signupAllowed) form.append(signup);
+    form.append(element('a', 'Esqueci minha senha', { href: '/recuperar-senha/' }));
     root.replaceChildren(form);
     form.addEventListener('submit', event => { event.preventDefault(); authenticate(false); });
 

@@ -2,7 +2,7 @@
 window.mountGenesis = function(client,ctx,root) {
  const el=(tag,props={},children=[])=>{const x=document.createElement(tag);for(const [k,v] of Object.entries(props)){if(k==='class')x.className=v;else if(k==='text')x.textContent=v;else if(k.startsWith('on'))x.addEventListener(k.slice(2),v);else if(v!==null&&v!==undefined)x.setAttribute(k,String(v))}for(const ch of children){if(ch!==null&&ch!==undefined)x.append(ch instanceof Node?ch:document.createTextNode(String(ch)))}return x};
  const button=(label,fn,secondary=true)=>el('button',{type:'button',class:secondary?'secondary small':'small',onclick:fn,text:label});
- const statusNames={frequentador:'Frequentador',genesiano:'Gênesiano',genesiano_membro:'Gênesiano membro',desligado:'Desligado'};
+ const statusNames={frequentador:'Frequentador (legado)',genesiano:'Gênesiano',genesiano_membro:'Gênesiano membro',desligado:'Desligado'};
  const days=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
  const campusList=(ctx.campus||[]).filter(c=>c.ler);
  const united={campus_id:'united',nome:'Gênesis United'};const admins=new Set(ctx.ficha?.admin||[]);
@@ -37,7 +37,7 @@ window.mountGenesis = function(client,ctx,root) {
  }
  const expanded=new Set(['pessoas']);
  const nav=el('nav',{class:'gn-nav','aria-label':'Navegação institucional'});
- const content=el('div',{class:'gn-content',id:'gn-content'});
+ const content=el('div',{class:'gn-content',id:'gn-content',tabindex:'-1'});
  const notice=el('div',{class:'gn-notice',role:'status','aria-live':'polite',hidden:''});
  const cp=el('select',{'aria-label':'Selecionar campus'},options.map(c=>el('option',{value:c.campus_id,text:c.nome})));
  cp.value=current.campus_id;
@@ -61,7 +61,10 @@ window.mountGenesis = function(client,ctx,root) {
    el('div',{class:'gn-head-right'},[options.length?cp:null,userMenu])
  ]);
  const aside=el('aside',{class:'gn-sidebar',id:'gn-sidebar'},[modeControl,nav]);
- const shell=el('div',{class:'gn-shell'},[header,aside,el('section',{class:'gn-main'},[notice,content])]);
+ const skip=el('a',{class:'gn-skip',href:'#gn-content',text:'Ir para o conteúdo',onclick:event=>{
+   event.preventDefault();content.focus();
+ }});
+ const shell=el('div',{class:'gn-shell'},[skip,header,aside,el('section',{class:'gn-main'},[notice,content])]);
  root.replaceChildren(shell);
  function setSidebar(open){
    sidebarOpen=open;
@@ -72,6 +75,11 @@ window.mountGenesis = function(client,ctx,root) {
  const onViewport=()=>setSidebar(!mobile.matches);
  mobile.addEventListener('change',onViewport);
  setSidebar(sidebarOpen);
+ shell.addEventListener('keydown',event=>{
+   if(event.key!=='Escape')return;
+   if(userMenu.open){userMenu.open=false;userMenu.querySelector('summary').focus();}
+   else if(mobile.matches&&sidebarOpen){setSidebar(false);menuToggle.focus();}
+ });
  const notify=(s)=>{notice.textContent=s||'';notice.hidden=!s};
  const labels={nome:'Nome',nascimento:'Nascimento',email_contato:'E-mail',whatsapp:'WhatsApp',instagram:'Instagram',
    escolaridade:'Escolaridade',como_conheceu:'Como conheceu a Gênesis',origem_detalhe:'Outro motivo',estado_civil:'Estado civil',naturalidade:'Naturalidade',apelido:'Apelido',
@@ -233,9 +241,12 @@ window.mountGenesis = function(client,ctx,root) {
    if(!axis){title('Eixo indisponível','Consulte a Estrutura institucional.');return;}
    const entries=components.filter(entry=>entry.eixo_id===axis.eixo_id);
    title(axis.nome,local);
+   const leaders=await rpc('liderancas_eixo',{eixo_alvo:axis.eixo_id,campus_alvo:c==='united'?null:c})
+     .catch(()=>null);
+   if(token!==serial)return;
    content.append(metrics([
      ['Componentes',entries.length],['Implantados',null,'neutral'],
-     ['Líderes',null,'neutral'],['Integrantes',null,'neutral']
+     ['Lideranças',leaders?.length||null,'neutral'],['Integrantes',null,'neutral']
    ]));
    const cards=entries.map(entry=>{
      const destination=componentPages.get(entry.codigo);
@@ -262,7 +273,11 @@ window.mountGenesis = function(client,ctx,root) {
        content.append(panel('GCs ativos',[el('p',{text:'Não foi possível consultar o indicador neste contexto.'})]));
      }
    }
-   content.append(panel('Acompanhamento ministerial',[el('p',{text:'Lideranças, implantação, integrantes e equipes ainda aguardam integração.'})]));
+   const leaderDetails=leaders?.length
+     ? table(['Nome','Escopo'],leaders.map(leader=>[leader.nome,leader.global?'Gênesis United':leader.campus]))
+     : el('p',{class:'muted',text:leaders?'Nenhuma liderança disponível neste contexto.':'Não foi possível consultar as lideranças.'});
+   content.append(panel('Lideranças',[leaderDetails]));
+   content.append(panel('Acompanhamento ministerial',[el('p',{text:'Implantação, integrantes e equipes ainda aguardam integração.'})]));
    return;
  }
  if(page==='meu'){
@@ -305,20 +320,24 @@ window.mountGenesis = function(client,ctx,root) {
      await draw();
      return;
    }
-   const lists=await Promise.all(sites.map(async site=>{
-     const data=await rpc('listar_autocadastros',{campus_alvo:site.campus_id});
-     return data.map(submission=>({...submission,site}));
+   const results=await Promise.all(sites.map(async site=>{
+     const [data,summary]=await Promise.all([
+       rpc('listar_autocadastros',{campus_alvo:site.campus_id}),
+       rpc('resumo_autocadastros',{campus_alvo:site.campus_id})
+     ]);
+     return { data:data.map(submission=>({...submission,site})), summary };
    }));
    if(token!==serial)return;
-   const submissions=lists.flat().sort((a,b)=>String(b.enviado_em).localeCompare(String(a.enviado_em)));
-   const capped=lists.some(items=>items.length===100);
+   const submissions=results.flatMap(result=>result.data).sort((a,b)=>String(b.enviado_em).localeCompare(String(a.enviado_em)));
+   const count=key=>results.reduce((total,result)=>total+result.summary[key],0);
+   const capped=count('pendentes')>submissions.length;
    content.append(metrics([
-     ['Em aprovação',capped?submissions.length+'+':submissions.length],
-     ['Aprovados',null,'neutral'],['Total recebido',null,'neutral'],['Não aprovados',null,'neutral']
+     ['Em aprovação',count('pendentes')],['Aprovados',count('aprovados'),'success'],
+     ['Total recebido',count('total'),'neutral'],['Não aprovados',count('recusados'),'neutral']
    ]));
    const search=el('input',{type:'search',placeholder:'Pesquisar por nome…','aria-label':'Pesquisar autocadastros por nome'});
-   const records=el('div',{class:'gn-request-list'});
-   const note=el('p',{class:'muted',text:'A fila mostra solicitações em aprovação. O histórico por situação ainda não está disponível.'});
+   const records=el('div',{class:'gn-request-list','aria-live':'polite'});
+   const note=el('p',{class:'muted',text:'A lista mostra as solicitações em aprovação.'});
    if(capped)note.textContent+=' Exibindo até 100 solicitações por campus.';
    function draw(){
      const term=search.value.trim().toLocaleLowerCase('pt-BR');

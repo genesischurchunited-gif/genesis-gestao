@@ -7,8 +7,8 @@ let client;
 let recoverySession = false;
 
 try {
-  client = window.supabase.createClient('https://qhofpjdqbirwbpdiffnk.supabase.co',
-    'sb_publishable_8ejNEwWkX4Z2Sn8wrB9_bQ_Geco0GbV',
+  client = window.supabase.createClient('https://parpcubvauslnoxszdis.supabase.co',
+    'sb_publishable_mEsVySJOpQZL4g7L7lIZow_s-XefoI7',
     { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: true } });
   client.auth.onAuthStateChange((event, session) => {
     if (event !== 'PASSWORD_RECOVERY' || !session) return;

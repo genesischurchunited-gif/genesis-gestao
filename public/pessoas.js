@@ -85,8 +85,7 @@ window.GenesisPessoas = (() => {
         field('Sexo', 'sexo', 'select', {}, [['','Selecione'],['feminino','Feminino'],['masculino','Masculino'],['nao_informado','Não informado']]),
         field('Naturalidade', 'naturalidade', 'text', { maxlength: 120 }), field('Estado civil', 'estado_civil', 'select', {}, civil),
         field('Tipo de documento', 'tipo_documento', 'select', {}, [['','Selecione'],'CPF','DNI','Cédula','Passaporte','Outro']),
-        field('Número do documento', 'documento', 'text', { maxlength: 40 }),
-        field('Tipo sanguíneo (opcional)', 'tipo_sanguineo', 'select', {}, [['','Não informado'],'A+','A-','B+','B-','AB+','AB-','O+','O-'])
+        field('Número do documento', 'documento', 'text', { maxlength: 40 })
       ]],
       ['Formação e profissões', [
         field('Escolaridade', 'escolaridade', 'select', administrative ? {} : { required: '' }, [['','Selecione'], ...schooling]),
@@ -96,8 +95,8 @@ window.GenesisPessoas = (() => {
         field('E-mail de contato', 'email_contato', 'email', { maxlength: 254, autocomplete: 'email' }),
         field('Celular / WhatsApp', 'whatsapp', 'tel', { maxlength: 40, autocomplete: 'tel' }),
         field('Instagram', 'instagram', 'text', { maxlength: 31, pattern: '@?[a-zA-Z0-9._]{1,30}', placeholder: '@usuario' }),
-        field('País', 'pais_residencia', 'select', {}, [['','Selecione'],['BR','Brasil'],['AR','Argentina'],['PY','Paraguai'],['OUTRO','Outro']]),
-        field('CEP / código postal', 'cep', 'text', { maxlength: 20, autocomplete: 'postal-code' }),
+        field('País de residência', 'pais_residencia', 'select', administrative ? {} : { required: '' }, [['','Selecione'],['BR','Brasil'],['AR','Argentina'],['PY','Paraguai'],['OUTRO','Outro']]),
+        field('CEP / código postal', 'cep', 'text', { maxlength: 20, autocomplete: 'postal-code', ...(administrative ? {} : { required: '' }) }),
         button('Buscar CEP brasileiro', () => lookup()),
         field('Logradouro', 'logradouro', 'text', { maxlength: 160 }),
         field('Número', 'numero', 'text', { maxlength: 30 }),
@@ -115,8 +114,8 @@ window.GenesisPessoas = (() => {
         field('Você já foi batizado?', 'batismo_declarado', 'select',
           { 'aria-describedby': 'gp-bapt-note', ...(administrative ? {} : { required: '' }) }, [['','Selecione'],'Sim','Não']),
         element('small', 'Considere o batismo realizado em igreja evangélica.', { id: 'gp-bapt-note' }),
-        field('Igreja do batismo', 'igreja_batismo', 'text', { maxlength: 160 }),
-        field('Data do batismo', 'data_batismo', 'date'),
+        field('Igreja do batismo (se souber)', 'igreja_batismo', 'text', { maxlength: 160 }),
+        field('Data do batismo (se souber)', 'data_batismo', 'date'),
         element('p', 'O reconhecimento do batismo é registrado pela liderança.')
       ]],
       ['Aptidões e interesses', [
@@ -190,6 +189,12 @@ window.GenesisPessoas = (() => {
       const controls = [...steps[index].querySelectorAll('input,select')];
       const phone = form.elements.whatsapp;
       phone.setCustomValidity(phone.value && !/^\d{8,15}$/.test(phone.value.replace(/\D/g, '')) ? 'Informe um número com 8 a 15 dígitos.' : '');
+      const postalCode = form.elements.cep;
+      const isBrazil = form.elements.pais_residencia.value === 'BR';
+      postalCode.setCustomValidity(!administrative && (!postalCode.value.trim() ||
+        (isBrazil && !/^[0-9]{5}-?[0-9]{3}$/.test(postalCode.value.trim())))
+        ? (isBrazil ? 'Informe um CEP brasileiro válido com oito dígitos.' : 'Informe o código postal.')
+        : '');
       const documentNumber = form.elements.documento;
       documentNumber.setCustomValidity(Boolean(documentNumber.value) !== Boolean(form.elements.tipo_documento.value) ? 'Informe o tipo e o número do documento juntos.' : '');
       const invalid = controls.find(control => !control.closest('[hidden]') && !control.checkValidity());

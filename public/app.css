@@ -208,3 +208,17 @@ button.gn-component-card, body.dark button.gn-component-card {
   .gn-stat { min-height: 82px; padding: 12px; }
   .gn-stats { gap: 8px; }
 }
+
+.gn-skip {
+  position: fixed;
+  inset: 8px auto auto 8px;
+  z-index: 20;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: #181818;
+  color: #fff;
+  transform: translateY(-150%);
+}
+.gn-skip:focus { transform: none; }
+.gn-stat[data-tone="success"] strong { color: #16834b; }
+body.dark .gn-stat[data-tone="success"] strong { color: #7fdca6; }

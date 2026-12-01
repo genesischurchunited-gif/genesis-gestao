@@ -27,3 +27,20 @@ O inventário de 29/11/2026 registra a estrutura observada após o incremento 01
 
 ## Publicação
 Cloudflare Pages: branch main, sem framework nem build, diretório de saída public. O site inicial é estático, sem integração com o banco e sem dados reais. Nenhum segredo deve ser colocado na pasta publicada.
+
+## Candidata 0.5.0-rc.1 em homologação
+
+O ramo `homologacao-0-5` aponta exclusivamente para o banco isolado
+`genesis-gestao-homologacao`. Os scripts em `supabase/homologacao/` restauram
+o esquema a partir da versão 0.4.1 e inicializam apenas catálogos e um aviso
+fictício de privacidade. Execute esses scripts somente em ambiente vazio de
+homologação. Eles não contêm fichas, contas ou históricos de produção.
+
+As novas migrações estão em `supabase/migrations/`. O teste transacional
+`supabase/tests/autocadastro_homologacao_0_5.sql` deve rodar depois da
+restauração, dos catálogos e das migrações. Os dados criados no teste são
+revertidos ao final.
+
+Na promoção de uma versão, prepare uma revisão a partir de `main` com as
+mudanças aprovadas e mantenha a configuração de produção. O ramo
+`homologacao-0-5` contém configuração e textos exclusivos de homologação.
