@@ -9,16 +9,16 @@ window.mountGenesis = function(client,ctx,root) {
  const global=ctx.gestao===true, options=global?[united,...campusList]:campusList;
  const mapSites=Array.isArray(ctx.campusMapa)?ctx.campusMapa:[];
  const defaultPage=campusList.length?'inicio':mapSites.length?'mapa':'meu';
- const availableCampuses=()=>page==='mapa'?mapSites:page==='agenda'?(global?[united,...mapSites]:mapSites):options;
+ const availableCampuses=()=>page==='mapa'?mapSites:(page==='agenda'||page==='minhaagenda')?(global?[united,...mapSites]:mapSites):options;
  let current=options[0]||mapSites[0]||{campus_id:'proprio',nome:'Minha igreja'}, page=defaultPage, axisId=null, serial=0;
  let mode='gestao', navSerial=0, catalogRequest, sidebarOpen=!window.matchMedia('(max-width: 850px)').matches;
  const agendaState={};
  const mobile=window.matchMedia('(max-width: 850px)');
  const groups=[
-   ['pessoas','Genesianos',[['pessoas','Relação de Genesianos'],['cadastro','Novo cadastro'],['solicitacoes','Cadastros em aprovação'],['vida','Vida eclesiástica']]],
+   ['pessoas','Genesianos',[['painelgenesianos','Painel de Genesianos'],['pessoas','Relação de Genesianos'],['cadastro','Novo cadastro'],['solicitacoes','Cadastros em aprovação'],['vida','Vida eclesiástica']]],
    ['comunidade','Grupos de Crescimento',[['gcs','Gerenciar GCs']]],
    ['cultos','Cultos e voluntários',[['cultos','Gestão de cultos']]],
-   ['estrutura','Igrejas',[['mapa','Mapa Institucional'],['estrutura','Estrutura institucional'],['processos','Revisão de processos']]]
+   ['estrutura','Igrejas',[['mapa','Mapa Institucional'],['espacos','Espaços'],['estrutura','Estrutura institucional'],['processos','Revisão de processos']]]
  ];
  const groupIcons={
    menu:'M4 6h16M4 12h16M4 18h16',
@@ -51,7 +51,7 @@ window.mountGenesis = function(client,ctx,root) {
  const initials=el('span',{class:'gn-avatar',text:'G'});
  userMenu.append(el('summary',{'aria-label':'Menu do usuário'},[initials,el('span',{class:'gn-user-chevron','aria-hidden':'true',text:'⌄'})]),
    el('div',{class:'gn-user-popover'},[
-     affiliation,button('Meu cadastro',()=>go('meu')),button('Configurações',()=>go('configuracoes')),
+     affiliation,mapSites.length?button('Minha Agenda',()=>go('minhaagenda')):null,button('Meu cadastro',()=>go('meu')),button('Configurações',()=>go('configuracoes')),
      button('Sair',()=>document.getElementById('logout')?.click())
    ]));
  const modeControl=el('div',{class:'gn-modes',role:'group','aria-label':'Modalidade de navegação'},[
@@ -143,7 +143,9 @@ window.mountGenesis = function(client,ctx,root) {
  function allowedPage(id){
    if(id==='meu'||id==='configuracoes')return true;
    if(id==='processos')return global;
-   if(id==='mapa'||id==='agenda')return mapSites.length>0;
+   if(['mapa','agenda','minhaagenda'].includes(id))return mapSites.length>0;
+   if(id==='painelgenesianos')return global;
+   if(id==='espacos')return global||admins.size>0;
    if(id==='cadastro'||id==='solicitacoes')return admins.size>0;
    return campusList.length>0 && (id==='inicio'||id==='eixo'||groups.some(([, ,items])=>items.some(([key])=>key===id)));
  }
@@ -324,11 +326,56 @@ window.mountGenesis = function(client,ctx,root) {
    if(!impacts.length)content.append(el('p',{class:'gn-empty',text:'Nenhum impacto registrado.'}));
    return;
  }
- if(page==='agenda'){
+ if(page==='painelgenesianos'){
    content.replaceChildren();
-   title('Agenda',local);
+   title('Painel de Genesianos',local);
+   if(c==='united'){content.append(el('p',{text:'Selecione um campus no cabeçalho para consultar os indicadores.'}));return;}
+   const dados=await rpc('painel_genesianos',{campus_alvo:c});
+   if(token!==serial)return;
+   content.append(
+     metrics([['Genesianos ativos',dados.total],['Membros batizados',dados.batizados],['Menores com responsável',dados.menores_vinculados]]),
+     panel('Qualidade cadastral',[metrics([['Sem ficha',dados.sem_ficha],['E-mail ausente',dados.sem_email],['Escolaridade ausente',dados.sem_escolaridade]])]),
+     panel('Aniversariantes do mês',[
+       dados.aniversariantes.length?table(['Dia','Genesiano'],dados.aniversariantes.map(a=>[a.dia,a.nome])):
+         el('p',{text:'Nenhum aniversário registrado para o mês.'})
+     ])
+   );
+   return;
+ }
+ if(page==='espacos'){
+   content.replaceChildren();
+   title('Espaços',local);
+   const dia=new Date().toISOString().slice(0,10);
+   if(c==='united'||(!global&&!admins.has(c))){
+     content.append(el('p',{text:'Selecione um campus autorizado no cabeçalho.'}));
+     return;
+   }
+   const dados=await rpc('agenda_espacos',{campus_alvo:c,de:dia,ate:dia});
+   if(token!==serial)return;
+   const area=el('div');
+   function editar(espaco){
+     area.replaceChildren(form([
+       field('Nome do espaço','nome','text',espaco?.nome||'',{required:'',maxlength:'120'}),
+       sel('Uso simultâneo','compartilhavel',[['false','Exclusivo'],['true','Compartilhamento autorizado']],String(espaco?.compartilhavel??false)),
+       sel('Situação','ativo',[['true','Ativo'],['false','Inativo']],String(espaco?.ativo??true))
+     ],'Salvar espaço',async v=>{
+       await rpc('igrejas_salvar_espaco',{op:op(),campus_alvo:c,alvo:espaco?.id||null,nome:v.nome,
+         compartilhavel:v.compartilhavel==='true',ativo:v.ativo==='true'});
+       if(token===serial){await render();notify('Espaço salvo no cadastro de Igrejas.');}
+     }));
+     area.querySelector('input').focus();
+   }
+   content.append(panel('Cadastro de espaços de Igrejas',[
+     button('Novo espaço',()=>editar(null),false),
+     ...dados.espacos.map(espaco=>button(espaco.nome+(espaco.ativo?'':' · inativo'),()=>editar(espaco))),area
+   ]));
+   return;
+ }
+ if(page==='agenda'||page==='minhaagenda'){
+   content.replaceChildren();
+   title(page==='minhaagenda'?'Minha Agenda':'Agenda',local);
    window.genesisAgenda({target:content,campuses:mapSites,campus:current,el,panel,button,rpc,notify,
-     isCurrent:()=>token===serial&&shell.isConnected,state:agendaState});
+     isCurrent:()=>token===serial&&shell.isConnected,state:agendaState,personalOnly:page==='minhaagenda'});
    return;
  }
  if(page==='mapa'){

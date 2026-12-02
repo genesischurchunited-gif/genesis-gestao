@@ -313,3 +313,7 @@ body.dark .gn-stat[data-tone="success"] strong { color: #7fdca6; }
   .gn-print-agenda .gn-calendar-grid { grid-template-columns: repeat(7,minmax(0,1fr)); overflow: visible; }
   .gn-print-agenda .gn-calendar-day, .gn-print-agenda .gn-agenda-event { break-inside: avoid; }
 }
+
+.gn-agenda-checkbox { display: flex; align-items: center; gap: 7px; font-size: 14px; }
+.gn-agenda-checkbox input { width: auto; }
+.gn-agenda form fieldset { min-width: 0; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }

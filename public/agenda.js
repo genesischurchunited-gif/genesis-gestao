@@ -1,6 +1,6 @@
 'use strict';
 
-window.genesisAgenda = function ({target, campuses, campus, el, panel, button, rpc, notify, isCurrent, state}) {
+window.genesisAgenda = function ({target, campuses, campus, el, panel, button, rpc, notify, isCurrent, state, personalOnly=false}) {
   const visuals={mensal:'Mensal',semanal:'Semanal',diaria:'Diária',lista:'Lista'};
   const states={rascunho:'Rascunho',planejada:'Planejada',confirmada:'Confirmada',realizada:'Realizada',cancelada:'Cancelada'};
   const modes={presencial:'Presencial',online:'Online',hibrida:'Híbrida'};
@@ -52,7 +52,7 @@ window.genesisAgenda = function ({target, campuses, campus, el, panel, button, r
   state.view??=matchMedia('(max-width: 620px)').matches?'lista':'mensal';
   state.date??=localDate();
   query.value=state.query||'';
-  let request=0, rows=[], hoje;
+  let request=0, rows=[], hoje, espacos, modelos=[], compromissos=new Set();
 
   function select(label,name,choices,value){
     const control=el('select',{name},choices.map(([id,text])=>el('option',{value:id,text})));
@@ -71,8 +71,9 @@ window.genesisAgenda = function ({target, campuses, campus, el, panel, button, r
       if(save.disabled)return;
       save.disabled=true;
       try{
-        const values=Object.fromEntries(new FormData(result));
-        const key=JSON.stringify(values);
+        const data=new FormData(result);
+        const values=Object.fromEntries(data);
+        const key=JSON.stringify([...data]);
         if(key!==retryPayload){retryPayload=key;retryId=crypto.randomUUID();}
         await submit(values,retryId);
         if(isCurrent()){editor.replaceChildren();await load();notify('Alteração salva na Agenda.');}
@@ -83,6 +84,8 @@ window.genesisAgenda = function ({target, campuses, campus, el, panel, button, r
   }
   function showActivity(data){
     const fields=[
+      modelos.some(m=>m.ativo)?select('Usar modelo de celebração','modelo',[['','Escolher modelo'],
+        ...modelos.filter(m=>m.ativo).map(m=>[m.id,m.nome])]):null,
       field('Título','titulo','text',{required:'',maxlength:140}),
       select('Tipo','tipo_id',data.tipos.filter(tipo=>tipo.disponivel).map(tipo=>[tipo.id,tipo.nome])),
       field('Início no fuso do campus','inicio','datetime-local',{required:'',value:state.date+'T09:00'}),
@@ -96,7 +99,18 @@ window.genesisAgenda = function ({target, campuses, campus, el, panel, button, r
       field('Quantidade de ocorrências','limite_quantidade','number',{min:1,max:1000}),
       field('Descrição','descricao','text',{maxlength:1500})
     ];
-    const entry=form(fields,'Salvar atividade',(dados,op)=>rpc('agenda_criar_atividade',{op,campus_alvo:campus.campus_id,dados}));
+    const entry=form(fields,'Salvar atividade',({modelo,...dados},op)=>rpc('agenda_criar_atividade',{op,campus_alvo:campus.campus_id,dados}));
+    function preencher(){
+      const modelo=modelos.find(m=>m.id===entry.elements.modelo?.value);
+      const inicio=entry.elements.inicio.value;
+      if(!modelo||!inicio)return;
+      entry.elements.titulo.value=modelo.nome;
+      const celebracao=data.tipos.find(t=>t.celebracao&&t.disponivel);
+      if(celebracao)entry.elements.tipo_id.value=celebracao.id;
+      const fim=new Date(Date.parse(inicio+'Z')+modelo.duracao*60000);
+      entry.elements.fim.value=fim.toISOString().slice(0,16);
+    }
+    if(entry.elements.modelo)entry.elements.modelo.onchange=preencher;
     const frequency=entry.elements.frequencia;
     const setRecurringFields=()=>{
       entry.elements.intervalo.parentElement.hidden=frequency.value!=='personalizada';
@@ -145,10 +159,93 @@ window.genesisAgenda = function ({target, campuses, campus, el, panel, button, r
     editor.scrollIntoView({block:'nearest'});
     editor.querySelector('input').focus();
   }
+  function reservar(row){
+    const selection=el('fieldset',{},[el('legend',{text:'Ambientes da ocorrência'})]);
+    for(const space of espacos.espacos.filter(e=>e.ativo)){
+      const checkbox=el('input',{type:'checkbox',name:'espaco',value:space.id});
+      selection.append(el('label',{class:'gn-agenda-checkbox'},[checkbox,space.nome+(space.compartilhavel?' · compartilhável':'')]));
+    }
+    const entry=form([selection,
+      !row.fim_utc?field('Duração da celebração em minutos','duracao','number',{min:1,max:1440,required:''}):null,
+      field('Montagem e preparação (minutos)','montagem','number',{min:0,max:1440,required:'',value:0}),
+      field('Desmontagem e liberação (minutos)','desmontagem','number',{min:0,max:1440,required:'',value:0}),
+      espacos.excepcao?field('Justificativa de exceção em caso de conflito','justificativa','text',{maxlength:500}):null
+    ],'Reservar ambientes',(v,op)=>{
+      const spaces=new FormData(entry).getAll('espaco');
+      if(!spaces.length)throw Error('Selecione ao menos um ambiente.');
+      return rpc('agenda_reservar',{op,campus_alvo:campus.campus_id,ocorrencia:row.id,dia:row.inicio_local.slice(0,10),
+        espacos:spaces,montagem:Number(v.montagem),desmontagem:Number(v.desmontagem),
+        duracao:v.duracao?Number(v.duracao):null,justificativa:v.justificativa||null});
+    });
+    editor.replaceChildren(panel('Reservar espaços · '+row.titulo,[entry,button('Fechar formulário',()=>editor.replaceChildren())]));
+    editor.scrollIntoView({block:'nearest'});
+  }
+  function ocupacao(){
+    const area=el('div');
+    function liberar(row){
+      area.replaceChildren(form([field('Motivo da liberação','motivo','text',{required:'',maxlength:300})],
+        'Liberar espaço',(v,op)=>rpc('agenda_liberar_reserva',{op,campus_alvo:campus.campus_id,alvo:row.reserva,motivo:v.motivo})));
+    }
+    editor.replaceChildren(panel('Ocupação dos espaços no período',[
+      !espacos.espacos.length?el('p',{text:'Nenhum espaço cadastrado para este campus.'}):null,
+      espacos.espacos.length&&!espacos.ocupacao.length?el('p',{text:'Nenhuma ocupação registrada no período.'}):null,
+      ...espacos.ocupacao.map(row=>el('div',{class:'gn-agenda-event'},[
+        el('p',{text:row.espaco+' · '+row.inicio.replace('T',' ').slice(0,16)+' a '+row.fim.replace('T',' ').slice(0,16)}),
+        row.excecao?el('p',{class:'muted',text:'Exceção autorizada · '+row.conflitos+' conflito(s) registrado(s)'}):null,
+        row.reserva?button('Liberar reserva',()=>liberar(row)):null
+      ])),area,button('Fechar ocupação',()=>editor.replaceChildren())
+    ]));
+    editor.scrollIntoView({block:'nearest'});
+  }
+  function editarModelos(){
+    const area=el('div');
+    function edit(modelo){
+      area.replaceChildren(form([
+        field('Nome do modelo','nome','text',{required:'',value:modelo?.nome||'',maxlength:120}),
+        field('Duração em minutos','duracao','number',{required:'',value:modelo?.duracao||60,min:1,max:1440}),
+        select('Situação','ativo',[['true','Ativo'],['false','Inativo']],String(modelo?.ativo??true))
+      ],'Salvar modelo',(v,op)=>rpc('agenda_salvar_modelo',{op,campus_alvo:campus.campus_id,
+        alvo:modelo?.id||null,nome:v.nome,duracao:Number(v.duracao),ativo:v.ativo==='true'})));
+    }
+    editor.replaceChildren(panel('Modelos de celebração',[
+      button('Novo modelo',()=>edit(null)),
+      ...modelos.map(m=>button(m.nome+(m.ativo?'':' · inativo'),()=>edit(m))),area,
+      button('Fechar modelos',()=>editor.replaceChildren())
+    ]));
+  }
+  function prepararDivulgacao(row){
+    editor.replaceChildren(panel('Divulgação pública',[
+      el('p',{text:'Somente o título e a descrição preenchidos aqui serão exibidos, junto com campus e horário. Confira se o texto pode ser divulgado.'}),
+      form([
+        select('Ação','publicar',[['true','Publicar'],['false','Retirar da agenda pública']]),
+        field('Título público','titulo','text',{value:row.titulo,maxlength:140}),
+        field('Descrição pública','descricao','text',{maxlength:600})
+      ],'Salvar divulgação',(v,op)=>rpc('agenda_divulgar',{op,campus_alvo:campus.campus_id,ocorrencia:row.id,
+        dia:row.inicio_local.slice(0,10),titulo:v.titulo,descricao:v.descricao,publicar:v.publicar==='true'})),
+      button('Fechar divulgação',()=>editor.replaceChildren())
+    ]));
+  }
+  function especial(row){
+    editor.replaceChildren(panel('Celebração especial',[
+      el('p',{text:'Esta substituição vale para a ocorrência selecionada e preserva horário, reservas e identificação.'}),
+      form([
+        field('Nome da celebração especial','nome','text',{required:'',value:row.titulo,maxlength:140}),
+        field('Motivo da substituição','motivo','text',{required:'',maxlength:300})
+      ],'Confirmar substituição',(v,op)=>rpc('agenda_celebracao_especial',{op,campus_alvo:campus.campus_id,
+        ocorrencia:row.id,dia:row.inicio_local.slice(0,10),nome:v.nome,motivo:v.motivo})),
+      button('Fechar formulário',()=>editor.replaceChildren())
+    ]));
+  }
+  async function acompanhar(row,seguir){
+    try{
+      await rpc('agenda_seguir',{campus_alvo:row.campusId,ocorrencia:row.id,dia:row.inicio_local.slice(0,10),seguir});
+      if(isCurrent())void load();
+    }catch(error){if(isCurrent())notify(error.message);}
+  }
   function visibleRows(){
     const key=tx=>tx.toLocaleLowerCase('pt-BR').normalize('NFD').replace(/\p{Diacritic}/gu,'');
     const term=key(query.value.trim());
-    return rows.filter(row=>key(row.titulo+' '+row.tipo+' '+row.campus).includes(term));
+    return rows.filter(row=>(!personalOnly||compromissos.has(row.id))&&key(row.titulo+' '+row.tipo+' '+row.campus).includes(term));
   }
   function eventTile(row){
     const time=row.inicio_local.slice(11,16)+(row.fim_local?'–'+row.fim_local.slice(11,16):'');
@@ -157,7 +254,18 @@ window.genesisAgenda = function ({target, campuses, campus, el, panel, button, r
       el('p',{class:'muted',text:[row.tipo,states[row.estado],modes[row.modalidade],row.campus,
         row.fonte==='igrejas'?'Horário de Igrejas':null].filter(Boolean).join(' · ')}),
       row.descricao?el('p',{text:row.descricao}):null,
-      campus.campus_id!=='united'&&row.edicao&&!['realizada','cancelada'].includes(row.estado)
+      row.publico?el('p',{text:'Público total: '+row.publico.total+' · Visitantes: '+row.publico.visitantes+' · Crianças: '+row.publico.criancas}):null,
+      row.fonte==='agenda'&&(compromissos.has(row.id)||['planejada','confirmada'].includes(row.estado))
+        &&row.podeAcompanhar?button(compromissos.has(row.id)?'Parar de acompanhar':'Adicionar à Minha Agenda',()=>
+          acompanhar(row,!compromissos.has(row.id))):null,
+      !personalOnly&&row.edicao&&row.estado==='confirmada'&&row.visibilidade==='campus'&&espacos?.gerir
+        ?button('Divulgação pública',()=>prepararDivulgacao(row)):null,
+      !personalOnly&&espacos?.gerir&&row.fonte==='igrejas'&&Date.parse(row.inicio_utc)>Date.now()
+        ?button('Substituir por celebração especial',()=>especial(row)):null,
+      !personalOnly&&espacos?.gerir&&espacos.espacos.some(e=>e.ativo)&&['agenda','igrejas'].includes(row.fonte)&&row.modalidade!=='online'
+        && !['realizada','cancelada'].includes(row.estado)&&Date.parse(row.inicio_utc)>Date.now()
+          ?button('Reservar espaços',()=>reservar(row)):null,
+      !personalOnly&&campus.campus_id!=='united'&&row.edicao&&!['realizada','cancelada'].includes(row.estado)
         && Date.parse(row.inicio_utc)>Date.now()?el('div',{class:'gn-agenda-actions'},[
           button('Reagendar',()=>review(row,false)),button('Cancelar ocorrência',()=>review(row,true))
         ]):null
@@ -195,7 +303,7 @@ window.genesisAgenda = function ({target, campuses, campus, el, panel, button, r
     const stamp=value=>new Date(value).toISOString().slice(0,19).replace(/[-:]/g,'')+'Z';
     const records=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Genesis Gestao//Agenda//PT','CALSCALE:GREGORIAN'];
     for(const row of visibleRows()){
-      if(!['planejada','confirmada','realizada'].includes(row.estado))continue;
+      if(row.visibilidade!=='campus'||!['planejada','confirmada','realizada'].includes(row.estado))continue;
       records.push('BEGIN:VEVENT','UID:'+row.id+'@genesis-gestao.pages.dev','DTSTAMP:'+stamp(new Date()),
         'DTSTART:'+stamp(row.inicio_utc),...(row.fim_utc?['DTEND:'+stamp(row.fim_utc)]:[]),
         'SUMMARY:'+esc(row.titulo),'END:VEVENT');
@@ -228,6 +336,8 @@ window.genesisAgenda = function ({target, campuses, campus, el, panel, button, r
   async function load(){
     const token=++request, [de,ate]=period();
     rows=[];
+    espacos=null;
+    editor.replaceChildren();
     fieldDate.value=state.date;
     const label=state.view==='mensal'||state.view==='lista'
       ?fmt(de,{month:'long',year:'numeric'}):state.view==='diaria'
@@ -248,16 +358,40 @@ window.genesisAgenda = function ({target, campuses, campus, el, panel, button, r
     display.replaceChildren();
     const sites=campus.campus_id==='united'?campuses:[campus];
     try{
-      const data=await Promise.all(sites.map(site=>rpc('agenda_consultar',{campus_alvo:site.campus_id,de,ate})));
+      const [data, ocup, modelosLocais, pessoais, publicos]=await Promise.all([
+        Promise.all(sites.map(site=>rpc('agenda_consultar',{campus_alvo:site.campus_id,de,ate}))),
+        campus.campus_id==='united'?null:rpc('agenda_espacos',{campus_alvo:campus.campus_id,de,ate}),
+        campus.campus_id==='united'||personalOnly?[]:rpc('agenda_modelos',{campus_alvo:campus.campus_id}),
+        Promise.all(sites.map(site=>rpc('agenda_minha',{campus_alvo:site.campus_id}))),
+        Promise.all(sites.map(site=>rpc('agenda_publico_realizado',{campus_alvo:site.campus_id,de,ate})))
+      ]);
       if(!isCurrent()||token!==request)return;
-      hoje=data.length===1?data[0].hoje:null;
-      rows=data.flatMap(result=>result.ocorrencias.map(row=>({...row,campus:result.campus})))
-        .sort((a,b)=>a.inicio_local.localeCompare(b.inicio_local));
-      if(data.length===1&&data[0].gerir){
-        if(data[0].tipos.some(tipo=>tipo.disponivel))actions.append(button('Nova atividade',()=>showActivity(data[0]),false));
-        actions.append(button('Tipos de atividade',()=>showTypes(data[0])));
+      modelos=modelosLocais;
+      compromissos=new Set(pessoais.flatMap(item=>item.compromissos.map(x=>x.id)));
+      espacos=ocup;
+      if(personalOnly){
+        const avisos=pessoais.flatMap(item=>item.avisos);
+        if(avisos.length)editor.append(panel('Avisos de alterações',avisos.map(aviso=>el('div',{},[
+          el('p',{text:(aviso.cancelada?'Uma ocorrência acompanhada foi cancelada.':'Uma ocorrência acompanhada foi reagendada.')
+            +' '+new Date(aviso.data).toLocaleString('pt-BR')}),
+          button('Marcar como lido',async()=>{
+            try{await rpc('agenda_marcar_aviso',{ocorrencia:aviso.id,revisao_alvo:aviso.revisao});if(isCurrent())void load();}
+            catch(error){if(isCurrent())notify(error.message);}
+          })
+        ]))));
       }
-      if(rows.length)actions.append(button('Exportar ICS',exportCalendar),button('Imprimir ou salvar em PDF',print));
+      if(espacos&&!personalOnly)actions.append(button('Ocupação dos espaços',ocupacao));
+      hoje=data.length===1?data[0].hoje:null;
+      rows=data.flatMap((result,i)=>result.ocorrencias.map(row=>({...row,campus:result.campus,campusId:sites[i].campus_id,
+        publico:publicos[i][row.id],podeAcompanhar:row.fonte==='agenda'&&row.visibilidade!=='gestao'})))
+        .sort((a,b)=>a.inicio_local.localeCompare(b.inicio_local));
+      if(!personalOnly&&data.length===1&&data[0].gerir){
+        if(data[0].tipos.some(tipo=>tipo.disponivel))actions.append(button('Nova atividade',()=>showActivity(data[0]),false));
+        actions.append(button('Tipos de atividade',()=>showTypes(data[0])),button('Modelos de celebração',editarModelos));
+      }
+      if(rows.some(row=>row.visibilidade==='campus'&&['planejada','confirmada','realizada'].includes(row.estado)))
+        actions.append(button('Exportar ICS',exportCalendar));
+      if(visibleRows().length)actions.append(button('Imprimir ou salvar em PDF',print));
       show();
     }catch(error){
       if(isCurrent()&&token===request)status.textContent=error.message;

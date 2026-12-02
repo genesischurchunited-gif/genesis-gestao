@@ -38,7 +38,7 @@ begin
   assert jsonb_array_length(public.mapa_institucional(bahia)->'eixos')=6;
   assert (select sum(jsonb_array_length(e->'componentes'))=24
     from jsonb_array_elements(public.mapa_institucional(bahia)->'eixos') e);
-  jornada:=public.mapa_institucional(bahia)->'processos'->0;
+  jornada:=jsonb_path_query_first(public.mapa_institucional(bahia)->'processos', '$[*] ? (@.codigo == "jornada-acolhimento")');
   assert jsonb_array_length(jornada->'conteudo'->'caminhos')=3;
   begin
     perform public.mapa_institucional(rio);
@@ -56,7 +56,7 @@ begin
     raise exception 'Processo sem caminho foi aceito';
   exception when invalid_parameter_value then null; end;
   assert public.salvar_processo_institucional(gen_random_uuid(),alvo,1,1,jornada->'conteudo','salvar')=alvo;
-  assert public.mapa_institucional(bahia)->'processos'->0->>'versao'='1';
+  assert jsonb_path_query_first(public.mapa_institucional(bahia)->'processos', '$[*] ? (@.codigo == "jornada-acolhimento")')->>'versao'='1';
   minuta:=public.edicao_processo_institucional(alvo);
   assert minuta->>'estado'='minuta';
   begin
@@ -65,7 +65,7 @@ begin
   exception when invalid_parameter_value then null; end;
   assert public.salvar_processo_institucional(gen_random_uuid(),alvo,2,1,null,'encaminhar')=alvo;
   assert public.salvar_processo_institucional(gen_random_uuid(),alvo,2,2,null,'publicar')=alvo;
-  assert public.mapa_institucional(bahia)->'processos'->0->>'versao'='2';
+  assert jsonb_path_query_first(public.mapa_institucional(bahia)->'processos', '$[*] ? (@.codigo == "jornada-acolhimento")')->>'versao'='2';
   assert (select responsavel_usuario_id=united from genesis_private.processos_institucionais where processo_id=alvo);
   assert (select count(*)=3 from genesis_private.eventos_auditoria where registro_id=alvo);
 end;
