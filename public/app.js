@@ -241,14 +241,40 @@ window.mountGenesis = function(client,ctx,root) {
    const statuses={atualizado:'Atualizado',necessita_revisao:'Necessita revisão',em_revisao:'Em revisão',atualizado_apos_alteracao:'Atualizado após a alteração'};
    content.replaceChildren();
    title('Revisão de processos','Alterações do sistema que afetam documentos e procedimentos institucionais');
-   content.append(metrics([['Necessitam revisão',impacts.filter(item=>item.situacao==='necessita_revisao').length]]));
+   content.append(metrics([
+     ['Necessitam revisão',impacts.filter(item=>item.situacao==='necessita_revisao').length],
+     ['Em revisão',impacts.filter(item=>item.situacao==='em_revisao').length,'neutral']
+   ]));
    for(const item of impacts){
+     const aberto=['necessita_revisao','em_revisao'].includes(item.situacao);
+     const responsavel=item.responsavel_revisao==='A designar'?'':item.responsavel_revisao;
+     const campoResponsavel=()=>field('Responsável pela revisão','responsavel','text',responsavel,{required:'',maxlength:150});
+     const salvarRevisao=async (d,concluida)=>{
+       await rpc('registrar_revisao_processo',{
+         op:op(),alvo:item.impacto_id,versao_esperada:item.versao_revisao,
+         responsavel:d.responsavel,concluida,evidencia:d.evidencia||null
+       });
+       if(token!==serial)return;
+       await render();
+       notify(concluida?'Revisão concluída e registrada.':'Revisão em andamento registrada.');
+     };
+     const acoes=aberto&&item.impacto_id?el('div',{class:'gn-section'},[
+       form([campoResponsavel()], 'Registrar revisão em andamento', d=>salvarRevisao(d,false)),
+       el('details',{class:'gn-section'},[
+         el('summary',{text:'Concluir revisão'}),
+         form([campoResponsavel(),field('Evidência da atualização','evidencia','text','',{required:'',maxlength:2000})],
+           'Registrar conclusão', d=>salvarRevisao(d,true))
+       ])
+     ]):null;
      content.append(panel(item.processo,[
        el('p',{text:item.alteracao}),
-       table(['Documento ou fluxo','Revisão','Versões','Data e situação'],[[
-         item.documento,item.responsavel_revisao,item.versao_anterior+' → '+item.nova_versao,
+       table(['Documento ou fluxo','Regra','Responsável','Versões','Data e situação'],[[
+         item.documento,item.regra_codigo,item.responsavel_revisao,item.versao_anterior+' → '+item.nova_versao,
          dateLabel(item.data_alteracao)+' · '+statuses[item.situacao]
-       ]])
+       ]]),
+       item.revisado_em?el('p',{text:'Revisão registrada em '+stamp(item.revisado_em)}):null,
+       item.evidencia_revisao?el('p',{text:'Evidência da atualização: '+item.evidencia_revisao}):null,
+       acoes
      ]));
    }
    if(!impacts.length)content.append(el('p',{class:'gn-empty',text:'Nenhum impacto registrado.'}));
@@ -414,7 +440,18 @@ window.mountGenesis = function(client,ctx,root) {
  const all=groups.flatMap(x=>x.p.map(p=>({...p,site:x.site})));const unique=new Map(all.map(x=>[x.pessoa_id,x]));
  content.replaceChildren();title(page==='inicio'?'Visão geral — United':page==='pessoas'?'Pessoas — United':'Vida eclesiástica — United','Consolidado dos campus autorizados');
  if(page==='inicio'){const stats=[['Pessoas únicas',unique.size],['GCs ativos',groups.reduce((s,x)=>s+x.g.filter(z=>z.ativo).length,0)],['Tipos de culto ativos',groups.reduce((s,x)=>s+x.t.filter(z=>z.ativo).length,0)],['Cultos recentes',groups.reduce((s,x)=>s+x.cu.length,0)]];
- content.append(metrics(stats),panel('Resumo por campus',[table(['Campus','Pessoas','GCs','Tipos de culto','Cultos recentes','Ação'],groups.map(x=>[x.site.nome,x.p.length,x.g.filter(z=>z.ativo).length,x.t.filter(z=>z.ativo).length,x.cu.length,button('Abrir campus',()=>{current=x.site;cp.value=x.site.campus_id;render()})]))]),panel('Situação eclesiástica',[table(['Situação','Pessoas únicas'],Object.entries(statusNames).map(([k,v])=>[v,[...unique.values()].filter(x=>x.situacao===k).length]))]));}
+ content.append(metrics(stats),panel('Resumo por campus',[table(['Campus','Pessoas','GCs','Tipos de culto','Cultos recentes','Ação'],groups.map(x=>[x.site.nome,x.p.length,x.g.filter(z=>z.ativo).length,x.t.filter(z=>z.ativo).length,x.cu.length,button('Abrir campus',()=>{current=x.site;cp.value=x.site.campus_id;render()})]))]),panel('Situação eclesiástica',[table(['Situação','Pessoas únicas'],Object.entries(statusNames).map(([k,v])=>[v,[...unique.values()].filter(x=>x.situacao===k).length]))]));
+ try {
+   const impacts=await rpc('impactos_processos');
+   if(token!==serial)return;
+   const abertas=impacts.filter(i=>['necessita_revisao','em_revisao'].includes(i.situacao)).length;
+   if(abertas)content.prepend(panel('Revisão de processos',[
+     el('p',{text:abertas===1?'1 alteração requer acompanhamento.':abertas+' alterações requerem acompanhamento.'}),
+     button('Ver revisões',()=>go('processos'))
+   ]));
+ } catch {
+   if(token===serial)notify('Não foi possível consultar os alertas de revisão de processos.');
+ }}
  else{const s=el('input',{type:'search',placeholder:'Buscar pessoa','aria-label':'Buscar pessoa'}),grid=el('div');const draw=()=>grid.replaceChildren(table(['Nome','Campus de vínculo','Situação','Ação'],all.filter(x=>x.nome.toLowerCase().includes(s.value.toLowerCase())).map(x=>[x.nome,x.site.nome,statusNames[x.situacao]||'—',button('Abrir campus',()=>{current=x.site;cp.value=x.site.campus_id;render()})])));s.oninput=draw;draw();content.append(panel('Cadastros dos campus',[s,grid]));}
  }else if(page==='gcs'||page==='cultos'){
  const groups=await Promise.all(campusList.map(async x=>({site:x,items:page==='gcs'?await getGcs(x.campus_id):await getTypes(x.campus_id)})));if(token!==serial)return;content.replaceChildren();title(page==='gcs'?'Grupos de Crescimento — United':'Cultos e voluntários — United','Consulta global. Selecione o campus para administrar os registros.');
