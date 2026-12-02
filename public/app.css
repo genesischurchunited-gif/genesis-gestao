@@ -191,7 +191,22 @@ button.gn-component-card, body.dark button.gn-component-card {
 
 @media (max-width: 850px) {
   .gn-shell { grid-template-columns: minmax(0, 1fr); }
-  .gn-sidebar { inset-block-start: var(--gn-header-height); max-height: none; }
+  html:has(.gn-shell:not(.gn-menu-closed)),
+  body.dashboard:has(.gn-shell:not(.gn-menu-closed)) {
+    overflow: hidden;
+  }
+  .gn-sidebar {
+    inset-block-start: var(--gn-header-height);
+    inset-block-end: auto;
+    height: calc(100vh - var(--gn-header-height));
+    height: calc(100dvh - var(--gn-header-height));
+    max-height: none;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    touch-action: pan-y;
+    padding-block-end: max(14px, env(safe-area-inset-bottom));
+  }
 }
 @media (max-width: 560px) {
   body.dashboard { --gn-header-height: 109px; }
@@ -207,4 +222,66 @@ button.gn-component-card, body.dark button.gn-component-card {
   .gn-content { padding: 16px 12px; }
   .gn-stat { min-height: 82px; padding: 12px; }
   .gn-stats { gap: 8px; }
+}
+
+.gn-skip {
+  position: fixed;
+  inset: 8px auto auto 8px;
+  z-index: 20;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: #181818;
+  color: #fff;
+  transform: translateY(-150%);
+}
+.gn-skip:focus { transform: none; }
+.gn-stat[data-tone="success"] strong { color: #16834b; }
+body.dark .gn-stat[data-tone="success"] strong { color: #7fdca6; }
+
+.gn-totp {
+  width: min(450px, calc(100vw - 32px));
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+  color: var(--fg);
+}
+.gn-totp::backdrop { background: #1818189c; }
+.gn-totp h2 { margin-top: 0; }
+.gn-totp code { overflow-wrap: anywhere; user-select: all; }
+.gn-totp select { width: 100%; max-width: 100%; }
+
+.gn-map-view input[type=search] { margin-bottom: 14px; }
+.gn-map-axes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.gn-map-axis { margin: 0; }
+.gn-map-axis summary { cursor: pointer; }
+.gn-map-axis summary span { display: block; color: var(--muted); font-size: 13px; margin-top: 3px; }
+.gn-map-axis summary + p { margin-top: 12px; }
+.gn-map-plain, .gn-map-leaders { padding-inline-start: 18px; }
+.gn-map-plain { list-style: none; padding-inline-start: 0; }
+.gn-map-plain li + li { margin-top: 6px; }
+.gn-map-controls { display: flex; gap: 8px; flex-wrap: wrap; margin-block: 8px; }
+.gn-map-results button { display: block; margin-block: 6px; }
+.gn-map-detail { scroll-margin-top: calc(var(--gn-header-height) + 12px); }
+.gn-process-path { margin: 12px 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; }
+.gn-process-path summary { cursor: pointer; font-weight: 700; }
+.gn-process-path li { padding: 8px 4px; border-bottom: 1px solid var(--line); }
+.gn-process-path li:last-child { border-bottom: 0; }
+.gn-map-editor fieldset { border: 1px solid var(--line); border-radius: 8px; margin: 12px 0; min-width: 0; }
+.gn-map-editor label > span { display: block; }
+.gn-map-editor textarea { width: 100%; padding: 8px; color: var(--fg); background: var(--panel); border: 1px solid var(--line); font: inherit; }
+.gn-map-step-edit + .gn-map-step-edit { border-top: 1px solid var(--line); }
+@media (max-width: 620px) { .gn-map-axes { grid-template-columns: 1fr; } }
+@media print {
+  body.gn-print-process { color: #000; background: #fff; }
+  .gn-print-process .gn-head, .gn-print-process .gn-sidebar, .gn-print-process footer,
+  .gn-print-process .gn-page-heading, .gn-print-process .gn-map-detail > button,
+  .gn-print-process .gn-map-controls, .gn-print-process .gn-skip { display: none !important; }
+  .gn-print-process .gn-shell { display: block; }
+  .gn-print-process .gn-main, .gn-print-process .gn-content, .gn-print-process .gn-print-target {
+    display: block; overflow: visible; padding: 0; margin: 0; background: #fff; color: #000; border: 0; box-shadow: none;
+  }
+  .gn-print-process .gn-print-target::before { content: 'Gênesis | Gestão'; display: block; font-weight: bold; margin-bottom: 8px; }
+  .gn-print-process .gn-process-path summary { break-after: avoid; }
+  .gn-print-process .gn-process-path li { break-inside: avoid; }
 }
