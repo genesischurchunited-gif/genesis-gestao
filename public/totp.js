@@ -1,6 +1,7 @@
 'use strict';
 
 window.genesisTotp = function (auth) {
+  const backupName = 'Reserva Gênesis';
   const dialog = document.createElement('dialog');
   dialog.className = 'gn-totp';
   dialog.setAttribute('aria-labelledby', 'gn-totp-title');
@@ -34,8 +35,12 @@ window.genesisTotp = function (auth) {
   document.body.append(dialog);
 
   let active;
-  let enrollment;
+  let verifying = false;
+  const enrollments = new Map();
   cancel.onclick = () => dialog.close();
+  dialog.addEventListener('cancel', event => {
+    if (verifying) event.preventDefault();
+  });
   dialog.addEventListener('close', () => {
     if (dialog.open) return;
     const pending = active;
@@ -49,13 +54,14 @@ window.genesisTotp = function (auth) {
     event.preventDefault();
     if (!active || submit.disabled) return;
     const pending = active;
+    verifying = true;
     submit.disabled = true;
     cancel.disabled = true;
     message.textContent = '';
     try {
       const { error } = await auth.mfa.challengeAndVerify({factorId: factor.value, code: input.value});
       if (error) throw error;
-      enrollment = undefined;
+      enrollments.delete(pending.backup);
       if (active === pending && dialog.open) {
         active = undefined;
         secret.textContent = '';
@@ -69,6 +75,7 @@ window.genesisTotp = function (auth) {
         input.select();
       }
     } finally {
+      verifying = false;
       submit.disabled = false;
       cancel.disabled = false;
     }
@@ -80,14 +87,36 @@ window.genesisTotp = function (auth) {
       if (error) throw error;
       if (active !== pending || !dialog.open) return;
       const verified = data.totp.filter(item => item.status === 'verified');
-      if (!verified.length) {
+      if (pending.backup && verified.length > 1) {
+        active = undefined;
+        dialog.close();
+        pending.resolve('already');
+        return;
+      }
+      if (!verified.length || pending.backup) {
+        let enrollment = enrollments.get(pending.backup);
         if (!enrollment) {
-          const result = await auth.mfa.enroll({ factorType: 'totp' });
+          const unfinished = pending.backup && data.all?.find(item =>
+            item.factor_type === 'totp' && item.status === 'unverified' && item.friendly_name === backupName
+          );
+          if (unfinished) {
+            const { error: removeError } = await auth.mfa.unenroll({ factorId: unfinished.id });
+            if (removeError) throw removeError;
+            if (active !== pending || !dialog.open) return;
+          }
+          const result = await auth.mfa.enroll({
+            factorType: 'totp',
+            ...(pending.backup ? { friendlyName: backupName } : {})
+          });
           if (result.error) throw result.error;
           enrollment = result.data;
+          if (!dialog.isConnected) return;
+          enrollments.set(pending.backup, enrollment);
         }
         if (active !== pending || !dialog.open) return;
-        instruction.textContent = 'Adicione esta chave a um aplicativo autenticador e digite o código gerado.';
+        instruction.textContent = pending.backup
+          ? 'Cadastre esta chave em outro dispositivo ou aplicativo autenticador e digite o código gerado.'
+          : 'Adicione esta chave a um aplicativo autenticador e digite o código gerado.';
         secret.textContent = enrollment.totp.secret;
         factor.add(new Option('Novo autenticador', enrollment.id));
       } else {
@@ -107,29 +136,40 @@ window.genesisTotp = function (auth) {
     }
   }
 
+  function confirm(backup = false) {
+    if (active) return active.backup === backup ? active.promise : Promise.resolve(false);
+    let resolve;
+    const promise = new Promise(done => { resolve = done; });
+    const pending = { promise, resolve, backup };
+    active = pending;
+    title.textContent = backup ? 'Configurar autenticador de reserva' : 'Confirmação de segurança';
+    factor.replaceChildren();
+    factor.hidden = true;
+    label.hidden = true;
+    submit.disabled = true;
+    input.value = '';
+    message.textContent = '';
+    instruction.textContent = 'Consultando autenticadores…';
+    dialog.showModal();
+    void configure(pending);
+    return promise;
+  }
+
   return {
-    confirm() {
-      if (active) return active.promise;
-      let resolve;
-      const promise = new Promise(done => { resolve = done; });
-      const pending = { promise, resolve };
-      active = pending;
-      factor.replaceChildren();
-      factor.hidden = true;
-      label.hidden = true;
-      submit.disabled = true;
-      input.value = '';
-      message.textContent = '';
-      instruction.textContent = 'Consultando autenticadores…';
-      dialog.showModal();
-      void configure(pending);
-      return promise;
+    confirm,
+    async addBackup() {
+      const { data, error } = await auth.mfa.listFactors();
+      if (error) throw error;
+      if (data.totp.filter(item => item.status === 'verified').length > 1) return 'already';
+      if (!(await confirm())) return false;
+      if (!dialog.isConnected) return false;
+      return confirm(true);
     },
     destroy() {
       if (dialog.open) dialog.close();
       active?.resolve(false);
       active = undefined;
-      enrollment = undefined;
+      enrollments.clear();
       dialog.remove();
     }
   };
