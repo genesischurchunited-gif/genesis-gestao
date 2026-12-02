@@ -18,7 +18,7 @@ window.exibirMapaInstitucional = function ({target, data, campus, el, panel, but
   const normalize = text => text.toLocaleLowerCase('pt-BR').normalize('NFD').replace(/\p{Diacritic}/gu,'');
   const links = {
     gc: ['gcs','Abrir gestão de GCs'],
-    secretaria: ['pessoas','Abrir Pessoas']
+    secretaria: ['pessoas','Abrir Genesianos']
   };
 
   for (const eixo of eixos) {
