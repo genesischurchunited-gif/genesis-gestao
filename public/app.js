@@ -231,8 +231,26 @@ window.mountGenesis = function(client,ctx,root) {
  async function render(){const token=++serial,c=current?.campus_id,local=current?.nome||'Campus';navRender();notify('');content.replaceChildren(el('p',{text:'Carregando…'}));if(!c){content.replaceChildren(el('p',{text:'Nenhum campus autorizado.'}));return}
  try{
  if(page==='configuracoes'){
-   content.replaceChildren();title('Configurações','Preferências de exibição');
+   content.replaceChildren();title('Configurações','Aparência e segurança da conta');
    content.append(panel('Aparência',[button('Alternar tema claro ou escuro',()=>document.getElementById('theme')?.click())]));
+   const backup=button('Configurar autenticador de reserva',async()=>{
+     backup.disabled=true;
+     notify('');
+     try {
+       const result=await totp.addBackup();
+       if(token!==serial)return;
+       if(result==='already')notify('Sua conta já tem dois autenticadores verificados.');
+       else if(result)notify('Autenticador de reserva configurado.');
+     } catch {
+       if(token===serial)notify('Não foi possível consultar os autenticadores.');
+     } finally {
+       backup.disabled=false;
+     }
+   });
+   content.append(panel('Segurança da conta',[
+     el('p',{text:'Configure um segundo autenticador para usar se perder o acesso ao principal.'}),
+     backup
+   ]));
    return;
  }
  if(page==='processos'){
