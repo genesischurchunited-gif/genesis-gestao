@@ -93,9 +93,9 @@ window.genesisPainelGC = async function ({target, campus, el, panel, button, rpc
   }
 
   async function openGroup(g){
-    const [members,slots,plans]=await Promise.all([
+    const [members,slots,plans,cobrancas]=await Promise.all([
       rpc('gc_participantes_escopo',{grupo:g.id}),rpc('gc_encontros',{grupo:g.id,de:get('de'),ate:get('ate')}),
-      rpc('gc_multiplicacoes',{grupo:g.id})
+      rpc('gc_multiplicacoes',{grupo:g.id}),rpc('gc_historico_cobrancas',{grupo:g.id,de:get('de'),ate:get('ate')})
     ]);
     if(!isCurrent())return;
     const editor=el('div');
@@ -106,6 +106,11 @@ window.genesisPainelGC = async function ({target, campus, el, panel, button, rpc
         estado==='nao_realizado'?[field('Justificativa','motivo','text',{maxlength:500})]:[field('Novo horário','novo_horario','datetime-local')];
       editor.replaceChildren(form(campos,'Salvar '+status[estado].toLowerCase(),
         (dados,op)=>rpc('gc_resultado_salvar',{op,grupo:g.id,dia:slot.dia,estado,dados}).then(after)));
+    }
+    function cobrar(slot){
+      editor.replaceChildren(form([field('Mensagem para a liderança (opcional)','mensagem','text',{maxlength:500,required:null})],
+        'Registrar cobrança',(dados,op)=>rpc('gc_cobrar_encontro',{op,grupo:g.id,dia_previsto:slot.dia,mensagem:dados.mensagem}).then(after)));
+      editor.scrollIntoView({block:'nearest'});
     }
     async function frequencia(slot){
       const rows=await rpc('gc_frequencia',{encontro:slot.id});
@@ -153,9 +158,15 @@ window.genesisPainelGC = async function ({target, campus, el, panel, button, rpc
           s.situacao==='nao_realizado'?null:el('div',{class:'gn-actions'},[
             s.situacao!=='previsto'?button('Realizado',()=>registrar(s,'realizado')):null,
             s.situacao!=='previsto'?button('Não realizado',()=>registrar(s,'nao_realizado')):null,
-            button('Reagendar',()=>registrar(s,'reagendado'))
+            button('Reagendar',()=>registrar(s,'reagendado')),
+            g.competencia>=2&&['sem_registro','reagendado'].includes(s.situacao)&&Date.parse(s.inicio_utc)<=Date.now()?
+              button('Cobrar lançamento',()=>cobrar(s)):null
           ])
       ])),
+      cobrancas.length?panel('Histórico de cobranças',[
+        table(['Encontro','Registro','Responsável','Mensagem'],cobrancas.map(x=>[d(x.dia),
+          new Date(x.data).toLocaleString('pt-BR'),x.autor,x.mensagem||'Lembrete de lançamento']))
+      ]):null,
       el('h3',{text:'Participantes'}),table(['Genesiano'],members.map(m=>[m.nome])),
       el('h3',{text:'Multiplicações'}),members.length&&destinations.length?button('Planejar distribuição',plan):null,
       ...plans.map(x=>el('div',{class:'gn-actions'},[

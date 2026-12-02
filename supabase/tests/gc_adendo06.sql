@@ -33,7 +33,7 @@ begin
  insert into genesis_private.gc_supervisoes(campus_id,nome,pastor,supervisor) values(b,'Supervisão fictícia',pa,pa) returning id into sup;
  insert into genesis_private.gc_coordenacoes(campus_id,supervisao,nome,coordenador) values(b,sup,'Coordenação fictícia',pc) returning id into coord;
  insert into genesis_private.gc_estrutura_grupos(gc_id,coordenacao) values(ga,coord),(gb,coord);
- insert into genesis_private.gc_liderancas(gc_id,pessoa_id) values(ga,pl);
+ insert into genesis_private.gc_liderancas(gc_id,pessoa_id,inicio) values(ga,pl,now()-interval '30 days');
  perform set_config('request.jwt.claims',claims[1],true);
  insert into genesis_private.gc_participacoes(gc_id,pessoa_id,principal,concordancia,registrada_por,iniciada_em)
  values(ga,pv,true,'Concordância fictícia',autor,now()-interval '40 days') returning participacao_id into vinculo;
@@ -46,14 +46,29 @@ begin
  assert public.gc_diretorio(b)::text like '%Rua fictícia 1%' and public.gc_diretorio(b)::text not like '%Rua fictícia 2%';
  assert public.gc_diretorio(r)='[]'::jsonb and public.gc_participantes_escopo(ga)='[]'::jsonb;
  assert public.gc_mapa_estrutura(b)::text not like '%Genesiano fictício GC 4%';
+ perform set_config('request.jwt.claims',claims[2],true);
+ assert not has_table_privilege('authenticated','genesis_private.gc_cobrancas','select');
+ assert public.gc_cobrar_encontro(gen_random_uuid(),ga,data_gc,'Cobrança fictícia') is not null;
+ assert jsonb_array_length(public.gc_historico_cobrancas(ga,data_gc,data_gc))=1;
+ begin
+   perform public.gc_cobrar_encontro(gen_random_uuid(),gc_rio,data_gc,null);
+   raise exception 'Cobrança fora do campus permitida';
+ exception when insufficient_privilege then null; end;
  perform set_config('request.jwt.claims',claims[3],true);
  assert genesis_private.gc_competencia(ga)=1 and genesis_private.gc_competencia(gb)=0 and genesis_private.gc_competencia(gc_rio)=0;
  assert public.gc_encontros(ga,data_gc,data_gc)->0->>'situacao'='sem_registro';
+ assert exists(select 1 from jsonb_array_elements(public.gc_meus_lembretes()) l
+   where l->>'dia'=data_gc::text and l->'cobranca'->>'mensagem'='Cobrança fictícia');
+ begin
+   perform public.gc_cobrar_encontro(gen_random_uuid(),ga,data_gc,null);
+   raise exception 'Líder obteve competência de cobrança';
+ exception when insufficient_privilege then null; end;
  begin
    perform public.gc_resultado_salvar(gen_random_uuid(),ga,data_gc,'nao_realizado','{}');
    raise exception 'Encontro não realizado aceito sem justificativa';
  exception when check_violation then null; end;
  encontro:=public.gc_resultado_salvar(gen_random_uuid(),ga,data_gc,'nao_realizado','{"motivo":"Motivo fictício"}');
+ assert not exists(select 1 from jsonb_array_elements(public.gc_meus_lembretes()) l where l->>'dia'=data_gc::text);
  begin
    perform public.gc_frequencia_salvar(gen_random_uuid(),encontro,pv,'ausente');
    raise exception 'Frequência em encontro não realizado';
@@ -77,8 +92,11 @@ begin
  assert public.gc_meus_avisos()='[]'::jsonb;
  perform set_config('request.jwt.claims',claims[1],true);
  perform public.alternar_modo_sessao(gen_random_uuid(),true);
+ assert (public.contexto_sessao_aplicacao()->'modo'->>'genesiano')::boolean;
+ assert public.contexto_sessao_aplicacao()->'pessoas'->>'gestao'='false';
+ assert public.gc_historico_cobrancas(ga,data_gc,data_gc)='[]'::jsonb;
  assert genesis_private.gc_competencia(ga)=0 and public.gc_participantes_escopo(gb)='[]'::jsonb;
 end;
 $test$;
-select 'adendo06_gc_passou' as resultado;
+select 'adendo06_gc_cobrancas_e_modo_passaram' as resultado;
 rollback;

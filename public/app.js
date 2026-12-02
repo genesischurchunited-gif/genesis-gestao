@@ -9,7 +9,7 @@ window.mountGenesis = function(client,ctx,root) {
  const global=ctx.gestao===true, options=global?[united,...campusList]:campusList;
  const mapSites=Array.isArray(ctx.campusMapa)?ctx.campusMapa:[];
  const defaultPage=campusList.length?'inicio':mapSites.length?'mapa':'meu';
- const availableCampuses=()=>(['mapa','disponibilidade','gcpainel','gcdiretorio'].includes(page))?mapSites:(page==='agenda'||page==='minhaagenda')?(global?[united,...mapSites]:mapSites):options;
+ const availableCampuses=()=>(['mapa','disponibilidade','gcpainel','gcdiretorio','gclembretes'].includes(page))?mapSites:(page==='agenda'||page==='minhaagenda')?(global?[united,...mapSites]:mapSites):options;
  let current=options[0]||mapSites[0]||{campus_id:'proprio',nome:'Minha igreja'}, page=defaultPage, axisId=null, serial=0;
  let mode='gestao', navSerial=0, catalogRequest, sidebarOpen=!window.matchMedia('(max-width: 850px)').matches;
  const agendaState={};
@@ -48,10 +48,12 @@ window.mountGenesis = function(client,ctx,root) {
  const affiliation=el('p',{class:'muted',text:'Consultando vínculo pessoal…'});
  const menuToggle=el('button',{type:'button',class:'gn-icon-control','aria-label':'Alternar menu lateral','aria-controls':'gn-sidebar',onclick:()=>setSidebar(!sidebarOpen)},[icon('menu')]);
  const userMenu=el('details',{class:'gn-user'});
+ const lembretesGC=button('Pendências de GC',()=>go('gclembretes'));
+ lembretesGC.hidden=true;
  const initials=el('span',{class:'gn-avatar',text:'G'});
  userMenu.append(el('summary',{'aria-label':'Menu do usuário'},[initials,el('span',{class:'gn-user-chevron','aria-hidden':'true',text:'⌄'})]),
    el('div',{class:'gn-user-popover'},[
-     affiliation,
+     affiliation,lembretesGC,
      ctx.modoSessao?.alternavel?button(ctx.modoSessao.genesiano?'Retornar ao Modo Gestão':'Ativar Modo Genesiano',
        ()=>ctx.alternarModo(!ctx.modoSessao.genesiano).catch(error=>{document.getElementById('access').textContent=error.message;})):null,
      mapSites.length?button('Minha disponibilidade',()=>go('disponibilidade')):null,button('Meu GC',()=>go('meugc')),mapSites.length?button('Minha Agenda',()=>go('minhaagenda')):null,button('Meu cadastro',()=>go('meu')),button('Configurações',()=>go('configuracoes')),
@@ -108,6 +110,15 @@ window.mountGenesis = function(client,ctx,root) {
    if(result.error)throw Error(result.error.message||'Operação não concluída');
    return result.data;
  };
+ userMenu.addEventListener('toggle',async()=>{
+   if(!userMenu.open||!allowedPage('gclembretes'))return;
+   try{
+     const lembretes=await rpc('gc_meus_lembretes');
+     if(!userMenu.isConnected)return;
+     lembretesGC.hidden=!lembretes.length;
+     lembretesGC.textContent='Pendências de GC ('+lembretes.length+')';
+   }catch{lembretesGC.hidden=true;}
+ });
  function title(name,description){
    const section=groups.find(([, ,routes])=>routes.some(([id])=>id===page))?.[1];
    const trail=page==='eixo'?['Eixos',name]:page==='inicio'?['Início','Visão geral']:
@@ -146,6 +157,7 @@ window.mountGenesis = function(client,ctx,root) {
  function allowedPage(id){
    if(id==='meu'||id==='configuracoes'||id==='meugc')return true;
    if(id==='gcdiretorio')return mapSites.length>0;
+   if(id==='gclembretes')return mapSites.length>0&&!ctx.modoSessao?.genesiano;
    if(id==='gcpainel')return mapSites.length>0&&!ctx.modoSessao?.genesiano;
    if(id==='gcs')return campusList.length>0;
    if(id==='processos')return global;
@@ -441,6 +453,19 @@ window.mountGenesis = function(client,ctx,root) {
    title(page==='minhaagenda'?'Minha Agenda':'Agenda',local);
    window.genesisAgenda({target:content,campuses:mapSites,campus:current,el,panel,button,rpc,notify,
      isCurrent:()=>token===serial&&shell.isConnected,state:agendaState,personalOnly:page==='minhaagenda'});
+   return;
+ }
+ if(page==='gclembretes'){
+   const dados=await rpc('gc_meus_lembretes');
+   if(token!==serial)return;
+   content.replaceChildren();
+   title('Pendências de GC',local);
+   const pendentes=dados.filter(x=>x.campus_id===c);
+   content.append(panel('Encontros aguardando lançamento',pendentes.length?[
+     table(['GC','Encontro previsto','Última cobrança'],pendentes.map(x=>[
+       x.nome,dateLabel(x.dia),x.cobranca?(x.cobranca.mensagem||'Lembrete de lançamento'):'—'
+     ])),button('Abrir painel de GCs',()=>go('gcpainel'))
+   ]:[el('p',{text:'Sem lançamentos pendentes neste campus.'})]));
    return;
  }
  if(page==='gcpainel'||page==='gcdiretorio'){
