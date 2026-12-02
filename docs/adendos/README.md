@@ -1,0 +1,15 @@
+# Adendos aprovados e procedência
+
+Os textos aqui preservados são fontes de requisitos. O estado da implementação está na [matriz](../../REQUISITOS.md).
+
+| Adendo | Fonte |
+| --- | --- |
+| [01 · Adequações, segurança e homologação](01-adequacoes.md) | Texto executivo integral de 02/12/2026 |
+| 02 · Jornada Oficial, Documentos e Segurança Administrativa | Texto integral ainda não localizado. Há referências no Adendo 04 e [evidências de implantação](https://github.com/genesischurchunited-gif/genesis-gestao/blob/7fa3bffc2f5f8007c07907a472a38d769bfe9a21/docs/homologacao-0.5.0-rc.6.md). Essas evidências não substituem o adendo. |
+| [03 · Mapa de Eixos e Processos](03-mapa-processos.md) | Texto integral de 02/12/2026 |
+| [04 · Agenda](04-agenda.md) | Texto integral de 02/12/2026, que substitui o fragmento interrompido na seção 6 |
+| [05 · Escalas de Serviço](05-escalas.md) | Texto integral de 02/12/2026. As questões do §129 conservam a condição residual. |
+| [06 · GCs e Modo Genesiano](06-grupos-modo-genesiano.md) | Texto integral enviado pelo responsável em 02/12/2026, com formatação Markdown para navegação. O §21 mantém propostas residuais em validação. |
+| [07 · Governança, versionamento e auditoria](07-governanca.md) | Texto integral enviado pelo responsável em 02/12/2026, com formatação Markdown para navegação. |
+
+O texto **Execução prioritária — evolução funcional e preparação do Adendo 06** é um antecedente. Nas divergências, aplique a regra posterior expressamente aprovada do Adendo 06.

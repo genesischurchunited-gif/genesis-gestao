@@ -1,0 +1,20 @@
+# Histórico de versões
+
+## 02/12/2026 · Adendo 07
+
+- Estrutura oficial de governança, requisitos e auditoria, com histórico dos adendos disponíveis.
+- Registro de decisões históricas e de evidências por branch. Esta entrega é documental.
+
+## Aplicação
+
+| Versão | Ambiente | Entrega registrada |
+| --- | --- | --- |
+| [0.5.0-rc.10](https://github.com/genesischurchunited-gif/genesis-gestao/blob/7fa3bffc2f5f8007c07907a472a38d769bfe9a21/docs/homologacao-0.5.0-rc.10.md) | Homologação | Contexto único de sessão, lembretes de GC no sistema e histórico de cobranças |
+| [0.5.0-rc.9](https://github.com/genesischurchunited-gif/genesis-gestao/blob/0fcee87e95b45b4c0047479db38d2adca691c7f0/docs/homologacao-0.5.0-rc.9.md) | Homologação | Hierarquia de GCs, vínculo único, encontros, frequência, multiplicação e Mapa |
+| [0.5.0-rc.8](https://github.com/genesischurchunited-gif/genesis-gestao/blob/b886a614d0981389aa8481fc53acc33b1a875405/docs/homologacao-0.5.0-rc.8.md) | Homologação | Modo por sessão, funções, vagas e disponibilidade |
+| [0.5.0-rc.7](https://github.com/genesischurchunited-gif/genesis-gestao/blob/7fa3bffc2f5f8007c07907a472a38d769bfe9a21/docs/homologacao-0.5.0-rc.7.md) | Homologação | Reservas, celebrações, Agenda pública e Minha Agenda |
+| [0.5.0-rc.6](https://github.com/genesischurchunited-gif/genesis-gestao/blob/7fa3bffc2f5f8007c07907a472a38d769bfe9a21/docs/homologacao-0.5.0-rc.6.md) | Homologação | Mapa, Jornada, Agenda inicial e interface de Genesianos |
+| [0.5.0-rc.5](https://github.com/genesischurchunited-gif/genesis-gestao/commit/acdbc353743d2e6ec23918bae0de485771481902) | Produção | Promoção da rc.5 |
+| [0.5.0-rc.1 a rc.4](https://github.com/genesischurchunited-gif/genesis-gestao/tree/7fa3bffc2f5f8007c07907a472a38d769bfe9a21/docs) | Homologação histórica | Candidatas anteriores e relatórios individuais |
+| [0.4.1](docs/historico/auditoria-0.4.1.md) | Produção histórica | Base auditada anterior à série 0.5 |
+| 0.3.0 a 0.4.x | Releases históricas | Cadastro, autocadastro, Design System 2.0 e fidelidade visual. Consultar [branches](STATUS.md#branches-inspecionadas). |

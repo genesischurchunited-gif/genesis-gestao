@@ -1,29 +1,16 @@
 # Gênesis | Gestão
 
-Sistema integrado de gestão da Gênesis United.
+Sistema integrado da Gênesis United. Este repositório é a fonte oficial de especificação, decisões, código e evidências técnicas. A branch `main` contém a documentação canônica e é a origem da publicação oficial.
 
-## Estado da implantação — 29/11/2026
-- Página pública provisória v0.0.1: https://genesis-gestao.pages.dev
-- Organização técnica v0.0.2: inventário do banco, primeira migração registrada e testes de integridade.
-- Supabase institucional: projeto qhofpjdqbirwbpdiffnk, PostgreSQL 17, 14 tabelas com RLS.
-- Quatro campus, seis eixos, 24 componentes, dez perfis catalogados.
-- Autenticação funcional, permissões específicas, cadastro completo e demais módulos ainda não homologados.
+| Documento | Conteúdo |
+| --- | --- |
+| [AGENTS.md](AGENTS.md) | Regras de trabalho e responsabilidades dos agentes |
+| [PROMPT-MESTRE.md](PROMPT-MESTRE.md) | Especificação consolidada |
+| [Adendos](docs/adendos/README.md) | Textos aprovados, procedência e lacunas |
+| [DECISOES.md](DECISOES.md) | Decisões vigentes e referências históricas |
+| [REQUISITOS.md](REQUISITOS.md) | Identificadores, prioridades, dependências e evidências |
+| [CHANGELOG.md](CHANGELOG.md) | Histórico de versões |
+| [STATUS.md](STATUS.md) | Branches e ambientes |
+| [AUDITORIA.md](AUDITORIA.md) | Achados, critérios e acesso de revisão |
 
-## Estrutura
-- `public/`: único diretório publicado no Cloudflare Pages; não incluir documentos internos, credenciais ou dados pessoais.
-- `supabase/migrations/`: migrações versionadas. A migração 20261129172623 já foi aplicada no banco institucional; não reaplicá-la manualmente.
-- `supabase/tests/`: verificações SQL somente leitura.
-- `docs/`: inventários e documentação técnica privada.
-
-## Fluxo de desenvolvimento
-- `main`: origem da publicação pública; mudanças devem ser revisadas antes de integrar.
-- `develop`: ramo de trabalho para evolução e revisão.
-- Alterações de produção no Supabase somente após aprovação específica, em migrações versionadas.
-- Nunca armazenar senhas, chaves secretas, tokens, dados pessoais ou backups com registros no GitHub.
-- Preservar o plano gratuito e manter contas de teste bloqueadas até autorização de homologação.
-
-## Limitação importante
-O inventário de 29/11/2026 registra a estrutura observada após o incremento 01, mas não é um dump restaurável. O DDL completo da fundação anterior, sua reprodução em ambiente isolado, os testes com sessões autenticadas e a recuperação de backup permanecem pendentes. Não executar reset ou recriação do banco de produção.
-
-## Publicação
-Cloudflare Pages: branch main, sem framework nem build, diretório de saída public. O site inicial é estático, sem integração com o banco e sem dados reais. Nenhum segredo deve ser colocado na pasta publicada.
+`public/` é a saída do Cloudflare Pages. As migrações estão em `supabase/migrations/` e os testes SQL em `supabase/tests/`. A reconstrução, recuperação e promoção de esquema exigem ensaios no ambiente autorizado. O [README histórico](https://github.com/genesischurchunited-gif/genesis-gestao/blob/acdbc353743d2e6ec23918bae0de485771481902/README.md) conserva o inventário inicial.

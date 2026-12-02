@@ -1,0 +1,32 @@
+# Instruções para agentes do Gênesis | Gestão
+
+A documentação oficial está na branch [main](https://github.com/genesischurchunited-gif/genesis-gestao/tree/main), inclusive quando a tarefa usa outra branch. Leia também as instruções aplicáveis ao diretório alterado.
+
+## Antes de começar
+
+1. Atualize as referências remotas e registre a branch e o SHA de trabalho. Consulte os commits, PRs e mudanças locais que afetam a tarefa.
+2. Leia o [Prompt Mestre](PROMPT-MESTRE.md), as [decisões](DECISOES.md), os [requisitos](REQUISITOS.md), o [estado](STATUS.md) e os adendos pertinentes. Use os IDs dos requisitos na entrega.
+3. Confirme a autoridade da fonte e o ambiente autorizado. Uma aprovação de requisito, uma implementação, um teste e uma publicação são eventos distintos.
+4. Preserve o trabalho em curso. Resolva conflitos pelo Git e pelas decisões aprovadas. Se houver instruções contraditórias, registre o ponto e prossiga com o trabalho independente.
+
+## Responsabilidades
+
+| Responsável | Competência |
+| --- | --- |
+| Responsável pelo projeto | Aprova decisões institucionais e funcionais e delimita autorizações. |
+| ChatGPT | Arquitetura, requisitos, planejamento e consolidação das especificações. |
+| Work e Codex | Implementação, testes, homologação e publicação dentro das autorizações vigentes. |
+| Claude | Revisão técnica independente em leitura. Entrega achados com evidências, sem alterações no repositório. |
+
+## Implementação e publicação
+
+- Use as branches de trabalho e homologação indicadas em [STATUS.md](STATUS.md). Preserve RLS, escopo por campus, UUID, cadastro único, 2FA aplicável, histórico e o teto de R$ 0.
+- Valide alterações de esquema e permissões com dados fictícios em homologação. Aplique somente migrações versionadas ao projeto Supabase autorizado. Registre a reversão.
+- A autorização vigente para publicação exige funcionalidade integralmente homologada, com segurança, integridade, regressões verificadas e possibilidade de reversão. Preserve autorizações e limites específicos anteriores que continuem aplicáveis.
+- Automações adicionais de execução ou publicação exigem aprovação específica. Segredos, credenciais, dados pessoais e dumps com dados ficam fora do Git e dos contextos de auditoria.
+
+## Atualização contínua
+
+- Nova decisão aprovada atualiza [DECISOES.md](DECISOES.md), a especificação e os requisitos afetados. Propostas permanecem em validação.
+- Cada entrega atualiza a matriz, o estado, o changelog e as evidências. Registre o requisito, o SHA testado, o ambiente, o teste, a cobertura ou limitação e a reversão.
+- Use as páginas oficiais existentes. Preserve o histórico no Git. Para auditorias independentes, siga [AUDITORIA.md](AUDITORIA.md).
