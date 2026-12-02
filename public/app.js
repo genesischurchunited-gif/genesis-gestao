@@ -9,14 +9,14 @@ window.mountGenesis = function(client,ctx,root) {
  const global=ctx.gestao===true, options=global?[united,...campusList]:campusList;
  const mapSites=Array.isArray(ctx.campusMapa)?ctx.campusMapa:[];
  const defaultPage=campusList.length?'inicio':mapSites.length?'mapa':'meu';
- const availableCampuses=()=>(page==='mapa'||page==='disponibilidade')?mapSites:(page==='agenda'||page==='minhaagenda')?(global?[united,...mapSites]:mapSites):options;
+ const availableCampuses=()=>(['mapa','disponibilidade','gcpainel','gcdiretorio'].includes(page))?mapSites:(page==='agenda'||page==='minhaagenda')?(global?[united,...mapSites]:mapSites):options;
  let current=options[0]||mapSites[0]||{campus_id:'proprio',nome:'Minha igreja'}, page=defaultPage, axisId=null, serial=0;
  let mode='gestao', navSerial=0, catalogRequest, sidebarOpen=!window.matchMedia('(max-width: 850px)').matches;
  const agendaState={};
  const mobile=window.matchMedia('(max-width: 850px)');
  const groups=[
    ['pessoas','Genesianos',[['painelgenesianos','Painel de Genesianos'],['pessoas','Relação de Genesianos'],['cadastro','Novo cadastro'],['solicitacoes','Cadastros em aprovação'],['vida','Vida eclesiástica']]],
-   ['comunidade','Grupos de Crescimento',[['gcs','Gerenciar GCs']]],
+   ['comunidade','Grupos de Crescimento',[['gcpainel','Painel de GCs'],['gcdiretorio','Buscar GCs']]],
    ['cultos','Cultos e voluntários',[['cultos','Gestão de cultos']]],
    ['estrutura','Igrejas',[['mapa','Mapa Institucional'],['espacos','Espaços'],['funcoes','Funções ministeriais'],['estrutura','Estrutura institucional'],['processos','Revisão de processos']]]
  ];
@@ -145,6 +145,9 @@ window.mountGenesis = function(client,ctx,root) {
  const op=()=>crypto.randomUUID();
  function allowedPage(id){
    if(id==='meu'||id==='configuracoes'||id==='meugc')return true;
+   if(id==='gcdiretorio')return mapSites.length>0;
+   if(id==='gcpainel')return mapSites.length>0&&!ctx.modoSessao?.genesiano;
+   if(id==='gcs')return campusList.length>0;
    if(id==='processos')return global;
    if(['mapa','agenda','minhaagenda'].includes(id))return mapSites.length>0;
    if(id==='disponibilidade')return mapSites.length>0;
@@ -154,7 +157,7 @@ window.mountGenesis = function(client,ctx,root) {
    if(id==='cadastro'||id==='solicitacoes')return admins.size>0;
    return campusList.length>0 && (id==='inicio'||id==='eixo'||groups.some(([, ,items])=>items.some(([key])=>key===id)));
  }
- const componentPages=new Map([['gc',['gcs','Abrir Grupos de Crescimento']],['secretaria',['pessoas','Abrir Genesianos']]]);
+ const componentPages=new Map([['gc',['gcpainel','Abrir Grupos de Crescimento']],['secretaria',['pessoas','Abrir Genesianos']]]);
  function currentRoute(){
    return page==='eixo'?'#eixo/'+axisId:'#'+page;
  }
@@ -211,6 +214,8 @@ window.mountGenesis = function(client,ctx,root) {
    if(!campusList.length){
      nav.replaceChildren(navItem('Meu cadastro','meu'));
      if(allowedPage('agenda'))nav.append(agendaNav());
+     if(allowedPage('gcpainel'))nav.append(navItem('Painel de GCs','gcpainel'));
+     if(allowedPage('gcdiretorio'))nav.append(navItem('Buscar GCs','gcdiretorio'));
      if(allowedPage('mapa'))nav.append(navGroup('estrutura','Igrejas','estrutura',[navItem('Mapa Institucional','mapa')],page==='mapa'));
      return;
    }
@@ -305,12 +310,17 @@ window.mountGenesis = function(client,ctx,root) {
    return;
  }
  if(page==='meugc'){
-   const grupos=await rpc('meus_gcs');
+   const [grupos,avisos]=await Promise.all([rpc('meus_gcs'),rpc('gc_meus_avisos')]);
    if(token!==serial)return;
    content.replaceChildren();title('Meu GC','Grupos de Crescimento vinculados ao seu cadastro');
-   content.append(panel('Meus vínculos',grupos.length?[table(['GC','Campus','Encontro','Vínculo'],
-     grupos.map(g=>[g.nome,g.campus,days[g.dia]+' · '+timeLabel(g.horario),g.principal?'Principal':'Complementar']))]:
+   const linhas=grupos.map(g=>[g.nome,g.campus,days[g.dia]+' · '+timeLabel(g.horario)]);
+   content.append(panel('Vínculo ativo',linhas.length?[table(['GC','Campus','Encontro'],linhas)]:
      [el('p',{text:'Você ainda não tem um vínculo ativo com um GC.'})]));
+   if(allowedPage('gcdiretorio'))content.append(button('Buscar GCs no campus',()=>go('gcdiretorio')));
+   if(avisos.length)content.append(panel('Avisos de transferência',avisos.map(a=>el('div',{},[
+     el('p',{text:'Seu vínculo mudou de '+a.origem+' para '+a.destino+' por uma multiplicação aprovada.'}),
+     button('Marcar como lido',async()=>{try{await rpc('gc_marcar_aviso',{plano:a.id});await render();}catch(err){notify(err.message);}})
+   ]))));
    return;
  }
  if(page==='configuracoes'){
@@ -433,14 +443,32 @@ window.mountGenesis = function(client,ctx,root) {
      isCurrent:()=>token===serial&&shell.isConnected,state:agendaState,personalOnly:page==='minhaagenda'});
    return;
  }
+ if(page==='gcpainel'||page==='gcdiretorio'){
+   content.replaceChildren();
+   title(page==='gcdiretorio'?'Buscar GCs':'Painel de Grupos de Crescimento',local);
+   await window.genesisPainelGC({target:content,campus:c,el,panel,button,rpc,notify,go,reload:render,
+     isCurrent:()=>token===serial&&shell.isConnected,directory:page==='gcdiretorio'});
+   return;
+ }
  if(page==='mapa'){
-   const data=await rpc('mapa_institucional',{campus_alvo:c});
+   const [data,hierarquia]=await Promise.all([rpc('mapa_institucional',{campus_alvo:c}),rpc('gc_mapa_estrutura',{campus_alvo:c})]);
    if(token!==serial)return;
    content.replaceChildren();
    title('Mapa Institucional',local);
    window.exibirMapaInstitucional({target:content,data,campus:local,el,panel,button,rpc,go,notify,
      canOpen:id=>allowedPage(id)&&campusList.some(site=>site.campus_id===c),
      isCurrent:()=>token===serial&&shell.isConnected,refresh:render});
+   const fluxosGC=[
+     ['Vinculação',['Localizar o cadastro único no campus','Registrar a concordância','Ativar um vínculo formal e preservar o histórico']],
+     ['Encontro semanal',['Consultar o encontro previsto','Registrar realização, justificar não realização ou reagendar','Lançar frequência e visitas após realização']],
+     ['Acompanhamento de pendências',['Identificar encontro sem lançamento','Acompanhar por grupo e coordenação','Revisar o indicador de 30 dias sem realização']],
+     ['Multiplicação',['Planejar a distribuição','Revisar e efetivar dentro da competência','Registrar a genealogia e avisar os participantes transferidos']]
+   ];
+   content.append(panel('Grupos de Crescimento',[
+     hierarquia.length?table(['GC','Pastor','Supervisão','Coordenação','Lideranças'],hierarquia.map(g=>[g.gc,g.pastor,
+       [g.supervisao,g.supervisor].filter(Boolean).join(' · '),[g.coordenacao,g.coordenador].filter(Boolean).join(' · '),g.lideres])):null,
+     ...fluxosGC.map(([nome,passos])=>el('details',{},[el('summary',{text:nome}),el('ol',{},passos.map(text=>el('li',{text})))]))
+   ]));
    return;
  }
  if(page==='eixo'||page==='estrutura'){
@@ -653,7 +681,7 @@ window.mountGenesis = function(client,ctx,root) {
          await rpc('gc_registrar_encontro',{op:op(),campus_alvo:c,grupo:x.gc_id,dia:v.dia,tema:v.tema,visitantes:Number(v.visitantes)});
          await participantes(x);
        }),
-       table(['Genesiano','Vínculo','Ação'],rows.map(row=>[row.nome,row.principal?'Principal':'Complementar',
+       table(['Genesiano','Ação'],rows.map(row=>[row.nome,
          button('Encerrar vínculo',()=>encerrar.replaceChildren(form([
            field('Motivo','motivo','text','',{required:'',maxlength:500})
          ],'Confirmar encerramento',async v=>{
@@ -662,10 +690,9 @@ window.mountGenesis = function(client,ctx,root) {
          })))])),encerrar,
        x.ativo&&confiaveis.length?form([
          sel('Genesiano','pessoa',confiaveis.map(z=>[z.pessoa_id,z.nome])),
-         sel('Tipo de vínculo','principal',[['true','Principal'],['false','Complementar']]),
          field('Registro de concordância','concordancia','text','',{required:'',maxlength:500})
        ],'Vincular participante',async v=>{
-         await rpc('gc_vincular',{op:op(),campus_alvo:c,grupo:x.gc_id,pessoa:v.pessoa,principal:v.principal==='true',concordancia:v.concordancia});
+         await rpc('gc_vincular',{op:op(),campus_alvo:c,grupo:x.gc_id,pessoa:v.pessoa,principal:true,concordancia:v.concordancia});
          await participantes(x);
        }):null
      ]));
