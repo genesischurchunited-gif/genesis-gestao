@@ -41,6 +41,8 @@ try{
   }
   const stub=`
 window.testRequests=[];
+let reviewed=false;
+let reinforced=false;
 window.supabase={
   createClient(endpoint,key){
     window.testRequests.push(['endpoint',endpoint,key.startsWith('sb_publishable_')]);
@@ -48,16 +50,31 @@ window.supabase={
     return {
       auth:{getUser:async()=>({data:{user:{email:'teste@example.invalid',email_confirmed_at:'2026-12-01'}}}),
         signInWithPassword:async()=>({data:{session:true}}),onAuthStateChange:()=>{},signOut:async()=>({}),
+        mfa:{
+          listFactors:async()=>({data:{totp:[{status:'verified',id:'test-factor'}]}}),
+          challengeAndVerify:async({code})=>{
+            if(code!=='123456')return {error:{message:'Invalid code'}};
+            reinforced=true;
+            return {data:{}};
+          }
+        },
         resetPasswordForEmail:async(mail,opts)=>{testRequests.push(['recovery',mail,opts]);return {};}},
       from(name){return {select:()=>({order:async()=>({data:name==='eixos'?
         [{eixo_id:'axis',codigo:'adoracao',nome:'Adoração & Presença'}]:[{eixo_id:'axis',codigo:'worship',nome:'Genesis Worship'}]})})};},
       rpc:async(name,args)=>{
         testRequests.push([name,args]);
+        if(name==='revisar_autocadastro'){
+          if(!reinforced)return {error:{details:'GENESIS_TOTP_REQUIRED'}};
+          reviewed=true;
+          return {data:'solicitacao-teste'};
+        }
         return {data:({
           config_autocadastro:{pais:'BR',termos:{sistema:{termo_id:'privacidade',versao:'teste',conteudo:'Aviso fictício'}}},
           contexto_pessoas:{campus,gestao:true,tem_gestao:true},contexto_ficha_pessoas:{pessoa:true,admin:['bahia','rio']},
           meu_cadastro_pessoal:{nome:'Conta Fictícia',dados:{}},
-          listar_autocadastros:[],resumo_autocadastros:{pendentes:0,aprovados:1,recusados:0,total:1},
+          listar_autocadastros:!reviewed&&args?.campus_alvo==='bahia'?[{solicitacao_id:'solicitacao-teste',enviado_em:'2026-12-02T00:00:00Z',dados:{nome:'Solicitante fictício'}}]:[],
+          resumo_autocadastros:{pendentes:!reviewed&&args?.campus_alvo==='bahia'?1:0,aprovados:1,recusados:0,total:1},
+          impactos_processos:[{processo:'Cadastro Único',alteracao:'Aprovação com TOTP',documento:'Acolhimento',versao_anterior:'0.5.0-rc.1',nova_versao:'0.5.0-rc.2',responsavel_revisao:'A designar',data_alteracao:'2026-12-02',situacao:'necessita_revisao'}],
           liderancas_eixo:[{nome:'Liderança de teste',campus:'Gênesis Bahia',global:false}]
         })[name]??[]};
       }
@@ -130,7 +147,22 @@ window.supabase={
   assert.equal(await evaluate("document.getElementById('password').type"),'text');
   await evaluate("document.getElementById('loginForm').requestSubmit()");
   await until("document.querySelector('.gn-section-header')?.textContent.includes('Cadastros recebidos')");
-  assert.equal(await evaluate("[...document.querySelectorAll('.gn-stat strong')].map(x=>x.textContent).join(',')"),'0,2,2,0');
+  assert.equal(await evaluate("[...document.querySelectorAll('.gn-stat strong')].map(x=>x.textContent).join(',')"),'1,2,2,0');
+  const approve="Array.from(document.querySelectorAll('.gn-request button')).find(b=>b.textContent==='Aprovar cadastro')";
+  await evaluate("document.querySelector('.gn-request summary').click()");
+  await evaluate(approve+".click()");
+  await until("document.querySelector('.gn-totp[open] input')?.offsetWidth>0");
+  await evaluate("document.querySelector('.gn-totp input').value='000000';document.querySelector('.gn-totp form').requestSubmit()");
+  await until("document.querySelector('.gn-totp [role=status]').textContent.includes('não foi confirmado')");
+  await evaluate("document.querySelector('.gn-totp button[type=button]').click()");
+  await until(approve+" && !("+approve+").disabled");
+  assert.equal(await evaluate("testRequests.filter(x=>x[0]==='revisar_autocadastro').length"),1);
+  await evaluate(approve+".click()");
+  await until("document.querySelector('.gn-totp[open] input')?.offsetWidth>0");
+  await evaluate("document.querySelector('.gn-totp input').value='123456';document.querySelector('.gn-totp form').requestSubmit()");
+  await until("document.querySelector('#gn-content').textContent.includes('Nenhuma solicitação pendente')");
+  assert.equal(await evaluate("new Set(testRequests.filter(x=>x[0]==='revisar_autocadastro').map(x=>x[1].op)).size"),1);
+  console.log('TOTP · código incorreto, cancelamento e repetição da mesma operação: OK');
   await evaluate("[...document.querySelectorAll('.gn-modes button')].find(b=>b.textContent==='Eixos').click()");
   await until("document.querySelector('.gn-nav').textContent.includes('Adoração & Presença')");
   assert.equal(await evaluate("document.querySelector('select[aria-label=\"Selecionar campus\"]').value"),'united');
@@ -156,6 +188,11 @@ window.supabase={
   await until("document.querySelector('.gn-content')?.textContent.includes('Liderança de teste')");
   assert.match(await evaluate("document.querySelector('.gn-content h1').textContent"),/Adoração/);
   console.log('Gestão + Eixos · indicadores, rota/campus preservados, liderança e 1440/768/390 px: OK');
+  await evaluate("[...document.querySelectorAll('.gn-modes button')].find(b=>b.textContent==='Gestão').click()");
+  await evaluate("document.querySelector('.gn-nav a[href=\"#processos\"]').click()");
+  await until("document.querySelector('#gn-content').textContent.includes('Aprovação com TOTP')");
+  assert.match(await evaluate("document.querySelector('#gn-content').innerText"),/Necessita revisão/);
+  console.log('Impactos institucionais · leitura e alerta: OK');
 }finally{
   ws?.close();
   chrome.kill();

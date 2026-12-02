@@ -6,6 +6,8 @@ declare bahia uuid; rio uuid; admin_auth uuid:=gen_random_uuid(); admin_p uuid; 
   visitante uuid:=gen_random_uuid(); united_auth uuid:=gen_random_uuid();
   united_uid uuid; united_session uuid:=gen_random_uuid(); menor uuid; adulto uuid; cadastro uuid; pedido uuid;
   eixo uuid; vinculo_bahia uuid; vinculo_rio uuid; pessoa_rio uuid;
+  totais_bahia jsonb; idade_registros int;
+  instante bigint := floor(extract(epoch from statement_timestamp()));
   sistema uuid; op uuid:=gen_random_uuid(); tentativa uuid:=gen_random_uuid();
   ficha jsonb:='{"nome":"Teste sintético Gênesis pessoa A","nascimento":"1990-01-01","whatsapp":"75912345678","instagram":"@teste","profissoes":["Médico","Professor"],"tipo_documento":"DNI","documento":"TESTGEN11"}';
   ficha_menor jsonb:=jsonb_build_object('nome','Teste sintético Gênesis menor','nascimento',(current_date-interval '8 years')::date);
@@ -45,7 +47,7 @@ begin
     perform public.resumo_autocadastros(rio);
     raise exception 'Falha no isolamento dos indicadores';
   exception when insufficient_privilege then null; end;
-  assert (public.resumo_autocadastros(bahia)->>'pendentes')::int=0;
+  totais_bahia:=public.resumo_autocadastros(bahia);
 
   adulto:=public.cadastrar_ficha_pessoa(op,bahia,ficha,null);
   assert public.cadastrar_ficha_pessoa(op,bahia,ficha,null)=adulto;
@@ -111,10 +113,33 @@ begin
   exception when insufficient_privilege then null; end;
   perform set_config('request.jwt.claims',jsonb_build_object('sub',admin_auth,'role','authenticated','aal','aal1','session_id',sessao)::text,true);
   assert (select count(*) from jsonb_array_elements(public.listar_autocadastros(bahia)) s where s->>'solicitacao_id'=pedido::text)=1;
-  assert (public.resumo_autocadastros(bahia)->>'pendentes')::int=1;
+  assert (public.resumo_autocadastros(bahia)->>'pendentes')::int=(totais_bahia->>'pendentes')::int+1;
+  begin
+    perform public.revisar_autocadastro(gen_random_uuid(),pedido,bahia,true);
+    raise exception 'AAL1 aprovou autocadastro';
+  exception when insufficient_privilege then null; end;
+  for idade_registros in select unnest(array[1801,14401]) loop
+    perform set_config('request.jwt.claims',jsonb_build_object(
+      'sub',admin_auth,'role','authenticated','aal','aal2','session_id',sessao,
+      'amr',jsonb_build_array(jsonb_build_object('method','totp','timestamp',instante-idade_registros))
+    )::text,true);
+    begin
+      perform public.revisar_autocadastro(gen_random_uuid(),pedido,bahia,true);
+      raise exception 'Autenticação vencida aprovada (% segundos)', idade_registros;
+    exception when insufficient_privilege then null; end;
+  end loop;
+  perform set_config('request.jwt.claims',jsonb_build_object(
+    'sub',admin_auth,'role','authenticated','aal','aal2','session_id',sessao,
+    'amr',jsonb_build_array(jsonb_build_object('method','totp','timestamp',instante-1))
+  )::text,true);
+  begin
+    perform public.revisar_autocadastro(gen_random_uuid(),pedido,rio,true);
+    raise exception 'AAL2 permitiu aprovar em outro campus';
+  exception when insufficient_privilege then null; end;
+  assert public.impactos_processos()='[]'::jsonb;
   perform public.revisar_autocadastro(gen_random_uuid(),pedido,bahia,true);
-  assert (public.resumo_autocadastros(bahia)->>'aprovados')::int=1;
-  assert (public.resumo_autocadastros(bahia)->>'pendentes')::int=0;
+  assert (public.resumo_autocadastros(bahia)->>'aprovados')::int=(totais_bahia->>'aprovados')::int+1;
+  assert (public.resumo_autocadastros(bahia)->>'pendentes')::int=(totais_bahia->>'pendentes')::int;
   select pessoa_id into strict cadastro from genesis_private.autocadastros where solicitacao_id=pedido and estado='aprovado' and dados is null;
   assert (select count(*) from genesis_private.aceites_lgpd where pessoa_id=cadastro)=1;
   assert public.ficha_pessoa(cadastro,bahia)->>'como_conheceu'='Convite de amigo';
@@ -147,11 +172,14 @@ begin
     raise exception 'Falha no acesso consolidado de lideranças';
   exception when insufficient_privilege then null; end;
   perform set_config('request.jwt.claims',jsonb_build_object('sub',united_auth,'role','authenticated','aal','aal1','session_id',united_session)::text,true);
-  assert (public.resumo_autocadastros(bahia)->>'total')::int=1;
-  assert (public.resumo_autocadastros(rio)->>'total')::int=0;
+  assert (public.resumo_autocadastros(bahia)->>'total')::int=(totais_bahia->>'total')::int+1;
+  assert (select count(*) from public.componentes_institucionais where idade_minima_servico is not null)=24;
+  assert (select idade_minima_servico from public.componentes_institucionais where codigo='arte')=10;
+  assert jsonb_array_length(public.impactos_processos())>=4;
+  assert not has_table_privilege('authenticated','genesis_private.sessoes_reforcadas','update');
   assert jsonb_array_length(public.contexto_pessoas()->'campus')=4;
   assert jsonb_array_length(public.liderancas_eixo(eixo,null))=3;
 end $teste$;
-select 'cadastro de adulto e menor, validação, duplicidade, correção, revisão, aceites, CEP, idempotência, lideranças e isolamento United/local: OK' resultado;
+select 'cadastro de adulto e menor, validação, duplicidade, correção, revisão, aceites, CEP, idempotência, lideranças, TOTP, catálogo e isolamento United/local: OK' resultado;
 
 rollback;

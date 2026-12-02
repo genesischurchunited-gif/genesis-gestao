@@ -15,7 +15,7 @@ window.mountGenesis = function(client,ctx,root) {
    ['pessoas','Pessoas',[['pessoas','Pesquisar pessoas'],['cadastro','Novo cadastro'],['solicitacoes','Autocadastros'],['vida','Vida eclesiástica']]],
    ['comunidade','Grupos de Crescimento',[['gcs','Gerenciar GCs']]],
    ['cultos','Cultos e voluntários',[['cultos','Gestão de cultos']]],
-   ['estrutura','Institucional',[['estrutura','Estrutura institucional']]]
+   ['estrutura','Institucional',[['estrutura','Estrutura institucional'],['processos','Revisão de processos']]]
  ];
  const groupIcons={
    menu:'M4 6h16M4 12h16M4 18h16',
@@ -91,7 +91,16 @@ window.mountGenesis = function(client,ctx,root) {
    igreja_batismo:'Igreja do batismo',data_batismo:'Data do batismo',aptidoes:'Aptidões',interesses:'Interesses',trilha:'Trilha declarada'};
  const entries=data=>Object.entries(data).filter(([key,value])=>labels[key]&&value?.length)
    .map(([key,value])=>[labels[key],Array.isArray(value)?value.join(', '):key==='nascimento'?dateLabel(value):value]);
- const rpc=async(name,args={})=>{const {data,error}=await client.rpc(name,args);if(error)throw Error(error.message||'Operação não concluída');return data};
+ const totp=window.genesisTotp(client.auth);
+ const rpc=async(name,args={})=>{
+   let result=await client.rpc(name,args);
+   if(result.error?.details==='GENESIS_TOTP_REQUIRED'){
+     if(!(await totp.confirm()))throw Error('Confirmação cancelada. A operação não foi executada.');
+     result=await client.rpc(name,args);
+   }
+   if(result.error)throw Error(result.error.message||'Operação não concluída');
+   return result.data;
+ };
  function title(name,description){
    const section=groups.find(([, ,routes])=>routes.some(([id])=>id===page))?.[1];
    const trail=page==='eixo'?['Eixos',name]:page==='inicio'?['Início','Visão geral']:
@@ -129,6 +138,7 @@ window.mountGenesis = function(client,ctx,root) {
  const op=()=>crypto.randomUUID();
  function allowedPage(id){
    if(id==='meu'||id==='configuracoes')return true;
+   if(id==='processos')return global;
    if(id==='cadastro'||id==='solicitacoes')return admins.size>0;
    return campusList.length>0 && (id==='inicio'||id==='eixo'||groups.some(([, ,items])=>items.some(([key])=>key===id)));
  }
@@ -157,7 +167,7 @@ window.mountGenesis = function(client,ctx,root) {
    if(!catalogRequest||refresh){
      catalogRequest=Promise.all([
        client.from('eixos').select('eixo_id,codigo,nome,ordem').order('ordem'),
-       client.from('componentes_institucionais').select('componente_id,eixo_id,codigo,nome,tipo').order('nome')
+       client.from('componentes_institucionais').select('componente_id,eixo_id,codigo,nome,tipo,idade_minima_servico').order('nome')
      ]).then(([axes,components])=>{
        if(axes.error||components.error)throw Error('Não foi possível consultar a estrutura institucional.');
        return {axes:axes.data||[],components:components.data||[]};
@@ -225,6 +235,25 @@ window.mountGenesis = function(client,ctx,root) {
    content.append(panel('Aparência',[button('Alternar tema claro ou escuro',()=>document.getElementById('theme')?.click())]));
    return;
  }
+ if(page==='processos'){
+   const impacts=await rpc('impactos_processos');
+   if(token!==serial)return;
+   const statuses={atualizado:'Atualizado',necessita_revisao:'Necessita revisão',em_revisao:'Em revisão',atualizado_apos_alteracao:'Atualizado após a alteração'};
+   content.replaceChildren();
+   title('Revisão de processos','Alterações do sistema que afetam documentos e procedimentos institucionais');
+   content.append(metrics([['Necessitam revisão',impacts.filter(item=>item.situacao==='necessita_revisao').length]]));
+   for(const item of impacts){
+     content.append(panel(item.processo,[
+       el('p',{text:item.alteracao}),
+       table(['Documento ou fluxo','Revisão','Versões','Data e situação'],[[
+         item.documento,item.responsavel_revisao,item.versao_anterior+' → '+item.nova_versao,
+         dateLabel(item.data_alteracao)+' · '+statuses[item.situacao]
+       ]])
+     ]));
+   }
+   if(!impacts.length)content.append(el('p',{class:'gn-empty',text:'Nenhum impacto registrado.'}));
+   return;
+ }
  if(page==='eixo'||page==='estrutura'){
    const {axes,components}=await fetchCatalog();
    if(token!==serial)return;
@@ -233,7 +262,7 @@ window.mountGenesis = function(client,ctx,root) {
      title('Estrutura institucional','Catálogo oficial da Gênesis');
      for(const axis of axes)content.append(panel(axis.nome,[
        button('Abrir visão do eixo',()=>go('eixo',axis.eixo_id)),
-       table(['Componente','Tipo'],components.filter(entry=>entry.eixo_id===axis.eixo_id).map(entry=>[entry.nome,entry.tipo]))
+       table(['Componente','Tipo','Idade mínima para servir'],components.filter(entry=>entry.eixo_id===axis.eixo_id).map(entry=>[entry.nome,entry.tipo,entry.idade_minima_servico==null?null:entry.idade_minima_servico+' anos']))
      ]));
      return;
    }
@@ -253,7 +282,8 @@ window.mountGenesis = function(client,ctx,root) {
      const available=destination&&allowedPage(destination[0]);
      const body=el('div',{},[
        el('strong',{text:entry.nome}),
-       el('p',{class:'muted',text:'Implantação sem registro'})
+       el('p',{class:'muted',text:'Implantação sem registro'}),
+       entry.idade_minima_servico==null?null:el('p',{class:'muted',text:'Serviço a partir de '+entry.idade_minima_servico+' anos'})
      ]);
      if(!available)return el('li',{class:'gn-component-card'},[body]);
      return el('li',{},[el('button',{type:'button',class:'gn-component-card',onclick:()=>go(destination[0])},
@@ -445,6 +475,7 @@ window.mountGenesis = function(client,ctx,root) {
  history.replaceState(null,'',currentRoute());
  render();
  return ()=>{
+   totp.destroy();
    ++serial;
    ++navSerial;
    mobile.removeEventListener('change',onViewport);
