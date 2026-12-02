@@ -242,6 +242,31 @@ window.genesisAgenda = function ({target, campuses, campus, el, panel, button, r
       if(isCurrent())void load();
     }catch(error){if(isCurrent())notify(error.message);}
   }
+  async function necessidades(row){
+    try{
+      const params={campus_alvo:campus.campus_id,ocorrencia:row.id,dia:row.inicio_local.slice(0,10)};
+      const plano=await rpc('escala_planejamento',params);
+      if(!isCurrent())return;
+      const area=el('div');
+      function editar(f){
+        const previous=plano.necessidades.find(n=>n.funcao_id===f.id);
+        area.replaceChildren(form([
+          field('Quantidade de vagas','vagas','number',{required:'',value:previous?.vagas??0,min:0,max:1000}),
+          field('Observação operacional','observacao','text',{value:previous?.observacao||'',maxlength:500})
+        ],'Salvar necessidade',(v,op)=>rpc('escala_salvar_necessidade',{...params,op,funcao:f.id,
+          versao_esperada:previous?.versao??0,vagas:Number(v.vagas),observacao:v.observacao})));
+      }
+      editor.replaceChildren(panel('Necessidades de serviço · '+row.titulo,[
+        !plano.funcoes.length?el('p',{text:'A United ainda não cadastrou funções no catálogo institucional.'}):null,
+        ...plano.funcoes.map(f=>{
+          const previous=plano.necessidades.find(n=>n.funcao_id===f.id);
+          const label=f.ministerio+' · '+f.nome+(previous?' · '+previous.vagas+' vagas':'');
+          return plano.editavel?button(label,()=>editar(f)):el('p',{text:label});
+        }),area
+      ]));
+      editor.scrollIntoView({block:'nearest'});
+    }catch(error){if(isCurrent())notify(error.message);}
+  }
   function visibleRows(){
     const key=tx=>tx.toLocaleLowerCase('pt-BR').normalize('NFD').replace(/\p{Diacritic}/gu,'');
     const term=key(query.value.trim());
@@ -260,6 +285,8 @@ window.genesisAgenda = function ({target, campuses, campus, el, panel, button, r
           acompanhar(row,!compromissos.has(row.id))):null,
       !personalOnly&&row.edicao&&row.estado==='confirmada'&&row.visibilidade==='campus'&&espacos?.gerir
         ?button('Divulgação pública',()=>prepararDivulgacao(row)):null,
+      !personalOnly&&espacos?.gerir&&['agenda','igrejas'].includes(row.fonte)
+        ?button('Necessidades de serviço',()=>necessidades(row)):null,
       !personalOnly&&espacos?.gerir&&row.fonte==='igrejas'&&Date.parse(row.inicio_utc)>Date.now()
         ?button('Substituir por celebração especial',()=>especial(row)):null,
       !personalOnly&&espacos?.gerir&&espacos.espacos.some(e=>e.ativo)&&['agenda','igrejas'].includes(row.fonte)&&row.modalidade!=='online'
