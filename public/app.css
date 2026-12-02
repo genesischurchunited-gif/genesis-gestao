@@ -191,7 +191,22 @@ button.gn-component-card, body.dark button.gn-component-card {
 
 @media (max-width: 850px) {
   .gn-shell { grid-template-columns: minmax(0, 1fr); }
-  .gn-sidebar { inset-block-start: var(--gn-header-height); max-height: none; }
+  html:has(.gn-shell:not(.gn-menu-closed)),
+  body.dashboard:has(.gn-shell:not(.gn-menu-closed)) {
+    overflow: hidden;
+  }
+  .gn-sidebar {
+    inset-block-start: var(--gn-header-height);
+    inset-block-end: auto;
+    height: calc(100vh - var(--gn-header-height));
+    height: calc(100dvh - var(--gn-header-height));
+    max-height: none;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    touch-action: pan-y;
+    padding-block-end: max(14px, env(safe-area-inset-bottom));
+  }
 }
 @media (max-width: 560px) {
   body.dashboard { --gn-header-height: 109px; }
