@@ -72,3 +72,7 @@ Registrada a referência visual para Painel, Escalas, Núcleos, Crianças, Check
 ## 0.5.0-rc.18 · Homologação
 
 Cartões de núcleos do Legacy Kids e ajuste auditado do limite por ministro. [Evidências](https://github.com/genesischurchunited-gif/genesis-gestao/blob/0be694a6572d71ef4e23c9be5a7d63d5d225846a/docs/homologacao-0.5.0-rc.18.md).
+
+## 0.5.0 · Produção
+
+Promovida a candidata rc.18 com a configuração oficial. Migração `20261203185258`. [Publicação, verificações e reversão](https://github.com/genesischurchunited-gif/genesis-gestao/blob/2d2602e412e188bbd6d33bab3f02a5026fb6b918/docs/releases/0.5.0.md).

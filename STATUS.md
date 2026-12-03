@@ -4,7 +4,7 @@
 
 | Ambiente | Versão do aplicativo | Branch | Commit de referência dos ativos |
 | --- | --- | --- | --- |
-| [Produção](https://genesis-gestao.pages.dev/) | 0.5.0-rc.5 | `main` | [acdbc35](https://github.com/genesischurchunited-gif/genesis-gestao/commit/acdbc353743d2e6ec23918bae0de485771481902) |
+| [Produção](https://genesis-gestao.pages.dev/) | 0.5.0 | `main` | [2d2602e](https://github.com/genesischurchunited-gif/genesis-gestao/commit/2d2602e412e188bbd6d33bab3f02a5026fb6b918) |
 | [Homologação](https://homologacao-0-5.genesis-gestao.pages.dev/) | 0.5.0-rc.18 | `homologacao-0-5` | [0be694a](https://github.com/genesischurchunited-gif/genesis-gestao/commit/0be694a6572d71ef4e23c9be5a7d63d5d225846a) |
 
 Referência de 03/12/2026. O SHA dos ativos distingue-se do HEAD documental de `main`. A migração `20261202231127_modo_e_acompanhamento_gc_rc10.sql` pertence à homologação. O A07 é documental e não promove as funcionalidades da candidata.
@@ -63,3 +63,7 @@ A rc.17 disponibiliza configuração auditada de núcleos e limites por campus. 
 O protótipo corrigido do Legacy Kids foi recebido como [referência visual](docs/prototipos/08-legacy-kids.html). A aprovação funcional permanece registrada no complemento do Adendo 11.
 
 A rc.18 aplica à tela de núcleos do Legacy Kids os cartões e o controle de limite do protótipo corrigido. Os três arquivos publicados foram comparados com os arquivos testados. Sem alterações de banco ou promoção para produção. [Evidências](https://github.com/genesischurchunited-gif/genesis-gestao/blob/0be694a6572d71ef4e23c9be5a7d63d5d225846a/docs/homologacao-0.5.0-rc.18.md).
+
+## Produção 0.5.0
+
+A migração consolidada `20261203185258 · promocao_0_5_0` foi aplicada ao banco oficial. Confirmados nove arquivos/rotas no domínio de produção, respostas públicas HTTP 200 para Agenda e configuração de autocadastro e bloqueio sem sessão das RPCs privadas verificadas. A promoção preserva a matriz de requisitos, inclusive os itens parcialmente entregues. [Escopo, testes e reversão](https://github.com/genesischurchunited-gif/genesis-gestao/blob/2d2602e412e188bbd6d33bab3f02a5026fb6b918/docs/releases/0.5.0.md).
