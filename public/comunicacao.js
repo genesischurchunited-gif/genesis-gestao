@@ -12,11 +12,19 @@ window.genesisComunicacao = (() => {
     nao_atendida: 'Não atendida'
   };
 
-  async function dashboard({root, campus, local, isCurrent, reload, ui, rpc, getPeople, state}) {
+  async function dashboard({root, campus, local, isCurrent, reload, ui, rpc, getPeople, state, openAgenda}) {
     const {el, panel, field, sel, form, dateLabel, stamp, button, notify, op, moduleTabs} = ui;
     const data = await rpc('comunicacao_painel', {campus});
     const metricsAllowed=data.lider||data.eixos.length>0;
-    const active=metricsAllowed?(state.tab||'visao'):'demandas';
+    const tabs=[
+      ...(metricsAllowed?[['visao','Visão geral','geral']]:[]),
+      ...(data.lider||data.gestao?[['escalas','Escalas','agenda']]:[]),
+      ['demandas','Demandas','producao'],
+      ['eventos','Eventos','culto'],
+      ['biblioteca','Biblioteca','estrutura'],
+      ...(data.gestao?[['configuracoes','Configurações','usuario']]:[])
+    ];
+    const active=tabs.some(([id])=>id===state.tab)?state.tab:tabs[0][0];
     if (!isCurrent()) return;
     const send = async (action, payload, message) => {
       await rpc(action, {op: op(), ...payload});
@@ -30,16 +38,54 @@ window.genesisComunicacao = (() => {
       el('textarea', {name, maxlength:max, rows:3, required:required?'':null})
     ]);
 
-    if (metricsAllowed) {
-      const menu=moduleTabs('Comunicação',active,[['visao','Visão geral','geral'],['demandas','Demandas','producao']],
-        id=>{state.tab=id;reload();});
-      menu.classList.add('gn-com-tabs');
-      root.append(menu);
-    }
+    const menu=moduleTabs('Áreas da Comunicação',active,tabs,id=>{state.tab=id;reload();});
+    menu.classList.add('gn-com-tabs');
+    root.append(menu);
     if(active==='visao'){
       await overview({root,campus,local,isCurrent,ui,rpc,state,reload,today:data.hoje});
       return;
     }
+    if(active==='escalas'||active==='eventos'){
+      const result=await rpc('agenda_consultar',{campus_alvo:campus,de:data.hoje,ate:dateAfter(data.hoje,30)});
+      if(!isCurrent())return;
+      const events=result.ocorrencias.filter(item=>!['cancelada','rascunho'].includes(item.estado));
+      const coverage=active==='escalas'?await rpc('comunicacao_necessidades_agenda',{campus}):{};
+      if(!isCurrent())return;
+      const list=events.filter(item=>active==='eventos'||coverage[item.id]?.length);
+      root.append(panel(active==='eventos'?'Próximas atividades da Agenda':'Necessidades de serviço da Comunicação',
+        list.length?list.map(item=>el('article',{class:'gn-com-line'},[
+          el('div',{},[el('strong',{text:item.titulo}),el('p',{class:'muted',text:dateLabel(item.inicio_local.slice(0,10))+' · '+item.inicio_local.slice(11,16)})]),
+          ...(coverage[item.id]||[]).map(need=>el('span',{class:'gn-com-status',text:need.funcao+' · '+need.vagas+' vagas'})),
+          button('Abrir na Agenda',()=>openAgenda(item.inicio_local.slice(0,10)))
+        ])):[el('p',{class:'muted',text:'Nenhum registro nos próximos 30 dias.'})]));
+      return;
+    }
+    if(active==='biblioteca'){
+      const references=data.demandas.filter(item=>item.referencias);
+      root.append(panel('Referências das demandas',references.length?references.map(item=>el('article',{class:'gn-com-line'},[
+        el('strong',{text:item.titulo}),el('p',{class:'gn-com-text',text:item.referencias})
+      ])):[el('p',{class:'muted',text:'Nenhuma referência nas demandas recentes acessíveis.'})]));
+      return;
+    }
+    if(active==='configuracoes'){
+      const assignments=panel('Equipe da Central',[
+        el('ul',{},data.equipe.map(p=>el('li',{text:p.nome+' · '+(p.papel==='lider'?'Liderança':'Equipe')})))
+      ]);
+      root.append(assignments);
+      const people=await getPeople(campus);
+      if(!isCurrent())return;
+      if(!people.length){
+        assignments.append(el('p',{text:'Nenhuma ficha disponível neste campus.'}));
+        return;
+      }
+      assignments.append(form([
+        sel('Genesiano do campus','pessoa',people.map(p=>[p.pessoa_id,p.nome]),people[0].pessoa_id),
+        sel('Atribuição','papel',[['lider','Liderança da Central'],['integrante','Equipe da Central'],['retirar','Retirar atribuição']],'integrante')
+      ],'Salvar atribuição',values=>send('comunicacao_equipe_definir',{campus,...values},'Atribuição atualizada.')));
+      return;
+    }
+    const dialog=el('dialog',{class:'gn-com-dialog', 'aria-labelledby':'gn-com-dialog-title'});
+    root.append(dialog);
     const origins = [
       ...(data.lider ? [['', 'Comunicação · demanda interna']] : []),
       ...data.eixos.map(e => [e.id, e.nome])
@@ -73,40 +119,10 @@ window.genesisComunicacao = (() => {
     const statusFilter=sel('Situação','filtro_status',[['','Todas as situações'],...Object.entries(situations)],state.status||'');
     toolbar.append(statusFilter);
     root.append(toolbar,newDemand);
-    if (data.gestao) {
-      const admin = el('details', {class:'gn-com-details'}, [el('summary', {text:'Gerenciar equipe da Central'})]);
-      const body = el('div');
-      admin.append(body);
-      admin.addEventListener('toggle', async () => {
-        if (!admin.open || body.childNodes.length) return;
-        body.append(el('p', {text:'Carregando Genesianos do campus…'}));
-        try {
-          const people = await getPeople(campus);
-          if (!isCurrent()) return;
-          if (!people.length) {
-            body.replaceChildren(el('p', {text:'Nenhuma ficha disponível neste campus.'}));
-            return;
-          }
-          body.replaceChildren(form([
-            sel('Genesiano do campus', 'pessoa', people.map(p=>[p.pessoa_id,p.nome]), people[0].pessoa_id),
-            sel('Atribuição', 'papel', [['lider','Liderança da Central'],['integrante','Equipe da Central'],['retirar','Retirar atribuição']], 'integrante')
-          ], 'Salvar atribuição', values => send('comunicacao_equipe_definir', {campus,...values}, 'Atribuição atualizada.')));
-        } catch(error) {
-          body.replaceChildren(el('p', {text:error.message}));
-        }
-      });
-      const team = data.equipe.map(p => p.nome+' · '+(p.papel==='lider'?'Liderança':'Equipe'));
-      if (team.length) admin.append(el('ul', {}, team.map(text=>el('li',{text}))));
-      root.append(admin);
-    }
-
     function demandCard(demand) {
-      const item = el('details', {class:'gn-com-details gn-com-card','data-status':demand.situacao}, [
-        el('summary', {}, [
-          el('span', {text:demand.titulo}),
-          el('span', {class:'gn-com-status', text:situations[demand.situacao]}),
-          el('span',{class:'gn-com-manage',text:data.lider?'Gerenciar':'Detalhes'})
-        ]),
+      const item = el('article',{},[
+        el('h2',{id:'gn-com-dialog-title',text:demand.titulo}),
+        el('p',{class:'gn-com-status',text:situations[demand.situacao]}),
         el('p', {class:'muted', text:demand.tipo+' · '+demand.solicitante_nome}),
         el('p', {class:'gn-com-text', text:demand.descricao}),
         el('p', {text:'Finalidade · '+demand.finalidade}),
@@ -152,7 +168,14 @@ window.genesisComunicacao = (() => {
           h.mensagem_solicitante?el('p',{class:'gn-com-text',text:h.autor_nome+' · '+h.mensagem_solicitante}):null
         ])))
       ]));
-      return item;
+      const open=button(data.lider?'Gerenciar':'Detalhes',()=>{
+        dialog.replaceChildren(item,button('Fechar',()=>dialog.close()));
+        dialog.showModal();
+      });
+      return el('article',{class:'gn-com-line gn-com-card','data-status':demand.situacao},[
+        el('div',{},[el('strong',{text:demand.titulo}),el('p',{class:'muted',text:demand.tipo+' · '+demand.solicitante_nome})]),
+        el('span',{class:'gn-com-status',text:situations[demand.situacao]}),open
+      ]);
     }
     const list=el('div',{class:'gn-com-list'},data.demandas.map(demandCard));
     const empty=el('p',{text:'Nenhuma demanda carregada para esta situação.'});
@@ -186,6 +209,12 @@ window.genesisComunicacao = (() => {
       queue.append(more);
     }
     root.append(queue);
+  }
+
+  function dateAfter(iso,days){
+    const date=new Date(iso+'T12:00:00Z');
+    date.setUTCDate(date.getUTCDate()+days);
+    return date.toISOString().slice(0,10);
   }
 
   async function overview({root,campus,local,isCurrent,ui,rpc,state,reload,today}) {

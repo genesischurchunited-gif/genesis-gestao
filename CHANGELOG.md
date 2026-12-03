@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 0.5.6 · 03/12/2026
+
+- Promove o menu compartilhado, o organograma e a exportação em PDF, a Agenda e as abas da Comunicação após aceite do responsável em homologação. [Publicação e reversão](docs/producao-0.5.6.md).
+
 ## 0.5.5 · 03/12/2026
 
 - Seleciona inicialmente o campus de vínculo quando autorizado no contexto atual.
