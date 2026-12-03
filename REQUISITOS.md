@@ -626,7 +626,7 @@ Evidências de A11-01, A11-03 e A11-04 na [rc.16](https://github.com/genesischur
 
 | ID | Requisito | Situação |
 | --- | --- | --- |
-| A11K-01 | Liderança, núcleos e autonomia das escalas | Aprovado |
+| A11K-01 | Liderança, núcleos e autonomia das escalas | Parcialmente implementado. Configuração United por campus na [rc.17](https://github.com/genesischurchunited-gif/genesis-gestao/blob/0b68274df567126c6518fc368938b8bb940063f7/docs/homologacao-0.5.0-rc.17.md). Atribuições e escalas pendentes. |
 | A11K-02 | Cadastro Kids, vínculo ao Cadastro Único e privacidade | Aprovado |
 | A11K-03 | Classificação etária, transferência justificada e histórico | Aprovado, faixas a conferir |
 | A11K-04 | Check-in único, pré-check-in, acesso direto de genesiano, ocupação e capacidade | Aprovado |

@@ -60,3 +60,7 @@ Visão geral e Demandas da Comunicação com indicadores, filtros e diálogo de 
 ## 03/12/2026 — Complemento do Adendo 11 · Legacy Kids
 
 Registrados o documento integral aprovado e os requisitos de núcleos, escalas, cadastro, check-in, etiquetas, check-out e acompanhamento.
+
+## 0.5.0-rc.17 · Homologação
+
+Configuração de núcleos do Legacy Kids por campus, com faixas etárias, limite por ministro e auditoria. [Testes e reversão](https://github.com/genesischurchunited-gif/genesis-gestao/blob/0b68274df567126c6518fc368938b8bb940063f7/docs/homologacao-0.5.0-rc.17.md).
