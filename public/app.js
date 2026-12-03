@@ -81,11 +81,17 @@ window.mountGenesis = function(client,ctx,root) {
    ])]),
    el('div',{class:'gn-head-right'},[options.length||mapSites.length?cp:null,userMenu])
  ]);
- const aside=el('aside',{class:'gn-sidebar',id:'gn-sidebar'},[modeControl,nav]);
+ const aside=el('aside',{class:'gn-sidebar',id:'gn-sidebar'},[ctx.modoSessao?.genesiano?null:modeControl,nav]);
  const skip=el('a',{class:'gn-skip',href:'#gn-content',text:'Ir para o conteúdo',onclick:event=>{
    event.preventDefault();content.focus();
  }});
- const shell=el('div',{class:'gn-shell'},[skip,header,aside,el('section',{class:'gn-main'},[notice,content])]);
+ const managementAccess=ctx.modoSessao?.genesiano===true&&ctx.modoSessao.alternavel===true
+   ?el('div',{class:'gn-management-access'},[
+     el('p',{},[el('strong',{text:'Modo Genesiano'}),' · Seu acesso ao Modo Gestão já está disponível.']),
+     button('Entrar no Modo Gestão',()=>ctx.alternarModo(false),false)
+   ])
+   :null;
+ const shell=el('div',{class:'gn-shell'},[skip,header,aside,el('section',{class:'gn-main'},[notice,managementAccess,content])]);
  root.replaceChildren(shell);
  function setSidebar(open){
    sidebarOpen=open;

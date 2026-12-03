@@ -89,3 +89,5 @@ Consolidação documental aprovada. [Adendo integral](docs/adendos/13-gourmet-st
 ## Adendo 14 · Revisão visual
 
 [Adendo](docs/adendos/14-revisao-visual.md) e [protótipo](docs/prototipos/12-revisao-visual.html) registrados. A referência em HTML é demonstrativa. Os estados de implementação por fluxo constam na matriz.
+
+A correção de entrada no Modo Gestão foi testada em Chromium. [Evidências e reversão](docs/producao-0.5.4.md).

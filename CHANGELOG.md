@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 0.5.4 · 03/12/2026
+
+- Exibe o atalho para o Modo Gestão quando a sessão restrita tem atribuição elegível. As opções Gestão e Eixos ficam dentro do Modo Gestão. [Testes e reversão](docs/producao-0.5.4.md).
+
 ## 03/12/2026 · Adendo 14
 
 - Registra a revisão visual de navegação, campus inicial, Mapa Institucional, Agenda e Comunicação.
