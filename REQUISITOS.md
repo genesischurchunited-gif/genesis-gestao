@@ -11,7 +11,7 @@ Um ID acompanha o mesmo requisito ao longo do tempo. Novas entregas registram am
 | MODO-001 | P0 | Alternância do Master e retorno, mesma conta e identidade · A06 §17 | Papel canônico e escopos aprovados | Parcialmente implementado | [rc.10](https://github.com/genesischurchunited-gif/genesis-gestao/blob/7fa3bffc2f5f8007c07907a472a38d769bfe9a21/docs/homologacao-0.5.0-rc.10.md) |
 | MODO-002 | P0 | Redução por sessão no servidor, APIs, RLS e 2FA · A06 §§17, 22 | Cenários para o papel canônico, múltiplas abas e ambientes | Em homologação | rc.8 e rc.10, ensaios transacionais e regressões |
 | MODO-003 | P0 | Menus e funcionalidades pessoais · A06 §17 | Telas pessoais e integrações ainda não disponíveis | Parcialmente implementado | rc.8–rc.10 |
-| MODO-004 | P0 | Autenticação adicional para retornar à Gestão · A08 §2 | Decisão explícita | Em validação | A06 §21 |
+| MODO-004 | P0 | Alternância sem desafio específico · A09 §3 | Atribuição vigente | Em homologação | [rc.12](https://github.com/genesischurchunited-gif/genesis-gestao/blob/c7fb9a7b94702b6b44049488ac24ac422ab4d1eb/docs/homologacao-0.5.0-rc.12.md) |
 | GC-001 | P1 | Hierarquia, liderança compartilhada, escopo e histórico · A06 §§2–5 | Ciclo de nomeação e todas as situações de implantação | Parcialmente implementado | [rc.9](https://github.com/genesischurchunited-gif/genesis-gestao/blob/0fcee87e95b45b4c0047479db38d2adca691c7f0/docs/homologacao-0.5.0-rc.9.md) |
 | GC-002 | P1 | Vínculo formal único, visitas, capacidade de 16 e diretório · A06 §§6, 8–9, 12 | Verificação em homologação do conjunto de perfis e buscas | Em homologação | rc.9, SQL de vínculo, diretório e visitas |
 | GC-003 | P1 | Programação e ocorrências, frequência e justificativas · A06 §§10–12, 14 | Frequência histórica e agregada completa | Parcialmente implementado | rc.9, encontros e visibilidade da Agenda |
@@ -540,15 +540,15 @@ Os IDs de origem abrangem as seções e subseções numeradas. Os itens internos
 | ID | Prioridade | Requisito | Dependência | Situação | Fonte |
 | --- | --- | --- | --- | --- | --- |
 | A09-01 | GOV | GOVERNANÇA E REGISTRO OBRIGATÓRIO NO GITHUB | Evidências versionadas | Publicado | [A09 §1](docs/adendos/09-escalas-autoescala-seguranca.md) |
-| A09-02 | P0 | SIMPLIFICAÇÃO DO SEGUNDO FATOR DE AUTENTICAÇÃO — 2FA | Mapa de permissões e inventário RPC | Aprovado | [A09 §2](docs/adendos/09-escalas-autoescala-seguranca.md) |
-| A09-03 | P0 | MODO GENESIANO E MODO GESTÃO | A08-02 | Aprovado | [A09 §3](docs/adendos/09-escalas-autoescala-seguranca.md) |
+| A09-02 | P0 | SIMPLIFICAÇÃO DO SEGUNDO FATOR DE AUTENTICAÇÃO — 2FA | Mapa de permissões e inventário RPC | Parcialmente implementado | [A09 §2](docs/adendos/09-escalas-autoescala-seguranca.md) · [rc.12](https://github.com/genesischurchunited-gif/genesis-gestao/blob/c7fb9a7b94702b6b44049488ac24ac422ab4d1eb/docs/homologacao-0.5.0-rc.12.md) |
+| A09-03 | P0 | MODO GENESIANO E MODO GESTÃO | A08-02 | Em homologação | [A09 §3](docs/adendos/09-escalas-autoescala-seguranca.md) · [rc.12](https://github.com/genesischurchunited-gif/genesis-gestao/blob/c7fb9a7b94702b6b44049488ac24ac422ab4d1eb/docs/homologacao-0.5.0-rc.12.md) |
 | A09-04 | P3 | ESCOPO DAS ESCALAS DE SERVIÇO | Agenda, escopo e elegibilidade conforme a operação | Aprovado | [A09 §4](docs/adendos/09-escalas-autoescala-seguranca.md) |
 | A09-05 | P3 | INTEGRAÇÃO COM CULTOS E EVENTOS | Agenda, escopo e elegibilidade conforme a operação | Aprovado | [A09 §5](docs/adendos/09-escalas-autoescala-seguranca.md) |
 | A09-06 | P3 | AUTONOMIA DOS LÍDERES MINISTERIAIS | Agenda, escopo e elegibilidade conforme a operação | Aprovado | [A09 §6](docs/adendos/09-escalas-autoescala-seguranca.md) |
 | A09-07 | P3 | HABILITAÇÃO DOS INTEGRANTES | Agenda, escopo e elegibilidade conforme a operação | Aprovado | [A09 §7](docs/adendos/09-escalas-autoescala-seguranca.md) |
 | A09-08 | P3 | CONFIGURAÇÃO DAS VAGAS | Agenda, escopo e elegibilidade conforme a operação | Aprovado | [A09 §8](docs/adendos/09-escalas-autoescala-seguranca.md) |
 | A09-09 | P3 | AUTOESCALA | Agenda, escopo e elegibilidade conforme a operação | Aprovado | [A09 §9](docs/adendos/09-escalas-autoescala-seguranca.md) |
-| A09-10 | P3 | CICLO MENSAL DAS ESCALAS | Agenda, escopo e elegibilidade conforme a operação | Aprovado | [A09 §10](docs/adendos/09-escalas-autoescala-seguranca.md) |
+| A09-10 | P3 | CICLO MENSAL DAS ESCALAS | Agenda, escopo e elegibilidade conforme a operação | Parcialmente implementado | [A09 §10](docs/adendos/09-escalas-autoescala-seguranca.md) · [rc.12](https://github.com/genesischurchunited-gif/genesis-gestao/blob/c7fb9a7b94702b6b44049488ac24ac422ab4d1eb/docs/homologacao-0.5.0-rc.12.md) |
 | A09-11 | P3 | DESIGNAÇÃO DIRETA PELA LIDERANÇA | Agenda, escopo e elegibilidade conforme a operação | Aprovado | [A09 §11](docs/adendos/09-escalas-autoescala-seguranca.md) |
 | A09-12 | P3 | VACÂNCIAS | Agenda, escopo e elegibilidade conforme a operação | Aprovado | [A09 §12](docs/adendos/09-escalas-autoescala-seguranca.md) |
 | A09-13 | P3 | LIMITES DE SERVIÇO | Agenda, escopo e elegibilidade conforme a operação | Aprovado | [A09 §13](docs/adendos/09-escalas-autoescala-seguranca.md) |
@@ -565,7 +565,7 @@ Os IDs de origem abrangem as seções e subseções numeradas. Os itens internos
 | A09-24 | P3 | INDICADORES | Agenda, escopo e elegibilidade conforme a operação | Aprovado | [A09 §24](docs/adendos/09-escalas-autoescala-seguranca.md) |
 | A09-25 | P3 | GESTÃO MINISTERIAL ESPECÍFICA | Agenda, escopo e elegibilidade conforme a operação | Aprovado | [A09 §25](docs/adendos/09-escalas-autoescala-seguranca.md) |
 | A09-26 | GOV | PRESERVAÇÃO DOS ADENDOS ANTERIORES | Evidências versionadas | Aprovado | [A09 §26](docs/adendos/09-escalas-autoescala-seguranca.md) |
-| A09-27 | GOV | ATUALIZAÇÃO DOS PROCESSOS INSTITUCIONAIS | Evidências versionadas | Aprovado | [A09 §27](docs/adendos/09-escalas-autoescala-seguranca.md) |
+| A09-27 | GOV | ATUALIZAÇÃO DOS PROCESSOS INSTITUCIONAIS | Evidências versionadas | Parcialmente implementado | [A09 §27](docs/adendos/09-escalas-autoescala-seguranca.md) · [rc.12](https://github.com/genesischurchunited-gif/genesis-gestao/blob/c7fb9a7b94702b6b44049488ac24ac422ab4d1eb/docs/homologacao-0.5.0-rc.12.md) |
 | A09-28 | GOV | TESTES OBRIGATÓRIOS | Evidências versionadas | Aprovado | [A09 §28](docs/adendos/09-escalas-autoescala-seguranca.md) |
 | A09-29 | GOV | IMPLEMENTAÇÃO E PUBLICAÇÃO | Evidências versionadas | Aprovado | [A09 §29](docs/adendos/09-escalas-autoescala-seguranca.md) |
 | A09-30 | GOV | ENTREGÁVEIS OBRIGATÓRIOS | Evidências versionadas | Aprovado | [A09 §30](docs/adendos/09-escalas-autoescala-seguranca.md) |

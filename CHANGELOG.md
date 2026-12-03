@@ -18,6 +18,7 @@
 
 | Versão | Ambiente | Entrega registrada |
 | --- | --- | --- |
+| [0.5.0-rc.12](https://github.com/genesischurchunited-gif/genesis-gestao/blob/c7fb9a7b94702b6b44049488ac24ac422ab4d1eb/docs/homologacao-0.5.0-rc.12.md) | Homologação | Simplificação de 2FA nas operações existentes e cálculo do calendário mensal de Escalas pelo fuso da congregação |
 | [0.5.0-rc.11](https://github.com/genesischurchunited-gif/genesis-gestao/blob/e123b57632a6dc6ce8bc35311125ecff40e4bbd8/docs/homologacao-0.5.0-rc.11.md) | Homologação | Sessão inicial restrita, prazo dos GCs, frequência por faixa dos vinculados, capacidade de referência e dois alertas de revisão |
 | [0.5.0-rc.10](https://github.com/genesischurchunited-gif/genesis-gestao/blob/7fa3bffc2f5f8007c07907a472a38d769bfe9a21/docs/homologacao-0.5.0-rc.10.md) | Homologação | Contexto único de sessão, lembretes de GC no sistema e histórico de cobranças |
 | [0.5.0-rc.9](https://github.com/genesischurchunited-gif/genesis-gestao/blob/0fcee87e95b45b4c0047479db38d2adca691c7f0/docs/homologacao-0.5.0-rc.9.md) | Homologação | Hierarquia de GCs, vínculo único, encontros, frequência, multiplicação e Mapa |

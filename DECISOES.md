@@ -39,7 +39,7 @@
 | DEC-08-14 | Capacidade de 16 entre vinculados a partir de 12 anos. | [A08 §14](docs/adendos/08-consolidacao-execucao.md) |
 | DEC-08-15 | Indicadores e filtros por competência. | [A08 §15](docs/adendos/08-consolidacao-execucao.md) |
 
-O novo 2FA específico da alternância permanece em validação. A08 resolve os pontos sobre elegibilidade e modo inicial, prazo semanal, ausências consecutivas, autoridades de nomeação, funções opcionais e perfis locais antes listados como residuais no A06.
+O A09 §3 encerrou a validação: a alternância dispensa novo 2FA. A08 resolve os pontos sobre elegibilidade e modo inicial, prazo semanal, ausências consecutivas, autoridades de nomeação, funções opcionais e perfis locais antes listados como residuais no A06.
 
 ## Decisões aprovadas · A09
 
@@ -52,3 +52,5 @@ O novo 2FA específico da alternância permanece em validação. A08 resolve os 
 | Aprovação adicional da liderança em trocas elegíveis e consensuais | Efetivação automática e transacional, com histórico e notificação. | [A09 §§14–15](docs/adendos/09-escalas-autoescala-seguranca.md) |
 
 O horário técnico de transição será registrado na evidência da implementação. O prazo para classificar presença como atrasada (A09 §17) e as particularidades de Gestão Ministerial do §25 permanecem em validação.
+
+A [matriz técnica de 2FA da rc.12](https://github.com/genesischurchunited-gif/genesis-gestao/blob/c7fb9a7b94702b6b44049488ac24ac422ab4d1eb/docs/homologacao-0.5.0-rc.12.md#matriz-de-2fa) classifica os endpoints existentes e distingue as operações críticas que ainda não têm API.
