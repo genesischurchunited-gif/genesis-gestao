@@ -245,7 +245,9 @@ window.genesisAgenda = function ({target, campuses, campus, el, panel, button, r
   async function necessidades(row){
     try{
       const params={campus_alvo:campus.campus_id,ocorrencia:row.id,dia:row.inicio_local.slice(0,10)};
-      const plano=await rpc('escala_planejamento',params);
+      const [plano,ciclo]=await Promise.all([
+        rpc('escala_planejamento',params),rpc('escala_ciclo_mensal',{campus_alvo:params.campus_alvo})
+      ]);
       if(!isCurrent())return;
       const area=el('div');
       function editar(f){
@@ -256,7 +258,13 @@ window.genesisAgenda = function ({target, campuses, campus, el, panel, button, r
         ],'Salvar necessidade',(v,op)=>rpc('escala_salvar_necessidade',{...params,op,funcao:f.id,
           versao_esperada:previous?.versao??0,vagas:Number(v.vagas),observacao:v.observacao})));
       }
+      const dia=data=>new Intl.DateTimeFormat('pt-BR',{timeZone:'UTC'}).format(new Date(data+'T12:00:00Z'));
       editor.replaceChildren(panel('Necessidades de serviço · '+row.titulo,[
+        el('dl',{},[
+          el('dt',{text:'Abertura da autoescala'}),el('dd',{text:dia(ciclo.abertura)}),
+          el('dt',{text:'Ajustes pela liderança'}),el('dd',{text:dia(ciclo.ajustes)}),
+          el('dt',{text:'Prazo de publicação'}),el('dd',{text:dia(ciclo.publicar_ate)+' · horário local do campus'})
+        ]),
         !plano.funcoes.length?el('p',{text:'A United ainda não cadastrou funções no catálogo institucional.'}):null,
         ...plano.funcoes.map(f=>{
           const previous=plano.necessidades.find(n=>n.funcao_id===f.id);

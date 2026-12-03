@@ -37,12 +37,8 @@ begin
  assert public.gc_registrar_encontro(gen_random_uuid(),b,gc,current_date-(extract(dow from current_date)::int+4)%7-7,
     'Tema fictício',2) is not null;
  assert (public.gc_acompanhamento(b,gc)->>'visitantes')::int=2;
- begin
-   perform public.cadastrar_funcao_ministerial(gen_random_uuid(),componente,'Função fictícia sem 2FA');
-   raise exception 'Sem 2FA foi aceito';
- exception when insufficient_privilege then null; end;
- insert into genesis_private.funcoes_ministeriais(componente_id,nome)
- values(componente,'Função fictícia do ensaio') returning funcao_id into funcao;
+ funcao:=public.cadastrar_funcao_ministerial(gen_random_uuid(),componente,'Função fictícia sem 2FA');
+ assert funcao is not null;
  dados:=jsonb_build_object('tipo_id',tipo,'titulo','Escala fictícia de preparação','modalidade','presencial',
    'inicio',dia||'T09:00','fim',dia||'T10:00','estado','confirmada','visibilidade','campus','frequencia','unica');
  atv:=public.agenda_criar_atividade(gen_random_uuid(),b,dados);

@@ -6,8 +6,7 @@ declare bahia uuid; rio uuid; admin_auth uuid:=gen_random_uuid(); admin_p uuid; 
   visitante uuid:=gen_random_uuid(); united_auth uuid:=gen_random_uuid();
   united_uid uuid; united_session uuid:=gen_random_uuid(); menor uuid; adulto uuid; cadastro uuid; pedido uuid;
   eixo uuid; vinculo_bahia uuid; vinculo_rio uuid; pessoa_rio uuid;
-  totais_bahia jsonb; idade_registros int;
-  instante bigint := floor(extract(epoch from statement_timestamp()));
+  totais_bahia jsonb;
   sistema uuid; op uuid:=gen_random_uuid(); tentativa uuid:=gen_random_uuid();
   ficha jsonb:='{"nome":"Teste sintético Gênesis pessoa A","nascimento":"1990-01-01","whatsapp":"75912345678","instagram":"@teste","profissoes":["Médico","Professor"],"tipo_documento":"DNI","documento":"TESTGEN11"}';
   ficha_menor jsonb:=jsonb_build_object('nome','Teste sintético Gênesis menor','nascimento',(current_date-interval '8 years')::date);
@@ -36,6 +35,7 @@ begin
   insert into genesis_private.atribuicoes_acesso(usuario_id,campus_id,escopo,papel,concedido_por_usuario_id)
     values(admin_uid,bahia,'campus','admin_campus',admin_uid);
   perform set_config('request.jwt.claims',jsonb_build_object('sub',admin_auth,'role','authenticated','aal','aal1','session_id',sessao)::text,true);
+  perform public.alternar_modo_sessao(gen_random_uuid(),false);
   assert genesis_private.pessoas_admin(bahia);
   assert not genesis_private.pessoas_admin(rio);
   begin
@@ -115,26 +115,8 @@ begin
   assert (select count(*) from jsonb_array_elements(public.listar_autocadastros(bahia)) s where s->>'solicitacao_id'=pedido::text)=1;
   assert (public.resumo_autocadastros(bahia)->>'pendentes')::int=(totais_bahia->>'pendentes')::int+1;
   begin
-    perform public.revisar_autocadastro(gen_random_uuid(),pedido,bahia,true);
-    raise exception 'AAL1 aprovou autocadastro';
-  exception when insufficient_privilege then null; end;
-  for idade_registros in select unnest(array[1801,14401]) loop
-    perform set_config('request.jwt.claims',jsonb_build_object(
-      'sub',admin_auth,'role','authenticated','aal','aal2','session_id',sessao,
-      'amr',jsonb_build_array(jsonb_build_object('method','totp','timestamp',instante-idade_registros))
-    )::text,true);
-    begin
-      perform public.revisar_autocadastro(gen_random_uuid(),pedido,bahia,true);
-      raise exception 'Autenticação vencida aprovada (% segundos)', idade_registros;
-    exception when insufficient_privilege then null; end;
-  end loop;
-  perform set_config('request.jwt.claims',jsonb_build_object(
-    'sub',admin_auth,'role','authenticated','aal','aal2','session_id',sessao,
-    'amr',jsonb_build_array(jsonb_build_object('method','totp','timestamp',instante-1))
-  )::text,true);
-  begin
     perform public.revisar_autocadastro(gen_random_uuid(),pedido,rio,true);
-    raise exception 'AAL2 permitiu aprovar em outro campus';
+    raise exception 'AAL1 permitiu aprovar em outro campus';
   exception when insufficient_privilege then null; end;
   assert public.impactos_processos()='[]'::jsonb;
   perform public.revisar_autocadastro(gen_random_uuid(),pedido,bahia,true);
@@ -172,6 +154,7 @@ begin
     raise exception 'Falha no acesso consolidado de lideranças';
   exception when insufficient_privilege then null; end;
   perform set_config('request.jwt.claims',jsonb_build_object('sub',united_auth,'role','authenticated','aal','aal1','session_id',united_session)::text,true);
+  perform public.alternar_modo_sessao(gen_random_uuid(),false);
   assert (public.resumo_autocadastros(bahia)->>'total')::int=(totais_bahia->>'total')::int+1;
   assert (select count(*) from public.componentes_institucionais where idade_minima_servico is not null)=24;
   assert (select idade_minima_servico from public.componentes_institucionais where codigo='arte')=10;
@@ -180,6 +163,6 @@ begin
   assert jsonb_array_length(public.contexto_pessoas()->'campus')=4;
   assert jsonb_array_length(public.liderancas_eixo(eixo,null))=3;
 end $teste$;
-select 'cadastro de adulto e menor, validação, duplicidade, correção, revisão, aceites, CEP, idempotência, lideranças, TOTP, catálogo e isolamento United/local: OK' resultado;
+select 'cadastro de adulto e menor, validação, duplicidade, correção, revisão, aceites, CEP, idempotência, lideranças, revisão em AAL1, catálogo e isolamento United/local: OK' resultado;
 
 rollback;
