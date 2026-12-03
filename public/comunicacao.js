@@ -13,7 +13,7 @@ window.genesisComunicacao = (() => {
   };
 
   async function dashboard({root, campus, local, isCurrent, reload, ui, rpc, getPeople, state}) {
-    const {el, panel, field, sel, form, dateLabel, stamp, button, notify, op} = ui;
+    const {el, panel, field, sel, form, dateLabel, stamp, button, notify, op, moduleTabs} = ui;
     const data = await rpc('comunicacao_painel', {campus});
     const metricsAllowed=data.lider||data.eixos.length>0;
     const active=metricsAllowed?(state.tab||'visao'):'demandas';
@@ -31,13 +31,10 @@ window.genesisComunicacao = (() => {
     ]);
 
     if (metricsAllowed) {
-      root.append(el('nav',{class:'gn-com-tabs','aria-label':'Comunicação'},[
-        ...[['visao','Visão geral'],['demandas','Demandas']].map(([id,label])=>{
-          const control=button(label,()=>{state.tab=id;reload();},active!==id);
-          control.setAttribute('aria-current',active===id?'page':'false');
-          return control;
-        })
-      ]));
+      const menu=moduleTabs('Comunicação',active,[['visao','Visão geral','geral'],['demandas','Demandas','producao']],
+        id=>{state.tab=id;reload();});
+      menu.classList.add('gn-com-tabs');
+      root.append(menu);
     }
     if(active==='visao'){
       await overview({root,campus,local,isCurrent,ui,rpc,state,reload,today:data.hoje});
