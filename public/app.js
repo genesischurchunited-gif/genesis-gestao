@@ -9,7 +9,10 @@ window.mountGenesis = function(client,ctx,root) {
  const global=ctx.gestao===true, options=global?[united,...campusList]:campusList;
  const mapSites=Array.isArray(ctx.campusMapa)?ctx.campusMapa:[];
  const defaultPage=ctx.modoSessao?.genesiano?'meu':campusList.length?'inicio':mapSites.length?'mapa':'meu';
- const availableCampuses=()=>(['mapa','disponibilidade','gcpainel','gcdiretorio','gclembretes'].includes(page))?mapSites:(page==='agenda'||page==='minhaagenda')?(global?[united,...mapSites]:mapSites):options;
+ const communicationCampuses=new Set();
+ const communicationSites=()=>[...new Map([...mapSites,...campusList].map(site=>[site.campus_id,site])).values()]
+   .filter(site=>communicationCampuses.has(site.campus_id));
+ const availableCampuses=()=>page==='comunicacao'?communicationSites():page==='atribuicoescomunicacao'?[]:(['mapa','disponibilidade','gcpainel','gcdiretorio','gclembretes'].includes(page))?mapSites:(page==='agenda'||page==='minhaagenda')?(global?[united,...mapSites]:mapSites):options;
  let current=options[0]||mapSites[0]||{campus_id:'proprio',nome:'Minha igreja'}, page=defaultPage, axisId=null, serial=0;
  let mode='gestao', navSerial=0, catalogRequest, sidebarOpen=!window.matchMedia('(max-width: 850px)').matches;
  const agendaState={};
@@ -18,6 +21,7 @@ window.mountGenesis = function(client,ctx,root) {
    ['pessoas','Genesianos',[['painelgenesianos','Painel de Genesianos'],['pessoas','Relação de Genesianos'],['cadastro','Novo cadastro'],['solicitacoes','Cadastros em aprovação'],['vida','Vida eclesiástica']]],
    ['comunidade','Grupos de Crescimento',[['gcpainel','Painel de GCs'],['gcdiretorio','Buscar GCs']]],
    ['cultos','Cultos e voluntários',[['cultos','Gestão de cultos']]],
+   ['producao','Comunicação',[['comunicacao','Central de demandas']]],
    ['estrutura','Igrejas',[['mapa','Mapa Institucional'],['espacos','Espaços'],['funcoes','Funções ministeriais'],['estrutura','Estrutura institucional'],['processos','Revisão de processos']]]
  ];
  const groupIcons={
@@ -50,10 +54,12 @@ window.mountGenesis = function(client,ctx,root) {
  const userMenu=el('details',{class:'gn-user'});
  const lembretesGC=button('Pendências de GC',()=>go('gclembretes'));
  lembretesGC.hidden=true;
+ const communicationAlerts=button('Minhas demandas da Comunicação',()=>go('atribuicoescomunicacao'));
+ communicationAlerts.hidden=true;
  const initials=el('span',{class:'gn-avatar',text:'G'});
  userMenu.append(el('summary',{'aria-label':'Menu do usuário'},[initials,el('span',{class:'gn-user-chevron','aria-hidden':'true',text:'⌄'})]),
    el('div',{class:'gn-user-popover'},[
-     affiliation,lembretesGC,
+     affiliation,lembretesGC,communicationAlerts,
      ctx.modoSessao?.alternavel?button(ctx.modoSessao.genesiano?'Retornar ao Modo Gestão':'Ativar Modo Genesiano',
        ()=>ctx.alternarModo(!ctx.modoSessao.genesiano).catch(error=>{document.getElementById('access').textContent=error.message;})):null,
      mapSites.length?button('Minha disponibilidade',()=>go('disponibilidade')):null,button('Meu GC',()=>go('meugc')),mapSites.length?button('Minha Agenda',()=>go('minhaagenda')):null,button('Meu cadastro',()=>go('meu')),button('Configurações',()=>go('configuracoes')),
@@ -110,6 +116,14 @@ window.mountGenesis = function(client,ctx,root) {
    if(result.error)throw Error(result.error.message||'Operação não concluída');
    return result.data;
  };
+ userMenu.addEventListener('toggle',()=>{
+   if(!userMenu.open)return;
+   rpc('comunicacao_minhas_atribuicoes').then(items=>{
+     if(!userMenu.isConnected)return;
+     communicationAlerts.hidden=!items.length;
+     communicationAlerts.textContent='Minhas demandas da Comunicação ('+items.length+')';
+   }).catch(()=>{communicationAlerts.hidden=true;});
+ });
  userMenu.addEventListener('toggle',async()=>{
    if(!userMenu.open||!allowedPage('gclembretes'))return;
    try{
@@ -156,6 +170,8 @@ window.mountGenesis = function(client,ctx,root) {
  const op=()=>crypto.randomUUID();
  function allowedPage(id){
    if(id==='meu'||id==='configuracoes'||id==='meugc')return true;
+   if(id==='comunicacao')return !ctx.modoSessao?.genesiano&&communicationSites().length>0;
+   if(id==='atribuicoescomunicacao')return mapSites.length>0;
    if(id==='gcdiretorio')return mapSites.length>0;
    if(id==='gclembretes')return mapSites.length>0&&!ctx.modoSessao?.genesiano;
    if(id==='gcpainel')return mapSites.length>0&&!ctx.modoSessao?.genesiano;
@@ -226,6 +242,7 @@ window.mountGenesis = function(client,ctx,root) {
    if(!campusList.length){
      nav.replaceChildren(navItem('Meu cadastro','meu'));
      if(allowedPage('agenda'))nav.append(agendaNav());
+     if(allowedPage('comunicacao'))nav.append(navItem('Comunicação · Demandas','comunicacao'));
      if(allowedPage('gcpainel'))nav.append(navItem('Painel de GCs','gcpainel'));
      if(allowedPage('gcdiretorio'))nav.append(navItem('Buscar GCs','gcdiretorio'));
      if(allowedPage('mapa'))nav.append(navGroup('estrutura','Igrejas','estrutura',[navItem('Mapa Institucional','mapa')],page==='mapa'));
@@ -237,7 +254,7 @@ window.mountGenesis = function(client,ctx,root) {
      home.classList.add('gn-home-link');
      nav.replaceChildren(el('p',{class:'gn-nav-label',text:'Principal'}),home,
        ...(allowedPage('agenda')?[agendaNav()]:[]),
-       ...groups.map(([key,label,items])=>navGroup(key,label,key==='cultos'?'culto':key,
+       ...groups.filter(([key])=>key!=='producao'||allowedPage('comunicacao')).map(([key,label,items])=>navGroup(key,label,key==='cultos'?'culto':key,
          items.filter(([id])=>allowedPage(id)).map(([id,name])=>navItem(name,id)),items.some(([id])=>id===page))));
      return;
    }
@@ -257,6 +274,7 @@ window.mountGenesis = function(client,ctx,root) {
          })
        ],axisId===axis.eixo_id);
      }));
+     if(allowedPage('comunicacao'))nav.prepend(navItem('Comunicação · Demandas','comunicacao'));
      if(allowedPage('mapa'))nav.prepend(navItem('Mapa Institucional','mapa'));
      if(allowedPage('agenda'))nav.prepend(agendaNav());
      if(!axes.length)nav.append(el('p',{class:'muted',text:'Catálogo indisponível para este perfil.'}));
@@ -280,6 +298,15 @@ window.mountGenesis = function(client,ctx,root) {
  cp.onchange=()=>{current=availableCampuses().find(c=>c.campus_id===cp.value)||current;render()};
  async function render(){syncCampuses();const token=++serial,c=current?.campus_id,local=current?.nome||'Campus';navRender();notify('');content.replaceChildren(el('p',{text:'Carregando…'}));if(!c){content.replaceChildren(el('p',{text:'Nenhum campus autorizado.'}));return}
  try{
+ if(page==='comunicacao'||page==='atribuicoescomunicacao'){
+   content.replaceChildren();
+   const operational=page==='comunicacao';
+   title(operational?'Comunicação':'Minhas demandas da Comunicação',operational?local:'Minhas atribuições');
+   const args={root:content,campus:c,isCurrent:()=>token===serial,reload:render,rpc,getPeople,
+     ui:{el,panel,field,sel,form,dateLabel,stamp,button,notify,op}};
+   await window.genesisComunicacao[operational?'dashboard':'assignments'](args);
+   return;
+ }
  if(page==='funcoes'){
    const {components}=await fetchCatalog();
    if(token!==serial)return;
@@ -771,6 +798,16 @@ window.mountGenesis = function(client,ctx,root) {
    const names=p?.nome?.trim().split(/\s+/).filter(Boolean)||[];
    if(names.length)initials.textContent=(names[0][0]+(names.length>1?names.at(-1)[0]:'')).toUpperCase();
    affiliation.textContent=p?.nome? p.nome+' · '+(p.campus||[]).join(', ')+' · '+(statusNames[p.situacao]||'Situação não informada'):'Vínculo pessoal não localizado.'}).catch(()=>{affiliation.textContent='Não foi possível consultar o vínculo pessoal.'});
+ const directCommunication=location.hash==='#comunicacao';
+ if(!ctx.modoSessao?.genesiano){
+   const initialPage=page;
+   rpc('comunicacao_contexto').then(ids=>{
+     if(!root.contains(shell)||!Array.isArray(ids))return;
+     ids.forEach(id=>communicationCampuses.add(id));
+     if(directCommunication&&page===initialPage&&allowedPage('comunicacao'))go('comunicacao');
+     else navRender();
+   }).catch(()=>{});
+ }
  readRoute();
  history.replaceState(null,'',currentRoute());
  render();
