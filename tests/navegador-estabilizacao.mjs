@@ -139,7 +139,7 @@ window.supabase={
         return {data:({
           impactos_processos: window.impactos,
           config_autocadastro:{pais:'BR',termos:{sistema:{termo_id:'privacidade',versao:'teste',conteudo:'Aviso fictício'}}},
-          contexto_pessoas:{campus,gestao:true,tem_gestao:true},contexto_ficha_pessoas:{pessoa:true,admin:['bahia','rio']},
+          contexto_pessoas:{campus,gestao:true,tem_gestao:true},contexto_ficha_pessoas:{pessoa:true,admin:['bahia','rio'],campus_vinculo:window.campusVinculo},
           meu_cadastro_pessoal:{nome:'Conta Fictícia',dados:{}},
           listar_autocadastros:[],resumo_autocadastros:{pendentes:0,aprovados:1,recusados:0,total:1},
           liderancas_eixo:[{nome:'Liderança de teste',campus:'Gênesis Bahia',global:false}]
@@ -424,7 +424,7 @@ window.supabase={
 
   await open('/');
   await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");
-  await evaluate("window.modoRestrito=true;document.getElementById('email').value='admin@example.invalid';document.getElementById('password').value='teste123';document.getElementById('loginForm').requestSubmit()");
+  await evaluate("window.modoRestrito=true;window.campusVinculo='bahia';document.getElementById('email').value='admin@example.invalid';document.getElementById('password').value='teste123';document.getElementById('loginForm').requestSubmit()");
   await until("document.querySelector('.gn-content h1')?.textContent==='Meu cadastro'");
   assert.doesNotMatch(await evaluate("document.querySelector('.gn-nav').textContent"),/Relação de Genesianos/);
   const managementAccess="document.querySelector('.gn-management-access button')";
@@ -438,6 +438,8 @@ window.supabase={
   await evaluate(managementAccess+".click()");
   await until("location.hash==='#inicio'&&document.querySelector('.gn-nav').textContent.includes('Relação de Genesianos')");
   assert.equal(await evaluate("!!"+managementAccess),false);
+  assert.equal(await evaluate("document.querySelector('.gn-head select').value"),'bahia');
+  assert.deepEqual(await evaluate("[...document.querySelector('.gn-head select').options].map(o=>o.value)"),['united','bahia','rio']);
   await evaluate(option('Ativar Modo Genesiano')+".click()");
   await until(managementAccess);
   console.log('Acesso ao Modo Gestão · visível sem abrir menu em 320, 390 e 1440 px · alternância: OK');

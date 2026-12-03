@@ -16,7 +16,9 @@ window.mountGenesis = function(client,ctx,root) {
  const communicationSites=()=>[...new Map([...mapSites,...campusList].map(site=>[site.campus_id,site])).values()]
    .filter(site=>communicationCampuses.has(site.campus_id));
  const availableCampuses=()=>page==='voluntario'?serviceSites():page==='legacykids'?campusList:page==='comunicacao'?communicationSites():page==='atribuicoescomunicacao'?[]:(['mapa','disponibilidade','gcpainel','gcdiretorio','gclembretes'].includes(page))?mapSites:(page==='agenda'||page==='minhaagenda')?(global?[united,...mapSites]:mapSites):options;
- let current=options[0]||mapSites[0]||{campus_id:'proprio',nome:'Minha igreja'}, page=defaultPage, axisId=null, serial=0;
+ const initialCampus=[...options,...mapSites].find(site=>site.campus_id===ctx.ficha?.campus_vinculo);
+ const fallbackCampus=options[0]||mapSites[0]||{campus_id:'proprio',nome:'Minha igreja'};
+ let current=initialCampus||fallbackCampus, page=defaultPage, axisId=null, serial=0;
  let mode='gestao', navSerial=0, catalogRequest, sidebarOpen=!window.matchMedia('(max-width: 850px)').matches;
  const agendaState={};
  const communicationState={};
@@ -313,7 +315,9 @@ window.mountGenesis = function(client,ctx,root) {
  }
  function syncCampuses(){
    const available=availableCampuses();
-   if(!available.some(site=>site.campus_id===current.campus_id)&&available.length)current=available[0];
+   if(!available.some(site=>site.campus_id===current.campus_id)&&available.length){
+     current=available.find(site=>site.campus_id===initialCampus?.campus_id)||available[0];
+   }
    cp.replaceChildren(...available.map(site=>el('option',{value:site.campus_id,text:site.nome})));
    cp.hidden=!available.length;
    cp.value=current.campus_id;
