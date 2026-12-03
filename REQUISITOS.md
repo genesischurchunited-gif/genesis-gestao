@@ -11,7 +11,7 @@ Um ID acompanha o mesmo requisito ao longo do tempo. Novas entregas registram am
 | MODO-001 | P0 | Alternância do Master e retorno, mesma conta e identidade · A06 §17 | Papel canônico e escopos aprovados | Parcialmente implementado | [rc.10](https://github.com/genesischurchunited-gif/genesis-gestao/blob/7fa3bffc2f5f8007c07907a472a38d769bfe9a21/docs/homologacao-0.5.0-rc.10.md) |
 | MODO-002 | P0 | Redução por sessão no servidor, APIs, RLS e 2FA · A06 §§17, 22 | Cenários para o papel canônico, múltiplas abas e ambientes | Em homologação | rc.8 e rc.10, ensaios transacionais e regressões |
 | MODO-003 | P0 | Menus e funcionalidades pessoais · A06 §17 | Telas pessoais e integrações ainda não disponíveis | Parcialmente implementado | rc.8–rc.10 |
-| MODO-004 | P0 | Extensão do modo, modo inicial e autenticação adicional · A06 §21 | Decisão explícita | Em validação | A06 §21 |
+| MODO-004 | P0 | Autenticação adicional para retornar à Gestão · A08 §2 | Decisão explícita | Em validação | A06 §21 |
 | GC-001 | P1 | Hierarquia, liderança compartilhada, escopo e histórico · A06 §§2–5 | Ciclo de nomeação e todas as situações de implantação | Parcialmente implementado | [rc.9](https://github.com/genesischurchunited-gif/genesis-gestao/blob/0fcee87e95b45b4c0047479db38d2adca691c7f0/docs/homologacao-0.5.0-rc.9.md) |
 | GC-002 | P1 | Vínculo formal único, visitas, capacidade de 16 e diretório · A06 §§6, 8–9, 12 | Verificação em homologação do conjunto de perfis e buscas | Em homologação | rc.9, SQL de vínculo, diretório e visitas |
 | GC-003 | P1 | Programação e ocorrências, frequência e justificativas · A06 §§10–12, 14 | Frequência histórica e agregada completa | Parcialmente implementado | rc.9, encontros e visibilidade da Agenda |
@@ -20,7 +20,7 @@ Um ID acompanha o mesmo requisito ao longo do tempo. Novas entregas registram am
 | GC-006 | P1 | Planejar e aprovar multiplicação, preservar genealogia e avisar · A06 §13 | Cobertura de todos os perfis e destinos | Em homologação | rc.9, SQL de transferência e aviso |
 | GC-007 | P1 | Indicadores, filtros, detalhamento e série histórica · A06 §15 | Indicadores restantes e fórmulas residuais | Parcialmente implementado | rc.9, painel semanal e capacidade |
 | GC-008 | P1 | Separação pastoral, Mapa sem lista nominal e processos · A06 §§16, 19 | Processos editoriais e documentos autorizados | Parcialmente implementado | rc.9 e alerta da rc.10 |
-| GC-009 | P1 | Perfis de GC, regras de nomeação, prazo, alertas individuais e demais parâmetros · A06 §21 | Decisões expressas | Em validação | A06 §21 |
+| GC-009 | P1 | Parâmetros residuais não definidos no A08 · A06 §21 | Decisões expressas | Em validação | A06 §21 |
 | AGE-001 | P2 | Agenda compartilhada e visões mensal, semanal, diária e lista · A04 §§17–31 | Gestão completa de séries e exceções com reservas | Parcialmente implementado | [rc.7](https://github.com/genesischurchunited-gif/genesis-gestao/blob/7fa3bffc2f5f8007c07907a472a38d769bfe9a21/docs/homologacao-0.5.0-rc.7.md) |
 | AGE-002 | P2 | Celebrações, modelos, substituição e público · A04 §§32–36 | Mudança de horário e vínculo explícito de lançamentos | Parcialmente implementado | rc.7 |
 | AGE-003 | P2 | Reservas, montagem, desmontagem e conflitos · A04 §§37–42 | Lote por série e vínculos de endereços | Parcialmente implementado | rc.7, ensaio de concorrência e atomicidade |
@@ -507,3 +507,30 @@ Os IDs de origem abrangem as seções e subseções numeradas. Os itens internos
 | A07-05 | §5 · REGRA PERMANENTE DE ATUALIZAÇÃO |
 | A07-06 | §6 · AUDITORIA INDEPENDENTE |
 | A07-07 | §7 · AUTORIZAÇÃO E EXECUÇÃO |
+
+## Adendo 08 · requisitos aprovados
+
+| ID | Prioridade | Requisito | Dependência | Situação | Fonte |
+| --- | --- | --- | --- | --- | --- |
+| A08-01 | GOV | Registro documental prévio | Adendo 07 | Publicado | [A08 §1](docs/adendos/08-consolidacao-execucao.md) |
+| A08-02 | P0 | Elegibilidade por atribuição, sessão inicial Genesiano e competências concedidas | Auth, atribuições institucionais e RLS | Aprovado | [A08 §2](docs/adendos/08-consolidacao-execucao.md) |
+| A08-03 | P4 | Garimpo facultativo, contato humano e vínculo formal separado | Cadastro único, aptidões e permissões | Aprovado | [A08 §3](docs/adendos/08-consolidacao-execucao.md) |
+| A08-04 | P1 | Visitantes externos agregados ou identificação facultativa com privacidade | Aviso de Privacidade para dados opcionais | Aprovado | [A08 §4](docs/adendos/08-consolidacao-execucao.md) |
+| A08-05 | P1 | Visitantes Genesianos entre congregações e preservação do vínculo | Diretório mínimo e RLS | Aprovado | [A08 §5](docs/adendos/08-consolidacao-execucao.md) |
+| A08-06 | P1 | Avisos deduplicados à origem após registro de presença | A08-05 e atribuições da origem | Aprovado | [A08 §6](docs/adendos/08-consolidacao-execucao.md) |
+| A08-07 | P1 | Prazo de 24 h para realização e frequência e cobrança | Encontros e frequência em homologação | Aprovado | [A08 §7](docs/adendos/08-consolidacao-execucao.md) |
+| A08-08 | P1 | Alerta de três ausências consecutivas | Histórico de frequência e vínculo | Aprovado | [A08 §8](docs/adendos/08-consolidacao-execucao.md) |
+| A08-09 | P1 | Hierarquia e competências de nomeação | Competências de campus e 2FA aplicável | Aprovado | [A08 §9](docs/adendos/08-consolidacao-execucao.md) |
+| A08-10 | P1 | Anfitrião, auxiliar e líder em formação opcionais | Vínculos e RLS | Aprovado | [A08 §10](docs/adendos/08-consolidacao-execucao.md) |
+| A08-11 | P1 | Perfis e classificações locais | Gestão local | Aprovado | [A08 §11](docs/adendos/08-consolidacao-execucao.md) |
+| A08-12 | P1 | Faixas etárias e idade no encontro | Nascimento conhecido | Aprovado | [A08 §12](docs/adendos/08-consolidacao-execucao.md) |
+| A08-13 | P1 | Frequência principal, crianças, adolescentes e total | A08-12 e frequência registrada | Aprovado | [A08 §13](docs/adendos/08-consolidacao-execucao.md) |
+| A08-14 | P1 | Capacidade de 16 entre vinculados a partir de 12 anos | A08-12 e vínculo ativo | Aprovado | [A08 §14](docs/adendos/08-consolidacao-execucao.md) |
+| A08-15 | P1 | Indicadores e filtros por competência | A08-04 a A08-14 | Aprovado | [A08 §15](docs/adendos/08-consolidacao-execucao.md) |
+| A08-16 | P4 | Preservação das decisões anteriores | Adendos anteriores | Aprovado | [A08 §16](docs/adendos/08-consolidacao-execucao.md) |
+| A08-17 | P4 | Revisão de processos | A03 e processos afetados | Aprovado | [A08 §17](docs/adendos/08-consolidacao-execucao.md) |
+| A08-18 | GOV | Homologação, preservação técnica e promoção condicionada | RLS, testes e reversão | Aprovado | [A08 §18](docs/adendos/08-consolidacao-execucao.md) |
+| A08-19 | GOV | Entregáveis | Evidências e commits | Aprovado | [A08 §19](docs/adendos/08-consolidacao-execucao.md) |
+| A08-20 | GOV | Rastreabilidade contínua | GitHub | Aprovado | [A08 §20](docs/adendos/08-consolidacao-execucao.md) |
+
+| A08-02-MFA | P0 | Novo 2FA específico para retorno à Gestão | Decisão institucional | Em validação | [A08 §2](docs/adendos/08-consolidacao-execucao.md) |

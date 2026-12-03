@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 02/12/2026 · Adendo 08
+
+- Registro integral das decisões aprovadas sobre Modo Genesiano, Garimpo, visitantes, notificações, prazo, ausências, lideranças, frequência e indicadores.
+- Matriz e documentação atualizadas antes do código.
+
 ## 02/12/2026 · Adendo 07
 
 - Estrutura oficial de governança, requisitos e auditoria, com histórico dos adendos disponíveis.

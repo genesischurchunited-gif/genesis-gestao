@@ -19,3 +19,24 @@
 - O [registro histórico de decisões em develop](https://github.com/genesischurchunited-gif/genesis-gestao/tree/develop/docs/decisoes) contém a rodada inicial, 01–23, e os complementos de GC, Master, MFA, documentos e segurança. Essas fontes preservam sua redação. Conferir os adendos posteriores em particular para situação de frequentador, segundo fator, documentos e autorização de GC.
 - O [registro inicial de Master](https://github.com/genesischurchunited-gif/genesis-gestao/blob/develop/docs/implantacao/027-primeiro-master.md) é referência histórica de implantação. A elegibilidade técnica da rc.10 em `united_gestao` não comprova que o papel Master esteja implementado.
 - As decisões residuais do A01 §32, A05 §129 e A06 §21 permanecem em validação. A redação sobre autorização geral de menores é aprovada. A comprovação da abrangência jurídica da versão vigente do documento continua pendente.
+
+## Decisões aprovadas · A08
+
+| ID | Decisão | Fonte |
+| --- | --- | --- |
+| DEC-08-02 | Elegibilidade por atribuição, sessão inicial Genesiano e competências concedidas. | [A08 §2](docs/adendos/08-consolidacao-execucao.md) |
+| DEC-08-03 | Garimpo facultativo, contato humano e vínculo formal separado. | [A08 §3](docs/adendos/08-consolidacao-execucao.md) |
+| DEC-08-04 | Visitantes externos agregados ou identificação facultativa com privacidade. | [A08 §4](docs/adendos/08-consolidacao-execucao.md) |
+| DEC-08-05 | Visitantes Genesianos entre congregações e preservação do vínculo. | [A08 §5](docs/adendos/08-consolidacao-execucao.md) |
+| DEC-08-06 | Avisos deduplicados à origem após registro de presença. | [A08 §6](docs/adendos/08-consolidacao-execucao.md) |
+| DEC-08-07 | Prazo de 24 h para realização e frequência e cobrança. | [A08 §7](docs/adendos/08-consolidacao-execucao.md) |
+| DEC-08-08 | Alerta de três ausências consecutivas. | [A08 §8](docs/adendos/08-consolidacao-execucao.md) |
+| DEC-08-09 | Hierarquia e competências de nomeação. | [A08 §9](docs/adendos/08-consolidacao-execucao.md) |
+| DEC-08-10 | Anfitrião, auxiliar e líder em formação opcionais. | [A08 §10](docs/adendos/08-consolidacao-execucao.md) |
+| DEC-08-11 | Perfis e classificações locais. | [A08 §11](docs/adendos/08-consolidacao-execucao.md) |
+| DEC-08-12 | Faixas etárias e idade no encontro. | [A08 §12](docs/adendos/08-consolidacao-execucao.md) |
+| DEC-08-13 | Frequência principal, crianças, adolescentes e total. | [A08 §13](docs/adendos/08-consolidacao-execucao.md) |
+| DEC-08-14 | Capacidade de 16 entre vinculados a partir de 12 anos. | [A08 §14](docs/adendos/08-consolidacao-execucao.md) |
+| DEC-08-15 | Indicadores e filtros por competência. | [A08 §15](docs/adendos/08-consolidacao-execucao.md) |
+
+O novo 2FA específico da alternância permanece em validação. A08 resolve os pontos sobre elegibilidade e modo inicial, prazo semanal, ausências consecutivas, autoridades de nomeação, funções opcionais e perfis locais antes listados como residuais no A06.

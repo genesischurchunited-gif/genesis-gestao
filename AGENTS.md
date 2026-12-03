@@ -30,3 +30,7 @@ A documentação oficial está na branch [main](https://github.com/genesischurch
 - Nova decisão aprovada atualiza [DECISOES.md](DECISOES.md), a especificação e os requisitos afetados. Propostas permanecem em validação.
 - Cada entrega atualiza a matriz, o estado, o changelog e as evidências. Registre o requisito, o SHA testado, o ambiente, o teste, a cobertura ou limitação e a reversão.
 - Use as páginas oficiais existentes. Preserve o histórico no Git. Para auditorias independentes, siga [AUDITORIA.md](AUDITORIA.md).
+
+## Adendo 08
+
+Antes de implementar as regras do [Adendo 08](docs/adendos/08-consolidacao-execucao.md), registre-as em commit documental e verifique GitHub, Supabase e as versões dos ambientes. A aprovação de um requisito deve aparecer na matriz independentemente de sua entrega. Na atualização de código, registre também processos afetados e alertas de revisão do Adendo 03.

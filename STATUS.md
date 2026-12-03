@@ -25,3 +25,7 @@ Referência de 02/12/2026. O SHA dos ativos distingue-se do HEAD documental de `
 5. Demais pendências dos documentos anteriores.
 
 A matriz detalha evidência e situação. Faltam a íntegra do A02 e a versão vigente da autorização geral do responsável para a verificação documental de menores. As demais frentes independentes preservam suas autorizações vigentes. O registro de custo adicional das entregas é R$ 0. A revisão de cotas e faturamento fica específica a cada auditoria.
+
+## Adendo 08
+
+Decisões aprovadas registradas na matriz antes da implementação. Na abertura, conferiram-se Supabase de produção (`20261202200613`) e homologação (`20261202231127`), documentação em `main` e branches divergentes. O texto integral do Adendo 02 segue ausente nas fontes localizadas. A08 não equivale a promoção de código.
