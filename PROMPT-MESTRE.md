@@ -10,7 +10,7 @@ Evoluir a aplicação existente no GitHub, Cloudflare Pages e Supabase Free usan
 
 Usar UUID permanente e cadastro único com vínculos, transferências e registros históricos. Manter autocadastro em link único com escolha de campus, aprovação conforme a competência e proteção de menores. Preservar a Jornada Oficial, sua Trilha, Termo, Gabinete de Ambientação e os procedimentos aprovados de exceção. Separar os registros operacionais dos registros pastorais e os aceites de privacidade e compromisso. O texto integral do Adendo 02 está pendente de incorporação.
 
-Distinguir cargo eclesiástico de papel administrativo. Aplicar competências e revogações no servidor. As operações sensíveis listadas nas fontes aprovadas exigem 2FA. O Modo Genesiano inicial é obrigatório em cada novo login e a alternância alcança usuários com atribuições administrativas, pastorais ou ministeriais, mantendo conta, UUID e vínculos. O 2FA específico da alternância permanece em validação. O retorno ao Modo Gestão restabelece as permissões vigentes conforme as competências concedidas.
+Distinguir cargo eclesiástico de papel administrativo. Aplicar competências e revogações no servidor. As operações sensíveis listadas nas fontes aprovadas exigem 2FA. O Modo Genesiano inicial é obrigatório em cada novo login e a alternância alcança usuários com atribuições administrativas, pastorais ou ministeriais, mantendo conta, UUID e vínculos. A alternância exige sessão autenticada e atribuição vigente, sem novo 2FA específico. O retorno ao Modo Gestão restabelece as permissões vigentes conforme as competências concedidas.
 
 ## Gestão ministerial, Agenda e Escalas
 
@@ -33,3 +33,11 @@ O Mapa governa eixos, lideranças, processos e documentos conforme a competênci
 - Classificações por congregação. Crianças até 11, adolescentes de 12 a 16, demais a partir de 17. Frequência principal a partir de 12 inclui adolescentes. O total inclui crianças e não presume idade ausente. Capacidade de referência conta somente vinculados ativos de 12 anos ou mais. Integração geral inclui crianças.
 
 [Texto integral](docs/adendos/08-consolidacao-execucao.md)
+
+## Segurança e Escalas · Adendo 09
+
+2FA obrigatório apenas para nomeação ou revogação de Master, permissões administrativas críticas, exportação de dados pessoais ou backups, mudanças estruturais de segurança e exclusões em massa ou ações irreversíveis de alto impacto. Operações ordinárias continuam sujeitas a permissões, RLS e auditoria.
+
+Escalas são únicas, associadas às ocorrências existentes. Líderes ministeriais competentes gerem funções, habilitações e vagas do próprio ministério. Autoescala no Modo Genesiano usa adesão em ordem de chegada, elegibilidade e controle transacional de capacidade. O ciclo mensal começa dez dias antes do fim do mês, com quatro dias de autoescala e três dias de ajustes. Designações diretas e autoescala dispensam confirmação. Vacâncias permitem publicação. Limites quantitativos obrigatórios de serviço deixam de se aplicar, preservadas incompatibilidades e proteção de menores.
+
+Permutas e substituições seguem concordância e revalidação, com efetivação transacional e histórico. Registrar serviço em três estados e apresentar a Escala Geral apenas a pastores autorizados. Compartilhamento para WhatsApp usa texto gerado e link autenticado, sob o escopo da liderança e sem disparo externo automático. A Central recebe notificações deduplicadas. [Texto integral](docs/adendos/09-escalas-autoescala-seguranca.md).

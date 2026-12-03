@@ -40,3 +40,15 @@
 | DEC-08-15 | Indicadores e filtros por competência. | [A08 §15](docs/adendos/08-consolidacao-execucao.md) |
 
 O novo 2FA específico da alternância permanece em validação. A08 resolve os pontos sobre elegibilidade e modo inicial, prazo semanal, ausências consecutivas, autoridades de nomeação, funções opcionais e perfis locais antes listados como residuais no A06.
+
+## Decisões aprovadas · A09
+
+| Substitui | Regra vigente | Fonte |
+| --- | --- | --- |
+| Ampliação de 2FA para operações ordinárias e pendência do A08 §2 | Cinco grupos críticos. Alternância sem novo desafio. | [A09 §§2–3](docs/adendos/09-escalas-autoescala-seguranca.md) |
+| Funções operacionais criadas individualmente pela United | Autonomia do líder competente, habilitações múltiplas e funções com histórico preservadas. | [A09 §§6–8](docs/adendos/09-escalas-autoescala-seguranca.md) |
+| Confirmação obrigatória em 48 horas do A05 | Autoescala por adesão e designação direta sem confirmação adicional. Autorizações legais permanecem. | [A09 §§9–11](docs/adendos/09-escalas-autoescala-seguranca.md) |
+| Bloqueios por vacâncias ou limites quantitativos de serviços | Vacâncias podem ser publicadas. Conflitos, deslocamento e demais condições obrigatórias permanecem. | [A09 §§12–13](docs/adendos/09-escalas-autoescala-seguranca.md) |
+| Aprovação adicional da liderança em trocas elegíveis e consensuais | Efetivação automática e transacional, com histórico e notificação. | [A09 §§14–15](docs/adendos/09-escalas-autoescala-seguranca.md) |
+
+O horário técnico de transição será registrado na evidência da implementação. O prazo para classificar presença como atrasada (A09 §17) e as particularidades de Gestão Ministerial do §25 permanecem em validação.

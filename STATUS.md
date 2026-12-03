@@ -31,3 +31,7 @@ A matriz detalha evidência e situação. Faltam a íntegra do A02 e a versão v
 Decisões aprovadas registradas na matriz antes da implementação. Na abertura, conferiram-se Supabase de produção (`20261202200613`) e homologação (`20261202231127`), documentação em `main` e branches divergentes. O texto integral do Adendo 02 segue ausente nas fontes localizadas. A08 não equivale a promoção de código.
 
 A rc.11 foi verificada no Cloudflare. A migração `20261203001658_adendo08_sessao_prazo_frequencia_rc11.sql` foi aplicada à homologação. Sessão inicial restrita, prazo de 24 h, frequência etária dos vinculados e capacidade pelos 12 anos compõem a candidata. Dois alertas de revisão registrados. [Evidências e reversão](https://github.com/genesischurchunited-gif/genesis-gestao/blob/e123b57632a6dc6ce8bc35311125ecff40e4bbd8/docs/homologacao-0.5.0-rc.11.md).
+
+## Entrada do Adendo 09
+
+GitHub conferido com documentação canônica em main e implementação rc.11 em homologação. As últimas migrações inspecionadas são `20261203001658` na homologação e `20261202200613` na produção. Decisões do [A09](docs/adendos/09-escalas-autoescala-seguranca.md) registradas antes da implementação. Adendo 02 permanece ausente nas fontes disponíveis.

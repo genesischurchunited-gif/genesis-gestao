@@ -34,3 +34,7 @@ A documentação oficial está na branch [main](https://github.com/genesischurch
 ## Adendo 08
 
 Antes de implementar as regras do [Adendo 08](docs/adendos/08-consolidacao-execucao.md), registre-as em commit documental e verifique GitHub, Supabase e as versões dos ambientes. A aprovação de um requisito deve aparecer na matriz independentemente de sua entrega. Na atualização de código, registre também processos afetados e alertas de revisão do Adendo 03.
+
+## Adendo 09
+
+Registre o [Adendo 09](docs/adendos/09-escalas-autoescala-seguranca.md) antes do código e mantenha a matriz técnica de 2FA. Preserve a autorização no servidor, a RLS, o escopo ministerial e as evidências de testes. A promoção de escalas exige verificação de elegibilidade, concorrência e reversão.

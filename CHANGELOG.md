@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 02/12/2026 · Adendo 09
+
+- Registra simplificação de 2FA, Autoescala, ciclo mensal, designação, vacâncias, permutas, substituições, presença e compartilhamento. Evidências de implantação ficam por versão.
+
 ## 02/12/2026 · Adendo 08
 
 - Registro integral das decisões aprovadas sobre Modo Genesiano, Garimpo, visitantes, notificações, prazo, ausências, lideranças, frequência e indicadores.

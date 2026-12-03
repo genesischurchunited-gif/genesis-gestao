@@ -12,5 +12,6 @@ Os textos aqui preservados são fontes de requisitos. O estado da implementaçã
 | [06 · GCs e Modo Genesiano](06-grupos-modo-genesiano.md) | Texto integral enviado pelo responsável em 02/12/2026, com formatação Markdown para navegação. O §21 mantém propostas residuais em validação. |
 | [07 · Governança, versionamento e auditoria](07-governanca.md) | Texto integral enviado pelo responsável em 02/12/2026, com formatação Markdown para navegação. |
 | [08 · Consolidação e execução](08-consolidacao-execucao.md) | Texto integral enviado pelo responsável em 02/12/2026. |
+| [09 · Escalas, Autoescala e Segurança](09-escalas-autoescala-seguranca.md) | Texto integral enviado pelo responsável. |
 
 O texto **Execução prioritária — evolução funcional e preparação do Adendo 06** é um antecedente. Nas divergências, aplique a regra posterior expressamente aprovada do Adendo 06.

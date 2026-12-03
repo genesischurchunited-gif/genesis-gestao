@@ -533,4 +533,42 @@ Os IDs de origem abrangem as seções e subseções numeradas. Os itens internos
 | A08-19 | GOV | Entregáveis | Evidências e commits | Aprovado | [A08 §19](docs/adendos/08-consolidacao-execucao.md) |
 | A08-20 | GOV | Rastreabilidade contínua | GitHub | Aprovado | [A08 §20](docs/adendos/08-consolidacao-execucao.md) |
 
-| A08-02-MFA | P0 | Novo 2FA específico para retorno à Gestão | Decisão institucional | Em validação | [A08 §2](docs/adendos/08-consolidacao-execucao.md) |
+| A08-02-MFA | P0 | Alternância sem novo segundo fator · substituído por A09-03 | Atribuição vigente | Aprovado | [A09 §3](docs/adendos/09-escalas-autoescala-seguranca.md) |
+
+## Adendo 09 · requisitos aprovados
+
+| ID | Prioridade | Requisito | Dependência | Situação | Fonte |
+| --- | --- | --- | --- | --- | --- |
+| A09-01 | GOV | GOVERNANÇA E REGISTRO OBRIGATÓRIO NO GITHUB | Evidências versionadas | Publicado | [A09 §1](docs/adendos/09-escalas-autoescala-seguranca.md) |
+| A09-02 | P0 | SIMPLIFICAÇÃO DO SEGUNDO FATOR DE AUTENTICAÇÃO — 2FA | Mapa de permissões e inventário RPC | Aprovado | [A09 §2](docs/adendos/09-escalas-autoescala-seguranca.md) |
+| A09-03 | P0 | MODO GENESIANO E MODO GESTÃO | A08-02 | Aprovado | [A09 §3](docs/adendos/09-escalas-autoescala-seguranca.md) |
+| A09-04 | P3 | ESCOPO DAS ESCALAS DE SERVIÇO | Agenda, escopo e elegibilidade conforme a operação | Aprovado | [A09 §4](docs/adendos/09-escalas-autoescala-seguranca.md) |
+| A09-05 | P3 | INTEGRAÇÃO COM CULTOS E EVENTOS | Agenda, escopo e elegibilidade conforme a operação | Aprovado | [A09 §5](docs/adendos/09-escalas-autoescala-seguranca.md) |
+| A09-06 | P3 | AUTONOMIA DOS LÍDERES MINISTERIAIS | Agenda, escopo e elegibilidade conforme a operação | Aprovado | [A09 §6](docs/adendos/09-escalas-autoescala-seguranca.md) |
+| A09-07 | P3 | HABILITAÇÃO DOS INTEGRANTES | Agenda, escopo e elegibilidade conforme a operação | Aprovado | [A09 §7](docs/adendos/09-escalas-autoescala-seguranca.md) |
+| A09-08 | P3 | CONFIGURAÇÃO DAS VAGAS | Agenda, escopo e elegibilidade conforme a operação | Aprovado | [A09 §8](docs/adendos/09-escalas-autoescala-seguranca.md) |
+| A09-09 | P3 | AUTOESCALA | Agenda, escopo e elegibilidade conforme a operação | Aprovado | [A09 §9](docs/adendos/09-escalas-autoescala-seguranca.md) |
+| A09-10 | P3 | CICLO MENSAL DAS ESCALAS | Agenda, escopo e elegibilidade conforme a operação | Aprovado | [A09 §10](docs/adendos/09-escalas-autoescala-seguranca.md) |
+| A09-11 | P3 | DESIGNAÇÃO DIRETA PELA LIDERANÇA | Agenda, escopo e elegibilidade conforme a operação | Aprovado | [A09 §11](docs/adendos/09-escalas-autoescala-seguranca.md) |
+| A09-12 | P3 | VACÂNCIAS | Agenda, escopo e elegibilidade conforme a operação | Aprovado | [A09 §12](docs/adendos/09-escalas-autoescala-seguranca.md) |
+| A09-13 | P3 | LIMITES DE SERVIÇO | Agenda, escopo e elegibilidade conforme a operação | Aprovado | [A09 §13](docs/adendos/09-escalas-autoescala-seguranca.md) |
+| A09-14 | P3 | PERMUTAS | Agenda, escopo e elegibilidade conforme a operação | Aprovado | [A09 §14](docs/adendos/09-escalas-autoescala-seguranca.md) |
+| A09-15 | P3 | SUBSTITUIÇÕES | Agenda, escopo e elegibilidade conforme a operação | Aprovado | [A09 §15](docs/adendos/09-escalas-autoescala-seguranca.md) |
+| A09-16 | P3 | REGISTRO DO SERVIÇO REALIZADO | Agenda, escopo e elegibilidade conforme a operação | Aprovado | [A09 §16](docs/adendos/09-escalas-autoescala-seguranca.md) |
+| A09-17 | P3 | COBRANÇA DOS REGISTROS | Agenda, escopo e elegibilidade conforme a operação | Aprovado | [A09 §17](docs/adendos/09-escalas-autoescala-seguranca.md) |
+| A09-18 | P3 | ESCALA GERAL DO CULTO | Agenda, escopo e elegibilidade conforme a operação | Aprovado | [A09 §18](docs/adendos/09-escalas-autoescala-seguranca.md) |
+| A09-19 | P3 | COMPARTILHAMENTO PELO WHATSAPP | Agenda, escopo e elegibilidade conforme a operação | Aprovado | [A09 §19](docs/adendos/09-escalas-autoescala-seguranca.md) |
+| A09-20 | P3 | FORMATO DAS MENSAGENS PARA WHATSAPP | Agenda, escopo e elegibilidade conforme a operação | Aprovado | [A09 §20](docs/adendos/09-escalas-autoescala-seguranca.md) |
+| A09-21 | P3 | TECNOLOGIA DE COMPARTILHAMENTO | Agenda, escopo e elegibilidade conforme a operação | Aprovado | [A09 §21](docs/adendos/09-escalas-autoescala-seguranca.md) |
+| A09-22 | P3 | NOTIFICAÇÕES | Agenda, escopo e elegibilidade conforme a operação | Aprovado | [A09 §22](docs/adendos/09-escalas-autoescala-seguranca.md) |
+| A09-23 | P3 | DESIGN SYSTEM E EXPERIÊNCIA DO USUÁRIO | Agenda, escopo e elegibilidade conforme a operação | Aprovado | [A09 §23](docs/adendos/09-escalas-autoescala-seguranca.md) |
+| A09-24 | P3 | INDICADORES | Agenda, escopo e elegibilidade conforme a operação | Aprovado | [A09 §24](docs/adendos/09-escalas-autoescala-seguranca.md) |
+| A09-25 | P3 | GESTÃO MINISTERIAL ESPECÍFICA | Agenda, escopo e elegibilidade conforme a operação | Aprovado | [A09 §25](docs/adendos/09-escalas-autoescala-seguranca.md) |
+| A09-26 | GOV | PRESERVAÇÃO DOS ADENDOS ANTERIORES | Evidências versionadas | Aprovado | [A09 §26](docs/adendos/09-escalas-autoescala-seguranca.md) |
+| A09-27 | GOV | ATUALIZAÇÃO DOS PROCESSOS INSTITUCIONAIS | Evidências versionadas | Aprovado | [A09 §27](docs/adendos/09-escalas-autoescala-seguranca.md) |
+| A09-28 | GOV | TESTES OBRIGATÓRIOS | Evidências versionadas | Aprovado | [A09 §28](docs/adendos/09-escalas-autoescala-seguranca.md) |
+| A09-29 | GOV | IMPLEMENTAÇÃO E PUBLICAÇÃO | Evidências versionadas | Aprovado | [A09 §29](docs/adendos/09-escalas-autoescala-seguranca.md) |
+| A09-30 | GOV | ENTREGÁVEIS OBRIGATÓRIOS | Evidências versionadas | Aprovado | [A09 §30](docs/adendos/09-escalas-autoescala-seguranca.md) |
+| A09-31 | GOV | DIRETRIZ FINAL | Evidências versionadas | Aprovado | [A09 §31](docs/adendos/09-escalas-autoescala-seguranca.md) |
+| A09-17-PRAZO | P3 | Prazo para classificar presença como atrasada | Parametrização institucional | Em validação | [A09 §17](docs/adendos/09-escalas-autoescala-seguranca.md) |
+| A09-25-MOD | P3 | Modelagem das particularidades de Worship e demais ministérios | Aprovação própria | Em validação | [A09 §25](docs/adendos/09-escalas-autoescala-seguranca.md) |
