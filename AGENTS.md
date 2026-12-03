@@ -60,3 +60,7 @@ Para o Legacy Kids, use também o [protótipo visual corrigido](docs/prototipos/
 ## Serviço Voluntário e Design System 2.1
 
 Consulte o [Adendo 12](docs/adendos/12-servico-voluntario.md) e o [protótipo aprovado](docs/prototipos/09-servico-voluntario.html). O Design System 2.1 rege interfaces novas e revisões. Preserve autorização no servidor, Agenda, Cadastro Único, histórico e adaptabilidade por campus. Use dados de demonstração apenas para teste ou referência.
+
+## Gourmet, Store e Gestão Financeira
+
+Leia o [Adendo 13](docs/adendos/13-gourmet-store-financas.md) e use os protótipos aprovados de [Gourmet](docs/prototipos/10-gourmet.html) e [Store](docs/prototipos/11-store.html) como referências. A aprovação é documental neste momento. Inicie a implementação após a estabilização. A regra de comunicação do §9 prevalece sobre instruções anteriores sobre disparos operacionais. Preserve e-mails essenciais de autenticação e segurança.

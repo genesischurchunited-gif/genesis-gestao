@@ -72,3 +72,7 @@ Em 03/12/2026, o responsável aprovou o registro e a execução do [Legacy Kids 
 ## Serviço Voluntário
 
 O [Adendo 12](docs/adendos/12-servico-voluntario.md) foi aprovado em 03/12/2026. Design System 2.1 substitui o padrão visual anterior nas revisões previstas. Os adendos de Comunicação e Legacy Kids permanecem preservados. A contagem manual oficial do Serviço Voluntário e as auditorias de Kids e Connect são fontes distintas, relacionadas à mesma ocorrência da Agenda.
+
+## Adendo 13 — Gourmet, Store e Finanças
+
+Em 03/12/2026, Clayton aprovou incorporar o [Adendo 13](docs/adendos/13-gourmet-store-financas.md) ao Prompt Mestre e iniciar sua implementação após estabilização. Foram preservados os Adendos 01–12, observadas as substituições expressas do Adendo 13, inclusive a suspensão transversal do e-mail operacional. E-mails essenciais de autenticação e segurança permanecem previstos.

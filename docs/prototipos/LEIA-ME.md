@@ -16,3 +16,7 @@ A [página inicial](index.html) reúne os sete protótipos aprovados. O pacote c
 ### Serviço Voluntário
 
 [09 · Serviço Voluntário revisado](09-servico-voluntario.html) é a referência visual aprovada do [Adendo 12](../adendos/12-servico-voluntario.md).
+
+### Gourmet e Store
+
+[10 · Gourmet](10-gourmet.html) e [11 · Store](11-store.html) são as referências visuais do [Adendo 13](../adendos/13-gourmet-store-financas.md).

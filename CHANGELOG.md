@@ -92,3 +92,7 @@ Corrigida a configuração Supabase de Autocadastro e Recuperação de Senha e a
 ## 0.5.3 · Meu cadastro
 
 Listas institucionais de escolaridade e profissões múltiplas no cadastro pessoal, com salvamento por campo alterado.
+
+## 03/12/2026 — Registro do Adendo 13
+
+Incorporados o Adendo 13 e as referências Gourmet e Store. Implementação após estabilização.

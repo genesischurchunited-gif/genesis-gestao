@@ -22,3 +22,5 @@ O texto **Execução prioritária — evolução funcional e preparação do Ade
 - [Complemento do Adendo 11 — Legacy Kids](11-legacy-kids.html)
 
 - [Adendo 12 — Serviço Voluntário, Design System 2.1 e integrações transversais](12-servico-voluntario.md)
+
+- [Adendo 13 — Gourmet, Store e Gestão Comercial e Financeira](13-gourmet-store-financas.md)

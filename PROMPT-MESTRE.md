@@ -59,3 +59,11 @@ O [texto aprovado](docs/adendos/11-legacy-kids.html) especifica liderança por n
 ## Serviço Voluntário e Design System 2.1
 
 O [Adendo 12](docs/adendos/12-servico-voluntario.md) define o padrão visual transversal, a operação de escalas, serviço do dia, contagem oficial, comparações com Legacy Kids e Connect, e a reutilização de cadastros, demandas e agendas. Legacy Kids usa Turmas nas interfaces. A contagem inclui visitantes como subconjunto do templo. A presença manual Kids é somada ao templo e comparada com a frequência individual em fonte separada.
+
+## Adendo 13 — Gourmet, Store e Gestão Comercial e Financeira
+
+O [Adendo 13](docs/adendos/13-gourmet-store-financas.md) define PDV, estoque, compras, recebíveis e gestão financeira compartilhados por campus e origem. Preserva a operação simplificada de Gourmet e distingue, na Store, venda, reserva, consignação e encomenda. A Tesouraria acompanha e concilia registros conforme sua competência. A contabilidade distingue transferências internas de receitas e despesas.
+
+**Precedência de notificações.** O §9 suspende os disparos operacionais por e-mail previstos em regras anteriores. Notificações de operação cabem no sistema. Permanecem os e-mails essenciais de autenticação e segurança. Geração e cópia de mensagens por WhatsApp seguem as autorizações aplicáveis.
+
+**Escopo aprovado em 03/12/2026.** Consolidação documental imediata. Implementação após estabilização do sistema oficial.

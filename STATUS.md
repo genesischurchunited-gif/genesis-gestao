@@ -81,3 +81,7 @@ Corrigida a configuração Supabase de Autocadastro e Recuperação de Senha e a
 ## 0.5.3 · Meu cadastro
 
 Listas institucionais, seleção múltipla de profissões e preservação dos campos não editados. [Escopo e testes](https://github.com/genesischurchunited-gif/genesis-gestao/blob/b68a65e31dab840de255e46b6700d629f469d8ac/docs/releases/0.5.3.md).
+
+## Adendo 13 — estado
+
+Consolidação documental aprovada. [Adendo integral](docs/adendos/13-gourmet-store-financas.md) e referências [Gourmet](docs/prototipos/10-gourmet.html) e [Store](docs/prototipos/11-store.html) versionadas. Implementação, homologação e publicação funcional seguem pendentes até a estabilização. Esta atualização não muda os ativos da aplicação nem o banco.

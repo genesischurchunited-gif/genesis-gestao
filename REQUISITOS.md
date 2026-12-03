@@ -658,3 +658,22 @@ Modo de sessão, fluxos de GCs, Agenda e reservas, planejamento de escalas e dis
 [Requisitos integrais](docs/adendos/12-servico-voluntario.md).
 
 [Evidências da 0.5.1](https://github.com/genesischurchunited-gif/genesis-gestao/blob/10a0fe6fae59bed52321f1b8c7fbadbb13f0fcda/docs/releases/0.5.1.md).
+
+## Adendo 13 — Gourmet, Store e Gestão Comercial e Financeira
+
+| ID | Requisito | Situação |
+| --- | --- | --- |
+| A13-01 | §1 · Execução e precedência | Registro aprovado. Implementação futura. |
+| A13-02 | §2 · Design System 2.1 e perfis | Aprovado. Implementação e verificação pendentes. |
+| A13-03 | §3 · Escalas e equipe | Aprovado. Implementação e verificação pendentes. |
+| A13-04 | §4 · Componente comercial único e PDV | Aprovado. Implementação e verificação pendentes. |
+| A13-05 | §5 · Operação simplificada de Gourmet | Aprovado. Implementação e verificação pendentes. |
+| A13-06 | §6 · Compras, importação e reembolsos | Aprovado. Implementação e verificação pendentes. |
+| A13-07 | §7 · Contas, transferências, conciliação e resultados | Aprovado. Implementação e verificação pendentes. |
+| A13-08 | §8 · Recebíveis, previsão, cobrança e bloqueios | Aprovado. Implementação e verificação pendentes. |
+| A13-09 | §9 · Suspensão de e-mails operacionais | Aprovado. Implementação e verificação pendentes. |
+| A13-10 | §10 · Store: catálogo, estoque, reservas e loja | Aprovado. Implementação e verificação pendentes. |
+| A13-11 | §11 · Consignações e encomendas | Aprovado. Implementação e verificação pendentes. |
+| A13-12 | §12 · Segurança, dados e critérios de aceite | Aprovado. Implementação e verificação pendentes. |
+
+O catálogo de requisitos preserva as regras de cada seção do [texto integral](docs/adendos/13-gourmet-store-financas.md). A aprovação documental não ativa recursos nem comprova testes.
