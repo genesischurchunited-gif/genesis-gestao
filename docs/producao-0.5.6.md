@@ -10,3 +10,9 @@ Clayton conferiu a candidata em homologação e autorizou expressamente a public
 ## Reversão
 
 Se necessário, restaurar os ativos da [implantação 0.5.5](https://github.com/genesischurchunited-gif/genesis-gestao/commit/e73b42d52cb36d528f3300835d0742aa51c4a978) pelo histórico do Cloudflare Pages ou por um commit que restaure os caminhos publicados. O frontend anterior continua compatível com o esquema ampliado. Preservar os níveis de visibilidade gravados na versão nova e os alertas institucionais. Qualquer reversão das funções deve ser planejada separadamente e só pode restringir o esquema após verificar que não há registros que dependam das novas visibilidades.
+
+## Verificação após publicação
+
+- Cloudflare Pages serviu a versão 0.5.6 em https://genesis-gestao.pages.dev/.
+- Supabase de produção registrou as três migrações nos identificadores `20261203232112`, `20261203232115` e `20261203232117`. Foram confirmados três alertas, o retorno da Agenda pública e a restrição de execução anônima na consulta interna da Comunicação.
+- [Commit dos ativos publicados](https://github.com/genesischurchunited-gif/genesis-gestao/commit/6c24d7b8d90b450dc1d7262d4a0587470056ae6a).
