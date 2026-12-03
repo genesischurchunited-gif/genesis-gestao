@@ -606,10 +606,10 @@ Os IDs de origem abrangem as seções e subseções numeradas. Os itens internos
 
 | ID | Requisito | Situação inicial | Dependência |
 |---|---|---|---|
-| A11-01 | Navegação e protótipo Comunicação | Parcialmente implementado | Central de Demandas disponível em Gestão e Eixos na rc.15 |
+| A11-01 | Navegação e protótipo Comunicação | Parcialmente implementado | Visão geral e Demandas inspiradas no pacote consolidado na rc.16 |
 | A11-02 | Escala compartilhada, seis funções, acúmulo e extrato | Aprovado | Agenda, Escalas, Worship |
-| A11-03 | Central de demandas, perfis, triagem, histórico e aprovação | Parcialmente implementado | Abertura, triagem, histórico, aprovação pela liderança e avisos pessoais na rc.15. Faltam os demais perfis, aprovação delegada e validação do solicitante. |
-| A11-04 | Antecedência e indicadores | Aprovado | Demandas, unidade de cálculo |
+| A11-03 | Central de demandas, perfis, triagem, histórico e aprovação | Parcialmente implementado | Abertura, triagem, complementos, histórico, aprovação pela liderança e avisos pessoais na rc.16. Faltam os demais perfis, aprovação delegada e validação do solicitante. |
+| A11-04 | Antecedência e indicadores | Parcialmente implementado | Indicadores filtráveis sobre registros reais, prazo acordado e carga da equipe na rc.16. Antecedência depende da unidade de contagem. |
 | A11-05 | Demandas antecipadas de Eventos | Aprovado | Agenda, responsável pelo evento |
 | A11-06 | Biblioteca institucional e escopo intercampus | Aprovado | Catálogo e autorização de arquivos |
 | A11-07 | Formação, habilidades e reconhecimento | Aprovado | Formação e Garimpo |
@@ -619,3 +619,5 @@ Os IDs de origem abrangem as seções e subseções numeradas. Os itens internos
 Fonte e critérios de aceite em [Adendo 11](docs/adendos/11-comunicacao.md).
 
 Evidências de A11-01 e A11-03 na [rc.15](https://github.com/genesischurchunited-gif/genesis-gestao/blob/ce9500586eee983e587dd25e71a989c8286c5676/docs/homologacao-0.5.0-rc.15.md).
+
+Evidências de A11-01, A11-03 e A11-04 na [rc.16](https://github.com/genesischurchunited-gif/genesis-gestao/blob/ef35b9dcf715e8c41d9e9a9e5394ea93ee4a527b/docs/homologacao-0.5.0-rc.16.md).

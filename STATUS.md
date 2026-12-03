@@ -5,14 +5,14 @@
 | Ambiente | Versão do aplicativo | Branch | Commit de referência dos ativos |
 | --- | --- | --- | --- |
 | [Produção](https://genesis-gestao.pages.dev/) | 0.5.0-rc.5 | `main` | [acdbc35](https://github.com/genesischurchunited-gif/genesis-gestao/commit/acdbc353743d2e6ec23918bae0de485771481902) |
-| [Homologação](https://homologacao-0-5.genesis-gestao.pages.dev/) | 0.5.0-rc.14 | `homologacao-0-5` | [a4d18d9](https://github.com/genesischurchunited-gif/genesis-gestao/commit/a4d18d911e7bad24317ff6651aa199997bf5912d) |
+| [Homologação](https://homologacao-0-5.genesis-gestao.pages.dev/) | 0.5.0-rc.16 | `homologacao-0-5` | [ef35b9d](https://github.com/genesischurchunited-gif/genesis-gestao/commit/ef35b9dcf715e8c41d9e9a9e5394ea93ee4a527b) |
 
-Referência de 02/12/2026. O SHA dos ativos distingue-se do HEAD documental de `main`. A migração `20261202231127_modo_e_acompanhamento_gc_rc10.sql` pertence à homologação. O A07 é documental e não promove as funcionalidades da candidata.
+Referência de 03/12/2026. O SHA dos ativos distingue-se do HEAD documental de `main`. A migração `20261202231127_modo_e_acompanhamento_gc_rc10.sql` pertence à homologação. O A07 é documental e não promove as funcionalidades da candidata.
 
 ## Branches inspecionadas
 
 - `main` é a origem de produção e a referência documental.
-- `homologacao-0-5` contém as candidatas, migrações e evidências rc.1–rc.14, com histórico divergente de `main`. Comparar branches antes de promover.
+- `homologacao-0-5` contém as candidatas, migrações e evidências rc.1–rc.16, com histórico divergente de `main`. Comparar branches antes de promover.
 - `develop` preserva decisões e o registro de implantação do Master. Conferir a precedência das decisões mais recentes antes de reutilizar qualquer regra.
 - `release/cadastro-unico-v0.3.1`, `release/pessoas-autocadastro-v0.3.0`, `release/design-system-2.0` e `release/fidelidade-visual-v0.4.1` são históricos. O [relatório v0.3.0](https://github.com/genesischurchunited-gif/genesis-gestao/blob/release/pessoas-autocadastro-v0.3.0/docs/relatorio-testes-pessoas-v0.3.0.md) e o [Design System 2.0](https://github.com/genesischurchunited-gif/genesis-gestao/blob/release/design-system-2.0/docs/design-system-2.0.md) permanecem acessíveis nas branches de origem.
 
@@ -51,3 +51,5 @@ A referência visual de Escalas de 03/12 foi recebida e está em [docs/prototipo
 ## Adendo 11
 
 A rc.15 está disponível em [homologação](https://homologacao-0-5.genesis-gestao.pages.dev/). A Central de Demandas usa persistência real, isolamento por campus e auditoria. A cobertura funcional do Adendo 11 permanece parcial. A [produção](https://genesis-gestao.pages.dev/) segue em 0.5.0-rc.5. [Migração, evidências e reversão](https://github.com/genesischurchunited-gif/genesis-gestao/blob/ce9500586eee983e587dd25e71a989c8286c5676/docs/homologacao-0.5.0-rc.15.md).
+
+A rc.16 introduz a Visão geral e o recorte de Demandas do protótipo consolidado, filtros e indicadores no Supabase e complementos auditados. Os ativos do Cloudflare coincidem com os arquivos testados. Uma conta fictícia autenticou na API de homologação, consultou o painel e os indicadores no seu campus e recebeu HTTP 403 fora do seu campus e no Modo Genesiano. Permanece pendente a validação completa de interação no navegador hospedado com a API real. [Evidências e reversão](https://github.com/genesischurchunited-gif/genesis-gestao/blob/ef35b9dcf715e8c41d9e9a9e5394ea93ee4a527b/docs/homologacao-0.5.0-rc.16.md).

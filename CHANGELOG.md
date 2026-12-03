@@ -52,3 +52,7 @@ Central de Demandas da Comunicação com solicitação interna e liderança loca
 ## 03/12/2026 — Pacote consolidado do Adendo 11
 
 Conferidos os sete protótipos do pacote autorizado. Atualizadas a referência da Comunicação e a página de acesso às referências visuais.
+
+## 0.5.0-rc.16 · Homologação
+
+Visão geral e Demandas da Comunicação com indicadores, filtros e diálogo de complemento auditado. A versão usa o protótipo consolidado como referência visual. [Evidências](https://github.com/genesischurchunited-gif/genesis-gestao/blob/ef35b9dcf715e8c41d9e9a9e5394ea93ee4a527b/docs/homologacao-0.5.0-rc.16.md).
