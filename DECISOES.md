@@ -54,3 +54,9 @@ O A09 §3 encerrou a validação: a alternância dispensa novo 2FA. A08 resolve 
 O horário técnico de transição será registrado na evidência da implementação. O prazo para classificar presença como atrasada (A09 §17) e as particularidades de Gestão Ministerial do §25 permanecem em validação.
 
 A [matriz técnica de 2FA da rc.12](https://github.com/genesischurchunited-gif/genesis-gestao/blob/c7fb9a7b94702b6b44049488ac24ac422ab4d1eb/docs/homologacao-0.5.0-rc.12.md#matriz-de-2fa) classifica os endpoints existentes e distingue as operações críticas que ainda não têm API.
+
+## Decisões aprovadas · A10
+
+Profissões facultativas em seleção pesquisável e múltipla. A Trilha passa a usar situação oficial de turmas e frequência, com validação histórica auditada. Escalas seguem o protótipo aprovado, com referência facultativa, composição flexível, necessidades expressamente EM ABERTO e extratos do WhatsApp com escopo. Worship terá catálogo por campus, repertórios versionados, medleys, homologação, integração com Projeção e ensaios. Agenda e Zeladoria compartilham ocupações, reservas e suspensões por espaço e horário, com notificações e histórico.
+
+O A10 substitui a autodeclaração da Trilha no autocadastro e a lista extensa de profissões. A expressão EM ABERTO e a abertura deliberada de necessidades prevalecem sobre a apresentação de vacâncias do A09. Preserva-se o controle concorrente das vagas efetivamente abertas. Os critérios detalhados de prioridade, prazos, classificação e responsabilidades de manutenção continuam em validação. [Adendo 10](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md).

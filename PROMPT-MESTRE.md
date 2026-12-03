@@ -41,3 +41,9 @@ O Mapa governa eixos, lideranças, processos e documentos conforme a competênci
 Escalas são únicas, associadas às ocorrências existentes. Líderes ministeriais competentes gerem funções, habilitações e vagas do próprio ministério. Autoescala no Modo Genesiano usa adesão em ordem de chegada, elegibilidade e controle transacional de capacidade. O ciclo mensal começa dez dias antes do fim do mês, com quatro dias de autoescala e três dias de ajustes. Designações diretas e autoescala dispensam confirmação. Vacâncias permitem publicação. Limites quantitativos obrigatórios de serviço deixam de se aplicar, preservadas incompatibilidades e proteção de menores.
 
 Permutas e substituições seguem concordância e revalidação, com efetivação transacional e histórico. Registrar serviço em três estados e apresentar a Escala Geral apenas a pastores autorizados. Compartilhamento para WhatsApp usa texto gerado e link autenticado, sob o escopo da liderança e sem disparo externo automático. A Central recebe notificações deduplicadas. [Texto integral](docs/adendos/09-escalas-autoescala-seguranca.md).
+
+## Adequações funcionais · Adendo 10
+
+Profissões facultativas em seleção pesquisável e múltipla. A Trilha passa a usar situação oficial de turmas e frequência, com validação histórica auditada. Escalas seguem o protótipo aprovado, com referência facultativa, composição flexível, necessidades expressamente EM ABERTO e extratos do WhatsApp com escopo. Worship terá catálogo por campus, repertórios versionados, medleys, homologação, integração com Projeção e ensaios. Agenda e Zeladoria compartilham ocupações, reservas e suspensões por espaço e horário, com notificações e histórico.
+
+[Texto integral](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md).

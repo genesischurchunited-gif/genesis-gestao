@@ -572,3 +572,32 @@ Os IDs de origem abrangem as seções e subseções numeradas. Os itens internos
 | A09-31 | GOV | DIRETRIZ FINAL | Evidências versionadas | Aprovado | [A09 §31](docs/adendos/09-escalas-autoescala-seguranca.md) |
 | A09-17-PRAZO | P3 | Prazo para classificar presença como atrasada | Parametrização institucional | Em validação | [A09 §17](docs/adendos/09-escalas-autoescala-seguranca.md) |
 | A09-25-MOD | P3 | Modelagem das particularidades de Worship e demais ministérios | Aprovação própria | Em validação | [A09 §25](docs/adendos/09-escalas-autoescala-seguranca.md) |
+
+## Adendo 10
+
+| ID | Requisito | Dependência | Situação | Fonte |
+| --- | --- | --- | --- | --- |
+| A10-01 | GOVERNANÇA E CONTINUIDADE | Contratos e testes aplicáveis | Publicado | [§1](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) |
+| A10-02 | CADASTRO DE GENESIANOS — PROFISSÕES | Contratos e testes aplicáveis | Aprovado | [§2](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) |
+| A10-03 | TRILHA DO GENESIANO | Trilha e Formação | Aprovado | [§3](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) |
+| A10-04 | ESCALAS — PADRÃO VISUAL OBRIGATÓRIO | Protótipo aprovado | Aprovado | [§4](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) |
+| A10-05 | FUNÇÕES E QUANTITATIVOS FLEXÍVEIS | Contratos e testes aplicáveis | Aprovado | [§5](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) |
+| A10-06 | FUNÇÕES EM ABERTO | Contratos e testes aplicáveis | Aprovado | [§6](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) |
+| A10-07 | EXTRATO DO WHATSAPP | Contratos e testes aplicáveis | Aprovado | [§7](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) |
+| A10-08 | GENESIS WORSHIP — GESTÃO MUSICAL | Escopo ministerial e Agenda conforme a operação | Aprovado | [§8](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) |
+| A10-09 | WORSHIP VOCAL — FUNÇÕES E COMPETÊNCIAS | Escopo ministerial e Agenda conforme a operação | Aprovado | [§9](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) |
+| A10-10 | MONTAGEM E HOMOLOGAÇÃO DO REPERTÓRIO | Escopo ministerial e Agenda conforme a operação | Aprovado | [§10](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) |
+| A10-11 | MEDLEY | Escopo ministerial e Agenda conforme a operação | Aprovado | [§11](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) |
+| A10-12 | INTEGRAÇÃO WORSHIP E MÍDIA | Escopo ministerial e Agenda conforme a operação | Aprovado | [§12](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) |
+| A10-13 | URGÊNCIA DE HOMOLOGAÇÃO | Escopo ministerial e Agenda conforme a operação | Aprovado | [§13](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) |
+| A10-14 | ENSAIOS DO WORSHIP | Escopo ministerial e Agenda conforme a operação | Aprovado | [§14](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) |
+| A10-15 | AGENDA MINISTERIAL E OCUPAÇÃO DOS ESPAÇOS | Escopo ministerial e Agenda conforme a operação | Aprovado | [§15](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) |
+| A10-16 | CADASTRO DOS ESPAÇOS FÍSICOS | Escopo ministerial e Agenda conforme a operação | Aprovado | [§16](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) |
+| A10-17 | RESERVAS DIRETAS | Escopo ministerial e Agenda conforme a operação | Aprovado | [§17](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) |
+| A10-18 | ALTERAÇÃO E CANCELAMENTO DE RESERVAS | Escopo ministerial e Agenda conforme a operação | Aprovado | [§18](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) |
+| A10-19 | ZELADORIA — GESTÃO DOS ESPAÇOS | Escopo ministerial e Agenda conforme a operação | Aprovado | [§19](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) |
+| A10-20 | ZELADORIA — SOLICITAÇÕES DE MANUTENÇÃO | Contratos e testes aplicáveis | Aprovado | [§20](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) |
+| A10-21 | DESIGN SYSTEM E USABILIDADE | Contratos e testes aplicáveis | Aprovado | [§21](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) |
+| A10-22 | PROCESSOS INSTITUCIONAIS | Contratos e testes aplicáveis | Aprovado | [§22](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) |
+| A10-23 | EXECUÇÃO, HOMOLOGAÇÃO E PRODUÇÃO | Contratos e testes aplicáveis | Aprovado | [§23](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) |
+| A10-24 | ENTREGÁVEIS | Contratos e testes aplicáveis | Aprovado | [§24](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) |

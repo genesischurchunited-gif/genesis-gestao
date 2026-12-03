@@ -39,3 +39,7 @@ GitHub conferido com documentação canônica em main e implementação rc.11 em
 A migração `20261203010441_adendo09_2fa_e_ciclo_escala_rc12.sql` aplica a simplificação de 2FA às operações existentes mapeadas. O calendário mensal é exibido na Agenda em Necessidades de serviço. A rc.12 contém os alertas de revisão de Segurança e 2FA e Elaboração de Escalas. [Evidências, pendências e reversão](https://github.com/genesischurchunited-gif/genesis-gestao/blob/c7fb9a7b94702b6b44049488ac24ac422ab4d1eb/docs/homologacao-0.5.0-rc.12.md).
 
 A rc.13 adiciona histórico pessoal e avisos de visitas entre congregações e acompanhamento após três ausências. Dois alertas de revisão para Gestão de GCs. [Evidências e reversão](https://github.com/genesischurchunited-gif/genesis-gestao/blob/a19a3a812d5245cada8a16ba936e412ce80b8f6c/docs/homologacao-0.5.0-rc.13.md).
+
+## Adendo 10
+
+Registro prévio à implementação do [Adendo 10](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md). A base de implementação parte da rc.13. As frentes de Escalas, Worship, Agenda e Zeladoria mantêm as dependências rastreadas na matriz.

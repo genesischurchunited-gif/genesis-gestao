@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 03/12/2026 · Adendo 10
+
+- Consolida cadastro, Trilha, padrão visual de Escalas, Worship, Agenda e Zeladoria.
+
+
 ## 02/12/2026 · Adendo 09
 
 - Registra simplificação de 2FA, Autoescala, ciclo mensal, designação, vacâncias, permutas, substituições, presença e compartilhamento. Evidências de implantação ficam por versão.

@@ -38,3 +38,7 @@ Antes de implementar as regras do [Adendo 08](docs/adendos/08-consolidacao-execu
 ## Adendo 09
 
 Registre o [Adendo 09](docs/adendos/09-escalas-autoescala-seguranca.md) antes do código e mantenha a matriz técnica de 2FA. Preserve a autorização no servidor, a RLS, o escopo ministerial e as evidências de testes. A promoção de escalas exige verificação de elegibilidade, concorrência e reversão.
+
+## Adendo 10
+
+Leia o [Adendo 10](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) e preserve o protótipo aprovado como referência de Escalas. Quando a referência não estiver disponível, solicite-a e avance nas frentes independentes.
