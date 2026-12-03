@@ -51,3 +51,7 @@ Profissões facultativas em seleção pesquisável e múltipla. A Trilha passa a
 ## Comunicação, Eventos e Formação
 
 O [Adendo 11](docs/adendos/11-comunicacao.md) define a Comunicação com escalas, central de demandas, integração com Eventos, biblioteca e configurações. A escala segue a interface Worship e admite múltiplas funções por pessoa no mesmo culto. Lideranças solicitam demandas e a liderança da Comunicação faz a triagem, atribui responsáveis e aprova tecnicamente. Eventos reutilizam a Agenda e encaminham necessidades específicas. A Biblioteca usa o catálogo institucional e acesso por atribuição. Formação reconhece papéis cumulativos e habilidades, com critérios a deliberar.
+
+## Legacy Kids — complemento do Adendo 11
+
+O [texto aprovado](docs/adendos/11-legacy-kids.html) especifica liderança por núcleo, escala compartilhada, cadastro integrado sem duplicar identidade, check-in comum ao Voluntariado, etiquetas correspondentes, check-out assistido e indicadores. A faixa de 14 anos para serviço está confirmada no catálogo de homologação. A automatização da classificação deve observar as faixas institucionais confirmadas.

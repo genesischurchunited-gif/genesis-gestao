@@ -50,3 +50,7 @@ Para A10-04, consulte [o protótipo de Escalas](docs/prototipos/01-escalas.html)
 ## Comunicação
 
 Consulte o [Adendo 11](docs/adendos/11-comunicacao.md) e o [protótipo aprovado](docs/prototipos/07-comunicacao.html). Use a base da Agenda para ocorrências e o componente institucional de Escalas como referência compartilhada. Exemplos do protótipo servem à validação visual.
+
+## Legacy Kids
+
+Consulte o [complemento do Adendo 11](docs/adendos/11-legacy-kids.html). Reutilize pessoas, campus, Agenda e Escalas. Consulte o catálogo antes de automatizar faixas. Valide o acesso por atribuição e campus com dados fictícios. Homologue impressão térmica em equipamento físico.

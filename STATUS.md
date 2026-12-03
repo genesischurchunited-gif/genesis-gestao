@@ -53,3 +53,7 @@ A referência visual de Escalas de 03/12 foi recebida e está em [docs/prototipo
 A rc.15 está disponível em [homologação](https://homologacao-0-5.genesis-gestao.pages.dev/). A Central de Demandas usa persistência real, isolamento por campus e auditoria. A cobertura funcional do Adendo 11 permanece parcial. A [produção](https://genesis-gestao.pages.dev/) segue em 0.5.0-rc.5. [Migração, evidências e reversão](https://github.com/genesischurchunited-gif/genesis-gestao/blob/ce9500586eee983e587dd25e71a989c8286c5676/docs/homologacao-0.5.0-rc.15.md).
 
 A rc.16 introduz a Visão geral e o recorte de Demandas do protótipo consolidado, filtros e indicadores no Supabase e complementos auditados. Os ativos do Cloudflare coincidem com os arquivos testados. Uma conta fictícia autenticou na API de homologação, consultou o painel e os indicadores no seu campus e recebeu HTTP 403 fora do seu campus e no Modo Genesiano. Permanece pendente a validação completa de interação no navegador hospedado com a API real. [Evidências e reversão](https://github.com/genesischurchunited-gif/genesis-gestao/blob/ef35b9dcf715e8c41d9e9a9e5394ea93ee4a527b/docs/homologacao-0.5.0-rc.16.md).
+
+## Legacy Kids
+
+O [complemento do Adendo 11](docs/adendos/11-legacy-kids.html) foi aprovado e registrado em 03/12/2026. Os requisitos A11K-01 a A11K-07 estão na matriz. O catálogo de homologação confirma a idade mínima de serviço. A publicação depende de migrações, validação de autorização e testes operacionais.

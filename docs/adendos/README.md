@@ -18,3 +18,5 @@ Os textos aqui preservados são fontes de requisitos. O estado da implementaçã
 O texto **Execução prioritária — evolução funcional e preparação do Adendo 06** é um antecedente. Nas divergências, aplique a regra posterior expressamente aprovada do Adendo 06.
 
 - [Adendo 11 — Comunicação, integração com Eventos e diretrizes de Formação](11-comunicacao.md)
+
+- [Complemento do Adendo 11 — Legacy Kids](11-legacy-kids.html)

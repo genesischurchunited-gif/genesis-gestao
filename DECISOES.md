@@ -64,3 +64,7 @@ O A10 substitui a autodeclaração da Trilha no autocadastro e a lista extensa d
 ## Adendo 11 — Comunicação
 
 Aprovados o reaproveitamento da escala Worship, as seis funções iniciais, o acúmulo permitido, a necessidade real ajustável, a triagem de demandas pela Comunicação, a integração de necessidades com Eventos, a biblioteca intercampus restrita e as diretrizes de Formação. A unidade do prazo mínimo (dias úteis ou corridos), as regras finais de automação de Eventos e os parâmetros de Formação permanecem em deliberação. [Fonte](docs/adendos/11-comunicacao.md).
+
+## Legacy Kids
+
+Em 03/12/2026, o responsável aprovou o registro e a execução do [Legacy Kids como complemento do Adendo 11](docs/adendos/11-legacy-kids.html), com o texto de Comunicação preservado. O catálogo institucional de homologação confirma idade mínima de 14 anos para servir. As três faixas de atendimento do documento devem ser confrontadas com o catálogo antes da ativação de classificação automática.

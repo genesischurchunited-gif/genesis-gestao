@@ -621,3 +621,17 @@ Fonte e critérios de aceite em [Adendo 11](docs/adendos/11-comunicacao.md).
 Evidências de A11-01 e A11-03 na [rc.15](https://github.com/genesischurchunited-gif/genesis-gestao/blob/ce9500586eee983e587dd25e71a989c8286c5676/docs/homologacao-0.5.0-rc.15.md).
 
 Evidências de A11-01, A11-03 e A11-04 na [rc.16](https://github.com/genesischurchunited-gif/genesis-gestao/blob/ef35b9dcf715e8c41d9e9a9e5394ea93ee4a527b/docs/homologacao-0.5.0-rc.16.md).
+
+## Legacy Kids — complemento do Adendo 11
+
+| ID | Requisito | Situação |
+| --- | --- | --- |
+| A11K-01 | Liderança, núcleos e autonomia das escalas | Aprovado |
+| A11K-02 | Cadastro Kids, vínculo ao Cadastro Único e privacidade | Aprovado |
+| A11K-03 | Classificação etária, transferência justificada e histórico | Aprovado, faixas a conferir |
+| A11K-04 | Check-in único, pré-check-in, acesso direto de genesiano, ocupação e capacidade | Aprovado |
+| A11K-05 | Par de etiquetas, impressão e reimpressão auditada | Aprovado, homologação física pendente |
+| A11K-06 | Check-out, presença, ocorrências restritas e indicadores | Aprovado |
+| A11K-07 | Testes, auditoria, permissões e isolamento multicampus | Aprovado |
+
+[Complemento integral](docs/adendos/11-legacy-kids.html).
