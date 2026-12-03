@@ -50,4 +50,4 @@ A referência visual de Escalas de 03/12 foi recebida e está em [docs/prototipo
 
 ## Adendo 11
 
-Requisitos oficiais registrados. Protótipo 07 versionado como referência visual. Implementação e homologação devem ser demonstradas por evidências próprias.
+A rc.15 está disponível em [homologação](https://homologacao-0-5.genesis-gestao.pages.dev/). A Central de Demandas usa persistência real, isolamento por campus e auditoria. A cobertura funcional do Adendo 11 permanece parcial. A [produção](https://genesis-gestao.pages.dev/) segue em 0.5.0-rc.5. [Migração, evidências e reversão](https://github.com/genesischurchunited-gif/genesis-gestao/blob/ce9500586eee983e587dd25e71a989c8286c5676/docs/homologacao-0.5.0-rc.15.md).

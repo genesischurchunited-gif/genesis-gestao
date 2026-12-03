@@ -44,3 +44,7 @@
 ## 03/12/2026 — Registro do Adendo 11
 
 Registradas as decisões de Comunicação, Eventos e Formação, o protótipo 07 e os requisitos correspondentes.
+
+## 0.5.0-rc.15 · Homologação
+
+Central de Demandas da Comunicação com solicitação interna e liderança local de eixo, fila por campus, triagem, atribuição, aprovação pela liderança e histórico. [Evidências](https://github.com/genesischurchunited-gif/genesis-gestao/blob/ce9500586eee983e587dd25e71a989c8286c5676/docs/homologacao-0.5.0-rc.15.md).

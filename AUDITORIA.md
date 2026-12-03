@@ -41,3 +41,7 @@ A [auditoria histórica da 0.4.1](docs/historico/auditoria-0.4.1.md) conserva se
 Conecte o GitHub à conta autorizada no Codex, selecione somente o repositório do projeto e escolha a branch da tarefa. Em Codex local, abra o checkout autenticado e atualizado. Leia o `AGENTS.md` de `main` e a documentação correspondente. Faça a implementação em uma branch de trabalho e valide em `homologacao-0-5` conforme a autorização vigente. Operações de publicação têm os critérios definidos em AGENTS.md. Nenhuma credencial de infraestrutura é necessária para a revisão de código.
 
 [Configuração do Codex Cloud](https://developers.openai.com/codex/cloud/)
+
+## 03/12/2026 — Adendo 11 e rc.15
+
+A homologação recebeu a Central de Demandas por campus. Testes transacionais confirmam regras de acesso, isolamento, histórico, auditoria, idempotência e rejeição de edições com versão desatualizada. Teste Chromium com API simulada confirmou os fluxos de interface. Os quatro arquivos servidos pelo Cloudflare coincidem com os arquivos locais. O ensaio autenticado no Cloudflare com uma conta de teste permanece pendente. Impacto de processo `comunicacao-demandas` pendente de revisão. [Evidências](https://github.com/genesischurchunited-gif/genesis-gestao/blob/ce9500586eee983e587dd25e71a989c8286c5676/docs/homologacao-0.5.0-rc.15.md).
