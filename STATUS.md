@@ -4,7 +4,7 @@
 
 | Ambiente | Versão do aplicativo | Branch | Commit de referência dos ativos |
 | --- | --- | --- | --- |
-| [Produção](https://genesis-gestao.pages.dev/) | 0.5.1 | `main` | [10a0fe6](https://github.com/genesischurchunited-gif/genesis-gestao/commit/10a0fe6fae59bed52321f1b8c7fbadbb13f0fcda) |
+| [Produção](https://genesis-gestao.pages.dev/) | 0.5.2 | `main` | [dfb2ebb](https://github.com/genesischurchunited-gif/genesis-gestao/commit/dfb2ebbbe8b02d9254a324e46d122a3d0c035691) |
 | [Homologação](https://homologacao-0-5.genesis-gestao.pages.dev/) | 0.5.0-rc.18 | `homologacao-0-5` | [0be694a](https://github.com/genesischurchunited-gif/genesis-gestao/commit/0be694a6572d71ef4e23c9be5a7d63d5d225846a) |
 
 Referência de 03/12/2026. O SHA dos ativos distingue-se do HEAD documental de `main`. A migração `20261202231127_modo_e_acompanhamento_gc_rc10.sql` pertence à homologação. O A07 é documental e não promove as funcionalidades da candidata.
@@ -73,3 +73,7 @@ A migração consolidada `20261203185258 · promocao_0_5_0` foi aplicada ao banc
 Registrados o [adendo aprovado](docs/adendos/12-servico-voluntario.md) e a [referência visual](docs/prototipos/09-servico-voluntario.html). Implementação e homologação devem ser rastreadas nos requisitos A12-01 a A12-08.
 
 A etapa operacional do A12 foi publicada no Cloudflare e conferida em cinco ativos. Agenda pública retornou HTTP 200 e o painel privado do Serviço Voluntário rejeitou acesso anônimo com HTTP 401. A migração de produção é `20261203195113`. [Escopo e reversão](https://github.com/genesischurchunited-gif/genesis-gestao/blob/10a0fe6fae59bed52321f1b8c7fbadbb13f0fcda/docs/releases/0.5.1.md).
+
+## 0.5.2 · Estabilização
+
+Corrigida a configuração Supabase de Autocadastro e Recuperação de Senha e acrescentada nova tentativa de carregar permissões. O Autocadastro consultou Bahia no site oficial e exibiu o estado de envio desativado. A página de Recuperação carregou no domínio oficial. A confirmação de entrega de e-mail, a navegação autenticada no site e a auditoria integral continuam pendentes. [Evidências e matriz de critérios prioritários](https://github.com/genesischurchunited-gif/genesis-gestao/blob/dfb2ebbbe8b02d9254a324e46d122a3d0c035691/docs/auditoria-estabilizacao-0.5.2.md).

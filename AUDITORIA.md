@@ -45,3 +45,7 @@ Conecte o GitHub à conta autorizada no Codex, selecione somente o repositório 
 ## 03/12/2026 — Adendo 11 e rc.15
 
 A homologação recebeu a Central de Demandas por campus. Testes transacionais confirmam regras de acesso, isolamento, histórico, auditoria, idempotência e rejeição de edições com versão desatualizada. Teste Chromium com API simulada confirmou os fluxos de interface. Os quatro arquivos servidos pelo Cloudflare coincidem com os arquivos locais. O ensaio autenticado no Cloudflare com uma conta de teste permanece pendente. Impacto de processo `comunicacao-demandas` pendente de revisão. [Evidências](https://github.com/genesischurchunited-gif/genesis-gestao/blob/ce9500586eee983e587dd25e71a989c8286c5676/docs/homologacao-0.5.0-rc.15.md).
+
+## 0.5.2 · Estabilização
+
+Corrigida a configuração Supabase de Autocadastro e Recuperação de Senha e acrescentada nova tentativa de carregar permissões. O Autocadastro consultou Bahia no site oficial e exibiu o estado de envio desativado. A página de Recuperação carregou no domínio oficial. A confirmação de entrega de e-mail, a navegação autenticada no site e a auditoria integral continuam pendentes. [Evidências e matriz de critérios prioritários](https://github.com/genesischurchunited-gif/genesis-gestao/blob/dfb2ebbbe8b02d9254a324e46d122a3d0c035691/docs/auditoria-estabilizacao-0.5.2.md).
