@@ -580,7 +580,7 @@ Os IDs de origem abrangem as seções e subseções numeradas. Os itens internos
 | A10-01 | GOVERNANÇA E CONTINUIDADE | Contratos e testes aplicáveis | Publicado | [§1](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) |
 | A10-02 | CADASTRO DE GENESIANOS — PROFISSÕES | Contratos e testes aplicáveis | Em homologação | [§2](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) · [rc.14](https://github.com/genesischurchunited-gif/genesis-gestao/blob/a4d18d911e7bad24317ff6651aa199997bf5912d/docs/homologacao-0.5.0-rc.14.md) |
 | A10-03 | TRILHA DO GENESIANO | Trilha e Formação | Parcialmente implementado | [§3](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) · [rc.14](https://github.com/genesischurchunited-gif/genesis-gestao/blob/a4d18d911e7bad24317ff6651aa199997bf5912d/docs/homologacao-0.5.0-rc.14.md) |
-| A10-04 | ESCALAS — PADRÃO VISUAL OBRIGATÓRIO | Protótipo aprovado | Aprovado | [§4](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) |
+| A10-04 | ESCALAS — PADRÃO VISUAL OBRIGATÓRIO | [Protótipo disponível](docs/prototipos/01-escalas.html) e integração ao sistema | Aprovado | [§4](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) |
 | A10-05 | FUNÇÕES E QUANTITATIVOS FLEXÍVEIS | Contratos e testes aplicáveis | Aprovado | [§5](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) |
 | A10-06 | FUNÇÕES EM ABERTO | Contratos e testes aplicáveis | Aprovado | [§6](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) |
 | A10-07 | EXTRATO DO WHATSAPP | Contratos e testes aplicáveis | Aprovado | [§7](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) |

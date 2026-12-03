@@ -42,3 +42,7 @@ Registre o [Adendo 09](docs/adendos/09-escalas-autoescala-seguranca.md) antes do
 ## Adendo 10
 
 Leia o [Adendo 10](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) e preserve o protótipo aprovado como referência de Escalas. Quando a referência não estiver disponível, solicite-a e avance nas frentes independentes.
+
+### Referência visual recebida
+
+Para A10-04, consulte [o protótipo de Escalas](docs/prototipos/01-escalas.html) e [seus limites](docs/prototipos/LEIA-ME.md). Os HTMLs em `docs/prototipos/` são material de referência e permanecem fora do diretório publicado. As decisões aprovadas do Prompt Mestre e dos adendos regem permissões e comportamento em produção.

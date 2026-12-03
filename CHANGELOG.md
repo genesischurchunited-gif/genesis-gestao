@@ -36,3 +36,7 @@
 | [0.5.0-rc.1 a rc.4](https://github.com/genesischurchunited-gif/genesis-gestao/tree/7fa3bffc2f5f8007c07907a472a38d769bfe9a21/docs) | Homologação histórica | Candidatas anteriores e relatórios individuais |
 | [0.4.1](docs/historico/auditoria-0.4.1.md) | Produção histórica | Base auditada anterior à série 0.5 |
 | 0.3.0 a 0.4.x | Releases históricas | Cadastro, autocadastro, Design System 2.0 e fidelidade visual. Consultar [branches](STATUS.md#branches-inspecionadas). |
+
+## Referências de interface · 03/12/2026
+
+- Arquivados seis protótipos HTML, com Escalas como referência visual prioritária do Adendo 10. Registro documental sem alteração do aplicativo.
