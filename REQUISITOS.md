@@ -635,3 +635,5 @@ Evidências de A11-01, A11-03 e A11-04 na [rc.16](https://github.com/genesischur
 | A11K-07 | Testes, auditoria, permissões e isolamento multicampus | Aprovado |
 
 [Complemento integral](docs/adendos/11-legacy-kids.html).
+
+[A11K-01 · rc.18](https://github.com/genesischurchunited-gif/genesis-gestao/blob/0be694a6572d71ef4e23c9be5a7d63d5d225846a/docs/homologacao-0.5.0-rc.18.md) — cartões e controle de limite aplicados à configuração por campus. Atribuições e escalas permanecem pendentes.

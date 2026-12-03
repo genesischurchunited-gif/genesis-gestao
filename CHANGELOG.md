@@ -68,3 +68,7 @@ Configuração de núcleos do Legacy Kids por campus, com faixas etárias, limit
 ## 03/12/2026 — Protótipo corrigido do Legacy Kids
 
 Registrada a referência visual para Painel, Escalas, Núcleos, Crianças, Check-in, Frequência, Ocorrências e Check-out.
+
+## 0.5.0-rc.18 · Homologação
+
+Cartões de núcleos do Legacy Kids e ajuste auditado do limite por ministro. [Evidências](https://github.com/genesischurchunited-gif/genesis-gestao/blob/0be694a6572d71ef4e23c9be5a7d63d5d225846a/docs/homologacao-0.5.0-rc.18.md).
