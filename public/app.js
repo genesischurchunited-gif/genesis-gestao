@@ -12,7 +12,7 @@ window.mountGenesis = function(client,ctx,root) {
  const communicationCampuses=new Set();
  const communicationSites=()=>[...new Map([...mapSites,...campusList].map(site=>[site.campus_id,site])).values()]
    .filter(site=>communicationCampuses.has(site.campus_id));
- const availableCampuses=()=>page==='comunicacao'?communicationSites():page==='atribuicoescomunicacao'?[]:(['mapa','disponibilidade','gcpainel','gcdiretorio','gclembretes'].includes(page))?mapSites:(page==='agenda'||page==='minhaagenda')?(global?[united,...mapSites]:mapSites):options;
+ const availableCampuses=()=>page==='legacykids'?campusList:page==='comunicacao'?communicationSites():page==='atribuicoescomunicacao'?[]:(['mapa','disponibilidade','gcpainel','gcdiretorio','gclembretes'].includes(page))?mapSites:(page==='agenda'||page==='minhaagenda')?(global?[united,...mapSites]:mapSites):options;
  let current=options[0]||mapSites[0]||{campus_id:'proprio',nome:'Minha igreja'}, page=defaultPage, axisId=null, serial=0;
  let mode='gestao', navSerial=0, catalogRequest, sidebarOpen=!window.matchMedia('(max-width: 850px)').matches;
  const agendaState={};
@@ -22,6 +22,7 @@ window.mountGenesis = function(client,ctx,root) {
    ['pessoas','Genesianos',[['painelgenesianos','Painel de Genesianos'],['pessoas','Relação de Genesianos'],['cadastro','Novo cadastro'],['solicitacoes','Cadastros em aprovação'],['vida','Vida eclesiástica']]],
    ['comunidade','Grupos de Crescimento',[['gcpainel','Painel de GCs'],['gcdiretorio','Buscar GCs']]],
    ['cultos','Cultos e voluntários',[['cultos','Gestão de cultos']]],
+   ['legacykids','Legacy Kids',[['legacykids','Configurar núcleos']]],
    ['producao','Comunicação',[['comunicacao','Central de demandas']]],
    ['estrutura','Igrejas',[['mapa','Mapa Institucional'],['espacos','Espaços'],['funcoes','Funções ministeriais'],['estrutura','Estrutura institucional'],['processos','Revisão de processos']]]
  ];
@@ -171,6 +172,7 @@ window.mountGenesis = function(client,ctx,root) {
  const op=()=>crypto.randomUUID();
  function allowedPage(id){
    if(id==='meu'||id==='configuracoes'||id==='meugc')return true;
+   if(id==='legacykids')return global&&!ctx.modoSessao?.genesiano&&campusList.length>0;
    if(id==='comunicacao')return !ctx.modoSessao?.genesiano&&communicationSites().length>0;
    if(id==='atribuicoescomunicacao')return mapSites.length>0;
    if(id==='gcdiretorio')return mapSites.length>0;
@@ -186,7 +188,7 @@ window.mountGenesis = function(client,ctx,root) {
    if(id==='cadastro'||id==='solicitacoes')return admins.size>0;
    return campusList.length>0 && (id==='inicio'||id==='eixo'||groups.some(([, ,items])=>items.some(([key])=>key===id)));
  }
- const componentPages=new Map([['gc',['gcpainel','Abrir Grupos de Crescimento']],['secretaria',['pessoas','Abrir Genesianos']]]);
+ const componentPages=new Map([['gc',['gcpainel','Abrir Grupos de Crescimento']],['secretaria',['pessoas','Abrir Genesianos']],['kids',['legacykids','Configurar núcleos']]]);
  function currentRoute(){
    return page==='eixo'?'#eixo/'+axisId:'#'+page;
  }
@@ -255,7 +257,7 @@ window.mountGenesis = function(client,ctx,root) {
      home.classList.add('gn-home-link');
      nav.replaceChildren(el('p',{class:'gn-nav-label',text:'Principal'}),home,
        ...(allowedPage('agenda')?[agendaNav()]:[]),
-       ...groups.filter(([key])=>key!=='producao'||allowedPage('comunicacao')).map(([key,label,items])=>navGroup(key,label,key==='cultos'?'culto':key,
+       ...groups.filter(([key])=>(key!=='producao'||allowedPage('comunicacao'))&&(key!=='legacykids'||allowedPage('legacykids'))).map(([key,label,items])=>navGroup(key,label,key==='cultos'?'culto':key==='legacykids'?'comunidade':key,
          items.filter(([id])=>allowedPage(id)).map(([id,name])=>navItem(name,id)),items.some(([id])=>id===page))));
      return;
    }
@@ -299,6 +301,38 @@ window.mountGenesis = function(client,ctx,root) {
  cp.onchange=()=>{current=availableCampuses().find(c=>c.campus_id===cp.value)||current;render()};
  async function render(){syncCampuses();const token=++serial,c=current?.campus_id,local=current?.nome||'Campus';navRender();notify('');content.replaceChildren(el('p',{text:'Carregando…'}));if(!c){content.replaceChildren(el('p',{text:'Nenhum campus autorizado.'}));return}
  try{
+ if(page==='legacykids'){
+   const nucleos=await rpc('kids_nucleos',{campus:c});
+   if(token!==serial)return;
+   content.replaceChildren();title('Legacy Kids',local);
+   const editor=el('div');
+   const saved=nucleo=>form([
+     field('Nome do núcleo','nome','text',nucleo?.nome||'',{required:'',maxlength:80}),
+     field('Idade mínima','idade_minima','number',nucleo?.idade_minima??'',{required:'',min:0,max:17,step:1}),
+     field('Idade máxima','idade_maxima','number',nucleo?.idade_maxima??'',{required:'',min:0,max:17,step:1}),
+     field('Crianças por ministro (opcional)','limite','number',nucleo?.limite_por_ministro??'',{min:1,max:32767,step:1}),
+     activeField(nucleo?.ativo??true)
+   ],nucleo?'Salvar alterações':'Cadastrar núcleo',async v=>{
+     if(Number(v.idade_minima)>Number(v.idade_maxima))throw Error('A idade mínima deve ser menor ou igual à máxima.');
+     await rpc('kids_salvar_nucleo',{
+       op:op(),campus:c,alvo:nucleo?.nucleo_id||null,versao_esperada:nucleo?.versao||null,nome:v.nome,
+       idade_minima:Number(v.idade_minima),idade_maxima:Number(v.idade_maxima),
+       limite_por_ministro:v.limite===''?null:Number(v.limite),ativo:v.ativo==='true'
+     });
+     if(token===serial){await render();notify('Configuração salva.');}
+   });
+   const edit=nucleo=>{
+     editor.replaceChildren(panel(nucleo?'Editar núcleo':'Novo núcleo',[saved(nucleo)]));
+     editor.querySelector('input')?.focus();
+   };
+   content.append(panel('Núcleos do campus',[
+     button('Novo núcleo',()=>edit(null),false),
+     table(['Núcleo','Faixa etária','Crianças por ministro','Situação','Ação'],
+       nucleos.map(n=>[n.nome,n.idade_minima+' a '+n.idade_maxima+' anos',n.limite_por_ministro??'A definir',
+         n.ativo?'Ativo':'Inativo',button('Editar',()=>edit(n))]))
+   ]),editor);
+   return;
+ }
  if(page==='comunicacao'||page==='atribuicoescomunicacao'){
    content.replaceChildren();
    const operational=page==='comunicacao';
