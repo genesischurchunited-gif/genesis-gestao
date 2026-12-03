@@ -641,3 +641,18 @@ Evidências de A11-01, A11-03 e A11-04 na [rc.16](https://github.com/genesischur
 ## Disponibilidade em produção · 0.5.0
 
 Modo de sessão, fluxos de GCs, Agenda e reservas, planejamento de escalas e disponibilidade, Comunicação e configuração de núcleos do Legacy Kids foram promovidos no escopo das implementações testadas. A disponibilidade em produção não altera a abrangência dos requisitos parciais registrados acima. [Escopo e evidências](https://github.com/genesischurchunited-gif/genesis-gestao/blob/2d2602e412e188bbd6d33bab3f02a5026fb6b918/docs/releases/0.5.0.md).
+
+## Adendo 12 — Serviço Voluntário
+
+| ID | Requisito | Situação |
+| --- | --- | --- |
+| A12-01 | Design System 2.1, navegação por perfil e revisão retroativa | Aprovado |
+| A12-02 | Escalas, funções, substituição e serviço do dia | Aprovado |
+| A12-03 | Checklist, encerramento e histórico | Aprovado |
+| A12-04 | Contagem oficial, revisões e indicadores de frequência | Aprovado |
+| A12-05 | Turmas, recepção compartilhada e auditoria Kids | Aprovado |
+| A12-06 | Auditoria Connect por culto e mês | Aprovado |
+| A12-07 | Demandas, ocorrências e histórico gerencial | Aprovado |
+| A12-08 | Testes, auditoria, permissões e publicação | Aprovado |
+
+[Requisitos integrais](docs/adendos/12-servico-voluntario.md).

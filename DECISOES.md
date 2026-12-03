@@ -68,3 +68,7 @@ Aprovados o reaproveitamento da escala Worship, as seis funções iniciais, o ac
 ## Legacy Kids
 
 Em 03/12/2026, o responsável aprovou o registro e a execução do [Legacy Kids como complemento do Adendo 11](docs/adendos/11-legacy-kids.html), com o texto de Comunicação preservado. O catálogo institucional de homologação confirma idade mínima de 14 anos para servir. As três faixas de atendimento do documento devem ser confrontadas com o catálogo antes da ativação de classificação automática.
+
+## Serviço Voluntário
+
+O [Adendo 12](docs/adendos/12-servico-voluntario.md) foi aprovado em 03/12/2026. Design System 2.1 substitui o padrão visual anterior nas revisões previstas. Os adendos de Comunicação e Legacy Kids permanecem preservados. A contagem manual oficial do Serviço Voluntário e as auditorias de Kids e Connect são fontes distintas, relacionadas à mesma ocorrência da Agenda.

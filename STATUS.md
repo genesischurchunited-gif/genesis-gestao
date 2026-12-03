@@ -67,3 +67,7 @@ A rc.18 aplica à tela de núcleos do Legacy Kids os cartões e o controle de li
 ## Produção 0.5.0
 
 A migração consolidada `20261203185258 · promocao_0_5_0` foi aplicada ao banco oficial. Confirmados nove arquivos/rotas no domínio de produção, respostas públicas HTTP 200 para Agenda e configuração de autocadastro e bloqueio sem sessão das RPCs privadas verificadas. A promoção preserva a matriz de requisitos, inclusive os itens parcialmente entregues. [Escopo, testes e reversão](https://github.com/genesischurchunited-gif/genesis-gestao/blob/2d2602e412e188bbd6d33bab3f02a5026fb6b918/docs/releases/0.5.0.md).
+
+## Adendo 12
+
+Registrados o [adendo aprovado](docs/adendos/12-servico-voluntario.md) e a [referência visual](docs/prototipos/09-servico-voluntario.html). Implementação e homologação devem ser rastreadas nos requisitos A12-01 a A12-08.

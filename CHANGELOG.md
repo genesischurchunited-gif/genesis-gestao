@@ -76,3 +76,7 @@ Cartões de núcleos do Legacy Kids e ajuste auditado do limite por ministro. [E
 ## 0.5.0 · Produção
 
 Promovida a candidata rc.18 com a configuração oficial. Migração `20261203185258`. [Publicação, verificações e reversão](https://github.com/genesischurchunited-gif/genesis-gestao/blob/2d2602e412e188bbd6d33bab3f02a5026fb6b918/docs/releases/0.5.0.md).
+
+## 03/12/2026 — Adendo 12
+
+Registrados Serviço Voluntário, Design System 2.1, contagem oficial do culto e auditorias comparativas de Legacy Kids e Connect.

@@ -20,3 +20,5 @@ O texto **Execução prioritária — evolução funcional e preparação do Ade
 - [Adendo 11 — Comunicação, integração com Eventos e diretrizes de Formação](11-comunicacao.md)
 
 - [Complemento do Adendo 11 — Legacy Kids](11-legacy-kids.html)
+
+- [Adendo 12 — Serviço Voluntário, Design System 2.1 e integrações transversais](12-servico-voluntario.md)

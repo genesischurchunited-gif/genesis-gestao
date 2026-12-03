@@ -12,3 +12,7 @@ A [página inicial](index.html) reúne os sete protótipos aprovados. O pacote c
 ### Legacy Kids
 
 [08 · Legacy Kids corrigido](08-legacy-kids.html) é referência visual para o [complemento do Adendo 11](../adendos/11-legacy-kids.html). Os dados e comandos do HTML servem à demonstração.
+
+### Serviço Voluntário
+
+[09 · Serviço Voluntário revisado](09-servico-voluntario.html) é a referência visual aprovada do [Adendo 12](../adendos/12-servico-voluntario.md).

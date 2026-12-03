@@ -55,3 +55,7 @@ O [Adendo 11](docs/adendos/11-comunicacao.md) define a Comunicação com escalas
 ## Legacy Kids — complemento do Adendo 11
 
 O [texto aprovado](docs/adendos/11-legacy-kids.html) especifica liderança por núcleo, escala compartilhada, cadastro integrado sem duplicar identidade, check-in comum ao Voluntariado, etiquetas correspondentes, check-out assistido e indicadores. A faixa de 14 anos para serviço está confirmada no catálogo de homologação. A automatização da classificação deve observar as faixas institucionais confirmadas.
+
+## Serviço Voluntário e Design System 2.1
+
+O [Adendo 12](docs/adendos/12-servico-voluntario.md) define o padrão visual transversal, a operação de escalas, serviço do dia, contagem oficial, comparações com Legacy Kids e Connect, e a reutilização de cadastros, demandas e agendas. Legacy Kids usa Turmas nas interfaces. A contagem inclui visitantes como subconjunto do templo. A presença manual Kids é somada ao templo e comparada com a frequência individual em fonte separada.
