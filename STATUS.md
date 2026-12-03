@@ -5,14 +5,14 @@
 | Ambiente | Versão do aplicativo | Branch | Commit de referência dos ativos |
 | --- | --- | --- | --- |
 | [Produção](https://genesis-gestao.pages.dev/) | 0.5.0-rc.5 | `main` | [acdbc35](https://github.com/genesischurchunited-gif/genesis-gestao/commit/acdbc353743d2e6ec23918bae0de485771481902) |
-| [Homologação](https://homologacao-0-5.genesis-gestao.pages.dev/) | 0.5.0-rc.12 | `homologacao-0-5` | [c7fb9a7](https://github.com/genesischurchunited-gif/genesis-gestao/commit/c7fb9a7b94702b6b44049488ac24ac422ab4d1eb) |
+| [Homologação](https://homologacao-0-5.genesis-gestao.pages.dev/) | 0.5.0-rc.13 | `homologacao-0-5` | [a19a3a8](https://github.com/genesischurchunited-gif/genesis-gestao/commit/a19a3a812d5245cada8a16ba936e412ce80b8f6c) |
 
 Referência de 02/12/2026. O SHA dos ativos distingue-se do HEAD documental de `main`. A migração `20261202231127_modo_e_acompanhamento_gc_rc10.sql` pertence à homologação. O A07 é documental e não promove as funcionalidades da candidata.
 
 ## Branches inspecionadas
 
 - `main` é a origem de produção e a referência documental.
-- `homologacao-0-5` contém as candidatas, migrações e evidências rc.1–rc.12, com histórico divergente de `main`. Comparar branches antes de promover.
+- `homologacao-0-5` contém as candidatas, migrações e evidências rc.1–rc.13, com histórico divergente de `main`. Comparar branches antes de promover.
 - `develop` preserva decisões e o registro de implantação do Master. Conferir a precedência das decisões mais recentes antes de reutilizar qualquer regra.
 - `release/cadastro-unico-v0.3.1`, `release/pessoas-autocadastro-v0.3.0`, `release/design-system-2.0` e `release/fidelidade-visual-v0.4.1` são históricos. O [relatório v0.3.0](https://github.com/genesischurchunited-gif/genesis-gestao/blob/release/pessoas-autocadastro-v0.3.0/docs/relatorio-testes-pessoas-v0.3.0.md) e o [Design System 2.0](https://github.com/genesischurchunited-gif/genesis-gestao/blob/release/design-system-2.0/docs/design-system-2.0.md) permanecem acessíveis nas branches de origem.
 
@@ -37,3 +37,5 @@ A rc.11 foi verificada no Cloudflare. A migração `20261203001658_adendo08_sess
 GitHub conferido com documentação canônica em main e implementação rc.11 em homologação. As últimas migrações inspecionadas são `20261203001658` na homologação e `20261202200613` na produção. Decisões do [A09](docs/adendos/09-escalas-autoescala-seguranca.md) registradas antes da implementação. Adendo 02 permanece ausente nas fontes disponíveis.
 
 A migração `20261203010441_adendo09_2fa_e_ciclo_escala_rc12.sql` aplica a simplificação de 2FA às operações existentes mapeadas. O calendário mensal é exibido na Agenda em Necessidades de serviço. A rc.12 contém os alertas de revisão de Segurança e 2FA e Elaboração de Escalas. [Evidências, pendências e reversão](https://github.com/genesischurchunited-gif/genesis-gestao/blob/c7fb9a7b94702b6b44049488ac24ac422ab4d1eb/docs/homologacao-0.5.0-rc.12.md).
+
+A rc.13 adiciona histórico pessoal e avisos de visitas entre congregações e acompanhamento após três ausências. Dois alertas de revisão para Gestão de GCs. [Evidências e reversão](https://github.com/genesischurchunited-gif/genesis-gestao/blob/a19a3a812d5245cada8a16ba936e412ce80b8f6c/docs/homologacao-0.5.0-rc.13.md).
