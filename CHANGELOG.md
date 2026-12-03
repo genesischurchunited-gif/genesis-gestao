@@ -48,3 +48,7 @@ Registradas as decisões de Comunicação, Eventos e Formação, o protótipo 07
 ## 0.5.0-rc.15 · Homologação
 
 Central de Demandas da Comunicação com solicitação interna e liderança local de eixo, fila por campus, triagem, atribuição, aprovação pela liderança e histórico. [Evidências](https://github.com/genesischurchunited-gif/genesis-gestao/blob/ce9500586eee983e587dd25e71a989c8286c5676/docs/homologacao-0.5.0-rc.15.md).
+
+## 03/12/2026 — Pacote consolidado do Adendo 11
+
+Conferidos os sete protótipos do pacote autorizado. Atualizadas a referência da Comunicação e a página de acesso às referências visuais.
