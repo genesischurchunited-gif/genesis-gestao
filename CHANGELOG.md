@@ -23,6 +23,7 @@
 
 | Versão | Ambiente | Entrega registrada |
 | --- | --- | --- |
+| [0.5.0-rc.14](https://github.com/genesischurchunited-gif/genesis-gestao/blob/a4d18d911e7bad24317ff6651aa199997bf5912d/docs/homologacao-0.5.0-rc.14.md) | Homologação | Profissões em seletor pesquisável; retirada da autodeclaração de Trilha e dois alertas de revisão |
 | [0.5.0-rc.13](https://github.com/genesischurchunited-gif/genesis-gestao/blob/a19a3a812d5245cada8a16ba936e412ce80b8f6c/docs/homologacao-0.5.0-rc.13.md) | Homologação | Visitas entre congregações, histórico, avisos e acompanhamento de ausências em GCs |
 | [0.5.0-rc.12](https://github.com/genesischurchunited-gif/genesis-gestao/blob/c7fb9a7b94702b6b44049488ac24ac422ab4d1eb/docs/homologacao-0.5.0-rc.12.md) | Homologação | Simplificação de 2FA nas operações existentes e cálculo do calendário mensal de Escalas pelo fuso da congregação |
 | [0.5.0-rc.11](https://github.com/genesischurchunited-gif/genesis-gestao/blob/e123b57632a6dc6ce8bc35311125ecff40e4bbd8/docs/homologacao-0.5.0-rc.11.md) | Homologação | Sessão inicial restrita, prazo dos GCs, frequência por faixa dos vinculados, capacidade de referência e dois alertas de revisão |

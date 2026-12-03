@@ -578,8 +578,8 @@ Os IDs de origem abrangem as seções e subseções numeradas. Os itens internos
 | ID | Requisito | Dependência | Situação | Fonte |
 | --- | --- | --- | --- | --- |
 | A10-01 | GOVERNANÇA E CONTINUIDADE | Contratos e testes aplicáveis | Publicado | [§1](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) |
-| A10-02 | CADASTRO DE GENESIANOS — PROFISSÕES | Contratos e testes aplicáveis | Aprovado | [§2](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) |
-| A10-03 | TRILHA DO GENESIANO | Trilha e Formação | Aprovado | [§3](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) |
+| A10-02 | CADASTRO DE GENESIANOS — PROFISSÕES | Contratos e testes aplicáveis | Em homologação | [§2](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) · [rc.14](https://github.com/genesischurchunited-gif/genesis-gestao/blob/a4d18d911e7bad24317ff6651aa199997bf5912d/docs/homologacao-0.5.0-rc.14.md) |
+| A10-03 | TRILHA DO GENESIANO | Trilha e Formação | Parcialmente implementado | [§3](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) · [rc.14](https://github.com/genesischurchunited-gif/genesis-gestao/blob/a4d18d911e7bad24317ff6651aa199997bf5912d/docs/homologacao-0.5.0-rc.14.md) |
 | A10-04 | ESCALAS — PADRÃO VISUAL OBRIGATÓRIO | Protótipo aprovado | Aprovado | [§4](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) |
 | A10-05 | FUNÇÕES E QUANTITATIVOS FLEXÍVEIS | Contratos e testes aplicáveis | Aprovado | [§5](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) |
 | A10-06 | FUNÇÕES EM ABERTO | Contratos e testes aplicáveis | Aprovado | [§6](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) |
@@ -598,6 +598,6 @@ Os IDs de origem abrangem as seções e subseções numeradas. Os itens internos
 | A10-19 | ZELADORIA — GESTÃO DOS ESPAÇOS | Escopo ministerial e Agenda conforme a operação | Aprovado | [§19](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) |
 | A10-20 | ZELADORIA — SOLICITAÇÕES DE MANUTENÇÃO | Contratos e testes aplicáveis | Aprovado | [§20](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) |
 | A10-21 | DESIGN SYSTEM E USABILIDADE | Contratos e testes aplicáveis | Aprovado | [§21](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) |
-| A10-22 | PROCESSOS INSTITUCIONAIS | Contratos e testes aplicáveis | Aprovado | [§22](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) |
+| A10-22 | PROCESSOS INSTITUCIONAIS | Contratos e testes aplicáveis | Parcialmente implementado | [§22](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) · [rc.14](https://github.com/genesischurchunited-gif/genesis-gestao/blob/a4d18d911e7bad24317ff6651aa199997bf5912d/docs/homologacao-0.5.0-rc.14.md) |
 | A10-23 | EXECUÇÃO, HOMOLOGAÇÃO E PRODUÇÃO | Contratos e testes aplicáveis | Aprovado | [§23](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) |
 | A10-24 | ENTREGÁVEIS | Contratos e testes aplicáveis | Aprovado | [§24](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) |

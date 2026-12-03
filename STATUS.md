@@ -5,14 +5,14 @@
 | Ambiente | Versão do aplicativo | Branch | Commit de referência dos ativos |
 | --- | --- | --- | --- |
 | [Produção](https://genesis-gestao.pages.dev/) | 0.5.0-rc.5 | `main` | [acdbc35](https://github.com/genesischurchunited-gif/genesis-gestao/commit/acdbc353743d2e6ec23918bae0de485771481902) |
-| [Homologação](https://homologacao-0-5.genesis-gestao.pages.dev/) | 0.5.0-rc.13 | `homologacao-0-5` | [a19a3a8](https://github.com/genesischurchunited-gif/genesis-gestao/commit/a19a3a812d5245cada8a16ba936e412ce80b8f6c) |
+| [Homologação](https://homologacao-0-5.genesis-gestao.pages.dev/) | 0.5.0-rc.14 | `homologacao-0-5` | [a4d18d9](https://github.com/genesischurchunited-gif/genesis-gestao/commit/a4d18d911e7bad24317ff6651aa199997bf5912d) |
 
 Referência de 02/12/2026. O SHA dos ativos distingue-se do HEAD documental de `main`. A migração `20261202231127_modo_e_acompanhamento_gc_rc10.sql` pertence à homologação. O A07 é documental e não promove as funcionalidades da candidata.
 
 ## Branches inspecionadas
 
 - `main` é a origem de produção e a referência documental.
-- `homologacao-0-5` contém as candidatas, migrações e evidências rc.1–rc.13, com histórico divergente de `main`. Comparar branches antes de promover.
+- `homologacao-0-5` contém as candidatas, migrações e evidências rc.1–rc.14, com histórico divergente de `main`. Comparar branches antes de promover.
 - `develop` preserva decisões e o registro de implantação do Master. Conferir a precedência das decisões mais recentes antes de reutilizar qualquer regra.
 - `release/cadastro-unico-v0.3.1`, `release/pessoas-autocadastro-v0.3.0`, `release/design-system-2.0` e `release/fidelidade-visual-v0.4.1` são históricos. O [relatório v0.3.0](https://github.com/genesischurchunited-gif/genesis-gestao/blob/release/pessoas-autocadastro-v0.3.0/docs/relatorio-testes-pessoas-v0.3.0.md) e o [Design System 2.0](https://github.com/genesischurchunited-gif/genesis-gestao/blob/release/design-system-2.0/docs/design-system-2.0.md) permanecem acessíveis nas branches de origem.
 
@@ -43,3 +43,5 @@ A rc.13 adiciona histórico pessoal e avisos de visitas entre congregações e a
 ## Adendo 10
 
 Registro prévio à implementação do [Adendo 10](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md). A base de implementação parte da rc.13. As frentes de Escalas, Worship, Agenda e Zeladoria mantêm as dependências rastreadas na matriz.
+
+A rc.14 entrega a seleção pesquisável de profissões e a retirada da autodeclaração de Trilha. Restam o módulo acadêmico e a referência visual de Escalas para a reprodução fiel, além das dependências de Worship, Agenda e Zeladoria. [Evidências e reversão](https://github.com/genesischurchunited-gif/genesis-gestao/blob/a4d18d911e7bad24317ff6651aa199997bf5912d/docs/homologacao-0.5.0-rc.14.md).
