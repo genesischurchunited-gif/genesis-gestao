@@ -16,6 +16,7 @@ window.mountGenesis = function(client,ctx,root) {
  let current=options[0]||mapSites[0]||{campus_id:'proprio',nome:'Minha igreja'}, page=defaultPage, axisId=null, serial=0;
  let mode='gestao', navSerial=0, catalogRequest, sidebarOpen=!window.matchMedia('(max-width: 850px)').matches;
  const agendaState={};
+ const communicationState={};
  const mobile=window.matchMedia('(max-width: 850px)');
  const groups=[
    ['pessoas','Genesianos',[['painelgenesianos','Painel de Genesianos'],['pessoas','Relação de Genesianos'],['cadastro','Novo cadastro'],['solicitacoes','Cadastros em aprovação'],['vida','Vida eclesiástica']]],
@@ -302,8 +303,8 @@ window.mountGenesis = function(client,ctx,root) {
    content.replaceChildren();
    const operational=page==='comunicacao';
    title(operational?'Comunicação':'Minhas demandas da Comunicação',operational?local:'Minhas atribuições');
-   const args={root:content,campus:c,isCurrent:()=>token===serial,reload:render,rpc,getPeople,
-     ui:{el,panel,field,sel,form,dateLabel,stamp,button,notify,op}};
+   const args={root:content,campus:c,local,isCurrent:()=>token===serial,reload:render,rpc,getPeople,state:communicationState,
+     ui:{el,panel,field,sel,form,dateLabel,stamp,button,notify,op,metrics}};
    await window.genesisComunicacao[operational?'dashboard':'assignments'](args);
    return;
  }
