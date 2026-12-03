@@ -4,7 +4,7 @@
 
 | Ambiente | Versão do aplicativo | Branch | Commit de referência dos ativos |
 | --- | --- | --- | --- |
-| [Produção](https://genesis-gestao.pages.dev/) | 0.5.2 | `main` | [dfb2ebb](https://github.com/genesischurchunited-gif/genesis-gestao/commit/dfb2ebbbe8b02d9254a324e46d122a3d0c035691) |
+| [Produção](https://genesis-gestao.pages.dev/) | 0.5.3 | `main` | [b68a65e](https://github.com/genesischurchunited-gif/genesis-gestao/commit/b68a65e31dab840de255e46b6700d629f469d8ac) |
 | [Homologação](https://homologacao-0-5.genesis-gestao.pages.dev/) | 0.5.0-rc.18 | `homologacao-0-5` | [0be694a](https://github.com/genesischurchunited-gif/genesis-gestao/commit/0be694a6572d71ef4e23c9be5a7d63d5d225846a) |
 
 Referência de 03/12/2026. O SHA dos ativos distingue-se do HEAD documental de `main`. A migração `20261202231127_modo_e_acompanhamento_gc_rc10.sql` pertence à homologação. O A07 é documental e não promove as funcionalidades da candidata.
@@ -77,3 +77,7 @@ A etapa operacional do A12 foi publicada no Cloudflare e conferida em cinco ativ
 ## 0.5.2 · Estabilização
 
 Corrigida a configuração Supabase de Autocadastro e Recuperação de Senha e acrescentada nova tentativa de carregar permissões. O Autocadastro consultou Bahia no site oficial e exibiu o estado de envio desativado. A página de Recuperação carregou no domínio oficial. A confirmação de entrega de e-mail, a navegação autenticada no site e a auditoria integral continuam pendentes. [Evidências e matriz de critérios prioritários](https://github.com/genesischurchunited-gif/genesis-gestao/blob/dfb2ebbbe8b02d9254a324e46d122a3d0c035691/docs/auditoria-estabilizacao-0.5.2.md).
+
+## 0.5.3 · Meu cadastro
+
+Listas institucionais, seleção múltipla de profissões e preservação dos campos não editados. [Escopo e testes](https://github.com/genesischurchunited-gif/genesis-gestao/blob/b68a65e31dab840de255e46b6700d629f469d8ac/docs/releases/0.5.3.md).
