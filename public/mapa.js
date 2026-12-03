@@ -1,33 +1,88 @@
 'use strict';
 
-window.exibirMapaInstitucional = function ({target, data, campus, el, panel, button, rpc, go, isCurrent, notify, refresh, canOpen}) {
+window.exibirMapaInstitucional = function ({target, data, campus, el, panel, button, rpc, go, isCurrent, notify, refresh, canOpen, componentPages, icon}) {
   const {eixos, processos, edicao_united} = data;
   const view = el('div',{class:'gn-map-view'});
   const search = el('input',{type:'search','aria-label':'Buscar no Mapa Institucional',
     placeholder:'Buscar eixo, componente, liderança ou processo'});
   const matches = el('div',{class:'gn-map-results','aria-live':'polite'});
-  const axes = el('div',{class:'gn-map-axes'});
+  const axes = el('div',{class:'gn-org-branches'});
+  const axisDetail = el('div',{class:'gn-org-detail'});
+  const campusTitle = (print=false)=>el('div',{class:'gn-org-root'},[
+    print?el('img',{src:'/identidade/genesis-church.png',alt:'Gênesis Church',width:64,height:64}):null,
+    el('p',{class:'gn-org-wordmark'},[el('strong',{text:'gênesis'}),el('span',{text:' | gestão'})]),
+    el('strong',{text:campus}),
+    el('small',{text:'Estrutura institucional · '+eixos.length+' eixos · '+eixos.reduce((sum,eixo)=>sum+eixo.componentes.length,0)+' componentes'})
+  ]);
+  const connector = ()=>el('div',{class:'gn-org-connector','aria-hidden':'true'});
+  const printView = el('section',{class:'gn-org-print'},[campusTitle(true),connector(),
+    el('div',{class:'gn-org-branches'},eixos.map(eixo=>el('article',{class:'gn-org-print-branch'},[
+      el('h2',{text:eixo.nome}), leaderList(eixo),
+      ...eixo.componentes.map(item=>el('div',{class:'gn-org-print-component'},[
+        el('strong',{text:item.nome}),
+        ...(item.liderancas||[]).map(lider=>el('small',{text:lider.nome}))
+      ]))
+    ])))
+  ]);
+  const organogram=el('section',{class:'gn-panel gn-org'},[campusTitle(),connector(),axes,axisDetail]);
   const detail = el('div',{class:'gn-map-detail',tabindex:'-1'});
   const processList = el('ul',{class:'gn-map-plain'},processos.map(processo =>
     el('li',{},[button(processo.nome,()=>showProcess(processo))])));
-  const lists = el('div',{},[axes,panel('Processos institucionais',[processList.children.length
-    ? processList : el('p',{text:'Nenhum processo disponível neste campus.'})])]);
-
-  view.append(search,matches,lists,detail);
+  const journey=processos.find(processo=>processo.codigo==='jornada-acolhimento')||processos[0];
+  const processPath=journey?.conteudo.caminhos[0];
+  const processPanel=panel('Processos institucionais',[
+    processPath?el('p',{class:'muted',text:journey.nome+' · '+processPath.nome}):null,
+    processPath?el('div',{class:'gn-org-flow'},processPath.etapas.flatMap((etapa,index)=>[
+      index?el('span',{'aria-hidden':'true',text:'→'}):null,
+      button(etapa,()=>showProcess(journey))
+    ])):null,
+    processList.children.length?processList:el('p',{text:'Nenhum processo disponível neste campus.'})
+  ]);
+  processPanel.tabIndex=-1;
+  const lists = el('div',{},[organogram,processPanel]);
+  const toolbar=el('div',{class:'gn-a14-toolbar'},[search,
+    button('Exportar PDF',printMap),
+    button('Processos',()=>{closeDetail(false);search.value='';drawSearch();processPanel.focus();})
+  ]);
+  view.append(toolbar,matches,lists,detail,printView);
   target.append(view);
   const normalize = text => text.toLocaleLowerCase('pt-BR').normalize('NFD').replace(/\p{Diacritic}/gu,'');
-  const links = {
-    gc: ['gcpainel','Abrir gestão de GCs'],
-    secretaria: ['pessoas','Abrir Genesianos']
-  };
+  const axisIcons=['musica','producao','estrutura','pessoas','missao','culto'];
+  let selected;
+  const axisButtons=eixos.map((eixo,index)=>{
+    const node=button('',()=>selectAxis(eixo));
+    node.className='gn-org-node';
+    node.setAttribute('aria-pressed','false');
+    node.append(icon(axisIcons[index]||'estrutura'),el('strong',{text:eixo.nome}),
+      el('small',{text:eixo.componentes.length+' componentes'}));
+    return node;
+  });
+  axes.append(...axisButtons);
 
-  for (const eixo of eixos) {
-    axes.append(el('details',{class:'gn-panel gn-map-axis'},[
-      el('summary',{},[el('strong',{text:eixo.nome}),el('span',{text:eixo.componentes.length+' componentes'})]),
-      leaderList(eixo),
-      el('ul',{class:'gn-map-plain'},eixo.componentes.map(item =>
-        el('li',{},[button(item.nome,()=>showComponent(eixo,item))])))
-    ]));
+  function selectAxis(eixo){
+    selected=selected===eixo?null:eixo;
+    axisButtons.forEach((node,index)=>{
+      node.setAttribute('aria-pressed',String(eixos[index]===selected));
+      node.classList.toggle('gn-org-dim',Boolean(selected&&eixos[index]!==selected));
+    });
+    axisDetail.replaceChildren();
+    if(!selected)return;
+    const items=selected.componentes.map(item=>{
+      const node=button('',()=>showComponent(eixo,item));
+      node.className='gn-org-node gn-org-ministry';
+      node.append(icon('geral'),el('strong',{text:item.nome}));
+      return node;
+    });
+    axisDetail.append(el('h2',{text:eixo.nome}),el('h3',{text:'Pastor responsável'}),leaderList(eixo),
+      connector(),el('div',{class:'gn-org-ministries'},items));
+  }
+
+  function printMap(){
+    document.body.classList.add('gn-print-organogram');
+    const restore=()=>document.body.classList.remove('gn-print-organogram');
+    window.addEventListener('afterprint',restore,{once:true});
+    try{window.print();}
+    catch(error){window.removeEventListener('afterprint',restore);restore();throw error;}
   }
 
   function leaderList(eixo){
@@ -45,23 +100,29 @@ window.exibirMapaInstitucional = function ({target, data, campus, el, panel, but
     detail.scrollIntoView({block:'start'});
   }
 
-  function closeDetail(){
+  function closeDetail(focus=true){
     detail.replaceChildren();
     search.hidden=false;
-    search.focus();
+    if(focus)search.focus();
     drawSearch();
   }
 
   function showComponent(eixo,item){
-    const destination=links[item.codigo];
+    const destination=componentPages.get(item.codigo);
     const related=processos.filter(processo=>processo.eixo_id===eixo.eixo_id);
     openDetail(panel(item.nome,[
       el('p',{class:'muted',text:eixo.nome+' · '+campus}),
       item.tipo?el('p',{text:'Natureza · '+item.tipo.replaceAll('_',' ')}):null,
       item.idade_minima_servico==null?null:el('p',{text:'Idade mínima para servir · '+item.idade_minima_servico+' anos'}),
-      el('p',{class:'muted',text:'Implantação sem indicador homologado para este componente.'}),
-      el('h3',{text:'Lideranças do eixo'}),leaderList(eixo),
-      related.length?el('h3',{text:'Processos do eixo'}):null,
+      el('h3',{text:'Pastor responsável'}),leaderList(eixo),
+      el('h3',{text:'Liderança ministerial'}),
+      item.liderancas?.length?el('ul',{},item.liderancas.map(lider=>el('li',{text:lider.nome}))):
+        el('p',{class:'muted',text:'Nenhuma liderança ministerial disponível para consulta.'}),
+      el('h3',{text:'Estrutura interna'}),
+      item.estrutura?.length?el('ul',{},item.estrutura.map(registro=>el('li',{text:registro.nome}))):
+        el('p',{class:'muted',text:'Nenhuma estrutura interna disponível para consulta.'}),
+      el('h3',{text:'Documentos e processos'}),
+      related.length?null:el('p',{class:'muted',text:'Nenhum processo disponível para este eixo.'}),
       ...related.map(processo=>button(processo.nome,()=>showProcess(processo))),
       destination&&canOpen(destination[0])?button(destination[1],()=>go(destination[0])):null
     ]));

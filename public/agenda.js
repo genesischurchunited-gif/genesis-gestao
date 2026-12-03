@@ -1,7 +1,7 @@
 'use strict';
 
 window.genesisAgenda = function ({target, campuses, campus, el, panel, button, rpc, notify, isCurrent, state, personalOnly=false}) {
-  const visuals={mensal:'Mensal',semanal:'Semanal',diaria:'Diária',lista:'Lista'};
+  const visuals={mensal:'Mês',semanal:'Semana',diaria:'Dia',lista:'Lista'};
   const states={rascunho:'Rascunho',planejada:'Planejada',confirmada:'Confirmada',realizada:'Realizada',cancelada:'Cancelada'};
   const modes={presencial:'Presencial',online:'Online',hibrida:'Híbrida'};
   const frequencies={unica:'Única',diaria:'Diária',semanal:'Semanal',quinzenal:'Quinzenal',mensal:'Mensal',anual:'Anual',personalizada:'Personalizada (intervalo em dias)'};
@@ -43,13 +43,18 @@ window.genesisAgenda = function ({target, campuses, campus, el, panel, button, r
   const controls=el('div',{class:'gn-agenda-controls'});
   const status=el('p',{role:'status',class:'muted'});
   const display=el('div',{class:'gn-agenda-display'});
+  const dayDetails=el('section',{class:'gn-panel gn-agenda-day-details'});
+  const calendarPanel=el('section',{class:'gn-panel gn-agenda-calendar'},[controls,display,status]);
   const actions=el('div',{class:'gn-agenda-actions'});
   const editor=el('div');
+  const printList=el('div',{class:'gn-agenda-print'});
   const fieldDate=el('input',{type:'date','aria-label':'Data da Agenda'});
-  const query=el('input',{type:'search','aria-label':'Filtrar atividades',placeholder:'Filtrar por nome ou tipo'});
-  shell.append(controls,query,actions,editor,status,display);
+  const query=el('input',{type:'search','aria-label':'Buscar atividades',placeholder:'Buscar atividades'});
+  const shortcuts=el('div',{class:'gn-a14-toolbar'},[query,actions]);
+  const create=el('div',{class:'gn-agenda-actions gn-agenda-create'});
+  shell.append(create,shortcuts,editor,el('div',{class:'gn-agenda-layout'},[calendarPanel,dayDetails]),printList);
   target.append(shell);
-  state.view??=matchMedia('(max-width: 620px)').matches?'lista':'mensal';
+  state.view??='mensal';
   state.date??=localDate();
   query.value=state.query||'';
   let request=0, rows=[], hoje, espacos, modelos=[], compromissos=new Set();
@@ -92,7 +97,7 @@ window.genesisAgenda = function ({target, campuses, campus, el, panel, button, r
       field('Fim no fuso do campus','fim','datetime-local',{required:'',value:state.date+'T10:00'}),
       select('Modalidade','modalidade',Object.entries(modes)),
       select('Situação','estado',Object.entries(states).slice(0,3),'planejada'),
-      select('Visibilidade','visibilidade',[['gestao','Gestão do campus'],['campus','Genesianos do campus']]),
+      select('Quem poderá visualizar?','visibilidade',data.visibilidades||[['gestao','Somente gestão do campus'],['campus','Todos os genesianos do campus']],'gestao'),
       select('Recorrência','frequencia',Object.entries(frequencies)),
       field('Intervalo em dias','intervalo','number',{min:1,max:366,value:1}),
       field('Data final','limite_dia','date'),
@@ -111,6 +116,12 @@ window.genesisAgenda = function ({target, campuses, campus, el, panel, button, r
       entry.elements.fim.value=fim.toISOString().slice(0,16);
     }
     if(entry.elements.modelo)entry.elements.modelo.onchange=preencher;
+    const privacy=el('p',{class:'muted',text:'Quando confirmada, uma atividade pública aparece na Agenda pública com seu título, descrição e horário.',hidden:''});
+    const visibility=entry.elements.visibilidade;
+    visibility.parentElement.after(privacy);
+    const describeVisibility=()=>{privacy.hidden=visibility.value!=='publica';};
+    visibility.addEventListener('change',describeVisibility);
+    describeVisibility();
     const frequency=entry.elements.frequencia;
     const setRecurringFields=()=>{
       entry.elements.intervalo.parentElement.hidden=frequency.value!=='personalizada';
@@ -315,30 +326,71 @@ window.genesisAgenda = function ({target, campuses, campus, el, panel, button, r
       byDay.get(day).push(row);
     }
     status.textContent=result.length?result.length+' '+(result.length===1?'ocorrência':'ocorrências'):'Nenhuma atividade no período.';
-    if(state.view==='mensal'||state.view==='semanal'){
+    printList.replaceChildren(...[...byDay].map(([date,events])=>el('section',{},[
+      el('h2',{text:fmt(date,{weekday:'long',day:'numeric',month:'long'})}),
+      ...events.map(row=>el('article',{},[
+        el('strong',{text:row.inicio_local.slice(11,16)+' · '+row.titulo}),
+        el('p',{text:[row.tipo,states[row.estado],row.campus,row.descricao].filter(Boolean).join(' · ')})
+      ]))
+    ])));
+    const calendarMode=state.view==='mensal'||state.view==='semanal';
+    dayDetails.hidden=!calendarMode;
+    calendarPanel.parentElement.classList.toggle('gn-agenda-single',!calendarMode);
+    if(calendarMode){
       const start=state.view==='mensal'?move(first,-((new Date(first+'T12:00:00Z').getUTCDay()+6)%7)):first;
       const end=state.view==='mensal'?move(last,6-((new Date(last+'T12:00:00Z').getUTCDay()+6)%7)):last;
       const calendar=el('div',{class:'gn-calendar-grid','aria-label':'Calendário '+visuals[state.view]});
       for(const day of days)calendar.append(el('p',{class:'gn-calendar-weekday',text:day}));
+      const types=new Set(result.map(row=>row.tipo));
+      const color=type=>{
+        const normalized=(type||'').toLocaleLowerCase('pt-BR');
+        if(/culto|celebra/.test(normalized))return 'culto';
+        if(/reuni/.test(normalized))return 'reuniao';
+        if(/ensaio/.test(normalized))return 'ensaio';
+        return 'evento';
+      };
+      const renderDay=()=>{
+        for(const cell of calendar.querySelectorAll('[data-date]'))
+          cell.setAttribute('aria-pressed',String(cell.dataset.date===state.date));
+        const events=byDay.get(state.date)||[];
+        const heading=el('h2',{text:fmt(state.date,{day:'numeric',month:'long'})});
+        const add=create.querySelector('button');
+        dayDetails.replaceChildren(el('div',{class:'gn-agenda-period'},[heading,
+          add?el('button',{type:'button',text:'+',onclick:()=>add.click(),'aria-label':'Adicionar atividade neste dia'}):null]),
+          ...events.map(eventTile),events.length?null:el('p',{class:'muted',text:'Nenhuma atividade para este dia.'}));
+        fieldDate.value=state.date;
+      };
       for(let date=start;date<=end;date=move(date,1)){
-        calendar.append(el('section',{class:'gn-calendar-day'+(date<first||date>last?' other':'')},[
-          el('h2',{text:date.slice(8)}),
-          ...(byDay.get(date)||[]).map(row=>eventTile(row))
-        ]));
+        const day=date, events=byDay.get(day)||[];
+        const cell=el('button',{type:'button','data-date':day,
+          class:'gn-calendar-cell'+(day<first||day>last?' other':'')+(day===(hoje||localDate())?' today':''),
+          'aria-label':fmt(day,{day:'numeric',month:'long'})+' · '+events.length+' atividades',
+          onclick:()=>{
+            state.date=day;
+            if(day<first||day>last){void load();return;}
+            renderDay();
+          }},[el('strong',{text:day.slice(8).replace(/^0/,'')}),
+          ...events.slice(0,2).map(row=>el('span',{class:'gn-calendar-pill','data-kind':color(row.tipo),text:row.titulo})),
+          events.length>2?el('small',{class:'gn-calendar-extra',text:'+'+(events.length-2)}):null,
+          el('span',{class:'gn-calendar-dots','aria-hidden':'true'},[...new Set(events.map(row=>color(row.tipo)))].map(kind=>el('i',{'data-kind':kind})))]);
+        calendar.append(cell);
       }
-      display.replaceChildren(calendar);
-    }else{
-      display.replaceChildren(...[...byDay].map(([day, events])=>panel(
-        fmt(day,{weekday:'long',day:'numeric',month:'long'}),events.map(row=>eventTile(row))
-      )));
+      display.replaceChildren(calendar,types.size?el('div',{class:'gn-calendar-legend'},[...types].map(type=>
+        el('span',{'data-kind':color(type),text:'● '+type}))):null);
+      renderDay();
+      return;
     }
+    dayDetails.replaceChildren();
+    display.replaceChildren(...[...byDay].map(([day, events])=>panel(
+      fmt(day,{weekday:'long',day:'numeric',month:'long'}),events.map(eventTile)
+    )));
   }
   function exportCalendar(){
     const esc=value=>String(value||'').replace(/\\/g,'\\\\').replace(/\r\n|\n|\r/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;');
     const stamp=value=>new Date(value).toISOString().slice(0,19).replace(/[-:]/g,'')+'Z';
     const records=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Genesis Gestao//Agenda//PT','CALSCALE:GREGORIAN'];
     for(const row of visibleRows()){
-      if(row.visibilidade!=='campus'||!['planejada','confirmada','realizada'].includes(row.estado))continue;
+      if(!['campus','publica'].includes(row.visibilidade)||!['planejada','confirmada','realizada'].includes(row.estado))continue;
       records.push('BEGIN:VEVENT','UID:'+row.id+'@genesis-gestao.pages.dev','DTSTAMP:'+stamp(new Date()),
         'DTSTART:'+stamp(row.inicio_utc),...(row.fim_utc?['DTEND:'+stamp(row.fim_utc)]:[]),
         'SUMMARY:'+esc(row.titulo),'END:VEVENT');
@@ -360,7 +412,7 @@ window.genesisAgenda = function ({target, campuses, campus, el, panel, button, r
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
   function print(){
-    const expanded=[...display.querySelectorAll('details:not([open])')];
+    const expanded=[...shell.querySelectorAll('details:not([open])')];
     const open=()=>{for(const item of expanded)item.open=true;};
     const close=()=>{for(const item of expanded)item.open=false;document.body.classList.remove('gn-print-agenda');};
     document.body.classList.add('gn-print-agenda');
@@ -387,8 +439,9 @@ window.genesisAgenda = function ({target, campuses, campus, el, panel, button, r
         control.setAttribute('aria-pressed',String(view===state.view));
         return control;
       }));
-    controls.replaceChildren(el('h2',{text:label}),nav,views);
+    controls.replaceChildren(el('div',{class:'gn-agenda-period'},[el('h2',{text:label}),nav]),views);
     actions.replaceChildren();
+    create.replaceChildren();
     status.textContent='Carregando atividades…';
     display.replaceChildren();
     const sites=campus.campus_id==='united'?campuses:[campus];
@@ -417,14 +470,18 @@ window.genesisAgenda = function ({target, campuses, campus, el, panel, button, r
       }
       if(espacos&&!personalOnly)actions.append(button('Ocupação dos espaços',ocupacao));
       hoje=data.length===1?data[0].hoje:null;
+      if(!state.campusDateReady&&hoje){
+        state.campusDateReady=true;
+        if(state.date===localDate()&&state.date!==hoje){state.date=hoje;void load();return;}
+      }
       rows=data.flatMap((result,i)=>result.ocorrencias.map(row=>({...row,campus:result.campus,campusId:sites[i].campus_id,
-        publico:publicos[i][row.id],podeAcompanhar:row.fonte==='agenda'&&row.visibilidade!=='gestao'})))
+        publico:publicos[i][row.id],podeAcompanhar:row.fonte==='agenda'&&['campus','publica'].includes(row.visibilidade)})))
         .sort((a,b)=>a.inicio_local.localeCompare(b.inicio_local));
       if(!personalOnly&&data.length===1&&data[0].gerir){
-        if(data[0].tipos.some(tipo=>tipo.disponivel))actions.append(button('Nova atividade',()=>showActivity(data[0]),false));
+        if(data[0].tipos.some(tipo=>tipo.disponivel))create.append(button('＋ Nova atividade',()=>showActivity(data[0]),false));
         actions.append(button('Tipos de atividade',()=>showTypes(data[0])),button('Modelos de celebração',editarModelos));
       }
-      if(rows.some(row=>row.visibilidade==='campus'&&['planejada','confirmada','realizada'].includes(row.estado)))
+      if(rows.some(row=>['campus','publica'].includes(row.visibilidade)&&['planejada','confirmada','realizada'].includes(row.estado)))
         actions.append(button('Exportar ICS',exportCalendar));
       if(visibleRows().length)actions.append(button('Imprimir ou salvar em PDF',print));
       show();

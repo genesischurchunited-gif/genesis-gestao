@@ -93,3 +93,7 @@ Consolidação documental aprovada. [Adendo integral](docs/adendos/13-gourmet-st
 A correção de entrada no Modo Gestão foi testada em Chromium. [Evidências e reversão](docs/producao-0.5.4.md).
 
 A 0.5.5 seleciona o campus de vínculo elegível e está verificada no Cloudflare. [Testes e reversão](docs/producao-0.5.5.md).
+
+### Candidata do Adendo 14
+
+[Implementação, evidências e limites](docs/homologacao-adendo-14.md).

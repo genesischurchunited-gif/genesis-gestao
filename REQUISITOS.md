@@ -682,8 +682,8 @@ O catálogo de requisitos preserva as regras de cada seção do [texto integral]
 
 | ID | Prioridade | Requisito | Dependências | Situação | Evidência |
 | --- | --- | --- | --- | --- | --- |
-| A14-01 | P0 | Campus inicial pelo vínculo, identificação dos modos e navegação por Gestão e Eixos | A08-02, A09-03, Auth, Cadastro Único, catálogo e permissões | Parcialmente implementado | [A14 §1](docs/adendos/14-revisao-visual.md) · [Acesso ao Modo Gestão](docs/producao-0.5.4.md) · [Campus inicial](docs/producao-0.5.5.md) |
-| A14-02 | P2 | Organograma interativo, detalhes autorizados e PDF A4 paisagem completo | Catálogo, Mapa Institucional, lideranças e documentos | Aprovado | [A14 §2](docs/adendos/14-revisao-visual.md) |
-| A14-03 | P2 | Agenda mensal compacta, ações, navegação e visibilidade aplicada no servidor | Agenda, fuso, RLS e regras de reserva | Aprovado | [A14 §3](docs/adendos/14-revisao-visual.md) |
-| A14-04 | P4 | Comunicação com navegação superior por ícones | A11, permissões ministeriais e componentes compartilhados | Aprovado | [A14 §4](docs/adendos/14-revisao-visual.md) |
-| A14-05 | P0 | Homologação visual, autenticada e responsiva, incluindo Safari/iOS, e verificação pós-publicação | A14-01 a A14-04 | Aprovado | [A14 §§5–6](docs/adendos/14-revisao-visual.md) |
+\| A14-01 | P0 | Campus inicial pelo vínculo, identificação dos modos e navegação por Gestão e Eixos | A08-02, A09-03, Auth, Cadastro Único, catálogo e permissões | Em homologação | [A14 §1](docs/adendos/14-revisao-visual.md) · [Acesso ao Modo Gestão](docs/producao-0.5.4.md) · [Campus inicial](docs/producao-0.5.5.md) · [0.5.6](docs/homologacao-adendo-14.md) |
+\| A14-02 | P2 | Organograma interativo, detalhes autorizados e PDF A4 paisagem completo | Catálogo, Mapa Institucional, lideranças e documentos | Em homologação | [A14 §2](docs/adendos/14-revisao-visual.md) · [0.5.6](docs/homologacao-adendo-14.md) |
+\| A14-03 | P2 | Agenda mensal compacta, ações, navegação e visibilidade aplicada no servidor | Agenda, fuso, RLS e regras de reserva | Em homologação | [A14 §3](docs/adendos/14-revisao-visual.md) · [0.5.6](docs/homologacao-adendo-14.md) |
+\| A14-04 | P4 | Comunicação com navegação superior por ícones | A11, permissões ministeriais e componentes compartilhados | Em homologação | [A14 §4](docs/adendos/14-revisao-visual.md) · [0.5.6](docs/homologacao-adendo-14.md) (fluxos já persistidos) |
+\| A14-05 | P0 | Homologação visual, autenticada e responsiva, incluindo Safari/iOS, e verificação pós-publicação | A14-01 a A14-04 | Em homologação | [A14 §§5–6](docs/adendos/14-revisao-visual.md) · [0.5.6](docs/homologacao-adendo-14.md) (Safari/iOS físico pendente) |

@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## Candidata 0.5.6 · Adendo 14
+
+- Revê a navegação compartilhada, o organograma, a exportação em PDF, a Agenda e as abas da Comunicação.
+
 ## 0.5.5 · 03/12/2026
 
 - Seleciona inicialmente o campus de vínculo quando autorizado no contexto atual.

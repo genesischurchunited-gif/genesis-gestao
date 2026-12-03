@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {readFile,mkdtemp,rm} from 'node:fs/promises';
+import {readFile,mkdtemp,rm,writeFile} from 'node:fs/promises';
 import {createServer} from 'node:http';
 import {spawn} from 'node:child_process';
 import {join,extname} from 'node:path';
@@ -12,7 +12,7 @@ const server=createServer(async (req,res)=>{
   const asset=path.endsWith('/')?path+'index.html':path;
   try{
     const data=await readFile((process.env.GENESIS_PUBLIC_DIR || 'public')+asset);
-    res.setHeader('Content-Type', {'.js':'application/javascript','.css':'text/css','.html':'text/html'}[extname(asset)]);
+    res.setHeader('Content-Type', {'.js':'application/javascript','.css':'text/css','.html':'text/html','.png':'image/png'}[extname(asset)]);
     res.end(data);
   }catch{res.writeHead(404);res.end();}
 });
@@ -106,17 +106,30 @@ window.supabase={
 
         if(name==='escala_planejamento')return {data:{editavel:true,funcoes:[{id:'f9',nome:'Vocal',ministerio:'Worship'}],necessidades:[]}};
         if(name==='escala_ciclo_mensal')return {data:{mes_servico:'2027-01-01',abertura:'2026-12-21',ajustes:'2026-12-25',publicar_ate:'2026-12-28',fuso:'America/Bahia'}};
+        if(name==='comunicacao_contexto')return {data:['bahia']};
+        if(name==='comunicacao_painel')return {data:{gestao:true,lider:true,eixos:[],equipe:[],hoje:'2027-01-22',demandas:[{
+          id:'dem1',titulo:'Projeção de teste',situacao:'nova',tipo:'Projeção',solicitante_nome:'Pessoa fictícia',descricao:'Descrição fictícia',
+          finalidade:'Preparar o culto',data_desejada:'2027-01-22',referencias:'Referência técnica de teste',responsaveis:[],historico:[]
+        }]}};
+        if(name==='comunicacao_necessidades_agenda')return {data:{oc1:[{funcao:'Projeção',vagas:2}]}};
+        if(name==='comunicacao_indicadores')return {data:{filtros:{origens:[],solicitantes:[],tipos:[]},totais:{},origens:[],solicitantes:[],tipos:[],carga:[]}};
         if(name==='agenda_consultar')return {data:{
           campus:campus.find(c=>c.campus_id===args.campus_alvo).nome,fuso:'America/Bahia',hoje:args.de,gerir:true,
+          visibilidades:[['publica','Pública'],['campus','Todos os genesianos do campus'],['liderancas','Somente lideranças'],['gestao','Somente gestão do campus']],
           tipos:[{id:'ag1',nome:'Formações',ativo:true,disponivel:true}],
           ocorrencias:[{id:'oc1',titulo:'Formação fictícia',tipo:'Formações',visibilidade:'campus',modalidade:'presencial',estado:'confirmada',
             inicio_local:args.de+'T18:30:00',fim_local:args.de+'T20:00:00',inicio_utc:args.de+'T21:30:00Z',
             fim_utc:args.de+'T23:00:00Z',descricao:'Evento fictício de homologação',fonte:'agenda'}]}};
 
         if(name==='mapa_institucional')return {data:{
-          eixos:[{eixo_id:'axis',nome:'Conexão & Discipulado',liderancas:[],componentes:[
-            {componente_id:'gc',codigo:'gc',nome:'Grupo de Crescimento',idade_minima_servico:18}
-          ]}],
+          eixos:[{"nome":"Adoração & Presença","componentes":["Arte Profética","Genesis Worship","Intercessão"]},{"nome":"Experiência & Produção","componentes":["Gourmet","Mídia","Store","Voluntários"]},{"nome":"Conexão & Discipulado","componentes":["Batismo","Connect","GC (Grupo de Crescimento)","Trilha"]},{"nome":"Famílias & Gerações","componentes":["Burning","Legacy Kids","Ministério de Homens","Ministério de Mulheres","ONE | Família","Teens"]},{"nome":"Missões & Ação Social","componentes":["Amor em Ação","Escola de Missões","Fé em Ação","Ministério Lucas"]},{"nome":"Administração & Governança","componentes":["Secretaria","Tesouraria","Zeladoria"]}].map((axis,i)=>({
+            eixo_id:i===2?'axis':'eixo'+i,nome:axis.nome,liderancas:[],
+            componentes:axis.componentes.map((name,j)=>({
+              componente_id:'c'+i+j,
+              codigo:({'GC (Grupo de Crescimento)':'gc','Legacy Kids':'kids','Mídia':'midia','Voluntários':'voluntarios','Secretaria':'secretaria'})[name]||'c'+i+j,
+              nome:name,idade_minima_servico:name.startsWith('GC (')?18:null
+            }))
+          })),
           processos:[{processo_id:'jornada',eixo_id:'axis',nome:'Jornada Oficial de Acolhimento',estado:'referencia',
             versao:1,edicao:1,conteudo:{descricao:'Acolhimento institucional',orientacoes:['Batismo'],
               caminhos:[{nome:'Cadastro antes da Trilha',etapas:['Cadastrar']},
@@ -320,12 +333,28 @@ window.supabase={
   await open('/#mapa');
   await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");
   await evaluate("document.getElementById('email').value='admin@example.invalid';document.getElementById('password').value='teste123';document.getElementById('loginForm').requestSubmit()");
-  await until("document.querySelector('.gn-map-axis')");
+  await until("document.querySelectorAll('.gn-org > .gn-org-branches button').length===6");
+  await evaluate("document.querySelector('.gn-head select').value='bahia';document.querySelector('.gn-head select').dispatchEvent(new Event('change'))");
+  await until("document.querySelector('.gn-org-root')?.textContent.includes('Gênesis Bahia')");
+  await evaluate("[...document.querySelectorAll('.gn-org > .gn-org-branches button')].find(b=>b.textContent.includes('Conexão')).click()");
+  await until("document.querySelector('.gn-org-ministry')");
+  await evaluate("[...document.querySelectorAll('.gn-org-ministry')].find(b=>b.textContent.includes('Crescimento')).click()");
+  await until("document.querySelector('.gn-map-detail h2')?.textContent==='Grupos de Crescimento'");
+  await evaluate("document.querySelector('.gn-map-detail > button').click()");
+  await evaluate("window.print=()=>{};[...document.querySelectorAll('.gn-a14-toolbar button')].find(b=>b.textContent==='Exportar PDF').click()");
+  await call('Emulation.setEmulatedMedia',{media:'print'});
+  assert.equal(await evaluate("document.querySelectorAll('.gn-org-print-branch').length"),6);
+  assert.equal(await evaluate("document.querySelectorAll('.gn-org-print-component').length"),24);
+  const pdf=await call('Page.printToPDF',{preferCSSPageSize:true,printBackground:true});
+  if(process.env.GENESIS_PDF_FILE)await writeFile(process.env.GENESIS_PDF_FILE,Buffer.from(pdf.data,'base64'));
+  await call('Emulation.setEmulatedMedia',{media:''});
+  await evaluate("window.dispatchEvent(new Event('afterprint'))");
+
   assert.equal(await evaluate("document.querySelector('select[aria-label=\"Selecionar campus\"]').value"),'bahia');
   const search="document.querySelector('input[aria-label=\"Buscar no Mapa Institucional\"]')";
   await evaluate(search+".value='CRESCIMENTO';"+search+".dispatchEvent(new Event('input'))");
   await evaluate("document.querySelector('.gn-map-results button').click()");
-  await until("document.querySelector('.gn-map-detail h2').textContent==='Grupo de Crescimento'");
+  await until("document.querySelector('.gn-map-detail h2').textContent==='Grupos de Crescimento'");
   assert.match(await evaluate("document.querySelector('.gn-map-detail').innerText"),/18 anos/);
   await evaluate("document.querySelector('.gn-map-detail > button').click();"+search+".value='acolhimento';"+search+".dispatchEvent(new Event('input'))");
   await evaluate("document.querySelector('.gn-map-results button').click()");
@@ -342,13 +371,18 @@ window.supabase={
   await open('/#agenda');
   await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");
   await evaluate("document.getElementById('email').value='admin@example.invalid';document.getElementById('password').value='teste123';document.getElementById('loginForm').requestSubmit()");
+  await until("document.querySelector('.gn-calendar-cell:has(.gn-calendar-pill)')");
+  await evaluate("document.querySelector('.gn-calendar-cell:has(.gn-calendar-pill)').click()");
   await until("document.querySelector('.gn-agenda-event')");
-  assert.equal(await evaluate("document.querySelector('.gn-agenda-controls [aria-pressed=true]').textContent"),'Lista');
+
+  assert.equal(await evaluate("document.querySelector('.gn-agenda-controls [aria-pressed=true]').textContent"),'Mês');
   await evaluate(`(()=>{const cp=document.querySelector('.gn-head select');cp.value='bahia';cp.dispatchEvent(new Event('change'));})();`);
-  const action=(text)=>"[...document.querySelectorAll('.gn-agenda-actions button')].find(b=>b.textContent==="+JSON.stringify(text)+")";
+  const action=(label)=>"[...document.querySelectorAll('.gn-agenda-actions button')].find(b=>b.textContent.replace(/^＋ /,'')==="+JSON.stringify(label)+")";
   await until(action('Nova atividade'));
   await evaluate(action('Nova atividade')+".click()");
   await until("document.querySelector('[name=titulo]')");
+  assert.deepEqual(await evaluate("[...document.querySelector('[name=visibilidade]').options].map(x=>x.value)"),['publica','campus','liderancas','gestao']);
+  assert.equal(await evaluate("document.querySelector('[name=visibilidade]').value"),'gestao');
   await evaluate("document.querySelector('[name=titulo]').value='Atividade fictícia criada';document.querySelector('[name=titulo]').form.requestSubmit()");
   await until("testRequests.some(([name])=>name==='agenda_criar_atividade')");
   assert.equal(await evaluate("testRequests.find(([name])=>name==='agenda_criar_atividade')[1].campus_alvo"),'bahia');
@@ -356,9 +390,10 @@ window.supabase={
   await evaluate(`const make=URL.createObjectURL;URL.createObjectURL=blob=>{window.ics=blob.text();return make.call(URL,blob);};`);
   await evaluate(action('Exportar ICS')+".click()");
   assert.match(await evaluate("window.ics"),/BEGIN:VCALENDAR[\s\S]*DTSTART:[0-9TZ]+[\s\S]*SUMMARY:Formação fictícia/);
-  for(const name of ['Mensal','Semanal','Diária']){
+  for(const name of ['Mês','Semana','Dia','Lista']){
     await evaluate("[...document.querySelectorAll('.gn-agenda-controls button')].find(b=>b.textContent==="+JSON.stringify(name)+").click()");
-    await until("document.querySelector('.gn-agenda-event')");
+    await until("document.querySelector('.gn-calendar-grid,.gn-agenda-event')");
+    if(name==='Mês'||name==='Semana')assert.equal(await evaluate("getComputedStyle(document.querySelector('.gn-calendar-grid')).gridTemplateColumns.split(' ').length"),7);
     assert.equal(await evaluate("document.querySelector('.gn-agenda-controls [aria-pressed=true]').textContent"),name);
     assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true);
   }
@@ -366,14 +401,16 @@ window.supabase={
   await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");
   await evaluate("document.getElementById('email').value='admin@example.invalid';document.getElementById('password').value='teste123';document.getElementById('loginForm').requestSubmit()");
   await until("document.querySelector('.gn-nav').textContent.includes('Relação de Genesianos')");
-  console.log('Agenda · lista móvel, calendário mensal/semanal/diário, campus, atividade, ICS e nomenclatura: OK');
+  console.log('Agenda · mês inicial no celular, calendário mensal/semanal/diário, campus, atividade, ICS e nomenclatura: OK');
   await open('/#agenda');
   await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");
   await evaluate("document.getElementById('email').value='admin@example.invalid';document.getElementById('password').value='teste123';document.getElementById('loginForm').requestSubmit()");
-  await until("document.querySelector('.gn-agenda-event')");
+  await until("document.querySelector('.gn-calendar-grid')");
   await evaluate(`(()=>{const cp=document.querySelector('.gn-head select');cp.value='bahia';cp.dispatchEvent(new Event('change'));})();`);
   await until(action('Ocupação dos espaços'));
   await evaluate(`const d=document.querySelector('.gn-agenda-controls input[type=date]');d.value='2027-01-22';d.dispatchEvent(new Event('change'));`);
+  await until("document.querySelector('.gn-calendar-cell:has(.gn-calendar-pill)')");
+  await evaluate("document.querySelector('.gn-calendar-cell:has(.gn-calendar-pill)').click()");
   await until("[...document.querySelectorAll('.gn-agenda-event button')].some(b=>b.textContent==='Reservar espaços')");
   await evaluate(`const item=document.querySelector('.gn-agenda-event');item.open=true;
     [...item.querySelectorAll('button')].find(b=>b.textContent==='Reservar espaços').click();`);
@@ -384,6 +421,22 @@ window.supabase={
   await evaluate(`const checked=[...document.querySelectorAll('input[name=espaco]')];checked.forEach(x=>x.checked=true);checked[0].form.requestSubmit();`);
   await until("testRequests.some(([name])=>name==='agenda_reservar')");
   assert.deepEqual(await evaluate("testRequests.find(([name])=>name==='agenda_reservar')[1].espacos"),['a','b']);
+  await open('/#comunicacao');
+  await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");
+  await evaluate("document.getElementById('email').value='admin@example.invalid';document.getElementById('password').value='teste123';document.getElementById('loginForm').requestSubmit()");
+  await until("document.querySelectorAll('.gn-com-tabs button').length===6");
+  const comm=label=>"[...document.querySelectorAll('.gn-com-tabs button')].find(x=>x.textContent==="+JSON.stringify(label)+")";
+  await evaluate(comm('Escalas')+".click()");
+  await until("document.querySelector('.gn-content').textContent.includes('Projeção · 2 vagas')");
+  await evaluate(comm('Demandas')+".click()");
+  await until("document.querySelector('.gn-com-card button')");
+  await evaluate("document.querySelector('.gn-com-card button').click()");
+  await until("document.querySelector('.gn-com-dialog[open]')?.textContent.includes('Projeção de teste')");
+  await evaluate("document.querySelector('.gn-com-dialog').close()");
+  await evaluate(comm('Biblioteca')+".click()");
+  await until("document.querySelector('.gn-content').textContent.includes('Referência técnica de teste')");
+  assert.equal(await evaluate("!!document.querySelector('.gn-com-card')"),false);
+  console.log('Comunicação · abas, necessidades, detalhes de demanda e biblioteca: OK');
   await open('/agenda-publica/');
   await until("document.querySelector('#agenda article h2')?.textContent==='Culto público de teste'");
   assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true);
