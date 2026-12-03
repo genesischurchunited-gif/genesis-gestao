@@ -103,7 +103,10 @@ begin
     perform public.enviar_autocadastro(tentativa,'bahia',ficha||'{"cep":"123"}',sistema,null,'pt');
     raise exception 'Faltou validar CEP brasileiro';
   exception when invalid_parameter_value then null; end;
-  pedido:=public.enviar_autocadastro(tentativa,'bahia',ficha,sistema,null,'pt');
+  pedido:=public.enviar_autocadastro(tentativa,'bahia',ficha||'{"trilha":"Concluída"}',sistema,null,'pt');
+  assert not exists(select 1 from genesis_private.autocadastros where solicitacao_id=pedido and dados ? 'trilha');
+  update genesis_private.autocadastros set dados=dados||'{"trilha":"Concluída"}' where solicitacao_id=pedido;
+
   assert public.enviar_autocadastro(tentativa,'bahia',ficha,sistema,null,'pt')=pedido;
   assert jsonb_array_length(public.meus_autocadastros('bahia'))=1;
   assert jsonb_array_length(public.meus_autocadastros('rio'))=0;
@@ -124,6 +127,7 @@ begin
   assert (public.resumo_autocadastros(bahia)->>'pendentes')::int=(totais_bahia->>'pendentes')::int;
   select pessoa_id into strict cadastro from genesis_private.autocadastros where solicitacao_id=pedido and estado='aprovado' and dados is null;
   assert (select count(*) from genesis_private.aceites_lgpd where pessoa_id=cadastro)=1;
+  assert coalesce(public.ficha_pessoa(cadastro,bahia)->>'trilha','')<> 'Concluída';
   assert public.ficha_pessoa(cadastro,bahia)->>'como_conheceu'='Convite de amigo';
   assert (select count(*) from genesis_private.atribuicoes_acesso where usuario_id in
     (select usuario_id from genesis_private.usuarios where pessoa_id=cadastro))=0;
