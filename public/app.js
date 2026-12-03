@@ -2,25 +2,33 @@
 window.mountGenesis = function(client,ctx,root) {
  const el=(tag,props={},children=[])=>{const x=document.createElement(tag);for(const [k,v] of Object.entries(props)){if(k==='class')x.className=v;else if(k==='text')x.textContent=v;else if(k.startsWith('on'))x.addEventListener(k.slice(2),v);else if(v!==null&&v!==undefined)x.setAttribute(k,String(v))}for(const ch of children){if(ch!==null&&ch!==undefined)x.append(ch instanceof Node?ch:document.createTextNode(String(ch)))}return x};
  const button=(label,fn,secondary=true)=>el('button',{type:'button',class:secondary?'secondary small':'small',onclick:fn,text:label});
- const statusNames={frequentador:'Frequentador (legado)',genesiano:'Gênesiano',genesiano_membro:'Gênesiano membro',desligado:'Desligado'};
+ const statusNames={frequentador:'Frequentador (legado)',genesiano:'Genesiano',genesiano_membro:'Genesiano membro',desligado:'Desligado'};
  const days=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
  const campusList=(ctx.campus||[]).filter(c=>c.ler);
  const united={campus_id:'united',nome:'Gênesis United'};const admins=new Set(ctx.ficha?.admin||[]);
  const global=ctx.gestao===true, options=global?[united,...campusList]:campusList;
  const mapSites=Array.isArray(ctx.campusMapa)?ctx.campusMapa:[];
- const defaultPage=campusList.length?'inicio':mapSites.length?'mapa':'meu';
- const availableCampuses=()=>page==='mapa'?mapSites:options;
+ const defaultPage=ctx.modoSessao?.genesiano?'meu':campusList.length?'inicio':mapSites.length?'mapa':'meu';
+ const communicationCampuses=new Set();
+ const communicationSites=()=>[...new Map([...mapSites,...campusList].map(site=>[site.campus_id,site])).values()]
+   .filter(site=>communicationCampuses.has(site.campus_id));
+ const availableCampuses=()=>page==='legacykids'?campusList:page==='comunicacao'?communicationSites():page==='atribuicoescomunicacao'?[]:(['mapa','disponibilidade','gcpainel','gcdiretorio','gclembretes'].includes(page))?mapSites:(page==='agenda'||page==='minhaagenda')?(global?[united,...mapSites]:mapSites):options;
  let current=options[0]||mapSites[0]||{campus_id:'proprio',nome:'Minha igreja'}, page=defaultPage, axisId=null, serial=0;
  let mode='gestao', navSerial=0, catalogRequest, sidebarOpen=!window.matchMedia('(max-width: 850px)').matches;
+ const agendaState={};
+ const communicationState={};
  const mobile=window.matchMedia('(max-width: 850px)');
  const groups=[
-   ['pessoas','Pessoas',[['pessoas','Pesquisar pessoas'],['cadastro','Novo cadastro'],['solicitacoes','Autocadastros'],['vida','Vida eclesiástica']]],
-   ['comunidade','Grupos de Crescimento',[['gcs','Gerenciar GCs']]],
+   ['pessoas','Genesianos',[['painelgenesianos','Painel de Genesianos'],['pessoas','Relação de Genesianos'],['cadastro','Novo cadastro'],['solicitacoes','Cadastros em aprovação'],['vida','Vida eclesiástica']]],
+   ['comunidade','Grupos de Crescimento',[['gcpainel','Painel de GCs'],['gcdiretorio','Buscar GCs']]],
    ['cultos','Cultos e voluntários',[['cultos','Gestão de cultos']]],
-   ['estrutura','Igrejas',[['mapa','Mapa Institucional'],['estrutura','Estrutura institucional'],['processos','Revisão de processos']]]
+   ['legacykids','Legacy Kids',[['legacykids','Configurar núcleos']]],
+   ['producao','Comunicação',[['comunicacao','Central de demandas']]],
+   ['estrutura','Igrejas',[['mapa','Mapa Institucional'],['espacos','Espaços'],['funcoes','Funções ministeriais'],['estrutura','Estrutura institucional'],['processos','Revisão de processos']]]
  ];
  const groupIcons={
    menu:'M4 6h16M4 12h16M4 18h16',
+   agenda:'M4 6h16v14H4zM8 4v4m8-4v4M4 10h16',
    geral:'M4 4h16v16H4zM4 10h16M10 10v10',
    pessoas:'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM2 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 5a3 3 0 0 1 0 6m1 3a4 4 0 0 1 4 4v2',
    comunidade:'M4 20V9l8-5 8 5v11M2 20h20M10 20v-5h4v5',
@@ -46,10 +54,17 @@ window.mountGenesis = function(client,ctx,root) {
  const affiliation=el('p',{class:'muted',text:'Consultando vínculo pessoal…'});
  const menuToggle=el('button',{type:'button',class:'gn-icon-control','aria-label':'Alternar menu lateral','aria-controls':'gn-sidebar',onclick:()=>setSidebar(!sidebarOpen)},[icon('menu')]);
  const userMenu=el('details',{class:'gn-user'});
+ const lembretesGC=button('Pendências de GC',()=>go('gclembretes'));
+ lembretesGC.hidden=true;
+ const communicationAlerts=button('Minhas demandas da Comunicação',()=>go('atribuicoescomunicacao'));
+ communicationAlerts.hidden=true;
  const initials=el('span',{class:'gn-avatar',text:'G'});
  userMenu.append(el('summary',{'aria-label':'Menu do usuário'},[initials,el('span',{class:'gn-user-chevron','aria-hidden':'true',text:'⌄'})]),
    el('div',{class:'gn-user-popover'},[
-     affiliation,button('Meu cadastro',()=>go('meu')),button('Configurações',()=>go('configuracoes')),
+     affiliation,lembretesGC,communicationAlerts,
+     ctx.modoSessao?.alternavel?button(ctx.modoSessao.genesiano?'Retornar ao Modo Gestão':'Ativar Modo Genesiano',
+       ()=>ctx.alternarModo(!ctx.modoSessao.genesiano).catch(error=>{document.getElementById('access').textContent=error.message;})):null,
+     mapSites.length?button('Minha disponibilidade',()=>go('disponibilidade')):null,button('Meu GC',()=>go('meugc')),mapSites.length?button('Minha Agenda',()=>go('minhaagenda')):null,button('Meu cadastro',()=>go('meu')),button('Configurações',()=>go('configuracoes')),
      button('Sair',()=>document.getElementById('logout')?.click())
    ]));
  const modeControl=el('div',{class:'gn-modes',role:'group','aria-label':'Modalidade de navegação'},[
@@ -103,6 +118,23 @@ window.mountGenesis = function(client,ctx,root) {
    if(result.error)throw Error(result.error.message||'Operação não concluída');
    return result.data;
  };
+ userMenu.addEventListener('toggle',()=>{
+   if(!userMenu.open)return;
+   rpc('comunicacao_minhas_atribuicoes').then(items=>{
+     if(!userMenu.isConnected)return;
+     communicationAlerts.hidden=!items.length;
+     communicationAlerts.textContent='Minhas demandas da Comunicação ('+items.length+')';
+   }).catch(()=>{communicationAlerts.hidden=true;});
+ });
+ userMenu.addEventListener('toggle',async()=>{
+   if(!userMenu.open||!allowedPage('gclembretes'))return;
+   try{
+     const [lembretes,visitas,ausencias]=await Promise.all([rpc('gc_meus_lembretes'),rpc('gc_avisos_visitas'),rpc('gc_alertas_ausencias')]);
+     if(!userMenu.isConnected)return;
+     lembretesGC.hidden=!lembretes.length&&!visitas.length&&!ausencias.length;
+     lembretesGC.textContent='Pendências de GC ('+lembretes.length+')'+(visitas.length?' · Visitas ('+visitas.length+')':'')+(ausencias.length?' · Acompanhamento ('+ausencias.length+')':'');
+   }catch{lembretesGC.hidden=true;}
+ });
  function title(name,description){
    const section=groups.find(([, ,routes])=>routes.some(([id])=>id===page))?.[1];
    const trail=page==='eixo'?['Eixos',name]:page==='inicio'?['Início','Visão geral']:
@@ -139,13 +171,24 @@ window.mountGenesis = function(client,ctx,root) {
  const getFaixas=()=>rpc('listar_faixas_culto');
  const op=()=>crypto.randomUUID();
  function allowedPage(id){
-   if(id==='meu'||id==='configuracoes')return true;
+   if(id==='meu'||id==='configuracoes'||id==='meugc')return true;
+   if(id==='legacykids')return global&&!ctx.modoSessao?.genesiano&&campusList.length>0;
+   if(id==='comunicacao')return !ctx.modoSessao?.genesiano&&communicationSites().length>0;
+   if(id==='atribuicoescomunicacao')return mapSites.length>0;
+   if(id==='gcdiretorio')return mapSites.length>0;
+   if(id==='gclembretes')return mapSites.length>0&&!ctx.modoSessao?.genesiano;
+   if(id==='gcpainel')return mapSites.length>0&&!ctx.modoSessao?.genesiano;
+   if(id==='gcs')return campusList.length>0;
    if(id==='processos')return global;
-   if(id==='mapa')return mapSites.length>0;
+   if(['mapa','agenda','minhaagenda'].includes(id))return mapSites.length>0;
+   if(id==='disponibilidade')return mapSites.length>0;
+   if(id==='funcoes')return global;
+   if(id==='painelgenesianos')return global;
+   if(id==='espacos')return global||admins.size>0;
    if(id==='cadastro'||id==='solicitacoes')return admins.size>0;
    return campusList.length>0 && (id==='inicio'||id==='eixo'||groups.some(([, ,items])=>items.some(([key])=>key===id)));
  }
- const componentPages=new Map([['gc',['gcs','Abrir Grupos de Crescimento']],['secretaria',['pessoas','Abrir Pessoas']]]);
+ const componentPages=new Map([['gc',['gcpainel','Abrir Grupos de Crescimento']],['secretaria',['pessoas','Abrir Genesianos']],['kids',['legacykids','Configurar núcleos']]]);
  function currentRoute(){
    return page==='eixo'?'#eixo/'+axisId:'#'+page;
  }
@@ -184,6 +227,12 @@ window.mountGenesis = function(client,ctx,root) {
    return el('a',{class:'gn-nav-item'+(active?' selected':''),href:route,'aria-current':active?'page':null,
      text:label,onclick:event=>{if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;event.preventDefault();go(id,axis)}});
  }
+ function agendaNav(){
+   const item=navItem('Agenda','agenda');
+   item.prepend(icon('agenda'));
+   item.classList.add('gn-home-link');
+   return item;
+ }
  function navGroup(key,label,kind,items,active){
    const details=el('details',{class:'gn-nav-group'+(active?' active':''),open:expanded.has(key)||active?'':null});
    details.append(el('summary',{},[icon(kind),el('span',{text:label})]),el('div',{class:'gn-nav-sub'},items));
@@ -195,6 +244,10 @@ window.mountGenesis = function(client,ctx,root) {
    [...modeControl.children].forEach((control,index)=>control.setAttribute('aria-pressed',String(index===(mode==='eixos'?1:0))));
    if(!campusList.length){
      nav.replaceChildren(navItem('Meu cadastro','meu'));
+     if(allowedPage('agenda'))nav.append(agendaNav());
+     if(allowedPage('comunicacao'))nav.append(navItem('Comunicação · Demandas','comunicacao'));
+     if(allowedPage('gcpainel'))nav.append(navItem('Painel de GCs','gcpainel'));
+     if(allowedPage('gcdiretorio'))nav.append(navItem('Buscar GCs','gcdiretorio'));
      if(allowedPage('mapa'))nav.append(navGroup('estrutura','Igrejas','estrutura',[navItem('Mapa Institucional','mapa')],page==='mapa'));
      return;
    }
@@ -203,7 +256,8 @@ window.mountGenesis = function(client,ctx,root) {
      home.prepend(icon('geral'));
      home.classList.add('gn-home-link');
      nav.replaceChildren(el('p',{class:'gn-nav-label',text:'Principal'}),home,
-       ...groups.map(([key,label,items])=>navGroup(key,label,key==='cultos'?'culto':key,
+       ...(allowedPage('agenda')?[agendaNav()]:[]),
+       ...groups.filter(([key])=>(key!=='producao'||allowedPage('comunicacao'))&&(key!=='legacykids'||allowedPage('legacykids'))).map(([key,label,items])=>navGroup(key,label,key==='cultos'?'culto':key==='legacykids'?'comunidade':key,
          items.filter(([id])=>allowedPage(id)).map(([id,name])=>navItem(name,id)),items.some(([id])=>id===page))));
      return;
    }
@@ -223,7 +277,9 @@ window.mountGenesis = function(client,ctx,root) {
          })
        ],axisId===axis.eixo_id);
      }));
+     if(allowedPage('comunicacao'))nav.prepend(navItem('Comunicação · Demandas','comunicacao'));
      if(allowedPage('mapa'))nav.prepend(navItem('Mapa Institucional','mapa'));
+     if(allowedPage('agenda'))nav.prepend(agendaNav());
      if(!axes.length)nav.append(el('p',{class:'muted',text:'Catálogo indisponível para este perfil.'}));
    }catch(error){
      if(token===navSerial&&shell.isConnected)nav.replaceChildren(el('p',{class:'muted',text:error.message}),button('Tentar novamente',()=>navRender(true)));
@@ -245,6 +301,151 @@ window.mountGenesis = function(client,ctx,root) {
  cp.onchange=()=>{current=availableCampuses().find(c=>c.campus_id===cp.value)||current;render()};
  async function render(){syncCampuses();const token=++serial,c=current?.campus_id,local=current?.nome||'Campus';navRender();notify('');content.replaceChildren(el('p',{text:'Carregando…'}));if(!c){content.replaceChildren(el('p',{text:'Nenhum campus autorizado.'}));return}
  try{
+ if(page==='legacykids'){
+   const nucleos=await rpc('kids_nucleos',{campus:c});
+   if(token!==serial)return;
+   content.replaceChildren();title('Legacy Kids',local);
+   const editor=el('div');
+   const saveNucleus=async(nucleus,settings)=>{
+     await rpc('kids_salvar_nucleo',{
+       op:op(),campus:c,alvo:nucleus?.nucleo_id||null,versao_esperada:nucleus?.versao||null,...settings
+     });
+     if(token===serial){await render();notify('Configuração salva.');}
+   };
+   const edit=nucleus=>{
+     const fields=[
+       field('Nome do núcleo','nome','text',nucleus?.nome||'',{required:'',maxlength:80}),
+       field('Idade mínima','idade_minima','number',nucleus?.idade_minima??'',{required:'',min:0,max:17,step:1}),
+       field('Idade máxima','idade_maxima','number',nucleus?.idade_maxima??'',{required:'',min:0,max:17,step:1}),
+       field('Crianças por ministro (opcional)','limite','number',nucleus?.limite_por_ministro??'',{min:1,max:32767,step:1}),
+       activeField(nucleus?.ativo??true)
+     ];
+     const editForm=form(fields,nucleus?'Salvar alterações':'Cadastrar núcleo',async values=>{
+       const minimum=Number(values.idade_minima), maximum=Number(values.idade_maxima);
+       if(minimum>maximum)throw Error('A idade mínima deve ser menor ou igual à máxima.');
+       await saveNucleus(nucleus,{nome:values.nome,idade_minima:minimum,idade_maxima:maximum,
+         limite_por_ministro:values.limite===''?null:Number(values.limite),ativo:values.ativo==='true'});
+     });
+     editor.replaceChildren(panel(nucleus?'Editar núcleo':'Novo núcleo',[editForm]));
+     editor.querySelector('input')?.focus();
+   };
+   function nucleusCard(nucleus){
+     const limit=nucleus.limite_por_ministro;
+     const settings=el('div',{class:'gn-kids-settings'});
+     const editButton=button('Editar',()=>edit(nucleus));
+     if(limit!==null&&nucleus.ativo){
+       const decrease=button('−',()=>adjust(-1));
+       const increase=button('+',()=>adjust(1));
+       decrease.setAttribute('aria-label','Reduzir limite de '+nucleus.nome);
+       increase.setAttribute('aria-label','Aumentar limite de '+nucleus.nome);
+       decrease.disabled=limit<=1;
+       increase.disabled=limit>=32767;
+       async function adjust(change){
+         decrease.disabled=true;
+         increase.disabled=true;
+         editButton.disabled=true;
+         notify('');
+         try{
+           await saveNucleus(nucleus,{nome:nucleus.nome,idade_minima:nucleus.idade_minima,
+             idade_maxima:nucleus.idade_maxima,limite_por_ministro:limit+change,ativo:nucleus.ativo});
+         }catch(error){
+           if(token===serial)notify(error.message||'Não foi possível ajustar o limite.');
+         }finally{
+           decrease.disabled=limit<=1;
+           increase.disabled=limit>=32767;
+           editButton.disabled=false;
+         }
+       }
+       settings.append(decrease,el('strong',{class:'gn-kids-limit',text:limit}),increase);
+     }else{
+       settings.append(el('strong',{class:'gn-kids-limit',text:limit??'A definir'}));
+     }
+     return el('article',{class:'gn-kids-card'},[
+       el('header',{class:'gn-kids-card-head'},[
+         el('h3',{text:nucleus.nome}),
+         el('span',{class:'gn-status',text:nucleus.ativo?'Ativo':'Inativo'})
+       ]),
+       el('p',{class:'muted',text:nucleus.idade_minima+' a '+nucleus.idade_maxima+' anos'}),
+       el('p',{class:'gn-kids-setting-label',text:'Crianças por ministro'}),
+       settings,
+       editButton
+     ]);
+   }
+   const cards=nucleos.length?el('div',{class:'gn-kids-grid'},nucleos.map(nucleusCard)):
+     el('p',{class:'muted',text:'Nenhum núcleo cadastrado neste campus.'});
+   content.append(panel('Núcleos do campus',[
+     el('div',{class:'gn-actions'},[button('Novo núcleo',()=>edit(null),false)]),
+     cards
+   ]),editor);
+   return;
+ }
+ if(page==='comunicacao'||page==='atribuicoescomunicacao'){
+   content.replaceChildren();
+   const operational=page==='comunicacao';
+   title(operational?'Comunicação':'Minhas demandas da Comunicação',operational?local:'Minhas atribuições');
+   const args={root:content,campus:c,local,isCurrent:()=>token===serial,reload:render,rpc,getPeople,state:communicationState,
+     ui:{el,panel,field,sel,form,dateLabel,stamp,button,notify,op,metrics}};
+   await window.genesisComunicacao[operational?'dashboard':'assignments'](args);
+   return;
+ }
+ if(page==='funcoes'){
+   const {components}=await fetchCatalog();
+   if(token!==serial)return;
+   content.replaceChildren();
+   title('Funções ministeriais','Catálogo institucional · United');
+   content.append(panel('Cadastrar função',[form([
+     sel('Componente institucional','componente',components.map(x=>[x.componente_id,x.nome])),
+     field('Nome da função','nome','text','',{required:'',maxlength:120})
+   ],'Cadastrar com 2FA',async v=>{
+     await rpc('cadastrar_funcao_ministerial',{op:op(),componente:v.componente,nome:v.nome});
+     if(token===serial){await render();notify('Função cadastrada no catálogo.');}
+   })]));
+   return;
+ }
+ if(page==='disponibilidade'){
+   const registros=await rpc('minha_disponibilidade',{campus_alvo:c});
+   if(token!==serial)return;
+   content.replaceChildren();title('Minha disponibilidade',local);
+   const edit=el('div');
+   const tipos={habitual:'Disponibilidade habitual',indisponivel:'Indisponibilidade',preferencia:'Preferência mensal'};
+   const resumo=r=>r.tipo==='habitual'?days[r.dia]+' · '+timeLabel(r.hora_inicio)+'–'+timeLabel(r.hora_fim):
+     r.tipo==='indisponivel'?r.inicio.replace('T',' ').slice(0,16)+' a '+r.fim.replace('T',' ').slice(0,16):r.frequencia+' vez(es) por mês';
+   const salvar=async(alvo,dados)=>{
+     await rpc('salvar_disponibilidade',{op:op(),campus_alvo:c,alvo,dados});
+     if(token===serial){await render();notify('Disponibilidade atualizada.');}
+   };
+   function novo(tipo){
+     const campos=tipo==='habitual'?[dayField(),field('Das','hora_inicio','time','',{required:''}),field('Até','hora_fim','time','',{required:''})]:
+       tipo==='indisponivel'?[field('Início','inicio','datetime-local','',{required:''}),field('Fim','fim','datetime-local','',{required:''}),
+         field('Observação privada (opcional)','observacao','text','',{maxlength:500})]:
+       [field('Vezes por mês','frequencia','number','',{required:'',min:0})];
+     edit.replaceChildren(formBox(tipos[tipo],campos,v=>salvar(null,{tipo,...v})));
+   }
+   content.append(panel('Registros ativos',[
+     el('div',{class:'gn-actions'},Object.entries(tipos).map(([tipo,nome])=>button(nome,()=>novo(tipo)))),
+     table(['Tipo','Período ou preferência','Ação'],registros.map(r=>[tipos[r.tipo],resumo(r),
+       button('Remover registro',()=>edit.replaceChildren(panel('Retirar '+tipos[r.tipo].toLowerCase(),[
+         button('Confirmar retirada',()=>salvar(r.disponibilidade_id,{}))])))])),edit
+   ]));
+   return;
+ }
+ if(page==='meugc'){
+   const [grupos,avisos,visitas]=await Promise.all([rpc('meus_gcs'),rpc('gc_meus_avisos'),rpc('gc_avisos_visitas',{pessoal:true})]);
+   if(token!==serial)return;
+   content.replaceChildren();title('Meu GC','Grupos de Crescimento vinculados ao seu cadastro');
+   const linhas=grupos.map(g=>[g.nome,g.campus,days[g.dia]+' · '+timeLabel(g.horario)]);
+   content.append(panel('Vínculo ativo',linhas.length?[table(['GC','Campus','Encontro'],linhas)]:
+     [el('p',{text:'Você ainda não tem um vínculo ativo com um GC.'})]));
+   if(allowedPage('gcdiretorio'))content.append(button('Buscar GCs no campus',()=>go('gcdiretorio')));
+   if(avisos.length)content.append(panel('Avisos de transferência',avisos.map(a=>el('div',{},[
+     el('p',{text:'Seu vínculo mudou de '+a.origem+' para '+a.destino+' por uma multiplicação aprovada.'}),
+     button('Marcar como lido',async()=>{try{await rpc('gc_marcar_aviso',{plano:a.id});await render();}catch(err){notify(err.message);}})
+   ]))));
+   if(visitas.length)content.append(panel('Minhas visitas',[
+     table(['Encontro','GC visitado','Congregação'],visitas.map(v=>[dateLabel(v.dia),v.gc_visitado,v.congregacao_visitada]))
+   ]));
+   return;
+ }
  if(page==='configuracoes'){
    content.replaceChildren();title('Configurações','Aparência e segurança da conta');
    content.append(panel('Aparência',[button('Alternar tema claro ou escuro',()=>document.getElementById('theme')?.click())]));
@@ -313,14 +514,106 @@ window.mountGenesis = function(client,ctx,root) {
    if(!impacts.length)content.append(el('p',{class:'gn-empty',text:'Nenhum impacto registrado.'}));
    return;
  }
+ if(page==='painelgenesianos'){
+   content.replaceChildren();
+   title('Painel de Genesianos',local);
+   if(c==='united'){content.append(el('p',{text:'Selecione um campus no cabeçalho para consultar os indicadores.'}));return;}
+   const dados=await rpc('painel_genesianos',{campus_alvo:c});
+   if(token!==serial)return;
+   content.append(
+     metrics([['Genesianos ativos',dados.total],['Membros batizados',dados.batizados],['Menores com responsável',dados.menores_vinculados]]),
+     panel('Qualidade cadastral',[metrics([['Sem ficha',dados.sem_ficha],['E-mail ausente',dados.sem_email],['Escolaridade ausente',dados.sem_escolaridade]])]),
+     panel('Aniversariantes do mês',[
+       dados.aniversariantes.length?table(['Dia','Genesiano'],dados.aniversariantes.map(a=>[a.dia,a.nome])):
+         el('p',{text:'Nenhum aniversário registrado para o mês.'})
+     ])
+   );
+   return;
+ }
+ if(page==='espacos'){
+   content.replaceChildren();
+   title('Espaços',local);
+   const dia=new Date().toISOString().slice(0,10);
+   if(c==='united'||(!global&&!admins.has(c))){
+     content.append(el('p',{text:'Selecione um campus autorizado no cabeçalho.'}));
+     return;
+   }
+   const dados=await rpc('agenda_espacos',{campus_alvo:c,de:dia,ate:dia});
+   if(token!==serial)return;
+   const area=el('div');
+   function editar(espaco){
+     area.replaceChildren(form([
+       field('Nome do espaço','nome','text',espaco?.nome||'',{required:'',maxlength:'120'}),
+       sel('Uso simultâneo','compartilhavel',[['false','Exclusivo'],['true','Compartilhamento autorizado']],String(espaco?.compartilhavel??false)),
+       sel('Situação','ativo',[['true','Ativo'],['false','Inativo']],String(espaco?.ativo??true))
+     ],'Salvar espaço',async v=>{
+       await rpc('igrejas_salvar_espaco',{op:op(),campus_alvo:c,alvo:espaco?.id||null,nome:v.nome,
+         compartilhavel:v.compartilhavel==='true',ativo:v.ativo==='true'});
+       if(token===serial){await render();notify('Espaço salvo no cadastro de Igrejas.');}
+     }));
+     area.querySelector('input').focus();
+   }
+   content.append(panel('Cadastro de espaços de Igrejas',[
+     button('Novo espaço',()=>editar(null),false),
+     ...dados.espacos.map(espaco=>button(espaco.nome+(espaco.ativo?'':' · inativo'),()=>editar(espaco))),area
+   ]));
+   return;
+ }
+ if(page==='agenda'||page==='minhaagenda'){
+   content.replaceChildren();
+   title(page==='minhaagenda'?'Minha Agenda':'Agenda',local);
+   window.genesisAgenda({target:content,campuses:mapSites,campus:current,el,panel,button,rpc,notify,
+     isCurrent:()=>token===serial&&shell.isConnected,state:agendaState,personalOnly:page==='minhaagenda'});
+   return;
+ }
+ if(page==='gclembretes'){
+   const [dados,visitas,ausencias]=await Promise.all([rpc('gc_meus_lembretes'),rpc('gc_avisos_visitas'),rpc('gc_alertas_ausencias')]);
+   if(token!==serial)return;
+   content.replaceChildren();
+   title('Pendências de GC',local);
+   const pendentes=dados.filter(x=>x.campus_id===c);
+   content.append(panel('Encontros aguardando lançamento',pendentes.length?[
+     table(['GC','Encontro previsto','Última cobrança'],pendentes.map(x=>[
+       x.nome,dateLabel(x.dia),x.cobranca?(x.cobranca.mensagem||'Lembrete de lançamento'):'—'
+     ])),button('Abrir painel de GCs',()=>go('gcpainel'))
+   ]:[el('p',{text:'Sem lançamentos pendentes neste campus.'})]));
+   const acompanhar=ausencias.filter(v=>v.campus_id===c);
+   if(acompanhar.length)content.append(panel('Acompanhamento após três ausências consecutivas',[
+     table(['Genesiano','GC','Última ausência'],acompanhar.map(v=>[v.participante,v.nome,dateLabel(v.dia)]))
+   ]));
+   const recebidas=visitas.filter(v=>v.campus_origem===c);
+   if(recebidas.length)content.append(panel('Visitas de Genesianos acompanhados',[
+     table(['Genesiano','GC de origem','GC visitado','Congregação visitada','Encontro'],
+       recebidas.map(v=>[v.pessoa,v.gc_origem||'—',v.gc_visitado,v.congregacao_visitada,dateLabel(v.dia)]))
+   ]));
+   return;
+ }
+ if(page==='gcpainel'||page==='gcdiretorio'){
+   content.replaceChildren();
+   title(page==='gcdiretorio'?'Buscar GCs':'Painel de Grupos de Crescimento',local);
+   await window.genesisPainelGC({target:content,campus:c,el,panel,button,rpc,notify,go,reload:render,
+     isCurrent:()=>token===serial&&shell.isConnected,directory:page==='gcdiretorio'});
+   return;
+ }
  if(page==='mapa'){
-   const data=await rpc('mapa_institucional',{campus_alvo:c});
+   const [data,hierarquia]=await Promise.all([rpc('mapa_institucional',{campus_alvo:c}),rpc('gc_mapa_estrutura',{campus_alvo:c})]);
    if(token!==serial)return;
    content.replaceChildren();
    title('Mapa Institucional',local);
    window.exibirMapaInstitucional({target:content,data,campus:local,el,panel,button,rpc,go,notify,
      canOpen:id=>allowedPage(id)&&campusList.some(site=>site.campus_id===c),
      isCurrent:()=>token===serial&&shell.isConnected,refresh:render});
+   const fluxosGC=[
+     ['Vinculação',['Localizar o cadastro único no campus','Registrar a concordância','Ativar um vínculo formal e preservar o histórico']],
+     ['Encontro semanal',['Consultar o encontro previsto','Registrar realização, justificar não realização ou reagendar','Lançar frequência e visitas após realização']],
+     ['Acompanhamento de pendências',['Identificar encontro sem lançamento','Acompanhar por grupo e coordenação','Revisar o indicador de 30 dias sem realização']],
+     ['Multiplicação',['Planejar a distribuição','Revisar e efetivar dentro da competência','Registrar a genealogia e avisar os participantes transferidos']]
+   ];
+   content.append(panel('Grupos de Crescimento',[
+     hierarquia.length?table(['GC','Pastor','Supervisão','Coordenação','Lideranças'],hierarquia.map(g=>[g.gc,g.pastor,
+       [g.supervisao,g.supervisor].filter(Boolean).join(' · '),[g.coordenacao,g.coordenador].filter(Boolean).join(' · '),g.lideres])):null,
+     ...fluxosGC.map(([nome,passos])=>el('details',{},[el('summary',{text:nome}),el('ol',{},passos.map(text=>el('li',{text})))]))
+   ]));
    return;
  }
  if(page==='eixo'||page==='estrutura'){
@@ -481,9 +774,9 @@ window.mountGenesis = function(client,ctx,root) {
  if(page==='inicio'||page==='pessoas'||page==='vida'){
  const groups=await Promise.all(campusList.map(async x=>({site:x,p:await getPeople(x.campus_id),g:page==='inicio'?await getGcs(x.campus_id):[],t:page==='inicio'?await getTypes(x.campus_id):[],cu:page==='inicio'?await getCultos(x.campus_id):[]})));if(token!==serial)return;
  const all=groups.flatMap(x=>x.p.map(p=>({...p,site:x.site})));const unique=new Map(all.map(x=>[x.pessoa_id,x]));
- content.replaceChildren();title(page==='inicio'?'Visão geral — United':page==='pessoas'?'Pessoas — United':'Vida eclesiástica — United','Consolidado dos campus autorizados');
- if(page==='inicio'){const stats=[['Pessoas únicas',unique.size],['GCs ativos',groups.reduce((s,x)=>s+x.g.filter(z=>z.ativo).length,0)],['Tipos de culto ativos',groups.reduce((s,x)=>s+x.t.filter(z=>z.ativo).length,0)],['Cultos recentes',groups.reduce((s,x)=>s+x.cu.length,0)]];
- content.append(metrics(stats),panel('Resumo por campus',[table(['Campus','Pessoas','GCs','Tipos de culto','Cultos recentes','Ação'],groups.map(x=>[x.site.nome,x.p.length,x.g.filter(z=>z.ativo).length,x.t.filter(z=>z.ativo).length,x.cu.length,button('Abrir campus',()=>{current=x.site;cp.value=x.site.campus_id;render()})]))]),panel('Situação eclesiástica',[table(['Situação','Pessoas únicas'],Object.entries(statusNames).map(([k,v])=>[v,[...unique.values()].filter(x=>x.situacao===k).length]))]));
+ content.replaceChildren();title(page==='inicio'?'Visão geral — United':page==='pessoas'?'Genesianos — United':'Vida eclesiástica — United','Consolidado dos campus autorizados');
+ if(page==='inicio'){const stats=[['Genesianos únicos',unique.size],['GCs ativos',groups.reduce((s,x)=>s+x.g.filter(z=>z.ativo).length,0)],['Tipos de culto ativos',groups.reduce((s,x)=>s+x.t.filter(z=>z.ativo).length,0)],['Cultos recentes',groups.reduce((s,x)=>s+x.cu.length,0)]];
+ content.append(metrics(stats),panel('Resumo por campus',[table(['Campus','Genesianos','GCs','Tipos de culto','Cultos recentes','Ação'],groups.map(x=>[x.site.nome,x.p.length,x.g.filter(z=>z.ativo).length,x.t.filter(z=>z.ativo).length,x.cu.length,button('Abrir campus',()=>{current=x.site;cp.value=x.site.campus_id;render()})]))]),panel('Situação eclesiástica',[table(['Situação','Genesianos únicos'],Object.entries(statusNames).map(([k,v])=>[v,[...unique.values()].filter(x=>x.situacao===k).length]))]));
  try {
    const impacts=await rpc('impactos_processos');
    if(token!==serial)return;
@@ -495,7 +788,7 @@ window.mountGenesis = function(client,ctx,root) {
  } catch {
    if(token===serial)notify('Não foi possível consultar os alertas de revisão de processos.');
  }}
- else{const s=el('input',{type:'search',placeholder:'Buscar pessoa','aria-label':'Buscar pessoa'}),grid=el('div');const draw=()=>grid.replaceChildren(table(['Nome','Campus de vínculo','Situação','Ação'],all.filter(x=>x.nome.toLowerCase().includes(s.value.toLowerCase())).map(x=>[x.nome,x.site.nome,statusNames[x.situacao]||'—',button('Abrir campus',()=>{current=x.site;cp.value=x.site.campus_id;render()})])));s.oninput=draw;draw();content.append(panel('Cadastros dos campus',[s,grid]));}
+ else{const s=el('input',{type:'search',placeholder:'Buscar Genesiano','aria-label':'Buscar Genesiano'}),grid=el('div');const draw=()=>grid.replaceChildren(table(['Nome','Campus de vínculo','Situação','Ação'],all.filter(x=>x.nome.toLowerCase().includes(s.value.toLowerCase())).map(x=>[x.nome,x.site.nome,statusNames[x.situacao]||'—',button('Abrir campus',()=>{current=x.site;cp.value=x.site.campus_id;render()})])));s.oninput=draw;draw();content.append(panel('Cadastros dos campus',[s,grid]));}
  }else if(page==='gcs'||page==='cultos'){
  const groups=await Promise.all(campusList.map(async x=>({site:x,items:page==='gcs'?await getGcs(x.campus_id):await getTypes(x.campus_id)})));if(token!==serial)return;content.replaceChildren();title(page==='gcs'?'Grupos de Crescimento — United':'Cultos e voluntários — United','Consulta global. Selecione o campus para administrar os registros.');
  content.append(panel('Campus',[table(['Campus',page==='gcs'?'GCs ativos':'Tipos ativos','Ações'],groups.map(x=>[x.site.nome,x.items.filter(z=>z.ativo).length,button('Administrar',()=>{current=x.site;cp.value=x.site.campus_id;render()})]))]));
@@ -505,23 +798,58 @@ window.mountGenesis = function(client,ctx,root) {
  if(page==='inicio'){
  const [p,g,t,cu]=await Promise.all([getPeople(c),getGcs(c),getTypes(c),getCultos(c)]);if(token!==serial)return;
  content.replaceChildren();title('Visão geral',local+' · dados reais registrados');
- const stats=[['Pessoas vinculadas',p.length],['GCs ativos',g.filter(x=>x.ativo).length],['Tipos de culto ativos',t.filter(x=>x.ativo).length],['Cultos registrados (até 500 recentes)',cu.length]];
- content.append(metrics(stats),panel('Situação eclesiástica',[table(['Situação','Pessoas'],Object.entries(statusNames).map(([k,v])=>[v,p.filter(x=>x.situacao===k).length]))]),panel('Últimos cultos',[table(['Culto','Data','Pessoas','Visitantes','Crianças'],cu.slice(0,5).map(x=>[x.tipo_nome,dateLabel(x.data_culto),x.total_pessoas,x.visitantes,x.total_criancas]))]));
+ const stats=[['Genesianos vinculados',p.length],['GCs ativos',g.filter(x=>x.ativo).length],['Tipos de culto ativos',t.filter(x=>x.ativo).length],['Cultos registrados (até 500 recentes)',cu.length]];
+ content.append(metrics(stats),panel('Situação eclesiástica',[table(['Situação','Genesianos'],Object.entries(statusNames).map(([k,v])=>[v,p.filter(x=>x.situacao===k).length]))]),panel('Últimos cultos',[table(['Culto','Data','Pessoas','Visitantes','Crianças'],cu.slice(0,5).map(x=>[x.tipo_nome,dateLabel(x.data_culto),x.total_pessoas,x.visitantes,x.total_criancas]))]));
  }else if(page==='pessoas'||page==='vida'){
- const p=await getPeople(c);if(token!==serial)return;content.replaceChildren();title(page==='pessoas'?'Pessoas':'Vida eclesiástica',local+' · cadastro e histórico real');
+ const p=await getPeople(c);if(token!==serial)return;content.replaceChildren();title(page==='pessoas'?'Genesianos':'Vida eclesiástica',local+' · cadastro e histórico real');
  if(page==='pessoas'&&admins.has(c))content.append(panel('Cadastro',[button('+ Novo cadastro',()=>{go('cadastro')},false)]));
- const search=el('input',{type:'search',placeholder:'Buscar por nome','aria-label':'Buscar pessoa'});const grid=el('div');const details=el('div');
+ const search=el('input',{type:'search',placeholder:'Buscar Genesiano por nome','aria-label':'Buscar Genesiano'});const grid=el('div');const details=el('div');
  const draw=()=>grid.replaceChildren(table(['Nome','Situação','Ações'],p.filter(x=>x.nome.toLowerCase().includes(search.value.toLowerCase())).map(x=>[x.nome,statusNames[x.situacao]||'Sem registro',button('Detalhar',async()=>{try{const d=await rpc('detalhar_pessoa',{alvo:x.pessoa_id});if(!d)throw Error('Pessoa indisponível.');const cadastro=admins.has(c)?await rpc('ficha_pessoa',{alvo:x.pessoa_id,campus_alvo:c}):null;details.replaceChildren(personDetail(d,c,local,cadastro));details.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){notify(e.message)}})])));
- search.oninput=draw;draw();content.append(panel('Pessoas do campus',[search,grid]),details);
+ search.oninput=draw;draw();content.append(panel('Genesianos do campus',[search,grid]),details);
  if(page==='vida')content.append(panel('Fluxos pendentes',[el('p',{text:'Batismo, aprovação da Trilha, consentimento LGPD e exceções eclesiásticas dependem de implementação e homologação. A alteração direta de situação não está liberada nesta interface.'})]));
  }else if(page==='gcs'){
  const [g,p]=await Promise.all([getGcs(c),getPeople(c)]);if(token!==serial)return;content.replaceChildren();title('Grupos de Crescimento',local+' · cadastro, liderança, dia, horário e localização');
  const edit=el('div');
+ const painelParticipantes=el('div');
+ const participantes=async x=>{
+   try{
+     const [rows,indicadores]=await Promise.all([rpc('gc_participantes',{campus_alvo:c,grupo:x.gc_id}),
+       rpc('gc_acompanhamento',{campus_alvo:c,grupo:x.gc_id})]);
+     if(token!==serial)return;
+     const confiaveis=p.filter(z=>['genesiano','genesiano_membro'].includes(z.situacao));
+     const encerrar=el('div');
+     painelParticipantes.replaceChildren(panel('Participantes · '+x.nome,[
+       indicadores?el('p',{text:'Último encontro: '+dateLabel(indicadores.ultimo)+' · Encontros registrados: '+indicadores.encontros+' · Visitantes: '+indicadores.visitantes}):null,
+       indicadores?.revisar?el('p',{class:'gn-notice',text:'Acompanhamento necessário. O GC está há pelo menos 30 dias sem registro de encontro.'}):null,
+       form([field('Data do encontro','dia','date','',{required:''}),field('Tema','tema','text','',{required:'',maxlength:200}),
+         field('Visitantes','visitantes','number',0,{required:'',min:0})],'Registrar encontro realizado',async v=>{
+         await rpc('gc_registrar_encontro',{op:op(),campus_alvo:c,grupo:x.gc_id,dia:v.dia,tema:v.tema,visitantes:Number(v.visitantes)});
+         await participantes(x);
+       }),
+       table(['Genesiano','Ação'],rows.map(row=>[row.nome,
+         button('Encerrar vínculo',()=>encerrar.replaceChildren(form([
+           field('Motivo','motivo','text','',{required:'',maxlength:500})
+         ],'Confirmar encerramento',async v=>{
+           await rpc('gc_encerrar_participacao',{op:op(),campus_alvo:c,alvo:row.id,motivo:v.motivo});
+           await participantes(x);
+         })))])),encerrar,
+       x.ativo&&confiaveis.length?form([
+         sel('Genesiano','pessoa',confiaveis.map(z=>[z.pessoa_id,z.nome])),
+         field('Registro de concordância','concordancia','text','',{required:'',maxlength:500})
+       ],'Vincular participante',async v=>{
+         await rpc('gc_vincular',{op:op(),campus_alvo:c,grupo:x.gc_id,pessoa:v.pessoa,principal:true,concordancia:v.concordancia});
+         await participantes(x);
+       }):null
+     ]));
+     painelParticipantes.scrollIntoView({block:'nearest'});
+   }catch(e){if(token===serial)notify(e.message);}
+ };
  const gcForm=(x={})=>formBox(x.gc_id?'Editar GC':'Novo GC',[field('Nome do GC','nome','text',x.nome||'',{required:'',maxlength:120}),field('Bairro / área','bairro','text',x.bairro||'',{required:'',maxlength:160}),field('Endereço (acesso restrito)','endereco','text',x.endereco||'',{maxlength:400}),field('Latitude (opcional)','lat','number',x.latitude??'',{step:'any',min:-90,max:90}),field('Longitude (opcional)','lon','number',x.longitude??'',{step:'any',min:-180,max:180}),dayField(x.dia_semana??2),field('Horário','hora','time',timeLabel(x.horario)==='A definir'?'':timeLabel(x.horario),{required:''}),sel('Líder cadastrado','lider',[['','A definir'],...p.map(z=>[z.pessoa_id,z.nome])],x.lider_pessoa_id||''),activeField(x.ativo??true)],async v=>{
  if((v.lat==='')!==(v.lon===''))throw Error('Informe as duas coordenadas ou deixe ambas em branco.');
  await rpc('salvar_gc',{op:op(),campus_alvo:c,alvo:x.gc_id||null,versao_esperada:x.versao||null,nome_gc:v.nome,bairro_gc:v.bairro,endereco_gc:v.endereco||null,lat:v.lat===''?null:Number(v.lat),lon:v.lon===''?null:Number(v.lon),dia:Number(v.dia),hora:v.hora,lider:v.lider||null,esta_ativo:v.ativo==='true'});
  await afterSave('*'+local+'*\n*GC — '+v.nome+'*\nBairro: '+v.bairro+'\nDia: '+days[Number(v.dia)]+'\nHorário: '+v.hora+'\nSituação: '+(v.ativo==='true'?'Ativo':'Inativo')+'\nConsulte a plataforma para detalhes.');});
- content.append(edit);edit.replaceChildren(gcForm());content.append(panel('GCs cadastrados',[table(['GC','Bairro','Dia / horário','Líder','Situação','Ações'],g.map(x=>[x.nome,x.bairro,days[x.dia_semana]+' · '+timeLabel(x.horario),x.lider_nome,x.ativo?'Ativo':'Inativo',el('div',{class:'gn-actions'},[button('Editar',()=>{edit.replaceChildren(gcForm(x));edit.scrollIntoView({behavior:'smooth'})}),button('Extrato',()=>{content.prepend(panel('Extrato',[extract('*'+local+'*\n*GC — '+x.nome+'*\nBairro: '+x.bairro+'\nDia: '+days[x.dia_semana]+'\nHorário: '+timeLabel(x.horario))]))})])]))]),panel('Próximas integrações',[el('p',{text:'Mapa prata, pontos precisos para usuários autorizados, QR Code, crianças, visitantes, notificações e frequência ainda não estão operacionais. Coordenadas são armazenadas com acesso administrativo restrito.'})]));
+ content.append(edit);edit.replaceChildren(gcForm());content.append(panel('GCs cadastrados',[table(['GC','Bairro','Dia / horário','Líder','Situação','Ações'],g.map(x=>[x.nome,x.bairro,days[x.dia_semana]+' · '+timeLabel(x.horario),x.lider_nome,x.ativo?'Ativo':'Inativo',el('div',{class:'gn-actions'},[button('Participantes',()=>participantes(x)),button('Editar',()=>{edit.replaceChildren(gcForm(x));edit.scrollIntoView({behavior:'smooth'})}),button('Extrato',()=>{content.prepend(panel('Extrato',[extract('*'+local+'*\n*GC — '+x.nome+'*\nBairro: '+x.bairro+'\nDia: '+days[x.dia_semana]+'\nHorário: '+timeLabel(x.horario))]))})])]))]),panel('Próximas integrações',[el('p',{text:'Mapa prata, pontos precisos para usuários autorizados, QR Code, crianças, visitantes, notificações e frequência ainda não estão operacionais. Coordenadas são armazenadas com acesso administrativo restrito.'})]));
+ content.append(painelParticipantes);
  }else if(page==='cultos'){
  const [types,faixas,cu]=await Promise.all([getTypes(c),getFaixas(),getCultos(c)]);if(token!==serial)return;content.replaceChildren();title('Cultos e voluntários',local+' · tipos de culto e contagem de participação');
  const editT=el('div'),editC=el('div');const typeForm=(x={})=>formBox(x.tipo_id?'Editar tipo de culto':'Novo tipo de culto',[field('Identificação do culto','nome','text',x.nome||'',{required:'',maxlength:120}),dayField(x.dia_semana??'',true),field('Horário habitual (opcional)','hora','time',x.horario?timeLabel(x.horario):''),activeField(x.ativo??true)],async v=>{await rpc('salvar_tipo_culto',{op:op(),campus_alvo:c,alvo:x.tipo_id||null,versao_esperada:x.versao||null,nome_tipo:v.nome,dia:v.dia===''?null:Number(v.dia),hora:v.hora||null,esta_ativo:v.ativo==='true'});await afterSave('*'+local+'*\n*TIPO DE CULTO*\n'+v.nome+'\n'+(v.dia===''?'Dia a definir':days[Number(v.dia)])+'\nHorário: '+(v.hora||'A definir')+'\nSituação: '+(v.ativo==='true'?'Ativo':'Inativo'));});
@@ -551,6 +879,16 @@ window.mountGenesis = function(client,ctx,root) {
    const names=p?.nome?.trim().split(/\s+/).filter(Boolean)||[];
    if(names.length)initials.textContent=(names[0][0]+(names.length>1?names.at(-1)[0]:'')).toUpperCase();
    affiliation.textContent=p?.nome? p.nome+' · '+(p.campus||[]).join(', ')+' · '+(statusNames[p.situacao]||'Situação não informada'):'Vínculo pessoal não localizado.'}).catch(()=>{affiliation.textContent='Não foi possível consultar o vínculo pessoal.'});
+ const directCommunication=location.hash==='#comunicacao';
+ if(!ctx.modoSessao?.genesiano){
+   const initialPage=page;
+   rpc('comunicacao_contexto').then(ids=>{
+     if(!root.contains(shell)||!Array.isArray(ids))return;
+     ids.forEach(id=>communicationCampuses.add(id));
+     if(directCommunication&&page===initialPage&&allowedPage('comunicacao'))go('comunicacao');
+     else navRender();
+   }).catch(()=>{});
+ }
  readRoute();
  history.replaceState(null,'',currentRoute());
  render();

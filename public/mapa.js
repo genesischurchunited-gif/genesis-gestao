@@ -17,8 +17,8 @@ window.exibirMapaInstitucional = function ({target, data, campus, el, panel, but
   target.append(view);
   const normalize = text => text.toLocaleLowerCase('pt-BR').normalize('NFD').replace(/\p{Diacritic}/gu,'');
   const links = {
-    gc: ['gcs','Abrir gestão de GCs'],
-    secretaria: ['pessoas','Abrir Pessoas']
+    gc: ['gcpainel','Abrir gestão de GCs'],
+    secretaria: ['pessoas','Abrir Genesianos']
   };
 
   for (const eixo of eixos) {
@@ -102,7 +102,7 @@ window.exibirMapaInstitucional = function ({target, data, campus, el, panel, but
   }
 
   function showProcess(record){
-    const status=record.estado==='referencia'?'Referência institucional':'Publicado';
+    const status=record.estado==='referencia'?'Referência em homologação':'Publicado';
     const article=panel(record.nome,[
       el('p',{class:'muted',text:campus+' · Versão '+record.versao+' · '+status+
         (record.publicado_em?' · '+new Date(record.publicado_em).toLocaleDateString('pt-BR'):'')}),
@@ -187,7 +187,7 @@ window.exibirMapaInstitucional = function ({target, data, campus, el, panel, but
     redraw();
     openDetail(panel('Editar '+record.nome,[
       el('p',{class:'muted',text:'Versão '+source.versao+' · '+({
-        referencia:'Referência institucional',publicado:'Publicado',minuta:'Minuta',em_aprovacao:'Em aprovação'
+        referencia:'Referência em homologação',publicado:'Publicado',minuta:'Minuta',em_aprovacao:'Em aprovação'
       })[source.estado]}),editor
     ]));
   }

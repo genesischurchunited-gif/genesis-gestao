@@ -29,8 +29,8 @@
   async function openCampus(code) {
     title.textContent = 'Autocadastro · ' + campuses[code];
     status.textContent = 'Consultando a igreja…';
-    const endpoint = 'https://qhofpjdqbirwbpdiffnk.supabase.co';
-    const key = 'sb_publishable_8ejNEwWkX4Z2Sn8wrB9_bQ_Geco0GbV';
+    const endpoint = 'https://parpcubvauslnoxszdis.supabase.co';
+    const key = 'sb_publishable_mEsVySJOpQZL4g7L7lIZow_s-XefoI7';
     let client;
     let config;
     const language = 'pt';

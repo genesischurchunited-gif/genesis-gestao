@@ -70,12 +70,59 @@ window.GenesisPessoas = (() => {
       return [disclosure, check('Li e aceito: ' + title, key)];
     }) : [check('Confirmei a autorização para este cadastro administrativo, inclusive a do responsável legal quando aplicável.', 'autorizado')];
     const professionsBox = element('fieldset', '', { class: 'gp-professions' });
-    professionsBox.append(element('legend', 'Profissões'));
-    for (const profession of professions) {
-      const label = element('label', '', { class: 'gp-check' });
-      label.append(element('input', '', { type: 'checkbox', name: 'profissoes', value: profession }), document.createTextNode(profession));
-      professionsBox.append(label);
+    const chosen = new Set();
+    const dropdown = element('details', '', { class: 'gp-profession-picker' });
+    const searchField = field('Pesquisar profissão', '', 'search', { autocomplete: 'off' });
+    const search = searchField.querySelector('input');
+    search.removeAttribute('name');
+    const selectionField = field('Profissão', '', 'select');
+    const selection = selectionField.querySelector('select');
+    selection.removeAttribute('name');
+    const selected = element('ul', '', { class: 'gp-selected-professions', 'aria-label': 'Profissões selecionadas' });
+    const status = element('p', '', { role: 'status' });
+    const normalize = value => value.toLocaleLowerCase('pt-BR').normalize('NFD').replace(/\p{Diacritic}/gu, '');
+    const add = button('Adicionar profissão', () => {
+      if (!selection.value || chosen.has(selection.value)) return;
+      chosen.add(selection.value);
+      status.textContent = selection.value + ' adicionada.';
+      search.value = '';
+      drawProfessions();
+      dropdown.open = false;
+      dropdown.querySelector('summary').focus();
+    });
+    function filterProfessions() {
+      const term = normalize(search.value.trim());
+      selection.replaceChildren(element('option', 'Selecione', { value: '' }), ...professions
+        .filter(name => !chosen.has(name) && normalize(name).includes(term))
+        .map(name => element('option', name, { value: name })));
+      add.disabled = true;
+      if (selection.options.length === 1) status.textContent = 'Nenhuma profissão encontrada.';
+      else if (status.textContent === 'Nenhuma profissão encontrada.') status.textContent = '';
     }
+    function drawProfessions() {
+      selected.replaceChildren(...Array.from(chosen, name => {
+        const item = element('li');
+        const remove = button('Remover', () => {
+          chosen.delete(name);
+          status.textContent = name + ' removida.';
+          drawProfessions();
+          dropdown.querySelector('summary').focus();
+        });
+        remove.setAttribute('aria-label', 'Remover ' + name);
+        item.append(element('span', name), remove);
+        return item;
+      }));
+      selected.hidden = !chosen.size;
+      filterProfessions();
+    }
+    search.addEventListener('input', filterProfessions);
+    search.addEventListener('keydown', event => {
+      if (event.key === 'Enter') { event.preventDefault(); selection.focus(); }
+    });
+    selection.addEventListener('change', () => { add.disabled = !selection.value; });
+    dropdown.append(element('summary', 'Adicionar profissão'), searchField, selectionField, add);
+    professionsBox.append(element('legend', 'Profissões'), dropdown, selected, status);
+    drawProfessions();
 
     const sections = [
       ['Identificação', [
@@ -122,8 +169,6 @@ window.GenesisPessoas = (() => {
         field('Aptidões que deseja declarar', 'aptidoes', 'text', { maxlength: 500 }),
         field('Ministérios de interesse', 'interesses', 'text', { maxlength: 500 })
       ]],
-      ['Trilha Gênesis', [field('Participação declarada', 'trilha', 'select', {},
-        [['','Selecione'],'Ainda não participei','Em andamento','Concluída'])]],
       [terms ? 'Termos e revisão' : 'Autorização e revisão', [review, ...accept]]
     ];
     const progress = element('p', '', { 'aria-live': 'polite' });
@@ -208,7 +253,7 @@ window.GenesisPessoas = (() => {
       const entries = new FormData(form);
       const data = Object.fromEntries(entries);
       for (const key of ['responsavel','autorizado','sistema','genesiano']) delete data[key];
-      data.profissoes = entries.getAll('profissoes');
+      data.profissoes = [...chosen];
       for (const key of Object.keys(data)) if (typeof data[key] === 'string') data[key] = data[key].trim();
       return data;
     }
