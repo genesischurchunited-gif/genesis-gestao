@@ -56,21 +56,16 @@ window.GenesisPessoas = (() => {
     return new Date(year + 18, month - 1, day) > new Date(now.getFullYear(), now.getMonth(), now.getDate());
   }
 
-  function wizard(root, { terms, people, country, accountEmail, submit }) {
-    const administrative = Array.isArray(people);
-    const form = element('form', '', { class: 'gp-form' });
-    form.noValidate = true;
-    const guardian = administrative ? field('Responsável legal', 'responsavel', 'select', {},
-      [['','Selecione'], ...people.map(p => [p.pessoa_id, p.nome])]) : element('p',
-      'Para menor de idade, o envio deve ser feito pela conta de um responsável com cadastro aprovado neste campus.');
-    const review = element('dl');
-    const accept = terms ? Object.entries({ sistema: 'Privacidade e consentimento' }).flatMap(([key, title]) => {
-      const disclosure = element('details');
-      disclosure.append(element('summary', title + ' · ' + terms[key].versao), element('p', terms[key].conteudo, { class: 'gp-term' }));
-      return [disclosure, check('Li e aceito: ' + title, key)];
-    }) : [check('Confirmei a autorização para este cadastro administrativo, inclusive a do responsável legal quando aplicável.', 'autorizado')];
+  function savedProfessions(data) {
+    if (Array.isArray(data.profissoes)) return data.profissoes;
+    if (!data.profissao) return [];
+    const parts = data.profissao.split(',').map(name => name.trim());
+    return parts.every(name => professions.includes(name)) ? [...new Set(parts)] : [data.profissao];
+  }
+
+  function professionPicker(initial=[]){
     const professionsBox = element('fieldset', '', { class: 'gp-professions' });
-    const chosen = new Set();
+    const chosen = new Set(initial);
     const dropdown = element('details', '', { class: 'gp-profession-picker' });
     const searchField = field('Pesquisar profissão', '', 'search', { autocomplete: 'off' });
     const search = searchField.querySelector('input');
@@ -123,6 +118,24 @@ window.GenesisPessoas = (() => {
     dropdown.append(element('summary', 'Adicionar profissão'), searchField, selectionField, add);
     professionsBox.append(element('legend', 'Profissões'), dropdown, selected, status);
     drawProfessions();
+
+    return {box:professionsBox, chosen};
+  }
+
+  function wizard(root, { terms, people, country, accountEmail, submit }) {
+    const administrative = Array.isArray(people);
+    const form = element('form', '', { class: 'gp-form' });
+    form.noValidate = true;
+    const guardian = administrative ? field('Responsável legal', 'responsavel', 'select', {},
+      [['','Selecione'], ...people.map(p => [p.pessoa_id, p.nome])]) : element('p',
+      'Para menor de idade, o envio deve ser feito pela conta de um responsável com cadastro aprovado neste campus.');
+    const review = element('dl');
+    const accept = terms ? Object.entries({ sistema: 'Privacidade e consentimento' }).flatMap(([key, title]) => {
+      const disclosure = element('details');
+      disclosure.append(element('summary', title + ' · ' + terms[key].versao), element('p', terms[key].conteudo, { class: 'gp-term' }));
+      return [disclosure, check('Li e aceito: ' + title, key)];
+    }) : [check('Confirmei a autorização para este cadastro administrativo, inclusive a do responsável legal quando aplicável.', 'autorizado')];
+    const {box:professionsBox, chosen}=professionPicker();
 
     const sections = [
       ['Identificação', [
@@ -319,5 +332,5 @@ window.GenesisPessoas = (() => {
     showStep(0, false);
   }
 
-  return { campuses, element, button, wizard };
+  return { campuses, element, button, wizard, schooling, professionPicker, savedProfessions };
 })();

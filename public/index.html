@@ -16,10 +16,10 @@
 
 <div id="home" hidden><h1 id="welcome">Minha conta</h1><p id="identity"></p><div id="access"></div><button id="retryContext" class="secondary" type="button" hidden>Tentar carregar acesso</button><ul id="campuses"></ul><div id="dashboardRoot"></div></div>
 <div id="message" class="notice" role="status" aria-live="polite" hidden></div><button id="logout" class="secondary" hidden>Sair</button>
-</section><footer>gênesis church · versão 0.5.2</footer>
+</section><footer>gênesis church · versão 0.5.3</footer>
 </div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
-<script src="/config.js?v=0.5.2"></script><script src="pessoas.js?v=0.5.0-rc.14"></script><script src="totp.js?v=0.5.0-rc.4"></script><script src="mapa.js?v=0.5.0-rc.9"></script><script src="agenda.js?v=0.5.0-rc.12"></script><script src="gc-painel.js?v=0.5.0-rc.13"></script><script src="comunicacao.js?v=0.5.1"></script><script src="voluntario.js?v=0.5.1"></script><script src="app.js?v=0.5.2"></script><script>
+<script src="/config.js?v=0.5.2"></script><script src="pessoas.js?v=0.5.3"></script><script src="totp.js?v=0.5.0-rc.4"></script><script src="mapa.js?v=0.5.0-rc.9"></script><script src="agenda.js?v=0.5.0-rc.12"></script><script src="gc-painel.js?v=0.5.0-rc.13"></script><script src="comunicacao.js?v=0.5.1"></script><script src="voluntario.js?v=0.5.1"></script><script src="app.js?v=0.5.3"></script><script>
 'use strict';
 const $=id=>document.getElementById(id);
 const show=(id)=>{for(const name of ['login','home']) $(name).hidden=name!==id; $('logout').hidden=id==='login'};

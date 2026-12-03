@@ -696,8 +696,35 @@ window.mountGenesis = function(client,ctx,root) {
  const self=await rpc('meu_cadastro_pessoal');if(token!==serial)return;if(!self)throw Error('Seu vínculo não foi localizado.');
  const d=self.dados||{};content.replaceChildren();title('Meu cadastro','Seu cadastro pessoal · o vínculo e a situação eclesiástica não serão alterados.');
  const civil=[['nao_informado','Não informado'],['solteiro','Solteiro(a)'],['casado','Casado(a)'],['divorciado','Divorciado(a)'],['viuvo','Viúvo(a)'],['outro','Outro']];
- const specs=[['Identificação',[field('Nome completo (alteração administrativa)','nome','text',self.nome,{readonly:''}),field('Data de nascimento','nascimento','date',d.nascimento||'',{required:'',...(d.nascimento?{readonly:''}:{})}),field('Apelido','apelido','text',d.apelido||'',{maxlength:80}),sel('Sexo','sexo',[['nao_informado','Não informado'],['masculino','Masculino'],['feminino','Feminino']],d.sexo||'nao_informado'),field('Naturalidade','naturalidade','text',d.naturalidade||'',{maxlength:120}),sel('Estado civil','estado_civil',civil,d.estado_civil||'nao_informado'),field('Escolaridade','escolaridade','text',d.escolaridade||'',{maxlength:80}),field('Profissão','profissao','text',d.profissao||'',{maxlength:120})]],['Contato',[field('E-mail de contato (não altera o login)','email_contato','email',d.email_contato||'',{maxlength:254}),field('WhatsApp','whatsapp','tel',d.whatsapp||'',{maxlength:40}),field('Instagram','instagram','text',d.instagram||'',{maxlength:120})]],['Endereço',[field('País','pais_residencia','text',d.pais_residencia||'',{maxlength:80}),field('CEP / código postal','cep','text',d.cep||'',{maxlength:20}),field('Logradouro','logradouro','text',d.logradouro||d.endereco||'',{maxlength:160}),field('Número','numero','text',d.numero||'',{maxlength:30}),field('Complemento','complemento','text',d.complemento||'',{maxlength:120}),field('Bairro','bairro','text',d.bairro||'',{maxlength:120}),field('Cidade','cidade','text',d.cidade||'',{maxlength:120}),field('Estado / província','estado','text',d.estado||'',{maxlength:120})]]];
- const submit=el('button',{type:'submit',class:'small',text:'Salvar meus dados'});const fm=el('form',{},[...specs.map(([n,fields])=>panel(n,[el('div',{class:'gn-form'},fields)])),submit]);fm.onsubmit=async e=>{e.preventDefault();if(submit.disabled)return;submit.disabled=true;try{const v=Object.fromEntries(new FormData(fm));delete v.nome;v.telefone_alternativo=d.telefone_alternativo||'';if(d.estado_civil==='uniao_estavel'&&!v.estado_civil)v.estado_civil=d.estado_civil;await rpc('salvar_meu_cadastro',{op:op(),dados:v});notify('Dados pessoais salvos no cadastro existente.');await render();notify('Dados pessoais salvos no cadastro existente.')}catch(e){notify(e.message)}finally{submit.disabled=false}};
+ const {schooling,professionPicker}=window.GenesisPessoas;
+ const schoolingOptions=[['','Selecione'],...schooling.map(value=>[value,value])];
+ if(d.escolaridade&&!schooling.includes(d.escolaridade))schoolingOptions.push([d.escolaridade,d.escolaridade+' (registro anterior)']);
+ const savedProfessions=window.GenesisPessoas.savedProfessions(d);
+ const profession=professionPicker(savedProfessions);
+ const extra=field('Outra profissão','profissao_outra','text',d.profissao_outra||'',{maxlength:120});
+ const schoolingField=sel('Escolaridade','escolaridade',schoolingOptions,d.escolaridade||'');
+ schoolingField.querySelector('select').required=true;
+ const specs=[['Identificação',[field('Nome completo (alteração administrativa)','nome','text',self.nome,{readonly:''}),field('Data de nascimento','nascimento','date',d.nascimento||'',{required:'',...(d.nascimento?{readonly:''}:{})}),field('Apelido','apelido','text',d.apelido||'',{maxlength:80}),sel('Sexo','sexo',[['nao_informado','Não informado'],['masculino','Masculino'],['feminino','Feminino']],d.sexo||'nao_informado'),field('Naturalidade','naturalidade','text',d.naturalidade||'',{maxlength:120}),sel('Estado civil','estado_civil',civil,d.estado_civil||'nao_informado'),schoolingField,profession.box,extra]],['Contato',[field('E-mail de contato (não altera o login)','email_contato','email',d.email_contato||'',{maxlength:254}),field('WhatsApp','whatsapp','tel',d.whatsapp||'',{maxlength:40}),field('Instagram','instagram','text',d.instagram||'',{maxlength:120})]],['Endereço',[field('País','pais_residencia','text',d.pais_residencia||'',{maxlength:80}),field('CEP / código postal','cep','text',d.cep||'',{maxlength:20}),field('Logradouro','logradouro','text',d.logradouro||d.endereco||'',{maxlength:160}),field('Número','numero','text',d.numero||'',{maxlength:30}),field('Complemento','complemento','text',d.complemento||'',{maxlength:120}),field('Bairro','bairro','text',d.bairro||'',{maxlength:120}),field('Cidade','cidade','text',d.cidade||'',{maxlength:120}),field('Estado / província','estado','text',d.estado||'',{maxlength:120})]]];
+ const submit=el('button',{type:'submit',class:'small',text:'Salvar meus dados'});
+ const fm=el('form',{},[...specs.map(([n,fields])=>panel(n,[el('div',{class:'gn-form'},fields)])),submit]);
+ const initial=Object.fromEntries(new FormData(fm));
+ fm.onsubmit=async e=>{
+   e.preventDefault();
+   if(submit.disabled)return;
+   const changed=Object.fromEntries([...new FormData(fm)].filter(([k,v])=>v!==initial[k]&&k!=='nome'));
+   const selected=[...profession.chosen];
+   if(JSON.stringify(selected)!==JSON.stringify(savedProfessions)||Object.hasOwn(changed,'profissao_outra')){
+     changed.profissoes=selected;
+     changed.profissao_outra=fm.elements.profissao_outra.value;
+   }
+   if(!Object.keys(changed).length){notify('Nenhuma alteração para salvar.');return;}
+   submit.disabled=true;
+   try{
+     await rpc('atualizar_meu_cadastro',{op:op(),alteracoes:changed});
+     if(token===serial){await render();notify('Dados pessoais salvos no cadastro existente.');}
+   }catch(error){if(token===serial)notify(error.message);}
+   finally{submit.disabled=false;}
+ };
  content.append(fm,panel('Próximas etapas',[el('p',{text:'Fotografia, documentos, família, aptidões, batismo, Trilha e aceites ainda não estão habilitados neste formulário.'})]));return;
  }
  if(page==='cadastro'||page==='solicitacoes'){

@@ -88,3 +88,7 @@ Etapa operacional do Serviço Voluntário, contagem oficial integrada à Agenda,
 ## 0.5.2 · Estabilização
 
 Corrigida a configuração Supabase de Autocadastro e Recuperação de Senha e acrescentada nova tentativa de carregar permissões. O Autocadastro consultou Bahia no site oficial e exibiu o estado de envio desativado. A página de Recuperação carregou no domínio oficial. A confirmação de entrega de e-mail, a navegação autenticada no site e a auditoria integral continuam pendentes. [Evidências e matriz de critérios prioritários](https://github.com/genesischurchunited-gif/genesis-gestao/blob/dfb2ebbbe8b02d9254a324e46d122a3d0c035691/docs/auditoria-estabilizacao-0.5.2.md).
+
+## 0.5.3 · Meu cadastro
+
+Listas institucionais de escolaridade e profissões múltiplas no cadastro pessoal, com salvamento por campo alterado.
