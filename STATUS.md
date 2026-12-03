@@ -6,6 +6,7 @@
 | --- | --- | --- | --- |
 | [Produção](https://genesis-gestao.pages.dev/) | 0.5.5 | `main` | [e73b42d](https://github.com/genesischurchunited-gif/genesis-gestao/commit/e73b42d52cb36d528f3300835d0742aa51c4a978) |
 | [Homologação](https://homologacao-0-5.genesis-gestao.pages.dev/) | 0.5.0-rc.18 | `homologacao-0-5` | [0be694a](https://github.com/genesischurchunited-gif/genesis-gestao/commit/0be694a6572d71ef4e23c9be5a7d63d5d225846a) |
+| [Homologação do Adendo 14](https://homologacao-adendo-14.genesis-gestao.pages.dev/) | 0.5.6 candidata | `homologacao-adendo-14` | [ae90dee](https://github.com/genesischurchunited-gif/genesis-gestao/commit/ae90dee307ef3107e5ab86e1dcfaf84b1b701de5) |
 
 Referência de 03/12/2026. O SHA dos ativos distingue-se do HEAD documental de `main`. A migração `20261202231127_modo_e_acompanhamento_gc_rc10.sql` pertence à homologação. O A07 é documental e não promove as funcionalidades da candidata.
 
@@ -93,3 +94,5 @@ Consolidação documental aprovada. [Adendo integral](docs/adendos/13-gourmet-st
 A correção de entrada no Modo Gestão foi testada em Chromium. [Evidências e reversão](docs/producao-0.5.4.md).
 
 A 0.5.5 seleciona o campus de vínculo elegível e está verificada no Cloudflare. [Testes e reversão](docs/producao-0.5.5.md).
+
+A candidata do Adendo 14 está no Cloudflare Pages com Supabase de homologação. [Evidências, escopo e critérios de aceite](https://github.com/genesischurchunited-gif/genesis-gestao/blob/ae90dee307ef3107e5ab86e1dcfaf84b1b701de5/docs/homologacao-adendo-14.md). A produção permanece na 0.5.5 enquanto o aceite em Safari/iOS físico e os limites registrados estão em aberto.
