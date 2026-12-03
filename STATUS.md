@@ -5,14 +5,14 @@
 | Ambiente | Versão do aplicativo | Branch | Commit de referência dos ativos |
 | --- | --- | --- | --- |
 | [Produção](https://genesis-gestao.pages.dev/) | 0.5.0-rc.5 | `main` | [acdbc35](https://github.com/genesischurchunited-gif/genesis-gestao/commit/acdbc353743d2e6ec23918bae0de485771481902) |
-| [Homologação](https://homologacao-0-5.genesis-gestao.pages.dev/) | 0.5.0-rc.10 | `homologacao-0-5` | [7fa3bfc](https://github.com/genesischurchunited-gif/genesis-gestao/commit/7fa3bffc2f5f8007c07907a472a38d769bfe9a21) |
+| [Homologação](https://homologacao-0-5.genesis-gestao.pages.dev/) | 0.5.0-rc.11 | `homologacao-0-5` | [e123b57](https://github.com/genesischurchunited-gif/genesis-gestao/commit/e123b57632a6dc6ce8bc35311125ecff40e4bbd8) |
 
 Referência de 02/12/2026. O SHA dos ativos distingue-se do HEAD documental de `main`. A migração `20261202231127_modo_e_acompanhamento_gc_rc10.sql` pertence à homologação. O A07 é documental e não promove as funcionalidades da candidata.
 
 ## Branches inspecionadas
 
 - `main` é a origem de produção e a referência documental.
-- `homologacao-0-5` contém as candidatas, migrações e evidências rc.1–rc.10, com histórico divergente de `main`. Comparar branches antes de promover.
+- `homologacao-0-5` contém as candidatas, migrações e evidências rc.1–rc.11, com histórico divergente de `main`. Comparar branches antes de promover.
 - `develop` preserva decisões e o registro de implantação do Master. Conferir a precedência das decisões mais recentes antes de reutilizar qualquer regra.
 - `release/cadastro-unico-v0.3.1`, `release/pessoas-autocadastro-v0.3.0`, `release/design-system-2.0` e `release/fidelidade-visual-v0.4.1` são históricos. O [relatório v0.3.0](https://github.com/genesischurchunited-gif/genesis-gestao/blob/release/pessoas-autocadastro-v0.3.0/docs/relatorio-testes-pessoas-v0.3.0.md) e o [Design System 2.0](https://github.com/genesischurchunited-gif/genesis-gestao/blob/release/design-system-2.0/docs/design-system-2.0.md) permanecem acessíveis nas branches de origem.
 
@@ -29,3 +29,5 @@ A matriz detalha evidência e situação. Faltam a íntegra do A02 e a versão v
 ## Adendo 08
 
 Decisões aprovadas registradas na matriz antes da implementação. Na abertura, conferiram-se Supabase de produção (`20261202200613`) e homologação (`20261202231127`), documentação em `main` e branches divergentes. O texto integral do Adendo 02 segue ausente nas fontes localizadas. A08 não equivale a promoção de código.
+
+A rc.11 foi verificada no Cloudflare. A migração `20261203001658_adendo08_sessao_prazo_frequencia_rc11.sql` foi aplicada à homologação. Sessão inicial restrita, prazo de 24 h, frequência etária dos vinculados e capacidade pelos 12 anos compõem a candidata. Dois alertas de revisão registrados. [Evidências e reversão](https://github.com/genesischurchunited-gif/genesis-gestao/blob/e123b57632a6dc6ce8bc35311125ecff40e4bbd8/docs/homologacao-0.5.0-rc.11.md).

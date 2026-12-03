@@ -513,22 +513,22 @@ Os IDs de origem abrangem as seções e subseções numeradas. Os itens internos
 | ID | Prioridade | Requisito | Dependência | Situação | Fonte |
 | --- | --- | --- | --- | --- | --- |
 | A08-01 | GOV | Registro documental prévio | Adendo 07 | Publicado | [A08 §1](docs/adendos/08-consolidacao-execucao.md) |
-| A08-02 | P0 | Elegibilidade por atribuição, sessão inicial Genesiano e competências concedidas | Auth, atribuições institucionais e RLS | Aprovado | [A08 §2](docs/adendos/08-consolidacao-execucao.md) |
+| A08-02 | P0 | Elegibilidade por atribuição, sessão inicial Genesiano e competências concedidas | Auth, atribuições institucionais e RLS | Parcialmente implementado | [A08 §2](docs/adendos/08-consolidacao-execucao.md) · [rc.11](https://github.com/genesischurchunited-gif/genesis-gestao/blob/e123b57632a6dc6ce8bc35311125ecff40e4bbd8/docs/homologacao-0.5.0-rc.11.md) |
 | A08-03 | P4 | Garimpo facultativo, contato humano e vínculo formal separado | Cadastro único, aptidões e permissões | Aprovado | [A08 §3](docs/adendos/08-consolidacao-execucao.md) |
 | A08-04 | P1 | Visitantes externos agregados ou identificação facultativa com privacidade | Aviso de Privacidade para dados opcionais | Aprovado | [A08 §4](docs/adendos/08-consolidacao-execucao.md) |
 | A08-05 | P1 | Visitantes Genesianos entre congregações e preservação do vínculo | Diretório mínimo e RLS | Aprovado | [A08 §5](docs/adendos/08-consolidacao-execucao.md) |
 | A08-06 | P1 | Avisos deduplicados à origem após registro de presença | A08-05 e atribuições da origem | Aprovado | [A08 §6](docs/adendos/08-consolidacao-execucao.md) |
-| A08-07 | P1 | Prazo de 24 h para realização e frequência e cobrança | Encontros e frequência em homologação | Aprovado | [A08 §7](docs/adendos/08-consolidacao-execucao.md) |
+| A08-07 | P1 | Prazo de 24 h para realização e frequência e cobrança | Encontros e frequência em homologação | Em homologação | [A08 §7](docs/adendos/08-consolidacao-execucao.md) · [rc.11](https://github.com/genesischurchunited-gif/genesis-gestao/blob/e123b57632a6dc6ce8bc35311125ecff40e4bbd8/docs/homologacao-0.5.0-rc.11.md) |
 | A08-08 | P1 | Alerta de três ausências consecutivas | Histórico de frequência e vínculo | Aprovado | [A08 §8](docs/adendos/08-consolidacao-execucao.md) |
 | A08-09 | P1 | Hierarquia e competências de nomeação | Competências de campus e 2FA aplicável | Aprovado | [A08 §9](docs/adendos/08-consolidacao-execucao.md) |
 | A08-10 | P1 | Anfitrião, auxiliar e líder em formação opcionais | Vínculos e RLS | Aprovado | [A08 §10](docs/adendos/08-consolidacao-execucao.md) |
 | A08-11 | P1 | Perfis e classificações locais | Gestão local | Aprovado | [A08 §11](docs/adendos/08-consolidacao-execucao.md) |
-| A08-12 | P1 | Faixas etárias e idade no encontro | Nascimento conhecido | Aprovado | [A08 §12](docs/adendos/08-consolidacao-execucao.md) |
-| A08-13 | P1 | Frequência principal, crianças, adolescentes e total | A08-12 e frequência registrada | Aprovado | [A08 §13](docs/adendos/08-consolidacao-execucao.md) |
-| A08-14 | P1 | Capacidade de 16 entre vinculados a partir de 12 anos | A08-12 e vínculo ativo | Aprovado | [A08 §14](docs/adendos/08-consolidacao-execucao.md) |
+| A08-12 | P1 | Faixas etárias e idade no encontro | Nascimento conhecido | Parcialmente implementado | [A08 §12](docs/adendos/08-consolidacao-execucao.md) · [rc.11](https://github.com/genesischurchunited-gif/genesis-gestao/blob/e123b57632a6dc6ce8bc35311125ecff40e4bbd8/docs/homologacao-0.5.0-rc.11.md) |
+| A08-13 | P1 | Frequência principal, crianças, adolescentes e total | A08-12 e frequência registrada | Parcialmente implementado | [A08 §13](docs/adendos/08-consolidacao-execucao.md) · [rc.11](https://github.com/genesischurchunited-gif/genesis-gestao/blob/e123b57632a6dc6ce8bc35311125ecff40e4bbd8/docs/homologacao-0.5.0-rc.11.md) |
+| A08-14 | P1 | Capacidade de 16 entre vinculados a partir de 12 anos | A08-12 e vínculo ativo | Em homologação | [A08 §14](docs/adendos/08-consolidacao-execucao.md) · [rc.11](https://github.com/genesischurchunited-gif/genesis-gestao/blob/e123b57632a6dc6ce8bc35311125ecff40e4bbd8/docs/homologacao-0.5.0-rc.11.md) |
 | A08-15 | P1 | Indicadores e filtros por competência | A08-04 a A08-14 | Aprovado | [A08 §15](docs/adendos/08-consolidacao-execucao.md) |
 | A08-16 | P4 | Preservação das decisões anteriores | Adendos anteriores | Aprovado | [A08 §16](docs/adendos/08-consolidacao-execucao.md) |
-| A08-17 | P4 | Revisão de processos | A03 e processos afetados | Aprovado | [A08 §17](docs/adendos/08-consolidacao-execucao.md) |
+| A08-17 | P4 | Revisão de processos | A03 e processos afetados | Parcialmente implementado | [A08 §17](docs/adendos/08-consolidacao-execucao.md) · [rc.11](https://github.com/genesischurchunited-gif/genesis-gestao/blob/e123b57632a6dc6ce8bc35311125ecff40e4bbd8/docs/homologacao-0.5.0-rc.11.md) |
 | A08-18 | GOV | Homologação, preservação técnica e promoção condicionada | RLS, testes e reversão | Aprovado | [A08 §18](docs/adendos/08-consolidacao-execucao.md) |
 | A08-19 | GOV | Entregáveis | Evidências e commits | Aprovado | [A08 §19](docs/adendos/08-consolidacao-execucao.md) |
 | A08-20 | GOV | Rastreabilidade contínua | GitHub | Aprovado | [A08 §20](docs/adendos/08-consolidacao-execucao.md) |
