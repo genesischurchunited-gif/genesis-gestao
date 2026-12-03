@@ -1,12 +1,13 @@
 begin;
 set local plpgsql.check_asserts=on;
 do $test$
+<<gc_adendo13>>
 declare
  b uuid; r uuid; ga uuid; gb uuid; gc_rio uuid; sup uuid; coord uuid; lider uuid; outro uuid;
  pa uuid; pc uuid; pl uuid; pv uuid; autor uuid; assinatura text; claims text[] := '{}';
  data_gc date:=current_date-8; encontro uuid; vinculo uuid; plano uuid; i int; pessoa uuid; conta uuid; sessao uuid; u uuid;
 begin
- assert not has_function_privilege('anon','public.gc_diretorio(uuid)','execute'), 'Diretório anônimo';
+ assert not has_function_privilege('anon','public.gc_localizar_visitante(uuid,uuid,text)','execute');
  assert not has_table_privilege('authenticated','genesis_private.gc_frequencias','select'), 'Frequência bruta exposta';
  select campus_id into strict b from public.campus where codigo='bahia';
  select campus_id into strict r from public.campus where codigo='rio';
@@ -45,6 +46,19 @@ begin
  update genesis_private.cadastro_pessoal set nascimento=(current_date-interval '12 years 1 month')::date where pessoa_id=pv;
  assert (select (g->>'capacidade_contagem')::int=1
    from jsonb_array_elements(public.gc_estrutura(b)->'grupos') g where g->>'id'=ga::text);
+ assert jsonb_array_length(public.gc_origens_visita(gc_rio))=4;
+ assert public.gc_localizar_visitante(gc_rio,b,'Genesiano fictício GC 4')->0->>'id'=pv::text;
+ assert public.gc_localizar_visitante(gc_rio,r,'Genesiano fictício GC 4')='[]'::jsonb;
+ encontro:=public.gc_resultado_salvar(gen_random_uuid(),gc_rio,data_gc,'realizado','{"tema":"Visita fictícia"}');
+ assert public.gc_registrar_visita(gen_random_uuid(),encontro,pv,b)=encontro;
+ assert public.gc_registrar_visita(gen_random_uuid(),encontro,pv,b)=encontro;
+ assert (select count(*) from genesis_private.gc_avisos_visita av where av.encontro=gc_adendo13.encontro)=3;
+ assert jsonb_array_length(public.gc_avisos_visitas())=1;
+ perform set_config('request.jwt.claims',claims[4],true);
+ assert public.gc_avisos_visitas()='[]'::jsonb;
+ assert jsonb_array_length(public.gc_avisos_visitas(true))=1;
+ assert public.gc_localizar_visitante(gc_rio,b,'Genesiano fictício GC 4')='[]'::jsonb;
+ perform set_config('request.jwt.claims',claims[1],true);
  begin
    perform public.gc_vincular(gen_random_uuid(),b,gb,pv,true,'Consentimento fictício duplicado');
    raise exception 'Vínculo formal duplicado';
@@ -58,7 +72,8 @@ begin
  assert public.gc_mapa_estrutura(b)::text not like '%Genesiano fictício GC 4%';
  perform set_config('request.jwt.claims',claims[2],true);
  perform public.alternar_modo_sessao(gen_random_uuid(),false);
- assert not has_table_privilege('authenticated','genesis_private.gc_cobrancas','select');
+ assert not has_table_privilege('authenticated','genesis_private.gc_visitas','select');
+ assert jsonb_array_length(public.gc_avisos_visitas())=1;
  assert public.gc_cobrar_encontro(gen_random_uuid(),ga,data_gc,'Cobrança fictícia') is not null;
  assert jsonb_array_length(public.gc_historico_cobrancas(ga,data_gc,data_gc))=1;
  begin
@@ -67,6 +82,7 @@ begin
  exception when insufficient_privilege then null; end;
  perform set_config('request.jwt.claims',claims[3],true);
  perform public.alternar_modo_sessao(gen_random_uuid(),false);
+ assert jsonb_array_length(public.gc_avisos_visitas())=1;
  assert genesis_private.gc_competencia(ga)=1 and genesis_private.gc_competencia(gb)=0 and genesis_private.gc_competencia(gc_rio)=0;
  assert public.gc_encontros(ga,data_gc,data_gc)->0->>'situacao'='sem_registro';
  assert exists(select 1 from jsonb_array_elements(public.gc_meus_lembretes()) l
@@ -96,6 +112,16 @@ begin
  assert not (public.gc_encontros(ga,data_gc-7,data_gc-7)->0->>'pendente')::boolean;
  assert public.gc_encontros(ga,data_gc-7,data_gc-7)->0->'frequencia'
   = '{"principal":1,"adolescentes":1,"criancas":0,"sem_idade":0,"total":1}'::jsonb;
+ for i in 2..4 loop
+   encontro:=public.gc_resultado_salvar(gen_random_uuid(),ga,data_gc-7*i,'realizado','{"tema":"Ausência fictícia"}');
+   perform public.gc_frequencia_salvar(gen_random_uuid(),encontro,pv,'ausente');
+ end loop;
+ assert public.gc_alertas_ausencias()='[]'::jsonb;
+ encontro:=md5('gcs:'||ga||':'||(data_gc-7))::uuid;
+ perform public.gc_frequencia_salvar(gen_random_uuid(),encontro,pv,'ausente');
+ assert public.gc_alertas_ausencias()->0->>'ausencias'='3';
+ perform public.gc_frequencia_salvar(gen_random_uuid(),encontro,pv,'presente');
+ assert public.gc_alertas_ausencias()='[]'::jsonb;
  perform set_config('request.jwt.claims',claims[2],true);
  assert genesis_private.gc_competencia(ga)=2 and genesis_private.gc_competencia(gb)=2 and genesis_private.gc_competencia(gc_rio)=0;
  encontro:=public.gc_resultado_salvar(gen_random_uuid(),gb,data_gc,'realizado','{"tema":"Tema fictício","visitantes":1}');
@@ -120,5 +146,5 @@ begin
  assert genesis_private.gc_competencia(ga)=0 and public.gc_participantes_escopo(gb)='[]'::jsonb;
 end;
 $test$;
-select 'adendo08_gc_cobrancas_prazo_e_frequencia_passaram' as resultado;
+select 'adendo08_visita_intercampus_historico_avisos_ok' as resultado;
 rollback;

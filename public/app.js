@@ -113,10 +113,10 @@ window.mountGenesis = function(client,ctx,root) {
  userMenu.addEventListener('toggle',async()=>{
    if(!userMenu.open||!allowedPage('gclembretes'))return;
    try{
-     const lembretes=await rpc('gc_meus_lembretes');
+     const [lembretes,visitas,ausencias]=await Promise.all([rpc('gc_meus_lembretes'),rpc('gc_avisos_visitas'),rpc('gc_alertas_ausencias')]);
      if(!userMenu.isConnected)return;
-     lembretesGC.hidden=!lembretes.length;
-     lembretesGC.textContent='Pendências de GC ('+lembretes.length+')';
+     lembretesGC.hidden=!lembretes.length&&!visitas.length&&!ausencias.length;
+     lembretesGC.textContent='Pendências de GC ('+lembretes.length+')'+(visitas.length?' · Visitas ('+visitas.length+')':'')+(ausencias.length?' · Acompanhamento ('+ausencias.length+')':'');
    }catch{lembretesGC.hidden=true;}
  });
  function title(name,description){
@@ -322,7 +322,7 @@ window.mountGenesis = function(client,ctx,root) {
    return;
  }
  if(page==='meugc'){
-   const [grupos,avisos]=await Promise.all([rpc('meus_gcs'),rpc('gc_meus_avisos')]);
+   const [grupos,avisos,visitas]=await Promise.all([rpc('meus_gcs'),rpc('gc_meus_avisos'),rpc('gc_avisos_visitas',{pessoal:true})]);
    if(token!==serial)return;
    content.replaceChildren();title('Meu GC','Grupos de Crescimento vinculados ao seu cadastro');
    const linhas=grupos.map(g=>[g.nome,g.campus,days[g.dia]+' · '+timeLabel(g.horario)]);
@@ -333,6 +333,9 @@ window.mountGenesis = function(client,ctx,root) {
      el('p',{text:'Seu vínculo mudou de '+a.origem+' para '+a.destino+' por uma multiplicação aprovada.'}),
      button('Marcar como lido',async()=>{try{await rpc('gc_marcar_aviso',{plano:a.id});await render();}catch(err){notify(err.message);}})
    ]))));
+   if(visitas.length)content.append(panel('Minhas visitas',[
+     table(['Encontro','GC visitado','Congregação'],visitas.map(v=>[dateLabel(v.dia),v.gc_visitado,v.congregacao_visitada]))
+   ]));
    return;
  }
  if(page==='configuracoes'){
@@ -456,7 +459,7 @@ window.mountGenesis = function(client,ctx,root) {
    return;
  }
  if(page==='gclembretes'){
-   const dados=await rpc('gc_meus_lembretes');
+   const [dados,visitas,ausencias]=await Promise.all([rpc('gc_meus_lembretes'),rpc('gc_avisos_visitas'),rpc('gc_alertas_ausencias')]);
    if(token!==serial)return;
    content.replaceChildren();
    title('Pendências de GC',local);
@@ -466,6 +469,15 @@ window.mountGenesis = function(client,ctx,root) {
        x.nome,dateLabel(x.dia),x.cobranca?(x.cobranca.mensagem||'Lembrete de lançamento'):'—'
      ])),button('Abrir painel de GCs',()=>go('gcpainel'))
    ]:[el('p',{text:'Sem lançamentos pendentes neste campus.'})]));
+   const acompanhar=ausencias.filter(v=>v.campus_id===c);
+   if(acompanhar.length)content.append(panel('Acompanhamento após três ausências consecutivas',[
+     table(['Genesiano','GC','Última ausência'],acompanhar.map(v=>[v.participante,v.nome,dateLabel(v.dia)]))
+   ]));
+   const recebidas=visitas.filter(v=>v.campus_origem===c);
+   if(recebidas.length)content.append(panel('Visitas de Genesianos acompanhados',[
+     table(['Genesiano','GC de origem','GC visitado','Congregação visitada','Encontro'],
+       recebidas.map(v=>[v.pessoa,v.gc_origem||'—',v.gc_visitado,v.congregacao_visitada,dateLabel(v.dia)]))
+   ]));
    return;
  }
  if(page==='gcpainel'||page==='gcdiretorio'){

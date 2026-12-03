@@ -113,8 +113,8 @@ window.genesisPainelGC = async function ({target, campus, el, panel, button, rpc
       editor.scrollIntoView({block:'nearest'});
     }
     async function frequencia(slot){
-      const [rows,resultados]=await Promise.all([
-        rpc('gc_frequencia',{encontro:slot.id}),rpc('gc_encontros',{grupo:g.id,de:slot.dia,ate:slot.dia})
+      const [rows,resultados,origens]=await Promise.all([
+        rpc('gc_frequencia',{encontro:slot.id}),rpc('gc_encontros',{grupo:g.id,de:slot.dia,ate:slot.dia}),rpc('gc_origens_visita',{grupo:g.id})
       ]);
       if(!isCurrent())return;
       const inscritos=rows.filter(r=>r.situacao!=='visitante');
@@ -127,13 +127,13 @@ window.genesisPainelGC = async function ({target, campus, el, panel, button, rpc
         inscritos.length?form([select('Participante','pessoa',inscritos.map(m=>[m.pessoa,m.nome])),
           select('Frequência','estado',[['presente','Presente'],['ausente','Ausente'],['justificada','Justificada']])],
           'Salvar frequência',(v,op)=>rpc('gc_frequencia_salvar',{op,encontro:slot.id,...v}).then(async()=>{await frequencia(slot);await render();})):null,
-        form([field('Nome completo do visitante Genesiano','nome_completo','text',{maxlength:200})],
+        form([select('Congregação de origem','campus_origem',origens.map(o=>[o.id,o.nome])),field('Nome completo do visitante Genesiano','nome_completo','text',{maxlength:200})],
           'Localizar visitante',async v=>{
-            const found=await rpc('gc_buscar_visitante',{grupo:g.id,...v});
+            const found=await rpc('gc_localizar_visitante',{grupo:g.id,...v});
             if(!isCurrent())return;
             if(found.length!==1){notify('Confira o nome completo com o visitante.');return;}
             editor.append(button('Registrar visita de '+found[0].nome,()=>guard(async()=>{
-              await rpc('gc_frequencia_salvar',{op:crypto.randomUUID(),encontro:slot.id,pessoa:found[0].id,estado:'visitante'});
+              await rpc('gc_registrar_visita',{op:crypto.randomUUID(),encontro:slot.id,pessoa:found[0].id,campus_origem:v.campus_origem});
               await frequencia(slot);
               await render();
             })));
