@@ -357,7 +357,7 @@ body.dashboard:not(.dark) {
   max-width:350px; margin:auto; padding:15px 20px; background:#181818; color:#fff;
   border-radius:12px; border-block-end:3px solid #e98236; text-align:center;
 }
-.gn-org-root small { display:block; color:#ccc; }
+.gn-org-root small { display:block; color:#ccc; font-size:11px; }
 .gn-org-connector { height:24px; width:1px; margin:auto; background:#b8b8b8; }
 .gn-org-branches,.gn-org-ministries {
   display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:24px 12px; position:relative; padding-top:16px;
@@ -470,8 +470,6 @@ body.dashboard:not(.dark) {
 }
 
 .gn-sidebar .gn-close-menu { display:none; }
-.gn-org-wordmark { margin:0 0 6px; font-size:20px; }
-.gn-org-wordmark span { color:#e98236; }
 .gn-org-flow { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:10px 0; }
 .gn-org-flow button { flex:1; min-width:110px; margin:0; }
 .gn-org-flow span { color:var(--gn-orange-ink); }

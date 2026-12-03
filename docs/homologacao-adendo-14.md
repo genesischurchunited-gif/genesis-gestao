@@ -14,6 +14,10 @@
 - [Suíte Chromium](../tests/navegador-estabilizacao.mjs), com respostas controladas, cobre o menu e rolagem a 390 px, seleção pelo vínculo, alternância, organograma, edição de processos, Agenda, reservas, Comunicação e regressões. Navegação exercitada em larguras de 320, 390, 768 e 1440 px. A verificação de PDF produziu uma página de 841,92 × 594,96 pt com a marca, os seis eixos e os 24 componentes do catálogo.
 - Registros de revisão criados para Agenda, Mapa Institucional e Comunicação. A implantação usa a infraestrutura existente a custo adicional R$ 0.
 
+## Ambiente publicado para aceite
+
+A candidata está em [homologação](https://homologacao-adendo-14.genesis-gestao.pages.dev/) com o projeto Supabase isolado. O login de teste via Supabase Auth e a API REST reais passaram para campus de vínculo, alternância de modo, Mapa com seis eixos e 24 componentes, as quatro visibilidades e o acesso autorizado à Comunicação. A conta fictícia de teste foi desativada ao concluir. O Chromium testou a interface com dados controlados. As capturas do Mapa em 390 px foram comparadas com o HTML aprovado e orientaram os ajustes de texto e espaçamento.
+
 ## Reversão
 
 Reverter os ativos do pacote. Para as migrações, remover as novas entradas de interface primeiro. As atividades com as novas visibilidades precisam ser preservadas e revisadas explicitamente antes de restaurar as funções antigas. Evitar reclassificação automática de informação restrita.

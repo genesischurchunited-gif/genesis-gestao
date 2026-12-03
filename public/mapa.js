@@ -4,13 +4,12 @@ window.exibirMapaInstitucional = function ({target, data, campus, el, panel, but
   const {eixos, processos, edicao_united} = data;
   const view = el('div',{class:'gn-map-view'});
   const search = el('input',{type:'search','aria-label':'Buscar no Mapa Institucional',
-    placeholder:'Buscar eixo, componente, liderança ou processo'});
+    placeholder:'Buscar eixo ou ministério'});
   const matches = el('div',{class:'gn-map-results','aria-live':'polite'});
   const axes = el('div',{class:'gn-org-branches'});
   const axisDetail = el('div',{class:'gn-org-detail'});
   const campusTitle = (print=false)=>el('div',{class:'gn-org-root'},[
     print?el('img',{src:'/identidade/genesis-church.png',alt:'Gênesis Church',width:64,height:64}):null,
-    el('p',{class:'gn-org-wordmark'},[el('strong',{text:'gênesis'}),el('span',{text:' | gestão'})]),
     el('strong',{text:campus}),
     el('small',{text:'Estrutura institucional · '+eixos.length+' eixos · '+eixos.reduce((sum,eixo)=>sum+eixo.componentes.length,0)+' componentes'})
   ]);
