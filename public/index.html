@@ -16,10 +16,10 @@
 
 <div id="home" hidden><h1 id="welcome">Minha conta</h1><p id="identity"></p><div id="access"></div><ul id="campuses"></ul><div id="dashboardRoot"></div><p style="font-size:13px">Ambiente inicial de homologação. Os demais módulos ainda estão em desenvolvimento.</p></div>
 <div id="message" class="notice" role="status" aria-live="polite" hidden></div><button id="logout" class="secondary" hidden>Sair</button>
-</section><footer>gênesis church · versão 0.5.0-rc.10 · homologação</footer>
+</section><footer>gênesis church · versão 0.5.0-rc.11 · homologação</footer>
 </div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
-<script src="pessoas.js?v=0.5.0-rc.2"></script><script src="totp.js?v=0.5.0-rc.4"></script><script src="mapa.js?v=0.5.0-rc.9"></script><script src="agenda.js?v=0.5.0-rc.8"></script><script src="gc-painel.js?v=0.5.0-rc.10"></script><script src="app.js?v=0.5.0-rc.10"></script><script>
+<script src="pessoas.js?v=0.5.0-rc.2"></script><script src="totp.js?v=0.5.0-rc.4"></script><script src="mapa.js?v=0.5.0-rc.9"></script><script src="agenda.js?v=0.5.0-rc.8"></script><script src="gc-painel.js?v=0.5.0-rc.11"></script><script src="app.js?v=0.5.0-rc.11"></script><script>
 'use strict';
 const $=id=>document.getElementById(id);
 const show=(id)=>{for(const name of ['login','home']) $(name).hidden=name!==id; $('logout').hidden=id==='login'};
@@ -41,7 +41,7 @@ clearPrivate();show('home');$('identity').textContent=u.user.email||'Conta auten
 const {data:contexto,error}=await client.rpc('contexto_sessao_aplicacao');
 if(error||!contexto?.modo||!contexto?.pessoas){$('access').textContent='Não foi possível validar as permissões desta sessão. Saia e entre novamente.';return;}
 const {pessoas:c,ficha,campus_mapa:campusMapa,modo:modoSessao}=contexto;
-if((c?.campus||[]).some(campus=>campus.ler===true)||ficha?.pessoa===true||campusMapa?.length){
+if((c?.campus||[]).some(campus=>campus.ler===true)||ficha?.pessoa===true||campusMapa?.length||modoSessao.alternavel===true){
   c.ficha=ficha;c.campusMapa=campusMapa||[];c.modoSessao=modoSessao;c.alternarModo=alternarModo;$('welcome').textContent=c?.gestao?'Gênesis United':'Minha igreja';
   document.body.classList.add('dashboard');unmountDashboard=window.mountGenesis(client,c,$('dashboardRoot'));return;
 }

@@ -8,7 +8,7 @@ window.mountGenesis = function(client,ctx,root) {
  const united={campus_id:'united',nome:'Gênesis United'};const admins=new Set(ctx.ficha?.admin||[]);
  const global=ctx.gestao===true, options=global?[united,...campusList]:campusList;
  const mapSites=Array.isArray(ctx.campusMapa)?ctx.campusMapa:[];
- const defaultPage=campusList.length?'inicio':mapSites.length?'mapa':'meu';
+ const defaultPage=ctx.modoSessao?.genesiano?'meu':campusList.length?'inicio':mapSites.length?'mapa':'meu';
  const availableCampuses=()=>(['mapa','disponibilidade','gcpainel','gcdiretorio','gclembretes'].includes(page))?mapSites:(page==='agenda'||page==='minhaagenda')?(global?[united,...mapSites]:mapSites):options;
  let current=options[0]||mapSites[0]||{campus_id:'proprio',nome:'Minha igreja'}, page=defaultPage, axisId=null, serial=0;
  let mode='gestao', navSerial=0, catalogRequest, sidebarOpen=!window.matchMedia('(max-width: 850px)').matches;

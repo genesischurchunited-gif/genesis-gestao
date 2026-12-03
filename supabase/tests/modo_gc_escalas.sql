@@ -25,6 +25,10 @@ begin
  jwt2:=jsonb_build_object('sub',a,'role','authenticated','aal','aal1','session_id',s2)::text;
  perform set_config('request.jwt.claims',jwt1,true);
  assert (public.contexto_modo_sessao()->>'alternavel')::boolean;
+ assert (public.contexto_modo_sessao()->>'genesiano')::boolean;
+ assert not genesis_private.permite('gestao',b);
+ perform public.alternar_modo_sessao(gen_random_uuid(),false);
+ assert genesis_private.permite('gestao',b);
  insert into genesis_private.gcs(campus_id,nome,bairro,dia_semana,horario,criado_em)
  values(b,'GC fictício da sessão','Bairro de teste',3,'19:00',now()-interval '30 days') returning gc_id into gc;
  vg:=public.gc_vincular(gen_random_uuid(),b,gc,pessoa,true,'Consentimento fictício registrado');
@@ -67,6 +71,9 @@ begin
    raise exception 'Escalas acessíveis em modo restrito';
  exception when insufficient_privilege then null; end;
  perform set_config('request.jwt.claims',jwt2,true);
+ assert (public.contexto_modo_sessao()->>'genesiano')::boolean;
+ assert not genesis_private.permite('gestao',r);
+ perform public.alternar_modo_sessao(gen_random_uuid(),false);
  assert genesis_private.permite('gestao',r);
  perform set_config('request.jwt.claims',jwt1,true);
  assert not (public.alternar_modo_sessao(gen_random_uuid(),false)->>'genesiano')::boolean;
@@ -78,4 +85,5 @@ begin
  assert not genesis_private.permite('catalogo',b);
 end;
 $test$;
+select 'modo_genesiano_padrao_e_sessoes_independentes' as resultado;
 rollback;

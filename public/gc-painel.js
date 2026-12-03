@@ -68,14 +68,14 @@ window.genesisPainelGC = async function ({target, campus, el, panel, button, rpc
       (!get('lider')||g.lideres.some(x=>x.id===get('lider'))));
     const sum=key=>selection.reduce((a,g)=>a+(rows.find(r=>r.id===g.id)?.[key]||0),0);
     const totals=[['GCs ativos',selection.filter(g=>g.ativo).length],['Vínculos',selection.reduce((a,g)=>a+g.vinculados,0)],
-      ['Acima da referência',selection.filter(g=>g.vinculados>g.capacidade).length],['Previstos',sum('previstos')],
-      ['Realizados',sum('realizados')],['Não realizados',sum('nao_realizados')],['Sem registro',sum('sem_registro')],['Visitantes',sum('visitantes')]];
+      ['Acima da referência',selection.filter(g=>g.capacidade_contagem>g.capacidade).length],['Previstos',sum('previstos')],
+      ['Realizados',sum('realizados')],['Não realizados',sum('nao_realizados')],['Sem registro',sum('sem_registro')],['Pendências após 24 h',sum('pendentes')],['Visitantes',sum('visitantes')]];
     counts.replaceChildren(el('div',{class:'gn-stats'},totals.map(([label,n])=>el('div',{class:'gn-stat'},[
       el('strong',{text:String(n)}),el('span',{text:label})]))),
       table(['GC','Coordenação','Lideranças','Capacidade','Pendências','Ação'],selection.map(g=>{
         const x=rows.find(r=>r.id===g.id);
         return [g.nome,coordenacoes.find(c=>c.id===g.coordenacao)?.nome||'—',x?.lideres||'—',
-          g.vinculados+'/'+g.capacidade,x?.prolongado?(x.sem_registro+' · 30 dias sem realização'):String(x?.sem_registro??0),
+          g.capacidade_contagem+'/'+g.capacidade,x?.prolongado?(x.pendentes+' · 30 dias sem realização'):String(x?.pendentes??0),
           button('Detalhar '+g.nome,()=>guard(()=>openGroup(g)))];
       })));
   });
@@ -113,14 +113,20 @@ window.genesisPainelGC = async function ({target, campus, el, panel, button, rpc
       editor.scrollIntoView({block:'nearest'});
     }
     async function frequencia(slot){
-      const rows=await rpc('gc_frequencia',{encontro:slot.id});
+      const [rows,resultados]=await Promise.all([
+        rpc('gc_frequencia',{encontro:slot.id}),rpc('gc_encontros',{grupo:g.id,de:slot.dia,ate:slot.dia})
+      ]);
       if(!isCurrent())return;
-      const nomes=new Map(rows.map(r=>[r.pessoa,r.situacao]));
+      const inscritos=rows.filter(r=>r.situacao!=='visitante');
+      const frequencias={presente:'Presente',ausente:'Ausente',justificada:'Justificada',pendente:'Pendente'};
       editor.replaceChildren(panel('Frequência do encontro',[
-        table(['Participante','Frequência'],members.map(m=>[m.nome,nomes.get(m.pessoa)||'Pendente'])),
-        members.length?form([select('Participante','pessoa',members.map(m=>[m.pessoa,m.nome])),
+        resultados[0]?.frequencia?table(['Principal','Adolescentes','Crianças','Sem idade informada','Total de vinculados presentes'],[
+          ['principal','adolescentes','criancas','sem_idade','total'].map(chave=>resultados[0].frequencia[chave])
+        ]):null,
+        table(['Participante','Frequência'],inscritos.map(m=>[m.nome,frequencias[m.situacao]])),
+        inscritos.length?form([select('Participante','pessoa',inscritos.map(m=>[m.pessoa,m.nome])),
           select('Frequência','estado',[['presente','Presente'],['ausente','Ausente'],['justificada','Justificada']])],
-          'Salvar frequência',(v,op)=>rpc('gc_frequencia_salvar',{op,encontro:slot.id,...v}).then(()=>frequencia(slot))):null,
+          'Salvar frequência',(v,op)=>rpc('gc_frequencia_salvar',{op,encontro:slot.id,...v}).then(async()=>{await frequencia(slot);await render();})):null,
         form([field('Nome completo do visitante Genesiano','nome_completo','text',{maxlength:200})],
           'Localizar visitante',async v=>{
             const found=await rpc('gc_buscar_visitante',{grupo:g.id,...v});
@@ -129,6 +135,7 @@ window.genesisPainelGC = async function ({target, campus, el, panel, button, rpc
             editor.append(button('Registrar visita de '+found[0].nome,()=>guard(async()=>{
               await rpc('gc_frequencia_salvar',{op:crypto.randomUUID(),encontro:slot.id,pessoa:found[0].id,estado:'visitante'});
               await frequencia(slot);
+              await render();
             })));
           }),
         ...rows.filter(r=>r.situacao==='visitante').map(r=>el('p',{text:'Visitante · '+r.nome}))
@@ -151,15 +158,16 @@ window.genesisPainelGC = async function ({target, campus, el, panel, button, rpc
     }
     detail.replaceChildren(panel(g.nome,[
       g.competencia>=5?button('Editar perfil, início e divulgação',perfil):null,
-      el('p',{text:g.vinculados+' participantes vinculados · Referência '+g.capacidade}),
+      el('p',{text:g.vinculados+' vinculados · '+g.capacidade_contagem+' com 12 anos ou mais · Referência '+g.capacidade}),
       table(['Data original','Situação','Horário','Justificativa / tema','Ações'],slots.map(s=>[
         d(s.dia),status[s.situacao],String(s.novo_horario||s.inicio).replace('T',' ').slice(0,16),s.motivo||s.tema||'—',
-        s.situacao==='realizado'?button('Frequência',()=>guard(()=>frequencia(s))):
+        s.situacao==='realizado'?el('div',{class:'gn-actions'},[button('Frequência',()=>guard(()=>frequencia(s))),
+          g.competencia>=2&&s.pendente?button('Cobrar lançamento',()=>cobrar(s)):null]):
           s.situacao==='nao_realizado'?null:el('div',{class:'gn-actions'},[
             s.situacao!=='previsto'?button('Realizado',()=>registrar(s,'realizado')):null,
             s.situacao!=='previsto'?button('Não realizado',()=>registrar(s,'nao_realizado')):null,
             button('Reagendar',()=>registrar(s,'reagendado')),
-            g.competencia>=2&&['sem_registro','reagendado'].includes(s.situacao)&&Date.parse(s.inicio_utc)<=Date.now()?
+            g.competencia>=2&&s.pendente?
               button('Cobrar lançamento',()=>cobrar(s)):null
           ])
       ])),
