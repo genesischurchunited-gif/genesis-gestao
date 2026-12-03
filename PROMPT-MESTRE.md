@@ -47,3 +47,7 @@ Permutas e substituições seguem concordância e revalidação, com efetivaçã
 Profissões facultativas em seleção pesquisável e múltipla. A Trilha passa a usar situação oficial de turmas e frequência, com validação histórica auditada. Escalas seguem o protótipo aprovado, com referência facultativa, composição flexível, necessidades expressamente EM ABERTO e extratos do WhatsApp com escopo. Worship terá catálogo por campus, repertórios versionados, medleys, homologação, integração com Projeção e ensaios. Agenda e Zeladoria compartilham ocupações, reservas e suspensões por espaço e horário, com notificações e histórico.
 
 [Texto integral](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md).
+
+## Comunicação, Eventos e Formação
+
+O [Adendo 11](docs/adendos/11-comunicacao.md) define a Comunicação com escalas, central de demandas, integração com Eventos, biblioteca e configurações. A escala segue a interface Worship e admite múltiplas funções por pessoa no mesmo culto. Lideranças solicitam demandas e a liderança da Comunicação faz a triagem, atribui responsáveis e aprova tecnicamente. Eventos reutilizam a Agenda e encaminham necessidades específicas. A Biblioteca usa o catálogo institucional e acesso por atribuição. Formação reconhece papéis cumulativos e habilidades, com critérios a deliberar.

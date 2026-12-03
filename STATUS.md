@@ -47,3 +47,7 @@ Registro prévio à implementação do [Adendo 10](docs/adendos/10-adequacoes-wo
 A rc.14 entrega a seleção pesquisável de profissões e a retirada da autodeclaração de Trilha. Restam o módulo acadêmico e a referência visual de Escalas para a reprodução fiel, além das dependências de Worship, Agenda e Zeladoria. [Evidências e reversão](https://github.com/genesischurchunited-gif/genesis-gestao/blob/a4d18d911e7bad24317ff6651aa199997bf5912d/docs/homologacao-0.5.0-rc.14.md).
 
 A referência visual de Escalas de 03/12 foi recebida e está em [docs/prototipos/](docs/prototipos/LEIA-ME.md). A implementação da interface integrada segue pendente. Os seis protótipos usam dados fictícios e não compõem os ativos da aplicação.
+
+## Adendo 11
+
+Requisitos oficiais registrados. Protótipo 07 versionado como referência visual. Implementação e homologação devem ser demonstradas por evidências próprias.

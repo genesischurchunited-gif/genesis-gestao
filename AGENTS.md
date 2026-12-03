@@ -46,3 +46,7 @@ Leia o [Adendo 10](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) e pre
 ### Referência visual recebida
 
 Para A10-04, consulte [o protótipo de Escalas](docs/prototipos/01-escalas.html) e [seus limites](docs/prototipos/LEIA-ME.md). Os HTMLs em `docs/prototipos/` são material de referência e permanecem fora do diretório publicado. As decisões aprovadas do Prompt Mestre e dos adendos regem permissões e comportamento em produção.
+
+## Comunicação
+
+Consulte o [Adendo 11](docs/adendos/11-comunicacao.md) e o [protótipo aprovado](docs/prototipos/07-comunicacao.html). Use a base da Agenda para ocorrências e o componente institucional de Escalas como referência compartilhada. Exemplos do protótipo servem à validação visual.

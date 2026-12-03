@@ -601,3 +601,19 @@ Os IDs de origem abrangem as seções e subseções numeradas. Os itens internos
 | A10-22 | PROCESSOS INSTITUCIONAIS | Contratos e testes aplicáveis | Parcialmente implementado | [§22](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) · [rc.14](https://github.com/genesischurchunited-gif/genesis-gestao/blob/a4d18d911e7bad24317ff6651aa199997bf5912d/docs/homologacao-0.5.0-rc.14.md) |
 | A10-23 | EXECUÇÃO, HOMOLOGAÇÃO E PRODUÇÃO | Contratos e testes aplicáveis | Aprovado | [§23](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) |
 | A10-24 | ENTREGÁVEIS | Contratos e testes aplicáveis | Aprovado | [§24](docs/adendos/10-adequacoes-worship-agenda-zeladoria.md) |
+
+## Adendo 11 — Comunicação
+
+| ID | Requisito | Situação inicial | Dependência |
+|---|---|---|---|
+| A11-01 | Navegação e protótipo Comunicação | Aprovado | Design System 2.0 |
+| A11-02 | Escala compartilhada, seis funções, acúmulo e extrato | Aprovado | Agenda, Escalas, Worship |
+| A11-03 | Central de demandas, perfis, triagem, histórico e aprovação | Aprovado | Permissões, notificações |
+| A11-04 | Antecedência e indicadores | Aprovado | Demandas, unidade de cálculo |
+| A11-05 | Demandas antecipadas de Eventos | Aprovado | Agenda, responsável pelo evento |
+| A11-06 | Biblioteca institucional e escopo intercampus | Aprovado | Catálogo e autorização de arquivos |
+| A11-07 | Formação, habilidades e reconhecimento | Aprovado | Formação e Garimpo |
+| A11-08 | Unidade de contagem do prazo mínimo | Em validação | Decisão institucional |
+| A11-09 | Valores, níveis e evidências de Formação | Em validação | Decisão institucional |
+
+Fonte e critérios de aceite em [Adendo 11](docs/adendos/11-comunicacao.md).

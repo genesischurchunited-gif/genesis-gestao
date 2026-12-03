@@ -16,3 +16,5 @@ Os textos aqui preservados são fontes de requisitos. O estado da implementaçã
 | [10 · Adequações, Worship, Agenda e Zeladoria](10-adequacoes-worship-agenda-zeladoria.md) | Texto integral enviado pelo responsável. |
 
 O texto **Execução prioritária — evolução funcional e preparação do Adendo 06** é um antecedente. Nas divergências, aplique a regra posterior expressamente aprovada do Adendo 06.
+
+- [Adendo 11 — Comunicação, integração com Eventos e diretrizes de Formação](11-comunicacao.md)

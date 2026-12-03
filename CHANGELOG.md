@@ -40,3 +40,7 @@
 ## Referências de interface · 03/12/2026
 
 - Arquivados seis protótipos HTML, com Escalas como referência visual prioritária do Adendo 10. Registro documental sem alteração do aplicativo.
+
+## 03/12/2026 — Registro do Adendo 11
+
+Registradas as decisões de Comunicação, Eventos e Formação, o protótipo 07 e os requisitos correspondentes.
