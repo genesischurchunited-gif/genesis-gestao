@@ -646,13 +646,15 @@ Modo de sessão, fluxos de GCs, Agenda e reservas, planejamento de escalas e dis
 
 | ID | Requisito | Situação |
 | --- | --- | --- |
-| A12-01 | Design System 2.1, navegação por perfil e revisão retroativa | Aprovado |
-| A12-02 | Escalas, funções, substituição e serviço do dia | Aprovado |
+| A12-01 | Design System 2.1, navegação por perfil e revisão retroativa | Parcial em produção: Serviço Voluntário, Comunicação e navegação compartilhada. |
+| A12-02 | Escalas, funções, substituição e serviço do dia | Parcial em produção: designações multifunção e publicação individual pela United. |
 | A12-03 | Checklist, encerramento e histórico | Aprovado |
-| A12-04 | Contagem oficial, revisões e indicadores de frequência | Aprovado |
-| A12-05 | Turmas, recepção compartilhada e auditoria Kids | Aprovado |
+| A12-04 | Contagem oficial, revisões e indicadores de frequência | Em produção: contagem, histórico e painel do módulo. Integração com indicadores gerais pendente. |
+| A12-05 | Turmas, recepção compartilhada e auditoria Kids | Parcial em produção: nomenclatura nas telas ativas. Recepção e auditoria pendentes. |
 | A12-06 | Auditoria Connect por culto e mês | Aprovado |
 | A12-07 | Demandas, ocorrências e histórico gerencial | Aprovado |
 | A12-08 | Testes, auditoria, permissões e publicação | Aprovado |
 
 [Requisitos integrais](docs/adendos/12-servico-voluntario.md).
+
+[Evidências da 0.5.1](https://github.com/genesischurchunited-gif/genesis-gestao/blob/10a0fe6fae59bed52321f1b8c7fbadbb13f0fcda/docs/releases/0.5.1.md).

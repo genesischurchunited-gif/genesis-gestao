@@ -80,3 +80,7 @@ Promovida a candidata rc.18 com a configuração oficial. Migração `2026120318
 ## 03/12/2026 — Adendo 12
 
 Registrados Serviço Voluntário, Design System 2.1, contagem oficial do culto e auditorias comparativas de Legacy Kids e Connect.
+
+## 0.5.1 · Produção
+
+Etapa operacional do Serviço Voluntário, contagem oficial integrada à Agenda, nomenclatura Turmas e navegação interna do Design System 2.1 em Serviço Voluntário e Comunicação. [Testes](https://github.com/genesischurchunited-gif/genesis-gestao/blob/10a0fe6fae59bed52321f1b8c7fbadbb13f0fcda/docs/releases/0.5.1.md).
