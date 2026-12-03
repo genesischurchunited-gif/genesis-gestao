@@ -306,30 +306,76 @@ window.mountGenesis = function(client,ctx,root) {
    if(token!==serial)return;
    content.replaceChildren();title('Legacy Kids',local);
    const editor=el('div');
-   const saved=nucleo=>form([
-     field('Nome do núcleo','nome','text',nucleo?.nome||'',{required:'',maxlength:80}),
-     field('Idade mínima','idade_minima','number',nucleo?.idade_minima??'',{required:'',min:0,max:17,step:1}),
-     field('Idade máxima','idade_maxima','number',nucleo?.idade_maxima??'',{required:'',min:0,max:17,step:1}),
-     field('Crianças por ministro (opcional)','limite','number',nucleo?.limite_por_ministro??'',{min:1,max:32767,step:1}),
-     activeField(nucleo?.ativo??true)
-   ],nucleo?'Salvar alterações':'Cadastrar núcleo',async v=>{
-     if(Number(v.idade_minima)>Number(v.idade_maxima))throw Error('A idade mínima deve ser menor ou igual à máxima.');
+   const saveNucleus=async(nucleus,settings)=>{
      await rpc('kids_salvar_nucleo',{
-       op:op(),campus:c,alvo:nucleo?.nucleo_id||null,versao_esperada:nucleo?.versao||null,nome:v.nome,
-       idade_minima:Number(v.idade_minima),idade_maxima:Number(v.idade_maxima),
-       limite_por_ministro:v.limite===''?null:Number(v.limite),ativo:v.ativo==='true'
+       op:op(),campus:c,alvo:nucleus?.nucleo_id||null,versao_esperada:nucleus?.versao||null,...settings
      });
      if(token===serial){await render();notify('Configuração salva.');}
-   });
-   const edit=nucleo=>{
-     editor.replaceChildren(panel(nucleo?'Editar núcleo':'Novo núcleo',[saved(nucleo)]));
+   };
+   const edit=nucleus=>{
+     const fields=[
+       field('Nome do núcleo','nome','text',nucleus?.nome||'',{required:'',maxlength:80}),
+       field('Idade mínima','idade_minima','number',nucleus?.idade_minima??'',{required:'',min:0,max:17,step:1}),
+       field('Idade máxima','idade_maxima','number',nucleus?.idade_maxima??'',{required:'',min:0,max:17,step:1}),
+       field('Crianças por ministro (opcional)','limite','number',nucleus?.limite_por_ministro??'',{min:1,max:32767,step:1}),
+       activeField(nucleus?.ativo??true)
+     ];
+     const editForm=form(fields,nucleus?'Salvar alterações':'Cadastrar núcleo',async values=>{
+       const minimum=Number(values.idade_minima), maximum=Number(values.idade_maxima);
+       if(minimum>maximum)throw Error('A idade mínima deve ser menor ou igual à máxima.');
+       await saveNucleus(nucleus,{nome:values.nome,idade_minima:minimum,idade_maxima:maximum,
+         limite_por_ministro:values.limite===''?null:Number(values.limite),ativo:values.ativo==='true'});
+     });
+     editor.replaceChildren(panel(nucleus?'Editar núcleo':'Novo núcleo',[editForm]));
      editor.querySelector('input')?.focus();
    };
+   function nucleusCard(nucleus){
+     const limit=nucleus.limite_por_ministro;
+     const settings=el('div',{class:'gn-kids-settings'});
+     const editButton=button('Editar',()=>edit(nucleus));
+     if(limit!==null&&nucleus.ativo){
+       const decrease=button('−',()=>adjust(-1));
+       const increase=button('+',()=>adjust(1));
+       decrease.setAttribute('aria-label','Reduzir limite de '+nucleus.nome);
+       increase.setAttribute('aria-label','Aumentar limite de '+nucleus.nome);
+       decrease.disabled=limit<=1;
+       increase.disabled=limit>=32767;
+       async function adjust(change){
+         decrease.disabled=true;
+         increase.disabled=true;
+         editButton.disabled=true;
+         notify('');
+         try{
+           await saveNucleus(nucleus,{nome:nucleus.nome,idade_minima:nucleus.idade_minima,
+             idade_maxima:nucleus.idade_maxima,limite_por_ministro:limit+change,ativo:nucleus.ativo});
+         }catch(error){
+           if(token===serial)notify(error.message||'Não foi possível ajustar o limite.');
+         }finally{
+           decrease.disabled=limit<=1;
+           increase.disabled=limit>=32767;
+           editButton.disabled=false;
+         }
+       }
+       settings.append(decrease,el('strong',{class:'gn-kids-limit',text:limit}),increase);
+     }else{
+       settings.append(el('strong',{class:'gn-kids-limit',text:limit??'A definir'}));
+     }
+     return el('article',{class:'gn-kids-card'},[
+       el('header',{class:'gn-kids-card-head'},[
+         el('h3',{text:nucleus.nome}),
+         el('span',{class:'gn-status',text:nucleus.ativo?'Ativo':'Inativo'})
+       ]),
+       el('p',{class:'muted',text:nucleus.idade_minima+' a '+nucleus.idade_maxima+' anos'}),
+       el('p',{class:'gn-kids-setting-label',text:'Crianças por ministro'}),
+       settings,
+       editButton
+     ]);
+   }
+   const cards=nucleos.length?el('div',{class:'gn-kids-grid'},nucleos.map(nucleusCard)):
+     el('p',{class:'muted',text:'Nenhum núcleo cadastrado neste campus.'});
    content.append(panel('Núcleos do campus',[
-     button('Novo núcleo',()=>edit(null),false),
-     table(['Núcleo','Faixa etária','Crianças por ministro','Situação','Ação'],
-       nucleos.map(n=>[n.nome,n.idade_minima+' a '+n.idade_maxima+' anos',n.limite_por_ministro??'A definir',
-         n.ativo?'Ativo':'Inativo',button('Editar',()=>edit(n))]))
+     el('div',{class:'gn-actions'},[button('Novo núcleo',()=>edit(null),false)]),
+     cards
    ]),editor);
    return;
  }
