@@ -67,7 +67,7 @@ window.mountGenesis = function(client,ctx,root) {
    el('div',{class:'gn-user-popover'},[
      affiliation,lembretesGC,communicationAlerts,
      ctx.modoSessao?.alternavel?button(ctx.modoSessao.genesiano?'Retornar ao Modo Gestão':'Ativar Modo Genesiano',
-       ()=>ctx.alternarModo(!ctx.modoSessao.genesiano).catch(error=>{document.getElementById('access').textContent=error.message;})):null,
+       ()=>ctx.alternarModo(!ctx.modoSessao.genesiano)):null,
      mapSites.length?button('Minha disponibilidade',()=>go('disponibilidade')):null,button('Meu GC',()=>go('meugc')),mapSites.length?button('Minha Agenda',()=>go('minhaagenda')):null,button('Meu cadastro',()=>go('meu')),button('Configurações',()=>go('configuracoes')),
      button('Sair',()=>document.getElementById('logout')?.click())
    ]));

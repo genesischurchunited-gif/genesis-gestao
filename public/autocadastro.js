@@ -23,14 +23,14 @@
     root.replaceChildren();
     openCampus(campus.value).catch(() => {
       status.textContent = 'Não foi possível carregar o autocadastro. Volte e tente novamente.';
+      root.replaceChildren(selector);
     });
-  }, { once: true });
+  });
 
   async function openCampus(code) {
     title.textContent = 'Autocadastro · ' + campuses[code];
     status.textContent = 'Consultando a igreja…';
-    const endpoint = 'https://parpcubvauslnoxszdis.supabase.co';
-    const key = 'sb_publishable_mEsVySJOpQZL4g7L7lIZow_s-XefoI7';
+    const { endpoint, key } = window.genesisConfig;
     let client;
     let config;
     const language = 'pt';
@@ -43,7 +43,8 @@
       if (result.error || !result.data) throw Error();
       config = result.data;
     } catch {
-      status.textContent = 'Não foi possível consultar o cadastro deste campus. Tente novamente mais tarde.';
+      status.textContent = 'Não foi possível consultar o cadastro deste campus. Selecione a igreja para tentar novamente.';
+      root.replaceChildren(selector);
       return;
     }
 

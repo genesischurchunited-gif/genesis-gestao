@@ -7,8 +7,7 @@ let client;
 let recoverySession = false;
 
 try {
-  client = window.supabase.createClient('https://parpcubvauslnoxszdis.supabase.co',
-    'sb_publishable_mEsVySJOpQZL4g7L7lIZow_s-XefoI7',
+  client = window.supabase.createClient(window.genesisConfig.endpoint,window.genesisConfig.key,
     { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: true } });
   client.auth.onAuthStateChange((event, session) => {
     if (event !== 'PASSWORD_RECOVERY' || !session) return;
@@ -33,8 +32,8 @@ get('request').addEventListener('submit', async event => {
   get('send').disabled = true;
   try {
     const result = await client.auth.resetPasswordForEmail(get('email').value.trim(), { redirectTo });
-    statusMessage.textContent = result.error?.status >= 500
-      ? 'O serviço de e-mail está indisponível no momento. Tente novamente mais tarde.'
+    statusMessage.textContent = (result.error?.status >= 500 || !result.error?.status && result.error)
+      ? 'Não foi possível enviar a solicitação de recuperação. Tente novamente mais tarde.'
       : 'Se a conta estiver habilitada, confira sua caixa de entrada e o spam para recuperar a senha.';
   } catch {
     statusMessage.textContent = 'Não foi possível fazer a solicitação. Tente novamente.';

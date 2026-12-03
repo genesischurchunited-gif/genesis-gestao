@@ -14,12 +14,12 @@
 <section class="panel">
 <div id="login"><h1>Gênesis | Gestão</h1><p>Amamos, Acolhemos, Servimos e Influenciamos.</p><form id="loginForm"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required><label for="password">Senha</label><input id="password" type="password" autocomplete="current-password" required><button id="togglePassword" class="secondary" type="button" aria-controls="password" aria-pressed="false">Mostrar senha</button><button id="enter" type="submit" disabled>Entrar</button></form><p><a href="/agenda-publica/">Agenda pública</a></p><p style="margin-top:16px"><a href="/recuperar-senha/">Esqueci minha senha</a></p><p style="margin-top:16px;font-size:13px">Acesso de contas habilitadas. <a href="/autocadastro/">Cadastro Único</a></p></div>
 
-<div id="home" hidden><h1 id="welcome">Minha conta</h1><p id="identity"></p><div id="access"></div><ul id="campuses"></ul><div id="dashboardRoot"></div></div>
+<div id="home" hidden><h1 id="welcome">Minha conta</h1><p id="identity"></p><div id="access"></div><button id="retryContext" class="secondary" type="button" hidden>Tentar carregar acesso</button><ul id="campuses"></ul><div id="dashboardRoot"></div></div>
 <div id="message" class="notice" role="status" aria-live="polite" hidden></div><button id="logout" class="secondary" hidden>Sair</button>
-</section><footer>gênesis church · versão 0.5.1</footer>
+</section><footer>gênesis church · versão 0.5.2</footer>
 </div></main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
-<script src="pessoas.js?v=0.5.0-rc.14"></script><script src="totp.js?v=0.5.0-rc.4"></script><script src="mapa.js?v=0.5.0-rc.9"></script><script src="agenda.js?v=0.5.0-rc.12"></script><script src="gc-painel.js?v=0.5.0-rc.13"></script><script src="comunicacao.js?v=0.5.1"></script><script src="voluntario.js?v=0.5.1"></script><script src="app.js?v=0.5.1"></script><script>
+<script src="/config.js?v=0.5.2"></script><script src="pessoas.js?v=0.5.0-rc.14"></script><script src="totp.js?v=0.5.0-rc.4"></script><script src="mapa.js?v=0.5.0-rc.9"></script><script src="agenda.js?v=0.5.0-rc.12"></script><script src="gc-painel.js?v=0.5.0-rc.13"></script><script src="comunicacao.js?v=0.5.1"></script><script src="voluntario.js?v=0.5.1"></script><script src="app.js?v=0.5.2"></script><script>
 'use strict';
 const $=id=>document.getElementById(id);
 const show=(id)=>{for(const name of ['login','home']) $(name).hidden=name!==id; $('logout').hidden=id==='login'};
@@ -34,12 +34,30 @@ $('togglePassword').onclick=()=>{
 };
 let client=null;
 let unmountDashboard;
-function clearPrivate(){unmountDashboard?.();unmountDashboard=undefined;document.body.classList.remove('dashboard');$('dashboardRoot').replaceChildren();$('password').value='';$('identity').textContent='';$('campuses').replaceChildren();$('access').textContent=''}
+let changingMode=false;
+function clearPrivate(){$('retryContext').hidden=true;unmountDashboard?.();unmountDashboard=undefined;document.body.classList.remove('dashboard');$('dashboardRoot').replaceChildren();$('password').value='';$('identity').textContent='';$('campuses').replaceChildren();$('access').textContent=''}
 async function proceed(){
-const {data:u,error:ue}=await client.auth.getUser();if(ue||!u.user)throw Error('Sessão não validada. Entre novamente.');
-clearPrivate();show('home');$('identity').textContent=u.user.email||'Conta autenticada';
-const {data:contexto,error}=await client.rpc('contexto_sessao_aplicacao');
-if(error||!contexto?.modo||!contexto?.pessoas){$('access').textContent='Não foi possível validar as permissões desta sessão. Saia e entre novamente.';return;}
+let u;
+try{
+  const result=await client.auth.getUser();
+  if(result.error||!result.data?.user)throw Error('Não foi possível validar esta sessão. Tente novamente ou saia e entre.');
+  u=result.data.user;
+  clearPrivate();show('home');$('identity').textContent=u.email||'Conta autenticada';
+  $('access').textContent='Carregando acesso…';
+  const resultContexto=await client.rpc('contexto_sessao_aplicacao');
+  if(resultContexto.error||!resultContexto.data?.modo||!resultContexto.data?.pessoas)
+    throw Error('Não foi possível carregar suas permissões. Tente novamente.');
+  return openContext(resultContexto.data);
+}catch(error){
+  clearPrivate();show('home');
+  $('welcome').textContent='Minha conta';
+  $('identity').textContent=u?.email||'';
+  $('access').textContent=error.message||'Não foi possível carregar seu acesso.';
+  $('retryContext').hidden=false;
+}
+}
+function openContext(contexto){
+$('access').textContent='';
 const {pessoas:c,ficha,campus_mapa:campusMapa,modo:modoSessao}=contexto;
 if((c?.campus||[]).some(campus=>campus.ler===true)||ficha?.pessoa===true||campusMapa?.length||modoSessao.alternavel===true){
   c.ficha=ficha;c.campusMapa=campusMapa||[];c.modoSessao=modoSessao;c.alternarModo=alternarModo;$('welcome').textContent=c?.gestao?'Gênesis United':'Minha igreja';
@@ -50,18 +68,31 @@ else{$('welcome').textContent='Minha conta';$('access').textContent='Conta auten
 for(const campus of c?.campus||[]){const li=document.createElement('li');li.textContent=campus.nome;$('campuses').append(li)}
 }
 async function alternarModo(genesiano){
+  if(changingMode)return;
+  changingMode=true;
   clearPrivate();
-  let falha;
+  $('access').textContent='Atualizando modo de acesso…';
+  msg('');
   try{
     const {error}=await client.rpc('alternar_modo_sessao',{op:crypto.randomUUID(),genesiano});
-    if(error)falha=new Error(error.message);
-    else history.replaceState(null,'',genesiano?'#meu':'#inicio');
-  }catch(error){falha=error;}
-  await proceed();
-  if(falha)throw falha;
+    if(error)throw Error(error.message);
+    history.replaceState(null,'',genesiano?'#meu':'#inicio');
+    await proceed();
+  }catch(error){
+    await proceed();
+    msg(error.message||'Não foi possível alterar o modo de acesso.');
+  }finally{
+    changingMode=false;
+  }
 }
+$('retryContext').onclick=async()=>{
+  const action=$('retryContext');
+  if(action.disabled)return;
+  action.disabled=true;
+  try{await proceed();}finally{action.disabled=false;}
+};
 async function run(action){setBusy(true);msg('');try{await action()}catch(e){msg(e.message||'Não foi possível concluir a operação.')}finally{setBusy(false)}}
 $('loginForm').onsubmit=e=>{e.preventDefault();if(!client)return;run(async()=>{const email=$('email').value.trim(),password=$('password').value;$('password').value='';const {error}=await client.auth.signInWithPassword({email,password});if(error)throw Error('Não foi possível entrar. Confira seu e-mail, senha e ativação da conta.');await proceed()})};
 $('logout').onclick=()=>run(async()=>{const {error}=await client.auth.signOut({scope:'local'});clearPrivate();show('login');if(error)msg('Sessão local encerrada. Feche esta página.')});
-try{client=window.supabase.createClient('https://qhofpjdqbirwbpdiffnk.supabase.co',"sb_publishable_8ejNEwWkX4Z2Sn8wrB9_bQ_Geco0GbV",{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}});$('enter').disabled=false}catch(e){msg('Não foi possível carregar o serviço de autenticação. Recarregue a página.')}
+try{client=window.supabase.createClient(window.genesisConfig.endpoint,window.genesisConfig.key,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}});$('enter').disabled=false}catch(e){msg('Não foi possível carregar o serviço de autenticação. Recarregue a página.')}
 </script></body></html>

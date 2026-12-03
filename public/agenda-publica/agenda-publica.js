@@ -6,7 +6,7 @@ const lista=document.getElementById('agenda');
 const horario=new Intl.DateTimeFormat('pt-BR',{timeZone:'UTC',dateStyle:'full',timeStyle:'short'});
 let client;
 try{
-  client=window.supabase.createClient(document.body.dataset.endpoint,document.body.dataset.key,{
+  client=window.supabase.createClient(window.genesisConfig.endpoint,window.genesisConfig.key,{
     auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}
   });
 }catch{
