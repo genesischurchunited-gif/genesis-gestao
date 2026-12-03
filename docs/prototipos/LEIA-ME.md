@@ -8,3 +8,7 @@ Registrar os arquivos em `docs/prototipos/` (fora de `public/`) e documentar o c
 ## Pacote consolidado do Adendo 11
 
 A [página inicial](index.html) reúne os sete protótipos aprovados. O pacote consolidado de 03/12/2026 confirma os protótipos 01–06 e substitui a versão anterior da [Comunicação](07-comunicacao.html). O [Adendo 11](../adendos/11-comunicacao.md) permanece a fonte funcional. Os HTMLs ilustram o comportamento e incluem dados demonstrativos.
+
+### Legacy Kids
+
+[08 · Legacy Kids corrigido](08-legacy-kids.html) é referência visual para o [complemento do Adendo 11](../adendos/11-legacy-kids.html). Os dados e comandos do HTML servem à demonstração.

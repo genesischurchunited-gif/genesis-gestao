@@ -64,3 +64,7 @@ Registrados o documento integral aprovado e os requisitos de núcleos, escalas, 
 ## 0.5.0-rc.17 · Homologação
 
 Configuração de núcleos do Legacy Kids por campus, com faixas etárias, limite por ministro e auditoria. [Testes e reversão](https://github.com/genesischurchunited-gif/genesis-gestao/blob/0b68274df567126c6518fc368938b8bb940063f7/docs/homologacao-0.5.0-rc.17.md).
+
+## 03/12/2026 — Protótipo corrigido do Legacy Kids
+
+Registrada a referência visual para Painel, Escalas, Núcleos, Crianças, Check-in, Frequência, Ocorrências e Check-out.

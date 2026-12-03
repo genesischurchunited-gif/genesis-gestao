@@ -59,3 +59,5 @@ A rc.16 introduz a Visão geral e o recorte de Demandas do protótipo consolidad
 O [complemento do Adendo 11](docs/adendos/11-legacy-kids.html) foi aprovado e registrado em 03/12/2026. Os requisitos A11K-01 a A11K-07 estão na matriz. O catálogo de homologação confirma a idade mínima de serviço. A publicação depende de migrações, validação de autorização e testes operacionais.
 
 A rc.17 disponibiliza configuração auditada de núcleos e limites por campus. Verificados os dois arquivos publicados e a regressão da Comunicação no navegador simulado. Sem promoção para produção. [Testes e reversão](https://github.com/genesischurchunited-gif/genesis-gestao/blob/0b68274df567126c6518fc368938b8bb940063f7/docs/homologacao-0.5.0-rc.17.md).
+
+O protótipo corrigido do Legacy Kids foi recebido como [referência visual](docs/prototipos/08-legacy-kids.html). A aprovação funcional permanece registrada no complemento do Adendo 11.

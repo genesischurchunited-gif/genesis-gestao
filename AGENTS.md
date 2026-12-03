@@ -54,3 +54,5 @@ Consulte o [Adendo 11](docs/adendos/11-comunicacao.md) e o [protótipo aprovado]
 ## Legacy Kids
 
 Consulte o [complemento do Adendo 11](docs/adendos/11-legacy-kids.html). Reutilize pessoas, campus, Agenda e Escalas. Consulte o catálogo antes de automatizar faixas. Valide o acesso por atribuição e campus com dados fictícios. Homologue impressão térmica em equipamento físico.
+
+Para o Legacy Kids, use também o [protótipo visual corrigido](docs/prototipos/08-legacy-kids.html). Os nomes, capacidades, escalas e presenças exibidos no protótipo são exemplos. A especificação aprovada e o catálogo governam dados e operações reais.
