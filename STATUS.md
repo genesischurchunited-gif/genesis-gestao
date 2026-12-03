@@ -4,7 +4,7 @@
 
 | Ambiente | Versão do aplicativo | Branch | Commit de referência dos ativos |
 | --- | --- | --- | --- |
-| [Produção](https://genesis-gestao.pages.dev/) | 0.5.3 | `main` | [b68a65e](https://github.com/genesischurchunited-gif/genesis-gestao/commit/b68a65e31dab840de255e46b6700d629f469d8ac) |
+| [Produção](https://genesis-gestao.pages.dev/) | 0.5.4 | `main` | [5e10540](https://github.com/genesischurchunited-gif/genesis-gestao/commit/5e10540ab08dd624871f3501512dcbd34514f43f) |
 | [Homologação](https://homologacao-0-5.genesis-gestao.pages.dev/) | 0.5.0-rc.18 | `homologacao-0-5` | [0be694a](https://github.com/genesischurchunited-gif/genesis-gestao/commit/0be694a6572d71ef4e23c9be5a7d63d5d225846a) |
 
 Referência de 03/12/2026. O SHA dos ativos distingue-se do HEAD documental de `main`. A migração `20261202231127_modo_e_acompanhamento_gc_rc10.sql` pertence à homologação. O A07 é documental e não promove as funcionalidades da candidata.
