@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 03/12/2026 · Adendo 14
+
+- Registra a revisão visual de navegação, campus inicial, Mapa Institucional, Agenda e Comunicação.
+
 ## 03/12/2026 · Adendo 10
 
 - Consolida cadastro, Trilha, padrão visual de Escalas, Worship, Agenda e Zeladoria.

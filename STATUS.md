@@ -85,3 +85,7 @@ Listas institucionais, seleção múltipla de profissões e preservação dos ca
 ## Adendo 13 — estado
 
 Consolidação documental aprovada. [Adendo integral](docs/adendos/13-gourmet-store-financas.md) e referências [Gourmet](docs/prototipos/10-gourmet.html) e [Store](docs/prototipos/11-store.html) versionadas. Implementação, homologação e publicação funcional seguem pendentes até a estabilização. Esta atualização não muda os ativos da aplicação nem o banco.
+
+## Adendo 14 · Revisão visual
+
+[Adendo](docs/adendos/14-revisao-visual.md) e [protótipo](docs/prototipos/12-revisao-visual.html) registrados. A referência em HTML é demonstrativa. Os estados de implementação por fluxo constam na matriz.

@@ -67,3 +67,7 @@ O [Adendo 13](docs/adendos/13-gourmet-store-financas.md) define PDV, estoque, co
 **Precedência de notificações.** O §9 suspende os disparos operacionais por e-mail previstos em regras anteriores. Notificações de operação cabem no sistema. Permanecem os e-mails essenciais de autenticação e segurança. Geração e cópia de mensagens por WhatsApp seguem as autorizações aplicáveis.
 
 **Escopo aprovado em 03/12/2026.** Consolidação documental imediata. Implementação após estabilização do sistema oficial.
+
+## Revisão visual e contexto institucional
+
+O [Adendo 14](docs/adendos/14-revisao-visual.md) rege a revisão visual. Iniciar no campus do próprio vínculo, inclusive para Master Global, dentro do escopo concedido. Identificar os modos Genesiano e Gestão. Gestão e Eixos são alternativas de navegação dentro do Modo Gestão. Usar o catálogo real para o organograma, seus detalhes e o PDF A4 paisagem. Preservar os fluxos da Agenda com calendário mensal inicial e visibilidades aplicadas no servidor. A Comunicação usa navegação superior por ícones e exibe a área selecionada. O [HTML aprovado](docs/prototipos/12-revisao-visual.html) é referência visual.

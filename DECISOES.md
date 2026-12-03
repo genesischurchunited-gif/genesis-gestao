@@ -76,3 +76,9 @@ O [Adendo 12](docs/adendos/12-servico-voluntario.md) foi aprovado em 03/12/2026.
 ## Adendo 13 — Gourmet, Store e Finanças
 
 Em 03/12/2026, Clayton aprovou incorporar o [Adendo 13](docs/adendos/13-gourmet-store-financas.md) ao Prompt Mestre e iniciar sua implementação após estabilização. Foram preservados os Adendos 01–12, observadas as substituições expressas do Adendo 13, inclusive a suspensão transversal do e-mail operacional. E-mails essenciais de autenticação e segurança permanecem previstos.
+
+## Adendo 14 · 03/12/2026
+
+- Priorizar o campus de vínculo em cada novo acesso. Preservar a seleção dos demais campus autorizados e o início em Modo Genesiano.
+- Exibir a identificação dos modos e tornar acessível a entrada no Modo Gestão para quem tem atribuição vigente. Preservar Gestão e Eixos como navegações do Modo Gestão.
+- Atualizar menu, organograma e PDF institucional, Agenda e Comunicação conforme o [adendo aprovado](docs/adendos/14-revisao-visual.md).

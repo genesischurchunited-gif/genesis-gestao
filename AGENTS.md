@@ -64,3 +64,7 @@ Consulte o [Adendo 12](docs/adendos/12-servico-voluntario.md) e o [protótipo ap
 ## Gourmet, Store e Gestão Financeira
 
 Leia o [Adendo 13](docs/adendos/13-gourmet-store-financas.md) e use os protótipos aprovados de [Gourmet](docs/prototipos/10-gourmet.html) e [Store](docs/prototipos/11-store.html) como referências. A aprovação é documental neste momento. Inicie a implementação após a estabilização. A regra de comunicação do §9 prevalece sobre instruções anteriores sobre disparos operacionais. Preserve e-mails essenciais de autenticação e segurança.
+
+## Revisão visual e navegação
+
+Consulte o [Adendo 14](docs/adendos/14-revisao-visual.md) e seu [protótipo](docs/prototipos/12-revisao-visual.html). Preserve o início em Modo Genesiano e a autorização no servidor. Use a congregação de vínculo inicial dentro dos campus autorizados. Use o catálogo institucional real para eixos, componentes e lideranças. Mantenha exemplos demonstrativos fora da produção.

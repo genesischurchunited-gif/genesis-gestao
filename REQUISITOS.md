@@ -677,3 +677,13 @@ Modo de sessão, fluxos de GCs, Agenda e reservas, planejamento de escalas e dis
 | A13-12 | §12 · Segurança, dados e critérios de aceite | Aprovado. Implementação e verificação pendentes. |
 
 O catálogo de requisitos preserva as regras de cada seção do [texto integral](docs/adendos/13-gourmet-store-financas.md). A aprovação documental não ativa recursos nem comprova testes.
+
+## Adendo 14
+
+| ID | Prioridade | Requisito | Dependências | Situação | Evidência |
+| --- | --- | --- | --- | --- | --- |
+| A14-01 | P0 | Campus inicial pelo vínculo, identificação dos modos e navegação por Gestão e Eixos | A08-02, A09-03, Auth, Cadastro Único, catálogo e permissões | Aprovado | [A14 §1](docs/adendos/14-revisao-visual.md) |
+| A14-02 | P2 | Organograma interativo, detalhes autorizados e PDF A4 paisagem completo | Catálogo, Mapa Institucional, lideranças e documentos | Aprovado | [A14 §2](docs/adendos/14-revisao-visual.md) |
+| A14-03 | P2 | Agenda mensal compacta, ações, navegação e visibilidade aplicada no servidor | Agenda, fuso, RLS e regras de reserva | Aprovado | [A14 §3](docs/adendos/14-revisao-visual.md) |
+| A14-04 | P4 | Comunicação com navegação superior por ícones | A11, permissões ministeriais e componentes compartilhados | Aprovado | [A14 §4](docs/adendos/14-revisao-visual.md) |
+| A14-05 | P0 | Homologação visual, autenticada e responsiva, incluindo Safari/iOS, e verificação pós-publicação | A14-01 a A14-04 | Aprovado | [A14 §§5–6](docs/adendos/14-revisao-visual.md) |
