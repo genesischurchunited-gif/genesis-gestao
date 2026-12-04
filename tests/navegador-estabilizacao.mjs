@@ -110,7 +110,14 @@ window.supabase={
         if(name==='connect_painel')return {data:{papel:'lider',admin:true,fuso:'America/Bahia',agora:'2026-12-04T13:00:00Z',
           equipe:[{pessoa:'atendente',nome:'Integrante fictício',papel:'integrante'}],
           contatos:[{contato_id:'c1',nome:'Pessoa fictícia',telefone:'75999999999',cidade:'Feira',bairro:'Centro',classificacao:'visitante',
-            intencao:'integrar',responsavel:null,versao:1,iniciado_em:'2026-12-01T12:00:00Z',prazo_em:'2026-12-22T12:00:00Z'}]}};
+            intencao:'integrar',responsavel:null,versao:1,iniciado_em:'2026-12-01T12:00:00Z',prazo_em:'2026-12-22T12:00:00Z',tentativas_sem_resposta:2}]}};
+        if(name==='connect_gc_opcoes')return {data:{grupos:[{id:'gc-test',nome:'GC fictício',bairro:'Centro',horario:'19:00'}],historico:[]}};
+        if(name==='connect_gc_recebidos')return {data:[{id:'env-test',nome:'Pessoa fictícia',gc:'GC fictício',recebido_em:window.recebido?'2026-12-04T13:00:00Z':null,resultado:window.resultado||null}]};
+        if(name==='connect_gc_responder'){
+          testRequests.push([name,args]);
+          if(args.resposta==='recebido')window.recebido=true;else window.resultado=args.resposta;
+          return {data:'env-test'};
+        }
         if(name==='connect_detalhes')return {data:[{tipo:'acolhimento',autor:'Operador fictício',data:'2026-12-01T12:00:00Z',dados:{canal:'recepcao'}}]};
         if(name==='comunicacao_contexto')return {data:['bahia']};
         if(name==='comunicacao_painel')return {data:{gestao:true,lider:true,eixos:[],equipe:[],hoje:'2027-01-22',demandas:[{
@@ -176,7 +183,7 @@ window.supabase={
       body:Buffer.from(stub).toString('base64')
     }).catch(console.error);
   });
-  await call('Fetch.enable',{patterns:[{urlPattern:'https://cdn.jsdelivr.net/*'}]});
+  await call('Fetch.enable',{patterns:[{urlPattern:'*/vendor/supabase-js-*'}]});
   await call('Page.enable');
   async function evaluate(expression){
     const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});
@@ -452,6 +459,17 @@ window.supabase={
   await until("document.querySelector('.gn-connect-body').textContent.includes('Operador fictício')");
   assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true);
   console.log('Adendo 15 · Connect a 390 px: campus, formulário, contrato de envio e histórico OK');
+  await until("document.querySelector('.gn-connect-body').textContent.includes('2 de 3 tentativas')");
+  await evaluate("(()=>{const form=document.querySelector('[name=grupo]').form;form.elements.grupo.value='gc-test';form.requestSubmit()})()");
+  await until("testRequests.some(([name,args])=>name==='connect_gc_enviar'&&args.grupo==='gc-test')");
+  await evaluate("location.hash='#gcpainel'");
+  await until("[...document.querySelectorAll('button')].some(b=>b.textContent==='Confirmar recebimento')");
+  await evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent==='Confirmar recebimento').click()");
+  await until("document.querySelector('[name=resposta]')");
+  await evaluate("(()=>{const form=document.querySelector('[name=resposta]').form;form.elements.resposta.value='conectado';form.requestSubmit()})()");
+  await until("testRequests.some(([name,args])=>name==='connect_gc_responder'&&args.resposta==='conectado')");
+  console.log('A15-07 e A15-08: contador, encaminhamento, recebimento e devolutiva OK');
+
   await open('/#comunicacao');
   await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");
   await evaluate("document.getElementById('email').value='admin@example.invalid';document.getElementById('password').value='teste123';document.getElementById('loginForm').requestSubmit()");

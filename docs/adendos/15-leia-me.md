@@ -1,6 +1,6 @@
 # Pacote de implementação — Adendo 15
 
-1. Leia `../15-connect-acolhimento-cursos.md` integralmente (fonte funcional consolidada).
+1. Leia `Adendo-15.md` integralmente (fonte funcional consolidada).
 2. Abra `Genesis-Adendo15.html` em navegador moderno. Protótipo autocontido, sem serviços externos; dados fictícios, reiniciados ao recarregar. Não contém credenciais ou dados reais.
 3. Use `Matriz-Aceite.csv` para rastrear cada requisito e anexar evidências. Todos começam sem verificação de produção.
 4. Compare com Prompt Mestre, A01–A14 e banco/código efetivos. Preservar decisões anteriores e corrigir divergências, não copiar dados da demonstração.

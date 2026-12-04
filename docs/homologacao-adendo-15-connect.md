@@ -13,6 +13,15 @@ O teste de SQL em homologação, com dados fictícios e rollback, exercitou idem
 
 Migração de homologação: `20261204202802_adendo15_connect_interno.sql`. Banco de produção e seus ativos não foram alterados. Infraestrutura e custo adicional permanecem em R$ 0.
 
+## Verificação da candidata publicada
+
+[Cloudflare Pages](https://homologacao-adendo-15.genesis-gestao.pages.dev/) · [commit de homologação](https://github.com/genesischurchunited-gif/genesis-gestao/commit/6141cea6e3acb17b8415414facb3c30c2e721e5f) · [PR #6](https://github.com/genesischurchunited-gif/genesis-gestao/pull/6).
+
+- Conferidos os cinco ativos novos ou alterados no Cloudflare. O HTML e a configuração pública apontam para o Supabase de homologação, e a página oficial continua servindo a 0.5.6.
+- Login via Supabase Auth real em homologação com conta fictícia designada ao Connect. As RPCs ocultaram e bloquearam o módulo no Modo Genesiano e permitiram o painel no Modo Gestão para o campus do vínculo. A conta fictícia foi desativada após o teste.
+- A interface foi testada em Chromium com respostas controladas. Continua pendente o aceite visual no Safari/iOS físico.
+- O pacote A15 está registrado no Prompt Mestre e na matriz deste PR. A inclusão no índice de adendos fica para depois da revisão do PR #5, cuja frente já altera o índice.
+
 ## Escopo ainda em aberto
 
 Cadastro público com QR, aviso validado e verificação de identidade. Entrada por pastor ou presbítero sem designação Connect, celebração associada ao acolhimento, passagem para Cadastro Único na interface, atribuições pastorais, Café, encaminhamentos e notificações, biblioteca e indicadores completos. A contagem que leva a encerramento automático, as equivalências curriculares, os critérios de concessão das medalhas e as redes por campus seguem os pontos residuais do adendo. Cursos, Trilha, Gabinete, Batismo, Jornada individual e elegibilidade ainda requerem implementação e testes.

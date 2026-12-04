@@ -690,4 +690,27 @@ O catálogo de requisitos preserva as regras de cada seção do [texto integral]
 
 ## Adendo 15
 
-[Especificação](docs/adendos/15-connect-acolhimento-cursos.md) · [Matriz de aceite por requisito](docs/adendos/15/Matriz-Aceite.csv). A frente inicial está registrada em [STATUS.md](STATUS.md).
+| ID | Prioridade | Requisito | Dependências | Situação | Evidência |
+| --- | --- | --- | --- | --- | --- |
+| A15-01 | P4 | Precedência, arquitetura R$ 0, campus de vínculo, organograma com seis eixos irmãos e DS 2.1 | A14, catálogo real | Aprovado | [A15](docs/adendos/15-connect-cursos-jornada.md) · [Matriz](docs/adendos/15-matriz-aceite.csv) |
+| A15-02 | P4 | E-mail só de autenticação e segurança, WhatsApp manual e Instagram oficial por campus | A13 §9, URLs oficiais (§11) | Aprovado | [A15](docs/adendos/15-connect-cursos-jornada.md) · [Matriz](docs/adendos/15-matriz-aceite.csv) |
+| A15-03 | P4 | Formulário público "Queremos te conhecer" único, sem login, com QR real, origem e operador | A01 §30, aviso de privacidade | Aprovado | [A15](docs/adendos/15-connect-cursos-jornada.md) · [Matriz](docs/adendos/15-matriz-aceite.csv) |
+| A15-04 | P4 | Campos do cadastro inicial, quatro categorias, intenção, telefone obrigatório e privacidade | Texto jurídico (§11) | Aprovado | [A15](docs/adendos/15-connect-cursos-jornada.md) · [Matriz](docs/adendos/15-matriz-aceite.csv) |
+| A15-05 | P4 | Deduplicação segura, histórico, vínculo posterior ao Cadastro Único e pendência automática | Pessoas, Cadastro Único | Aprovado | [A15](docs/adendos/15-connect-cursos-jornada.md) · [Matriz](docs/adendos/15-matriz-aceite.csv) |
+| A15-06 | P4 | Equipe do Connect, distribuição em lote, visibilidade por responsável e escalas | Escalas, atribuições | Aprovado | [A15](docs/adendos/15-connect-cursos-jornada.md) · [Matriz](docs/adendos/15-matriz-aceite.csv) |
+| A15-07 | P4 | Prazos de 24 h e três semanas, tentativas, alertas e encerramento após três sem resposta consecutivas, com intervalo mínimo de 24 h e contagem zerada na reabertura | Regra decidida em 04/12/2026 | Aprovado | [A15](docs/adendos/15-connect-cursos-jornada.md) · [Matriz](docs/adendos/15-matriz-aceite.csv) |
+| A15-08 | P4 | Encerramento motivado, reabertura, encaminhamento a GC e cuidado pastoral restrito | GC-002, confidencialidade | Aprovado | [A15](docs/adendos/15-connect-cursos-jornada.md) · [Matriz](docs/adendos/15-matriz-aceite.csv) |
+| A15-09 | P4 | Biblioteca United e local, mensagens por categoria, indicadores e exportação | Comunicação, 2FA de exportação | Aprovado | [A15](docs/adendos/15-connect-cursos-jornada.md) · [Matriz](docs/adendos/15-matriz-aceite.csv) |
+| A15-10 | P4 | Equipe Pastoral de Acolhimento e Integração paralela e fila de integração | Designações pastorais | Aprovado | [A15](docs/adendos/15-connect-cursos-jornada.md) · [Matriz](docs/adendos/15-matriz-aceite.csv) |
+| A15-11 | P4 | Café de Recepção facultativo, Agenda, convites e presenças | Agenda | Aprovado | [A15](docs/adendos/15-connect-cursos-jornada.md) · [Matriz](docs/adendos/15-matriz-aceite.csv) |
+| A15-12 | P4 | Motor único de Cursos, edições, aulas versionadas, equipe e Agenda | Catálogo, Agenda | Aprovado | [A15](docs/adendos/15-connect-cursos-jornada.md) · [Matriz](docs/adendos/15-matriz-aceite.csv) |
+| A15-13 | P4 | Inscrição por turma, celular, vagas atômicas, identidade segura e presença por aula | A15-05 | Aprovado | [A15](docs/adendos/15-connect-cursos-jornada.md) · [Matriz](docs/adendos/15-matriz-aceite.csv) |
+| A15-14 | P4 | Histórico de atuação de coordenador, adjunto, professor e monitor, sem medalha automática | Regra de medalhas (§11) | Aprovado | [A15](docs/adendos/15-connect-cursos-jornada.md) · [Matriz](docs/adendos/15-matriz-aceite.csv) |
+| A15-15 | P4 | Trilha com três aulas em qualquer ordem e turma, sem dupla contagem | A15-12, A10 | Aprovado | [A15](docs/adendos/15-connect-cursos-jornada.md) · [Matriz](docs/adendos/15-matriz-aceite.csv) |
+| A15-16 | P4 | Gabinete Pastoral, fila, agendamento, realização e parecer opcional confidencial | Termo do Genesiano, A02 | Aprovado | [A15](docs/adendos/15-connect-cursos-jornada.md) · [Matriz](docs/adendos/15-matriz-aceite.csv) |
+| A15-17 | P4 | Conclusão da Trilha como um dos requisitos para servir | A05, A09, A08 §3 | Aprovado | [A15](docs/adendos/15-connect-cursos-jornada.md) · [Matriz](docs/adendos/15-matriz-aceite.csv) |
+| A15-18 | P4 | Escola do Batismo, painel e situação "não informado" distinta de "não batizado" | batismos | Aprovado | [A15](docs/adendos/15-connect-cursos-jornada.md) · [Matriz](docs/adendos/15-matriz-aceite.csv) |
+| A15-19 | P4 | Currículo versionado, reposições e equivalência explícita | Equivalência (§11) | Aprovado | [A15](docs/adendos/15-connect-cursos-jornada.md) · [Matriz](docs/adendos/15-matriz-aceite.csv) |
+| A15-20 | P4 | Celebração de batismo, confirmação condicionada às aulas e proteção de menores | Agenda, autorizações de menores | Aprovado | [A15](docs/adendos/15-connect-cursos-jornada.md) · [Matriz](docs/adendos/15-matriz-aceite.csv) |
+| A15-21 | P4 | Jornada do Genesiano em fluxo vertical, detalhes e PDF institucional | Mapa, processos | Aprovado | [A15](docs/adendos/15-connect-cursos-jornada.md) · [Matriz](docs/adendos/15-matriz-aceite.csv) |
+| A15-22 | P4 | Reuso do esquema, RLS/RPC, 2FA, auditoria, concorrência e limites do plano Free | Todos os anteriores | Aprovado | [A15](docs/adendos/15-connect-cursos-jornada.md) · [Matriz](docs/adendos/15-matriz-aceite.csv) |

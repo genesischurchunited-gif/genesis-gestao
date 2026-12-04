@@ -93,4 +93,3 @@ alter table genesis_private.batismos enable row level security;
 revoke all on table genesis_private.perfis_funcionais, genesis_private.termos_lgpd,
   genesis_private.aceites_lgpd, genesis_private.batismos from public, anon, authenticated, service_role;
 -- Nenhuma política de cliente: acesso negado por padrão até implementação de RPCs auditadas.
-;

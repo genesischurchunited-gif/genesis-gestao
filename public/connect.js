@@ -140,13 +140,21 @@ window.genesisConnect=async function({target,campus,local,ui,service,isCurrent,s
       button('Abrir contatos',()=>{state.tab='contatos';reload();})]));
     return;
   }
-  const history=await rpc('connect_detalhes',{campus,alvo:current.contato_id});
+  const [history,referrals]=await Promise.all([
+    rpc('connect_detalhes',{campus,alvo:current.contato_id}),
+    rpc('connect_gc_opcoes',{campus,alvo:current.contato_id})
+  ]);
   if(!isCurrent())return;
   const summary=panel(current.nome,[
     el('p',{class:'muted',text:label(categories,current.classificacao)+' · '+label(intentions,current.intencao)}),
     el('p',{text:current.cidade+' · '+current.bairro}),
     el('p',{text:current.encerrado_em?'Encerrado · '+label(reasons,current.motivo):'Avaliação prevista · '+stamp.format(new Date(current.prazo_em))})
   ]);
+  if(current.encerrado_automaticamente){
+    summary.append(el('p',{class:'gn-connect-tag',text:'Encerrado automaticamente após três tentativas sem resposta'}));
+  }else if(Number.isInteger(current.tentativas_sem_resposta)){
+    summary.append(el('p',{class:'gn-connect-tag',text:current.tentativas_sem_resposta+' de 3 tentativas consecutivas sem resposta'}));
+  }
   if(!current.encerrado_em){
     summary.append(form([
       sel('Canal','canal',[['whatsapp','WhatsApp'],['ligacao','Telefone'],['presencial','Presencial'],['outro','Outro']],'whatsapp'),
@@ -171,7 +179,17 @@ window.genesisConnect=async function({target,campus,local,ui,service,isCurrent,s
   }
   const eventLabels={acolhimento:'Acolhimento',atribuicao:'Alteração de responsável',contato:'Contato',revisao:'Atualização da classificação',encerramento:'Encerramento',reabertura:'Reabertura',prorrogacao:'Prorrogação',vinculacao:'Vínculo com Cadastro Único'};
   const contactDetail=h=>h.dados.canal+' · '+(h.dados.resultado==='efetivo'?'Contato efetivo':'Sem resposta');
-  body.append(summary,panel('Histórico',history.map(h=>el('article',{class:'gn-connect-line'},[
+  const gc=panel('Encaminhamentos para GC',referrals.historico.map(item=>el('p',{text:item.gc+' · '+gcSituation(item)})));
+  if(!current.encerrado_em && referrals.grupos.length){
+    gc.append(form([sel('Grupo','grupo',[['','Selecione'],...referrals.grupos.map(group=>[
+      group.id,[group.nome,group.bairro,group.perfil,group.horario?.slice(0,5)].filter(Boolean).join(' · ')
+    ])])],'Encaminhar ao GC',({grupo})=>{
+      if(!grupo)throw Error('Selecione o grupo.');
+      return mutate('connect_gc_enviar',{alvo:current.contato_id,grupo},'Encaminhamento registrado.');
+    }));
+  }
+  if(!referrals.historico.length&&!referrals.grupos.length)gc.append(el('p',{class:'muted',text:'Nenhum encaminhamento ou grupo disponível.'}));
+  body.append(summary,gc,panel('Histórico',history.map(h=>el('article',{class:'gn-connect-line'},[
     el('div',{class:'gn-connect-grow'},[
       el('strong',{text:eventLabels[h.tipo]}),
       el('p',{class:'muted',text:[stamp.format(new Date(h.data)),h.autor].filter(Boolean).join(' · ')}),
@@ -180,4 +198,36 @@ window.genesisConnect=async function({target,campus,local,ui,service,isCurrent,s
       h.dados.observacao?el('p',{text:h.dados.observacao}):null
     ])
   ]))));
+};
+
+function gcSituation(item){
+  if(item.resultado==='conectado')return 'Conectado';
+  if(item.resultado==='nao_conectado')return 'Não conectado';
+  return item.recebido_em?'Recebido · aguardando resultado':'Aguardando recebimento';
+}
+
+window.genesisConnectRecebidos=async function({target,campus,el,panel,form,sel,button,rpc,op,notify,reload,isCurrent}){
+  const items=await rpc('connect_gc_recebidos',{campus});
+  if(!isCurrent()||!items.length)return;
+  const send=async(alvo,resposta)=>{
+    await rpc('connect_gc_responder',{op:op(),campus,alvo,resposta});
+    if(isCurrent()){await reload();notify('Encaminhamento atualizado.');}
+  };
+  const rows=items.map(item=>{
+    let action=null;
+    if(!item.recebido_em)action=button('Confirmar recebimento',async()=>{
+      try{await send(item.id,'recebido');}catch(error){if(isCurrent())notify(error.message);}
+    });
+    else if(!item.resultado)action=form([
+      sel('Resultado','resposta',[['','Selecione'],['conectado','Conectado'],['nao_conectado','Não conectado']])
+    ],'Registrar resultado',({resposta})=>{
+      if(!resposta)throw Error('Selecione o resultado.');
+      return send(item.id,resposta);
+    });
+    return el('div',{class:'gn-panel'},[
+      el('strong',{text:item.nome}),el('p',{class:'muted',text:item.gc+' · '+gcSituation(item)}),action
+    ]);
+  });
+  const count=items.filter(item=>!item.recebido_em).length;
+  target.prepend(panel(count?'Encaminhamentos do Connect · '+count+' aguardando recebimento':'Encaminhamentos do Connect',rows));
 };

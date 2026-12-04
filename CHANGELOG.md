@@ -1,5 +1,20 @@
 # Histórico de versões
 
+## 0.5.8-rc.2 · homologação A15
+
+- Consolida os dois agentes, recupera as migrações e integra encaminhamento e devolutiva entre Connect e GCs. [Evidências](docs/homologacao-adendo-15-rc2.md).
+
+## 04/12/2026 · Adendo 15
+
+- Registra o Adendo 15 (Connect, Acolhimento, Cursos, Trilha, Escola do Batismo e Jornada), o protótipo de referência e a matriz de aceite A15-01 a A15-22, antes de qualquer implementação.
+
+## 0.5.7 · candidata · 04/12/2026
+
+- AUD-006. A biblioteca `supabase-js` 2.119.2 passa a ser servida pelo próprio domínio (`public/vendor/`), obtida do pacote oficial do npm. O script da tela de login sai do HTML para `login.js`. A CSP das quatro páginas deixa de liberar `cdn.jsdelivr.net`, e a tela de login deixa de aceitar scripts embutidos. [Evidências e reversão](docs/homologacao-0.5.7.md).
+- AUD-007. As 15 migrações registradas no Supabase de produção passam a constar em `supabase/migrations/` com identificadores e conteúdo exatos.
+- AUD-008. Documentação de ambientes corrigida e índice de adendos completado até o A14.
+- Achados da auditoria de 04/12/2026 registrados em [AUDITORIA.md](AUDITORIA.md).
+
 ## 04/12/2026 · DEC-011
 
 - Claude passa a implementar, testar e homologar, mantendo a função de auditoria independente. Integração ao `main` por Pull Request e publicação em produção mediante aceite expresso para cada publicação.

@@ -209,7 +209,7 @@ window.supabase={
       body:Buffer.from(stub).toString('base64')
     }).catch(console.error);
   });
-  await call('Fetch.enable',{patterns:[{urlPattern:'https://cdn.jsdelivr.net/*'}]});
+  await call('Fetch.enable',{patterns:[{urlPattern:'*/vendor/supabase-js-*'}]});
   await call('Page.enable');
   async function evaluate(expression){
     const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});

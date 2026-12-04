@@ -75,3 +75,7 @@ Leia o [Adendo 13](docs/adendos/13-gourmet-store-financas.md) e use os protótip
 ## Revisão visual e navegação
 
 Consulte o [Adendo 14](docs/adendos/14-revisao-visual.md) e seu [protótipo](docs/prototipos/12-revisao-visual.html). Preserve o início em Modo Genesiano e a autorização no servidor. Use a congregação de vínculo inicial dentro dos campus autorizados. Use o catálogo institucional real para eixos, componentes e lideranças. Mantenha exemplos demonstrativos fora da produção.
+
+## Adendo 15
+
+Leia o [Adendo 15](docs/adendos/15-connect-cursos-jornada.md), a [matriz de aceite](docs/adendos/15-matriz-aceite.csv) e o [protótipo](docs/prototipos/13-adendo-15.html). Audite o esquema antes de criar tabela, coluna ou RPC e reutilize pessoas, cadastro, vínculos, catálogo, Agenda, Escalas e auditoria. O formulário público segue o A01 §30 antes da liberação. Os pontos do §11 não habilitam regras dependentes até validação.
