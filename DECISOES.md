@@ -83,3 +83,18 @@ Em 03/12/2026, Clayton aprovou incorporar o [Adendo 13](docs/adendos/13-gourmet-
 - Priorizar o campus de vínculo em cada novo acesso. Preservar a seleção dos demais campus autorizados e o início em Modo Genesiano.
 - Exibir a identificação dos modos e tornar acessível a entrada no Modo Gestão para quem tem atribuição vigente. Preservar Gestão e Eixos como navegações do Modo Gestão.
 - Atualizar menu, organograma e PDF institucional, Agenda e Comunicação conforme o [adendo aprovado](docs/adendos/14-revisao-visual.md).
+
+## Adendo 15 · 04/12/2026
+
+Clayton enviou o [Adendo 15](docs/adendos/15-connect-cursos-jornada.md) para implementação, com protótipo e matriz de aceite. Preservam-se os Adendos 01–14, inclusive a suspensão de e-mails operacionais do A13 (A15-02) e o campus de vínculo inicial do A14.
+
+- Cadastro inicial público sem login, com telefone obrigatório, quatro categorias, intenção e origem separadas. Não pergunta batismo nem GC e não cria conta nem situação de Genesiano.
+- Connect com integrante de referência por contato, primeiro contato em 24 h, acompanhamento de três semanas prorrogável e encerramento automático após três tentativas sem resposta.
+- Equipe Pastoral de Acolhimento e Integração paralela, não ministério. Café de Recepção facultativo e sem bloqueio.
+- Motor único de Cursos para Trilha, Escola do Batismo e cursos futuros, gratuito, com inscrição por turma e presença por aula.
+- Trilha: três aulas sem pré-requisito entre si, Termo e Gabinete Pastoral com parecer opcional. A conclusão é só um dos requisitos para servir.
+- Escola do Batismo: a celebração pode ser agendada antes, mas a confirmação exige todas as aulas do currículo. Menores com avaliação individual e autorização eletrônica do responsável.
+
+**Em validação (A15 §11):** URLs oficiais de Instagram por campus; janela, contagem e reinício da regra de três tentativas; design e concessão de medalhas; equivalência curricular entre versões; texto de privacidade e demais campos do cadastro inicial.
+
+**Condição de publicação do formulário público:** por coletar dados pessoais e religiosos sem login, aplicam-se as condições do A01 §30 (aviso oficial de privacidade, testes de abuso, tratamento de menores e autorização específica) antes da liberação em produção.

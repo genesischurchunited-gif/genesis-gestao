@@ -106,3 +106,7 @@ A correção de entrada no Modo Gestão foi testada em Chromium. [Evidências e 
 A 0.5.5 seleciona o campus de vínculo elegível e está verificada no Cloudflare. [Testes e reversão](docs/producao-0.5.5.md).
 
 A candidata do Adendo 14 está no Cloudflare Pages com Supabase de homologação. [Evidências, escopo e critérios de aceite](https://github.com/genesischurchunited-gif/genesis-gestao/blob/ae90dee307ef3107e5ab86e1dcfaf84b1b701de5/docs/homologacao-adendo-14.md). A 0.5.6 foi promovida a produção após conferência da candidata e aceite expresso do responsável. [Publicação e reversão](docs/producao-0.5.6.md).
+
+## Adendo 15
+
+[Adendo](docs/adendos/15-connect-cursos-jornada.md), [protótipo](docs/prototipos/13-adendo-15.html) e [matriz de aceite](docs/adendos/15-matriz-aceite.csv) registrados em 04/12/2026, antes do código. Esquema conferido em produção e homologação: os componentes Connect, Trilha e Batismo existem no catálogo; não há tabelas de acompanhamento do Connect, cursos, turmas ou presenças. Implementação pelo Claude na branch `claude/adendo-15`, na sequência do §10.

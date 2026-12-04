@@ -20,3 +20,7 @@ A [página inicial](index.html) reúne os sete protótipos aprovados. O pacote c
 ### Gourmet e Store
 
 [10 · Gourmet](10-gourmet.html) e [11 · Store](11-store.html) são as referências visuais do [Adendo 13](../adendos/13-gourmet-store-financas.md).
+
+### Adendo 15
+
+[13 · Adendo 15](13-adendo-15.html) é a referência visual navegável do [Adendo 15](../adendos/15-connect-cursos-jornada.md): Connect, Acolhimento, Cursos, Trilha, Escola do Batismo, Jornada e formulário público. Dados fictícios, sem autenticação, RLS ou persistência. Algumas telas são simplificadas; a especificação prevalece.

@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 04/12/2026 · Adendo 15
+
+- Registra o Adendo 15 (Connect, Acolhimento, Cursos, Trilha, Escola do Batismo e Jornada), o protótipo de referência e a matriz de aceite A15-01 a A15-22, antes de qualquer implementação.
+
 ## 0.5.7 · candidata · 04/12/2026
 
 - AUD-006. A biblioteca `supabase-js` 2.119.2 passa a ser servida pelo próprio domínio (`public/vendor/`), obtida do pacote oficial do npm. O script da tela de login sai do HTML para `login.js`. A CSP das quatro páginas deixa de liberar `cdn.jsdelivr.net`, e a tela de login deixa de aceitar scripts embutidos. [Evidências e reversão](docs/homologacao-0.5.7.md).
