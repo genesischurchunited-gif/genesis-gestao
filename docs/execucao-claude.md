@@ -35,6 +35,18 @@ Documento vivo. Uma nova sessão retoma a partir daqui sem depender do históric
 | 07 Jornada do Genesiano | Pendente | |
 | 08 Demais adendos | Pendente | |
 
+## Etapa 02 · Connect (andamento)
+
+| Migração (homologação) | Conteúdo | Conferência |
+| --- | --- | --- |
+| `20261204231851_adendo15_connect_publico_biblioteca` | Formulário público, aviso versionado, limites, ciência, biblioteca, painel com alertas, indicadores, exportação com 2FA | MD5 dos statements = arquivo |
+| `20261204234348_adendo15_connect_publico_janela` | Correção: variável `janela` ambígua (erro 42702 detectado pelo teste) | MD5 = arquivo |
+| `20261204234855_adendo15_connect_origem` | Origem do acolhimento = canal da primeira chegada (retornos no histórico) | MD5 = arquivo |
+
+Teste `supabase/tests/adendo15_connect_publico.sql` (transação + ROLLBACK, dados fictícios): 1ª execução revelou o defeito 42702; 2ª revelou a regra de origem; 3ª execução aguardando confirmação do servidor Supabase.
+
+Conferência de MD5: `select md5(array_to_string(statements,E'\n')) from supabase_migrations.schema_migrations where name=...` comparado com `head -c -1 arquivo | md5sum`.
+
 ## Próximo passo exato
 
-Etapa 02: formulário público "Queremos te conhecer" (A15-03/04/05) com RPC anônima limitada, QR Code por campus e fila para Equipe Pastoral e Connect.
+Reexecutar `supabase/tests/adendo15_connect_publico.sql` e `adendo15_connect_fluxos.sql` (regressão) em homologação. Depois, interface: formulário público "Queremos te conhecer" (A15-03/04/05) com RPC anônima limitada, QR Code por campus e fila para Equipe Pastoral e Connect.

@@ -117,7 +117,7 @@ begin
   execute 'set local role authenticated';
   perform set_config('request.jwt.claims',claims[1],true);
   resultado:=(select x from jsonb_array_elements(public.connect_painel(b)->'contatos') x where x->>'contato_id'=contato::text);
-  assert (resultado->>'primeiro_contato_atrasado')::boolean and resultado->>'origem'='sala_pastoral';
+  assert (resultado->>'primeiro_contato_atrasado')::boolean and resultado->>'origem'='recepcao';
   assert (select bool_or((x->>'menor')::boolean) from jsonb_array_elements(public.connect_painel(b)->'contatos') x);
   perform public.connect_atribuir(gen_random_uuid(),b,array[contato],pessoas[2]);
   perform set_config('request.jwt.claims',claims[2],true);
@@ -172,7 +172,7 @@ begin
   -- Indicadores agregados para liderança; exportação nominal exige 2FA (aal1 recusado).
   perform set_config('request.jwt.claims',claims[1],true);
   resultado:=public.connect_indicadores(b,current_date-30,current_date+1);
-  assert (resultado->>'total')::integer>=2 and (resultado->'por_origem'->>'sala_pastoral')::integer>=1;
+  assert (resultado->>'total')::integer>=2 and (resultado->'por_origem'->>'recepcao')::integer>=1;
   begin
     perform public.connect_exportar(b,current_date-30,current_date+1);
     raise exception 'Exportação sem 2FA';
