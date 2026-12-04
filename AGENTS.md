@@ -16,7 +16,7 @@ A documentação oficial está na branch [main](https://github.com/genesischurch
 | Responsável pelo projeto | Aprova decisões institucionais e funcionais e delimita autorizações. |
 | ChatGPT | Arquitetura, requisitos, planejamento e consolidação das especificações. |
 | Work e Codex | Implementação, testes, homologação e publicação dentro das autorizações vigentes. |
-| Claude | Revisão técnica independente em leitura. Entrega achados com evidências, sem alterações no repositório. |
+| Claude | Implementação, testes, homologação e auditoria independente, dentro das autorizações vigentes. Publicação em produção somente com aceite expresso do responsável. |
 
 ## Implementação e publicação
 
@@ -24,6 +24,13 @@ A documentação oficial está na branch [main](https://github.com/genesischurch
 - Valide alterações de esquema e permissões com dados fictícios em homologação. Aplique somente migrações versionadas ao projeto Supabase autorizado. Registre a reversão.
 - A autorização vigente para publicação exige funcionalidade integralmente homologada, com segurança, integridade, regressões verificadas e possibilidade de reversão. Preserve autorizações e limites específicos anteriores que continuem aplicáveis.
 - Automações adicionais de execução ou publicação exigem aprovação específica. Segredos, credenciais, dados pessoais e dumps com dados ficam fora do Git e dos contextos de auditoria.
+
+### Coordenação entre agentes
+
+- Cada agente conduz uma frente por vez. Antes de iniciar, registre a frente, a branch e o responsável em [STATUS.md](STATUS.md). Alinhe previamente alterações em módulos abrangidos por outra branch ativa.
+- Claude cria branches `claude/<assunto>` a partir de `main`. A integração ao `main` exige Pull Request.
+- Claude pode aplicar migrações versionadas no Supabase de homologação e publicar no Cloudflare de homologação, usando dados fictícios. A promoção a produção segue a DEC-009 e exige aceite expresso do responsável para cada publicação.
+- A primeira frente do Claude é a correção dos achados da auditoria de 04/12/2026, registrada em [STATUS.md](STATUS.md). A auditoria independente segue [AUDITORIA.md](AUDITORIA.md).
 
 ## Atualização contínua
 

@@ -27,14 +27,13 @@ Cada achado registra ID, requisito, severidade, evidência (SHA, caminho, linhas
 
 A [auditoria histórica da 0.4.1](docs/historico/auditoria-0.4.1.md) conserva seu escopo original.
 
-## Claude em leitura
+## Claude na implementação e na auditoria independente
 
-1. No Claude **Chat ou Projects**, use **Adicionar do GitHub**, selecione o repositório privado `genesischurchunited-gif/genesis-gestao` e limite a integração a esse repositório quando houver seletor. Confira as permissões efetivas na tela de consentimento. Prossiga somente se o acesso do conector for de leitura, sem escrita em conteúdo, PRs, issues ou workflows. O repositório pertence a uma conta pessoal do GitHub. Um convite de colaborador nessa modalidade dá escrita, portanto não serve para este papel.
-2. Se a integração pedir escrita ou acesso amplo, use uma exportação revisada de arquivos de código e documentos identificada por SHA, sem conceder acesso ao repositório. Exclua segredos, dados pessoais, dumps e credenciais. A seleção de arquivos no chat é um filtro de contexto, não uma fronteira de autorização.
-3. Selecione os documentos oficiais de `main`. Para revisar a candidata, inclua apenas os arquivos pertinentes de `homologacao-0-5`, junto com seu SHA. A sincronização fornece conteúdo de arquivos. Informe os SHAs e os diffs revisados quando a análise depender de histórico. Se o seletor não permitir a branch ou o recorte necessário, anexe uma exportação revisada desse SHA.
-4. Prompt inicial: “Audite o Gênesis | Gestão em leitura. Consulte AGENTS.md, PROMPT-MESTRE.md, REQUISITOS.md, STATUS.md e AUDITORIA.md. Compare os SHAs informados. Entregue achados com severidade, impacto, requisitos e evidências verificáveis. Registre limites da revisão e proponha correções sem alterar o repositório.”
+A [DEC-011](DECISOES.md) autoriza Claude a implementar, testar e homologar. Para implementar, atualize `main`, registre a frente em [STATUS.md](STATUS.md), trabalhe em `claude/<assunto>` e abra Pull Request para integração. Em homologação, use dados fictícios e migrações versionadas. Em produção, obtenha o aceite expresso do responsável para cada publicação, conforme a DEC-009.
 
-[Integração GitHub do Claude](https://support.claude.com/pt/articles/10167454-usar-a-integracao-do-github) · [Permissões do GitHub](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys#machine-users)
+Para auditar, fixe os SHAs da produção e da candidata. O acesso de leitura é suficiente para inspecionar o repositório e emitir achados. Limite a integração ao repositório autorizado e verifique as permissões concedidas. Quando uma exportação for necessária, registre o SHA e exclua segredos, dados pessoais, dumps e credenciais.
+
+Mantenha os achados, a implementação das correções e os retestes rastreáveis. Quando Claude implementar uma correção, registre seu reteste como evidência da implementação. A revisão independente dessa correção cabe a outro revisor. Preserve os critérios de evidência, severidade, impacto e cobertura desta auditoria.
 
 ## Work e Codex
 

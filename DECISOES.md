@@ -9,9 +9,10 @@
 | DEC-005 | GC tem um vínculo ativo formal por pessoa. Visita é participação. As ocorrências ficam na área de GC. | A06 §§6, 12 e 14 |
 | DEC-006 | A capacidade de 16 é referência com alerta. Multiplicação depende de competência e gera aviso obrigatório aos transferidos. | A06 §§8 e 13 |
 | DEC-007 | Usar a Agenda como fonte de ocorrências e as funções institucionais para necessidades de Escalas. | A04 e A05, com a regra de visibilidade de A06 §14 |
-| DEC-008 | Manter o GitHub como fonte oficial e Claude em leitura independente. Seguir [AGENTS.md](AGENTS.md) e [AUDITORIA.md](AUDITORIA.md). | A07 §§1, 4–7 |
+| DEC-008 | Manter o GitHub como fonte oficial. Seguir [AGENTS.md](AGENTS.md) e [AUDITORIA.md](AUDITORIA.md). A limitação do Claude à leitura foi substituída pela DEC-011. | A07 §§1, 4–7 e DEC-011 |
 | DEC-009 | Publicar somente funcionalidade integralmente homologada, com segurança, integridade, regressões verificadas e reversão. A autorização de 02/12/2026 permanece condicionada a esses critérios. | Autorização expressa de continuidade anterior ao A07 |
 | DEC-010 | Registros técnicos das entregas continuam junto aos commits correspondentes. A documentação canônica fica em `main`. | Organização documental do A07 |
+| DEC-011 | Claude atua em implementação, testes, homologação e auditoria independente. Substitui a parte da DEC-008 que limitava Claude à leitura. O GitHub permanece como fonte oficial. Claude trabalha em `claude/<assunto>` a partir de `main`, integra por Pull Request e publica em produção somente com aceite expresso do responsável para cada publicação, conforme DEC-009. | Decisão de Clayton, responsável pelo projeto, em 04/12/2026 |
 
 ## Precedência e histórico
 

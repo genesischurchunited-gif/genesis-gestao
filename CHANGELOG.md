@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 04/12/2026 · DEC-011
+
+- Claude passa a implementar, testar e homologar, mantendo a função de auditoria independente. Integração ao `main` por Pull Request e publicação em produção mediante aceite expresso para cada publicação.
+- Registra a primeira frente do Claude na auditoria de 04/12/2026 e a coordenação de frentes em [STATUS.md](STATUS.md).
+
 ## 0.5.6 · 03/12/2026
 
 - Promove o menu compartilhado, o organograma e a exportação em PDF, a Agenda e as abas da Comunicação após aceite do responsável em homologação. [Publicação e reversão](docs/producao-0.5.6.md).
