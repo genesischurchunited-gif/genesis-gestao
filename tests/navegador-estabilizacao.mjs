@@ -106,6 +106,19 @@ window.supabase={
 
         if(name==='escala_planejamento')return {data:{editavel:true,funcoes:[{id:'f9',nome:'Vocal',ministerio:'Worship'}],necessidades:[]}};
         if(name==='escala_ciclo_mensal')return {data:{mes_servico:'2027-01-01',abertura:'2026-12-21',ajustes:'2026-12-25',publicar_ate:'2026-12-28',fuso:'America/Bahia'}};
+        if(name==='connect_contexto')return {data:['bahia']};
+        if(name==='connect_painel')return {data:{papel:'lider',admin:true,fuso:'America/Bahia',agora:'2026-12-04T13:00:00Z',
+          equipe:[{pessoa:'atendente',nome:'Integrante fictício',papel:'integrante'}],
+          contatos:[{contato_id:'c1',nome:'Pessoa fictícia',telefone:'75999999999',cidade:'Feira',bairro:'Centro',classificacao:'visitante',
+            intencao:'integrar',responsavel:null,versao:1,iniciado_em:'2026-12-01T12:00:00Z',prazo_em:'2026-12-22T12:00:00Z',tentativas_sem_resposta:2}]}};
+        if(name==='connect_gc_opcoes')return {data:{grupos:[{id:'gc-test',nome:'GC fictício',bairro:'Centro',horario:'19:00'}],historico:[]}};
+        if(name==='connect_gc_recebidos')return {data:[{id:'env-test',nome:'Pessoa fictícia',gc:'GC fictício',recebido_em:window.recebido?'2026-12-04T13:00:00Z':null,resultado:window.resultado||null}]};
+        if(name==='connect_gc_responder'){
+          testRequests.push([name,args]);
+          if(args.resposta==='recebido')window.recebido=true;else window.resultado=args.resposta;
+          return {data:'env-test'};
+        }
+        if(name==='connect_detalhes')return {data:[{tipo:'acolhimento',autor:'Operador fictício',data:'2026-12-01T12:00:00Z',dados:{canal:'recepcao'}}]};
         if(name==='comunicacao_contexto')return {data:['bahia']};
         if(name==='comunicacao_painel')return {data:{gestao:true,lider:true,eixos:[],equipe:[],hoje:'2027-01-22',demandas:[{
           id:'dem1',titulo:'Projeção de teste',situacao:'nova',tipo:'Projeção',solicitante_nome:'Pessoa fictícia',descricao:'Descrição fictícia',
@@ -170,7 +183,7 @@ window.supabase={
       body:Buffer.from(stub).toString('base64')
     }).catch(console.error);
   });
-  await call('Fetch.enable',{patterns:[{urlPattern:'https://cdn.jsdelivr.net/*'}]});
+  await call('Fetch.enable',{patterns:[{urlPattern:'*/vendor/supabase-js-*'}]});
   await call('Page.enable');
   async function evaluate(expression){
     const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});
@@ -333,10 +346,13 @@ window.supabase={
   await open('/#mapa');
   await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");
   await evaluate("document.getElementById('email').value='admin@example.invalid';document.getElementById('password').value='teste123';document.getElementById('loginForm').requestSubmit()");
-  await until("document.querySelectorAll('.gn-org > .gn-org-branches button').length===6");
+  await until("document.querySelectorAll('.gn-org-axis-scroll > .gn-org-branches button').length===6");
+  assert.equal(await evaluate("new Set([...document.querySelectorAll('.gn-org-node')].map(node=>node.offsetTop)).size"),1);
+  assert.equal(await evaluate("document.querySelector('.gn-org-axis-scroll').scrollWidth>document.querySelector('.gn-org-axis-scroll').clientWidth"),true);
+  assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true);
   await evaluate("document.querySelector('.gn-head select').value='bahia';document.querySelector('.gn-head select').dispatchEvent(new Event('change'))");
   await until("document.querySelector('.gn-org-root')?.textContent.includes('Gênesis Bahia')");
-  await evaluate("[...document.querySelectorAll('.gn-org > .gn-org-branches button')].find(b=>b.textContent.includes('Conexão')).click()");
+  await evaluate("[...document.querySelectorAll('.gn-org-axis-scroll > .gn-org-branches button')].find(b=>b.textContent.includes('Conexão')).click()");
   await until("document.querySelector('.gn-org-ministry')");
   await evaluate("[...document.querySelectorAll('.gn-org-ministry')].find(b=>b.textContent.includes('Crescimento')).click()");
   await until("document.querySelector('.gn-map-detail h2')?.textContent==='Grupos de Crescimento'");
@@ -421,6 +437,39 @@ window.supabase={
   await evaluate(`const checked=[...document.querySelectorAll('input[name=espaco]')];checked.forEach(x=>x.checked=true);checked[0].form.requestSubmit();`);
   await until("testRequests.some(([name])=>name==='agenda_reservar')");
   assert.deepEqual(await evaluate("testRequests.find(([name])=>name==='agenda_reservar')[1].espacos"),['a','b']);
+  await open('/#connect');
+  await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");
+  await evaluate("document.getElementById('email').value='admin@example.invalid';document.getElementById('password').value='teste123';document.getElementById('loginForm').requestSubmit()");
+  await until("document.querySelector('.gn-connect-title')");
+  assert.equal(await evaluate("document.querySelector('.gn-head select').value"),'bahia');
+  const connect=label=>"[...document.querySelectorAll('.gn-module-tabs button')].find(x=>x.textContent==="+JSON.stringify(label)+")";
+  await evaluate(connect('Queremos te conhecer')+".click()");
+  await until("document.querySelector('.gn-connect-welcome')");
+  await evaluate(`(()=>{
+    const form=document.querySelector('.gn-connect-body form');
+    const data={nome:'Cadastro fictício',sexo:'feminino',nascimento:'1997-01-03',telefone:'75999999999',cidade:'Feira',
+      bairro:'Centro',primeira_visita:'sim',classificacao:'visitante',intencao:'integrar',canal:'recepcao'};
+    for(const [key,value] of Object.entries(data))form.elements[key].value=value;
+    form.requestSubmit();
+  })()`);
+  await until("testRequests.some(([name,args])=>name==='connect_acolher'&&args.ficha.primeira_visita===true)");
+  await evaluate(connect('Contatos')+".click()");
+  await until("document.querySelector('.gn-connect-line button')");
+  await evaluate("document.querySelector('.gn-connect-line button').click()");
+  await until("document.querySelector('.gn-connect-body').textContent.includes('Operador fictício')");
+  assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true);
+  console.log('Adendo 15 · Connect a 390 px: campus, formulário, contrato de envio e histórico OK');
+  await until("document.querySelector('.gn-connect-body').textContent.includes('2 de 3 tentativas')");
+  await evaluate("(()=>{const form=document.querySelector('[name=grupo]').form;form.elements.grupo.value='gc-test';form.requestSubmit()})()");
+  await until("testRequests.some(([name,args])=>name==='connect_gc_enviar'&&args.grupo==='gc-test')");
+  await evaluate("location.hash='#gcpainel'");
+  await until("[...document.querySelectorAll('button')].some(b=>b.textContent==='Confirmar recebimento')");
+  await evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent==='Confirmar recebimento').click()");
+  await until("document.querySelector('[name=resposta]')");
+  await evaluate("(()=>{const form=document.querySelector('[name=resposta]').form;form.elements.resposta.value='conectado';form.requestSubmit()})()");
+  await until("testRequests.some(([name,args])=>name==='connect_gc_responder'&&args.resposta==='conectado')");
+  console.log('A15-07 e A15-08: contador, encaminhamento, recebimento e devolutiva OK');
+
   await open('/#comunicacao');
   await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");
   await evaluate("document.getElementById('email').value='admin@example.invalid';document.getElementById('password').value='teste123';document.getElementById('loginForm').requestSubmit()");

@@ -1,0 +1,9 @@
+.gn-connect-title { margin-bottom:14px; }
+.gn-connect-line { display:flex; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+.gn-connect-line:last-child { border-bottom:0; }
+.gn-connect-line input[type=checkbox] { width:auto; }
+.gn-connect-line p { margin:4px 0 0; }
+.gn-connect-grow { flex:1; min-width:120px; }
+.gn-connect-tag { background:var(--gn-selected); color:var(--gn-orange-ink); padding:4px 8px; border-radius:7px; font-size:12px; }
+.gn-connect-welcome { background:#181818; color:#fff; padding:18px; border-radius:12px; border-bottom:3px solid #e98236; }
+.gn-connect-welcome h2 { color:#fff; margin-top:0; }
