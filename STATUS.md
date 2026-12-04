@@ -21,7 +21,7 @@ Referência de 03/12/2026. O SHA dos ativos distingue-se do HEAD documental de `
 
 | Responsável | Frente | Branch | Situação |
 | --- | --- | --- | --- |
-| Claude | Correções da auditoria de 04/12/2026. Integridade do carregamento da biblioteca Supabase via CDN sem SRI, migrações de produção ausentes no repositório, documentação desatualizada sobre a rc.5 e inclusão do A14 no índice de adendos. | `claude/auditoria-2026-12-04` (a partir de `762815e`) | Em andamento. AUD-006 e AUD-008 corrigidos na candidata 0.5.7 ([evidências](docs/homologacao-0.5.7.md)). AUD-007 aguarda acesso de leitura ao Supabase de produção. |
+| Claude | Correções da auditoria de 04/12/2026. Integridade do carregamento da biblioteca Supabase via CDN sem SRI, migrações de produção ausentes no repositório, documentação desatualizada sobre a rc.5 e inclusão do A14 no índice de adendos. | `claude/auditoria-2026-12-04` (a partir de `762815e`) | Em andamento. AUD-006, AUD-007 e AUD-008 corrigidos na candidata 0.5.7 ([evidências](docs/homologacao-0.5.7.md)). Conta Master testada nos dois modos. Falta a conta Genesiano sem atribuições. |
 | Work | Nenhuma frente ativa registrada. | — | Sem branch de trabalho associada no registro atual. |
 | Codex | Registro documental da DEC-011. | `main` | Entrega documental deste commit. A publicação da 0.5.6 foi concluída. |
 
