@@ -17,13 +17,14 @@ Referência de 03/12/2026. O SHA dos ativos distingue-se do HEAD documental de `
 - `develop` preserva decisões e o registro de implantação do Master. Conferir a precedência das decisões mais recentes antes de reutilizar qualquer regra.
 - `release/cadastro-unico-v0.3.1`, `release/pessoas-autocadastro-v0.3.0`, `release/design-system-2.0` e `release/fidelidade-visual-v0.4.1` são históricos. O [relatório v0.3.0](https://github.com/genesischurchunited-gif/genesis-gestao/blob/release/pessoas-autocadastro-v0.3.0/docs/relatorio-testes-pessoas-v0.3.0.md) e o [Design System 2.0](https://github.com/genesischurchunited-gif/genesis-gestao/blob/release/design-system-2.0/docs/design-system-2.0.md) permanecem acessíveis nas branches de origem.
 
-## Frentes por agente · 04/12/2026
+## Frentes por agente · 04/12/2026 (atualizado às 21h)
 
 | Responsável | Frente | Branch | Situação |
 | --- | --- | --- | --- |
-| Claude | Correções da auditoria de 04/12/2026. Integridade do carregamento da biblioteca Supabase via CDN sem SRI, migrações de produção ausentes no repositório, documentação desatualizada sobre a rc.5 e inclusão do A14 no índice de adendos. | `claude/auditoria-2026-12-04` (a partir de `762815e`) | Em andamento. AUD-006, AUD-007 e AUD-008 corrigidos na candidata 0.5.7 ([evidências](docs/homologacao-0.5.7.md)). Conta Master testada nos dois modos. Falta a conta Genesiano sem atribuições. |
-| Work | Nenhuma frente ativa registrada. | — | Sem branch de trabalho associada no registro atual. |
-| Codex | Registro documental da DEC-011. | `main` | Entrega documental deste commit. A publicação da 0.5.6 foi concluída. |
+| Claude | **Execução técnica principal do Adendo 15** (ordem de execução de 04/12/2026): Etapa 01 estabilização; Etapa 02 Connect; Etapa 03 Acolhimento e cuidado pastoral; Etapa 04 motor de Cursos; Etapa 05 Trilha e Gabinete; Etapa 06 Escola do Batismo; Etapa 07 Jornada; Etapa 08 demais pendências. | `claude/genesis-gestao-execucao-r5z48m` (a partir de `integracao/adendo-15` · `8a2946f`) | Em andamento. Ponto de continuidade em [docs/execucao-claude.md](docs/execucao-claude.md). |
+| Claude | Correções da auditoria de 04/12/2026 (AUD-006/007/008). | `claude/auditoria-2026-12-04` | Incorporada à `integracao/adendo-15` (PR nº 7). PR nº 5 permanece aberto apenas como histórico. |
+| Work | Auditoria independente, fiscalização e governança documental. A frente de integração `integracao/adendo-15` e a prévia `homologacao-adendo-15` (0.5.8-rc.2) foram transferidas ao Claude após a rc.2. | — | Sem frente de desenvolvimento ativa. |
+| Codex | Sem frente ativa. `codex/adendo-15-connect` (PR nº 6) incorporada à integração. | — | — |
 
 Antes de iniciar uma frente, atualize este registro com a branch e o responsável. Alinhe com o outro agente antes de alterar um módulo abrangido por uma branch ativa.
 
