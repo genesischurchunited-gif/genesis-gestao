@@ -106,3 +106,7 @@ A correção de entrada no Modo Gestão foi testada em Chromium. [Evidências e 
 A 0.5.5 seleciona o campus de vínculo elegível e está verificada no Cloudflare. [Testes e reversão](docs/producao-0.5.5.md).
 
 A candidata do Adendo 14 está no Cloudflare Pages com Supabase de homologação. [Evidências, escopo e critérios de aceite](https://github.com/genesischurchunited-gif/genesis-gestao/blob/ae90dee307ef3107e5ab86e1dcfaf84b1b701de5/docs/homologacao-adendo-14.md). A 0.5.6 foi promovida a produção após conferência da candidata e aceite expresso do responsável. [Publicação e reversão](docs/producao-0.5.6.md).
+
+## Adendo 15 · fase Connect interno
+
+Candidata 0.5.8-rc.1 em homologação. [Testes, escopo, pendências e reversão](docs/homologacao-adendo-15-connect.md).
