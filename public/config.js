@@ -1,2 +1,1 @@
-'use strict';
-window.genesisConfig=Object.freeze({endpoint:'https://qhofpjdqbirwbpdiffnk.supabase.co',key:'sb_publishable_8ejNEwWkX4Z2Sn8wrB9_bQ_Geco0GbV'});
+window.genesisConfig=Object.freeze({endpoint:'https://parpcubvauslnoxszdis.supabase.co',key:'sb_publishable_mEsVySJOpQZL4g7L7lIZow_s-XefoI7'});
