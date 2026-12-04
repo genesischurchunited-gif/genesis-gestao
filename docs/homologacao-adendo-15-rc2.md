@@ -10,6 +10,8 @@ Migração nova de homologação: `20261204213239_adendo15_connect_encaminhament
 - [Suíte Chromium](../tests/navegador-estabilizacao.mjs): interface com respostas controladas, contador, encaminhamento, devolutiva e regressões de navegação, Agenda, Comunicação e TOTP. Aceite em Safari/iOS real ainda pendente.
 - [Matriz vigente](adendos/15-matriz-aceite.csv), com evidência por requisito. Escopo parcial da etapa anterior em [Connect interno](homologacao-adendo-15-connect.md).
 
+- Cloudflare: `0.5.8-rc.2`, configuração do Supabase de homologação e hashes dos dois JavaScripts alterados conferidos. A produção respondeu na 0.5.6. [Commit publicado](https://github.com/genesischurchunited-gif/genesis-gestao/commit/2b5615066ad01eb8f1490ee192e92507dba2c4e0) · [PR #7](https://github.com/genesischurchunited-gif/genesis-gestao/pull/7).
+
 ## Reversão e pendências
 
 Reverter os ativos da candidata preservando as tabelas e a auditoria. Se for necessário suspender o novo fluxo, revogar as RPCs por migração corretiva, sem apagar encaminhamentos. Produção depende de aceite específico. Faltam o cadastro público com seus controles, o fluxo de cuidado pastoral, Equipe Pastoral e Café, Cursos, Trilha, Gabinete, Escola do Batismo, Jornada e as demais integrações independentes. Infraestrutura existente, sem custo adicional.
