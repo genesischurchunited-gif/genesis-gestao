@@ -12,16 +12,20 @@ window.mountGenesis = function(client,ctx,root) {
  const serviceCampuses=new Set();
  const serviceSites=()=>[...new Map([...mapSites,...campusList].map(site=>[site.campus_id,site])).values()]
    .filter(site=>serviceCampuses.has(site.campus_id));
+ const connectCampuses=new Set();
+ const connectSites=()=>[...new Map([...mapSites,...campusList].map(site=>[site.campus_id,site])).values()]
+   .filter(site=>connectCampuses.has(site.campus_id));
  const communicationCampuses=new Set();
  const communicationSites=()=>[...new Map([...mapSites,...campusList].map(site=>[site.campus_id,site])).values()]
    .filter(site=>communicationCampuses.has(site.campus_id));
- const availableCampuses=()=>page==='voluntario'?serviceSites():page==='legacykids'?campusList:page==='comunicacao'?communicationSites():page==='atribuicoescomunicacao'?[]:(['disponibilidade','gcpainel','gcdiretorio','gclembretes'].includes(page))?mapSites:(page==='agenda'||page==='minhaagenda'||page==='mapa')?(global?[united,...mapSites]:mapSites):options;
+ const availableCampuses=()=>page==='voluntario'?serviceSites():page==='legacykids'?campusList:page==='connect'?connectSites():page==='comunicacao'?communicationSites():page==='atribuicoescomunicacao'?[]:(['disponibilidade','gcpainel','gcdiretorio','gclembretes'].includes(page))?mapSites:(page==='agenda'||page==='minhaagenda'||page==='mapa')?(global?[united,...mapSites]:mapSites):options;
  const initialCampus=[...options,...mapSites].find(site=>site.campus_id===ctx.ficha?.campus_vinculo);
  const fallbackCampus=options[0]||mapSites[0]||{campus_id:'proprio',nome:'Minha igreja'};
  let current=initialCampus||fallbackCampus, page=defaultPage, axisId=null, serial=0;
  let mode='gestao', navSerial=0, catalogRequest, sidebarOpen=!window.matchMedia('(max-width: 850px)').matches;
  const agendaState={};
  const communicationState={};
+ const connectStates=new Map();
  const serviceState={};
  const mobile=window.matchMedia('(max-width: 850px)');
  const groups=[
@@ -193,6 +197,7 @@ window.mountGenesis = function(client,ctx,root) {
    if(id==='meu'||id==='configuracoes'||id==='meugc')return true;
    if(id==='voluntario')return !ctx.modoSessao?.genesiano&&serviceSites().length>0;
    if(id==='legacykids')return global&&!ctx.modoSessao?.genesiano&&campusList.length>0;
+   if(id==='connect')return !ctx.modoSessao?.genesiano&&connectSites().length>0;
    if(id==='comunicacao')return !ctx.modoSessao?.genesiano&&communicationSites().length>0;
    if(id==='atribuicoescomunicacao')return mapSites.length>0;
    if(id==='gcdiretorio')return mapSites.length>0;
@@ -209,7 +214,7 @@ window.mountGenesis = function(client,ctx,root) {
    if(id==='cadastro'||id==='solicitacoes')return admins.size>0;
    return campusList.length>0 && (id==='inicio'||id==='eixo'||groups.some(([, ,items])=>items.some(([key])=>key===id)));
  }
- const componentPages=new Map([['gc',['gcpainel','Abrir Grupos de Crescimento']],['secretaria',['pessoas','Abrir Genesianos']],['kids',['legacykids','Configurar turmas']],['voluntarios',['voluntario','Abrir Serviço Voluntário']],['midia',['comunicacao','Abrir Comunicação']],['comunicacao',['comunicacao','Abrir Comunicação']]]);
+ const componentPages=new Map([['connect',['connect','Abrir Connect']],['gc',['gcpainel','Abrir Grupos de Crescimento']],['secretaria',['pessoas','Abrir Genesianos']],['kids',['legacykids','Configurar turmas']],['voluntarios',['voluntario','Abrir Serviço Voluntário']],['midia',['comunicacao','Abrir Comunicação']],['comunicacao',['comunicacao','Abrir Comunicação']]]);
  const componentName=entry=>({gc:'Grupos de Crescimento',midia:'Comunicação',voluntarios:'Serviço Voluntário'})[entry.codigo]||entry.nome;
  function currentRoute(){
    return page==='eixo'?'#eixo/'+axisId:'#'+page;
@@ -268,6 +273,7 @@ window.mountGenesis = function(client,ctx,root) {
      nav.replaceChildren(navItem('Meu cadastro','meu'));
      if(allowedPage('agenda'))nav.append(primaryNav('Agenda','agenda','agenda'));
      if(allowedPage('voluntario'))nav.append(navItem('Serviço Voluntário','voluntario'));
+     if(allowedPage('connect'))nav.append(primaryNav('Connect','connect','missao'));
      if(allowedPage('comunicacao'))nav.append(navItem('Comunicação · Demandas','comunicacao'));
      if(allowedPage('gcpainel'))nav.append(navItem('Painel de GCs','gcpainel'));
      if(allowedPage('gcdiretorio'))nav.append(navItem('Buscar GCs','gcdiretorio'));
@@ -406,6 +412,18 @@ window.mountGenesis = function(client,ctx,root) {
      el('div',{class:'gn-actions'},[button('Nova turma',()=>edit(null),false)]),
      cards
    ]),editor);
+   return;
+ }
+ if(page==='connect'){
+   if(!document.getElementById('connect-css')){
+     document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=a15-01'}));
+   }
+   if(!window.genesisConnect)await import('/connect.js?v=a15-01');
+   if(token!==serial)return;
+   if(!connectStates.has(c))connectStates.set(c,{});
+   await window.genesisConnect({target:content,campus:c,local,state:connectStates.get(c),
+     isCurrent:()=>token===serial&&shell.isConnected,
+     ui:{el,button,panel,field,sel,form,moduleTabs,metrics},service:{rpc,notify,op,reload:render,getPeople}});
    return;
  }
  if(page==='comunicacao'||page==='atribuicoescomunicacao'){
@@ -654,7 +672,7 @@ window.mountGenesis = function(client,ctx,root) {
    content.replaceChildren();
    title('Mapa institucional',local);
    window.exibirMapaInstitucional({target:content,data,campus:local,el,panel,button,rpc,go,notify,icon,componentPages,
-     canOpen:id=>allowedPage(id)&&(id==='comunicacao'?communicationSites().some(site=>site.campus_id===c):
+     canOpen:id=>allowedPage(id)&&(id==='connect'?connectSites().some(site=>site.campus_id===c):id==='comunicacao'?communicationSites().some(site=>site.campus_id===c):
        id==='voluntario'?serviceSites().some(site=>site.campus_id===c):id==='gcpainel'?mapSites.some(site=>site.campus_id===c):
        campusList.some(site=>site.campus_id===c)),
      isCurrent:()=>token===serial&&shell.isConnected,refresh:render});
@@ -967,6 +985,16 @@ window.mountGenesis = function(client,ctx,root) {
      if(!root.contains(shell)||!Array.isArray(ids))return;
      ids.forEach(id=>serviceCampuses.add(id));
      if(directService&&page===initial&&allowedPage('voluntario'))go('voluntario');
+     else navRender();
+   }).catch(()=>{});
+ }
+ const directConnect=location.hash==='#connect';
+ if(!ctx.modoSessao?.genesiano){
+   const initialPage=page;
+   rpc('connect_contexto').then(ids=>{
+     if(!root.contains(shell)||!Array.isArray(ids))return;
+     ids.forEach(id=>connectCampuses.add(id));
+     if(directConnect&&page===initialPage&&allowedPage('connect'))go('connect');
      else navRender();
    }).catch(()=>{});
  }

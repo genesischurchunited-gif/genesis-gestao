@@ -23,7 +23,7 @@ Referência de 03/12/2026. O SHA dos ativos distingue-se do HEAD documental de `
 | --- | --- | --- | --- |
 | Claude | Correções da auditoria de 04/12/2026. Integridade do carregamento da biblioteca Supabase via CDN sem SRI, migrações de produção ausentes no repositório, documentação desatualizada sobre a rc.5 e inclusão do A14 no índice de adendos. | `claude/auditoria-2026-12-04` (prevista, a partir de `main`) | Designada pela DEC-011. Execução ainda sem registro. |
 | Work | Nenhuma frente ativa registrada. | — | Sem branch de trabalho associada no registro atual. |
-| Codex | Registro documental da DEC-011. | `main` | Entrega documental deste commit. A publicação da 0.5.6 foi concluída. |
+| Codex | Adendo 15 · cadastro inicial e Connect. | `codex/adendo-15-connect` | Em desenvolvimento. A fase inicial cobre dados, permissões e operação interna. |
 
 Antes de iniciar uma frente, atualize este registro com a branch e o responsável. Alinhe com o outro agente antes de alterar um módulo abrangido por uma branch ativa.
 
@@ -106,3 +106,7 @@ A correção de entrada no Modo Gestão foi testada em Chromium. [Evidências e 
 A 0.5.5 seleciona o campus de vínculo elegível e está verificada no Cloudflare. [Testes e reversão](docs/producao-0.5.5.md).
 
 A candidata do Adendo 14 está no Cloudflare Pages com Supabase de homologação. [Evidências, escopo e critérios de aceite](https://github.com/genesischurchunited-gif/genesis-gestao/blob/ae90dee307ef3107e5ab86e1dcfaf84b1b701de5/docs/homologacao-adendo-14.md). A 0.5.6 foi promovida a produção após conferência da candidata e aceite expresso do responsável. [Publicação e reversão](docs/producao-0.5.6.md).
+
+## Adendo 15 · fase Connect interno
+
+Candidata 0.5.8-rc.1 em homologação. [Testes, escopo, pendências e reversão](docs/homologacao-adendo-15-connect.md).
