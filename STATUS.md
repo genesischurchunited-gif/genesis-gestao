@@ -21,7 +21,7 @@ Referência de 03/12/2026. O SHA dos ativos distingue-se do HEAD documental de `
 
 | Responsável | Frente | Branch | Situação |
 | --- | --- | --- | --- |
-| Claude | Correções da auditoria de 04/12/2026. Integridade do carregamento da biblioteca Supabase via CDN sem SRI, migrações de produção ausentes no repositório, documentação desatualizada sobre a rc.5 e inclusão do A14 no índice de adendos. | `claude/auditoria-2026-12-04` (prevista, a partir de `main`) | Designada pela DEC-011. Execução ainda sem registro. |
+| Claude | Correções da auditoria de 04/12/2026. Integridade do carregamento da biblioteca Supabase via CDN sem SRI, migrações de produção ausentes no repositório, documentação desatualizada sobre a rc.5 e inclusão do A14 no índice de adendos. | `claude/auditoria-2026-12-04` (a partir de `762815e`) | Em andamento. AUD-006 e AUD-008 corrigidos na candidata 0.5.7 ([evidências](docs/homologacao-0.5.7.md)). AUD-007 aguarda acesso de leitura ao Supabase de produção. |
 | Work | Nenhuma frente ativa registrada. | — | Sem branch de trabalho associada no registro atual. |
 | Codex | Registro documental da DEC-011. | `main` | Entrega documental deste commit. A publicação da 0.5.6 foi concluída. |
 
@@ -61,7 +61,7 @@ A referência visual de Escalas de 03/12 foi recebida e está em [docs/prototipo
 
 ## Adendo 11
 
-A rc.15 está disponível em [homologação](https://homologacao-0-5.genesis-gestao.pages.dev/). A Central de Demandas usa persistência real, isolamento por campus e auditoria. A cobertura funcional do Adendo 11 permanece parcial. A [produção](https://genesis-gestao.pages.dev/) segue em 0.5.0-rc.5. [Migração, evidências e reversão](https://github.com/genesischurchunited-gif/genesis-gestao/blob/ce9500586eee983e587dd25e71a989c8286c5676/docs/homologacao-0.5.0-rc.15.md).
+A rc.15 está disponível em [homologação](https://homologacao-0-5.genesis-gestao.pages.dev/). A Central de Demandas usa persistência real, isolamento por campus e auditoria. A cobertura funcional do Adendo 11 permanece parcial. Na data deste registro, a [produção](https://genesis-gestao.pages.dev/) estava em 0.5.0-rc.5. A versão vigente consta na tabela de ambientes. [Migração, evidências e reversão](https://github.com/genesischurchunited-gif/genesis-gestao/blob/ce9500586eee983e587dd25e71a989c8286c5676/docs/homologacao-0.5.0-rc.15.md).
 
 A rc.16 introduz a Visão geral e o recorte de Demandas do protótipo consolidado, filtros e indicadores no Supabase e complementos auditados. Os ativos do Cloudflare coincidem com os arquivos testados. Uma conta fictícia autenticou na API de homologação, consultou o painel e os indicadores no seu campus e recebeu HTTP 403 fora do seu campus e no Modo Genesiano. Permanece pendente a validação completa de interação no navegador hospedado com a API real. [Evidências e reversão](https://github.com/genesischurchunited-gif/genesis-gestao/blob/ef35b9dcf715e8c41d9e9a9e5394ea93ee4a527b/docs/homologacao-0.5.0-rc.16.md).
 

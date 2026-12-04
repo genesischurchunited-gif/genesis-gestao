@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 0.5.7 · candidata · 04/12/2026
+
+- AUD-006. A biblioteca `supabase-js` 2.119.2 passa a ser servida pelo próprio domínio (`public/vendor/`), obtida do pacote oficial do npm. O script da tela de login sai do HTML para `login.js`. A CSP das quatro páginas deixa de liberar `cdn.jsdelivr.net`, e a tela de login deixa de aceitar scripts embutidos. [Evidências e reversão](docs/homologacao-0.5.7.md).
+- AUD-008. Documentação de ambientes corrigida e índice de adendos completado até o A14.
+- Achados da auditoria de 04/12/2026 registrados em [AUDITORIA.md](AUDITORIA.md).
+
 ## 04/12/2026 · DEC-011
 
 - Claude passa a implementar, testar e homologar, mantendo a função de auditoria independente. Integração ao `main` por Pull Request e publicação em produção mediante aceite expresso para cada publicação.

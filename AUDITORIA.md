@@ -21,7 +21,7 @@ Cada achado registra ID, requisito, severidade, evidência (SHA, caminho, linhas
 | --- | --- | --- | --- |
 | AUD-001 · A02 íntegra ausente | Média | [Índice de adendos](docs/adendos/README.md). Rastreabilidade incompleta das regras da Jornada, Documentos e Segurança Administrativa. | Incorporar a versão aprovada quando localizada. Em aberto. |
 | AUD-002 · Elegibilidade de Master | Alta | [MODO-001](REQUISITOS.md) e [relatório rc.10](https://github.com/genesischurchunited-gif/genesis-gestao/blob/7fa3bffc2f5f8007c07907a472a38d769bfe9a21/docs/homologacao-0.5.0-rc.10.md). A candidata usa gestão global existente. | Validar o papel canônico e seus escopos antes da promoção. Em aberto. |
-| AUD-003 · Diferença entre ambientes | Alta | [STATUS.md](STATUS.md). Produção rc.5 e candidata rc.10 têm dependências de esquema distintas. | Ensaiar promoção e reversão em base compatível. Em aberto. |
+| AUD-003 · Diferença entre ambientes | Alta | [STATUS.md](STATUS.md). Registro original: produção rc.5 e candidata rc.10 com dependências de esquema distintas. Em 04/12/2026, a produção está em 0.5.6 e a homologação em 0.5.0-rc.18. As migrações de produção não estão integralmente versionadas em `supabase/migrations/` (AUD-007). | Ensaiar promoção e reversão em base compatível. Em aberto. |
 | AUD-004 · Proteção documental de menores | Alta | [GC-004](REQUISITOS.md). Falta conferir a versão vigente da autorização geral quanto a participação e frequência. | Localizar o instrumento e validar seu alcance. Em aberto. |
 | AUD-005 · Evidências dispersas | Média | A estrutura inicial estava dividida entre branches. | Índice, requisitos e changelog implantados pelo A07. A revisão independente ainda não foi executada. |
 

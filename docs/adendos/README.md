@@ -14,13 +14,10 @@ Os textos aqui preservados são fontes de requisitos. O estado da implementaçã
 | [08 · Consolidação e execução](08-consolidacao-execucao.md) | Texto integral enviado pelo responsável em 02/12/2026. |
 | [09 · Escalas, Autoescala e Segurança](09-escalas-autoescala-seguranca.md) | Texto integral enviado pelo responsável. |
 | [10 · Adequações, Worship, Agenda e Zeladoria](10-adequacoes-worship-agenda-zeladoria.md) | Texto integral enviado pelo responsável. |
+| [11 · Comunicação, integração com Eventos e diretrizes de Formação](11-comunicacao.md) | Texto aprovado em 03/12/2026. |
+| [11 · Complemento Legacy Kids](11-legacy-kids.html) | Complemento aprovado em 03/12/2026. |
+| [12 · Serviço Voluntário, Design System 2.1 e integrações transversais](12-servico-voluntario.md) | Texto aprovado em 03/12/2026. |
+| [13 · Gourmet, Store e Gestão Comercial e Financeira](13-gourmet-store-financas.md) | Texto aprovado em 03/12/2026. Implementação após estabilização. |
+| [14 · Revisão visual, navegação e contexto institucional](14-revisao-visual.md) | Texto aprovado em 03/12/2026. |
 
 O texto **Execução prioritária — evolução funcional e preparação do Adendo 06** é um antecedente. Nas divergências, aplique a regra posterior expressamente aprovada do Adendo 06.
-
-- [Adendo 11 — Comunicação, integração com Eventos e diretrizes de Formação](11-comunicacao.md)
-
-- [Complemento do Adendo 11 — Legacy Kids](11-legacy-kids.html)
-
-- [Adendo 12 — Serviço Voluntário, Design System 2.1 e integrações transversais](12-servico-voluntario.md)
-
-- [Adendo 13 — Gourmet, Store e Gestão Comercial e Financeira](13-gourmet-store-financas.md)
