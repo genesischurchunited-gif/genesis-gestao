@@ -95,6 +95,8 @@ Clayton enviou o [Adendo 15](docs/adendos/15-connect-cursos-jornada.md) para imp
 - Trilha: três aulas sem pré-requisito entre si, Termo e Gabinete Pastoral com parecer opcional. A conclusão é só um dos requisitos para servir.
 - Escola do Batismo: a celebração pode ser agendada antes, mas a confirmação exige todas as aulas do currículo. Menores com avaliação individual e autorização eletrônica do responsável.
 
-**Em validação (A15 §11):** URLs oficiais de Instagram por campus; janela, contagem e reinício da regra de três tentativas; design e concessão de medalhas; equivalência curricular entre versões; texto de privacidade e demais campos do cadastro inicial.
+**Regra das três tentativas, decidida por Clayton em 04/12/2026:** contam três tentativas sem resposta **consecutivas** (um contato efetivo zera a contagem); tentativas com menos de **24 horas** entre si contam como uma; a **reabertura** inicia novo ciclo com contagem zerada, preservando o histórico.
+
+**Em validação (A15 §11):** URLs oficiais de Instagram por campus; design e concessão de medalhas; equivalência curricular entre versões; texto de privacidade e demais campos do cadastro inicial.
 
 **Condição de publicação do formulário público:** por coletar dados pessoais e religiosos sem login, aplicam-se as condições do A01 §30 (aviso oficial de privacidade, testes de abuso, tratamento de menores e autorização específica) antes da liberação em produção.
