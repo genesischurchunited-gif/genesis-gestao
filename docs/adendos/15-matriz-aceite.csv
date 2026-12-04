@@ -1,23 +1,23 @@
-﻿ID;Área;Teste mínimo;Situação produção;Evidência;Responsável;Observações
-A15-01;Arquitetura e navegação;"Campus inicial correto; seis eixos irmãos; menu móvel; regressões A14";Não verificado;;;
-A15-02;Comunicação;"Instagram por campus; nenhuma emissão operacional de e-mail; WhatsApp manual";Não verificado;;;
-A15-03;Formulário público;"QR e link publicados; origem e operador corretos; sem login obrigatório";Não verificado;;;
-A15-04;Campos;"Quatro categorias; intenção; telefone; sem pergunta de batismo/GC; privacidade";Não verificado;;;
-A15-05;Identidade;"Deduplicação segura; histórico; encaminhamento automático; sem promoção a genesiano";Não verificado;;;
-A15-06;Equipe;"Líder/aux atribuem em lote; integrante só seus contatos; escalas e pastor registra";Não verificado;;;
-A15-07;Prazos;"24h; 3 semanas; alertas; três tentativas sem resposta conforme regra validada";Não verificado;;;
-A15-08;Encerramento;"Motivo obrigatório; ciência liderança; reabertura; GC e retorno; cuidado restrito";Não verificado;;;
-A15-09;Biblioteca;"Modelos por categoria/campus; filtros; PDF/CSV; visão United autorizada";Não verificado;;;
-A15-10;Equipe pastoral;"Equipe não ministério; pastor/presbítero local acolhe; responsáveis recebem fila";Não verificado;;;
-A15-11;Café;"Datas livres; convite e presença; ausência não bloqueia Trilha";Não verificado;;;
-A15-12;Cursos;"Catálogo; turma sugerida editável; aulas versionadas; agenda; gratuito";Não verificado;;;
-A15-13;Inscrições;"Público autorizado; celular; vagas atômicas; identidade segura; presença por aula";Não verificado;;;
-A15-14;Reconhecimento;"Quatro funções distintas; histórico; regra de medalha não inventada";Não verificado;;;
-A15-15;Trilha;"Aulas 3-1-2 em turmas diferentes; sem dupla contagem; reposição acima da capacidade";Não verificado;;;
-A15-16;Gabinete;"Fila automática; três perfis agendam; pastor conclui sem parecer obrigatório; termo";Não verificado;;;
-A15-17;Servir;"Conclusão não implica ingresso; verificar requisitos e exceções separadamente";Não verificado;;;
-A15-18;Batismo;"Contato sem Trilha/cadastro definitivo pode participar; desconhecido não é não batizado";Não verificado;;;
-A15-19;Currículo;"Reuso/alteração de edição; reposições; equivalência explícita; impedir conclusão indevida";Não verificado;;;
-A15-20;Celebração;"Agendar antes; bloquear confirmação sem aulas; menor autorizado; liderança confirma";Não verificado;;;
-A15-21;Jornada;"Fluxograma vertical ramificado; detalhes; PDF local; café facultativo; organograma horizontal";Não verificado;;;
-A15-22;Segurança;RLS/RPC, dois campus, perfis, 2FA vigente, auditoria, concorrência, custo zero;Não verificado;;;
+﻿ID;Área;Teste mínimo;Situação produção;Evidência;Responsável;Observações;Situação homologação;Evidência homologação
+A15-01;Arquitetura e navegação;"Campus inicial correto; seis eixos irmãos; menu móvel; regressões A14";Não verificado;;;;Parcial;"Chromium: navegação, campus, seis eixos na mesma linha e regressão do PDF" (docs/homologacao-adendo-15-rc2.md)
+A15-02;Comunicação;"Instagram por campus; nenhuma emissão operacional de e-mail; WhatsApp manual";Não verificado;;;;Sem novo teste;
+A15-03;Formulário público;"QR e link publicados; origem e operador corretos; sem login obrigatório";Não verificado;;;;Parcial;"Chromium e SQL: formulário interno; QR público pendente" (docs/homologacao-adendo-15-rc2.md)
+A15-04;Campos;"Quatro categorias; intenção; telefone; sem pergunta de batismo/GC; privacidade";Não verificado;;;;Parcial;"Chromium e SQL: acolhimento interno; aviso público pendente" (docs/homologacao-adendo-15-rc2.md)
+A15-05;Identidade;"Deduplicação segura; histórico; encaminhamento automático; sem promoção a genesiano";Não verificado;;;;Parcial;"SQL: deduplicação interna; identidade pública e fila pastoral pendentes" (docs/homologacao-adendo-15-rc2.md)
+A15-06;Equipe;"Líder/aux atribuem em lote; integrante só seus contatos; escalas e pastor registra";Não verificado;;;;Parcial;"SQL: distribuição e acesso por responsável; escalas e pastor pendentes" (docs/homologacao-adendo-15-rc2.md)
+A15-07;Prazos;"24h; 3 semanas; alertas; três tentativas sem resposta conforme regra validada";Não verificado;;;;Parcial;"SQL: intervalo, reinício e encerramento; Chromium: contador; alertas restantes pendentes" (docs/homologacao-adendo-15-rc2.md)
+A15-08;Encerramento;"Motivo obrigatório; ciência liderança; reabertura; GC e retorno; cuidado restrito";Não verificado;;;;Parcial;"SQL e Chromium: envio, recebimento e devolutiva GC; cuidado pastoral pendente" (docs/homologacao-adendo-15-rc2.md)
+A15-09;Biblioteca;"Modelos por categoria/campus; filtros; PDF/CSV; visão United autorizada";Não verificado;;;;Parcial;"Chromium: painel básico do Connect; biblioteca e exportações pendentes" (docs/homologacao-adendo-15-rc2.md)
+A15-10;Equipe pastoral;"Equipe não ministério; pastor/presbítero local acolhe; responsáveis recebem fila";Não verificado;;;;Sem novo teste;
+A15-11;Café;"Datas livres; convite e presença; ausência não bloqueia Trilha";Não verificado;;;;Sem novo teste;
+A15-12;Cursos;"Catálogo; turma sugerida editável; aulas versionadas; agenda; gratuito";Não verificado;;;;Sem novo teste;
+A15-13;Inscrições;"Público autorizado; celular; vagas atômicas; identidade segura; presença por aula";Não verificado;;;;Sem novo teste;
+A15-14;Reconhecimento;"Quatro funções distintas; histórico; regra de medalha não inventada";Não verificado;;;;Sem novo teste;
+A15-15;Trilha;"Aulas 3-1-2 em turmas diferentes; sem dupla contagem; reposição acima da capacidade";Não verificado;;;;Sem novo teste;
+A15-16;Gabinete;"Fila automática; três perfis agendam; pastor conclui sem parecer obrigatório; termo";Não verificado;;;;Sem novo teste;
+A15-17;Servir;"Conclusão não implica ingresso; verificar requisitos e exceções separadamente";Não verificado;;;;Sem novo teste;
+A15-18;Batismo;"Contato sem Trilha/cadastro definitivo pode participar; desconhecido não é não batizado";Não verificado;;;;Sem novo teste;
+A15-19;Currículo;"Reuso/alteração de edição; reposições; equivalência explícita; impedir conclusão indevida";Não verificado;;;;Sem novo teste;
+A15-20;Celebração;"Agendar antes; bloquear confirmação sem aulas; menor autorizado; liderança confirma";Não verificado;;;;Sem novo teste;
+A15-21;Jornada;"Fluxograma vertical ramificado; detalhes; PDF local; café facultativo; organograma horizontal";Não verificado;;;;Parcial;"Chromium: Mapa e PDF do organograma; Jornada individual pendente" (docs/homologacao-adendo-15-rc2.md)
+A15-22;Segurança;RLS/RPC, dois campus, perfis, 2FA vigente, auditoria, concorrência, custo zero;Não verificado;;;;Parcial;"SQL: autenticação e escopo das RPCs em dois campi; cobertura integral pendente" (docs/homologacao-adendo-15-rc2.md)

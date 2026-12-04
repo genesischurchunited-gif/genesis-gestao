@@ -110,3 +110,7 @@ A candidata do Adendo 14 está no Cloudflare Pages com Supabase de homologação
 ## Adendo 15
 
 [Adendo](docs/adendos/15-connect-cursos-jornada.md), [protótipo](docs/prototipos/13-adendo-15.html) e [matriz de aceite](docs/adendos/15-matriz-aceite.csv) registrados em 04/12/2026, antes do código. Esquema conferido em produção e homologação: os componentes Connect, Trilha e Batismo existem no catálogo; não há tabelas de acompanhamento do Connect, cursos, turmas ou presenças. Implementação pelo Claude na branch `claude/adendo-15`, na sequência do §10.
+
+## Adendo 15 · 0.5.8-rc.2
+
+Frente coordenada em `integracao/adendo-15`. [Reconciliação, testes por requisito e reversão](docs/homologacao-adendo-15-rc2.md). Referência de produção permanece 0.5.6.

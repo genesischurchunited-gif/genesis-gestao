@@ -23,7 +23,8 @@ window.exibirMapaInstitucional = function ({target, data, campus, el, panel, but
       ]))
     ])))
   ]);
-  const organogram=el('section',{class:'gn-panel gn-org'},[campusTitle(),connector(),axes,axisDetail]);
+  const axisScroll=el('div',{class:'gn-org-axis-scroll',role:'region','aria-label':'Seis eixos institucionais',tabindex:'0'},[axes]);
+  const organogram=el('section',{class:'gn-panel gn-org'},[campusTitle(),connector(),axisScroll,axisDetail]);
   const detail = el('div',{class:'gn-map-detail',tabindex:'-1'});
   const processList = el('ul',{class:'gn-map-plain'},processos.map(processo =>
     el('li',{},[button(processo.nome,()=>showProcess(processo))])));

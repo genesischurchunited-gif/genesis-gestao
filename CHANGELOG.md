@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 0.5.8-rc.2 · homologação A15
+
+- Consolida os dois agentes, recupera as migrações e integra encaminhamento e devolutiva entre Connect e GCs. [Evidências](docs/homologacao-adendo-15-rc2.md).
+
 ## 04/12/2026 · Adendo 15
 
 - Registra o Adendo 15 (Connect, Acolhimento, Cursos, Trilha, Escola do Batismo e Jornada), o protótipo de referência e a matriz de aceite A15-01 a A15-22, antes de qualquer implementação.
