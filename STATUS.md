@@ -23,7 +23,7 @@ Referência de 03/12/2026. O SHA dos ativos distingue-se do HEAD documental de `
 | --- | --- | --- | --- |
 | Claude | Correções da auditoria de 04/12/2026. Integridade do carregamento da biblioteca Supabase via CDN sem SRI, migrações de produção ausentes no repositório, documentação desatualizada sobre a rc.5 e inclusão do A14 no índice de adendos. | `claude/auditoria-2026-12-04` (prevista, a partir de `main`) | Designada pela DEC-011. Execução ainda sem registro. |
 | Work | Nenhuma frente ativa registrada. | — | Sem branch de trabalho associada no registro atual. |
-| Codex | Registro documental da DEC-011. | `main` | Entrega documental deste commit. A publicação da 0.5.6 foi concluída. |
+| Codex | Adendo 15 · cadastro inicial e Connect. | `codex/adendo-15-connect` | Em desenvolvimento. A fase inicial cobre dados, permissões e operação interna. |
 
 Antes de iniciar uma frente, atualize este registro com a branch e o responsável. Alinhe com o outro agente antes de alterar um módulo abrangido por uma branch ativa.
 

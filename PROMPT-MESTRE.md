@@ -71,3 +71,7 @@ O [Adendo 13](docs/adendos/13-gourmet-store-financas.md) define PDV, estoque, co
 ## Revisão visual e contexto institucional
 
 O [Adendo 14](docs/adendos/14-revisao-visual.md) rege a revisão visual. Iniciar no campus do próprio vínculo, inclusive para Master Global, dentro do escopo concedido. Identificar os modos Genesiano e Gestão. Gestão e Eixos são alternativas de navegação dentro do Modo Gestão. Usar o catálogo real para o organograma, seus detalhes e o PDF A4 paisagem. Preservar os fluxos da Agenda com calendário mensal inicial e visibilidades aplicadas no servidor. A Comunicação usa navegação superior por ícones e exibe a área selecionada. O [HTML aprovado](docs/prototipos/12-revisao-visual.html) é referência visual.
+
+## Adendo 15
+
+A [especificação de Connect, Acolhimento, Cursos, Trilha, Batismo e Jornada](docs/adendos/15-connect-acolhimento-cursos.md) complementa os requisitos anteriores. As decisões expressamente aprovadas mais recentes prevalecem. Os pontos residuais mantêm a indicação de validação no próprio adendo.

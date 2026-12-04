@@ -24,3 +24,5 @@ O texto **Execução prioritária — evolução funcional e preparação do Ade
 - [Adendo 12 — Serviço Voluntário, Design System 2.1 e integrações transversais](12-servico-voluntario.md)
 
 - [Adendo 13 — Gourmet, Store e Gestão Comercial e Financeira](13-gourmet-store-financas.md)
+
+- [Adendo 15 — Connect, Acolhimento, Cursos, Trilha, Batismo e Jornada](15-connect-acolhimento-cursos.md) · [Pacote e matriz de aceite](15/LEIA-ME.md).

@@ -687,3 +687,7 @@ O catálogo de requisitos preserva as regras de cada seção do [texto integral]
 | A14-03 | P2 | Agenda mensal compacta, ações, navegação e visibilidade aplicada no servidor | Agenda, fuso, RLS e regras de reserva | Publicado | [A14 §3](docs/adendos/14-revisao-visual.md) · [0.5.6](https://github.com/genesischurchunited-gif/genesis-gestao/blob/ae90dee307ef3107e5ab86e1dcfaf84b1b701de5/docs/homologacao-adendo-14.md) · [Produção](docs/producao-0.5.6.md) |
 | A14-04 | P4 | Comunicação com navegação superior por ícones | A11, permissões ministeriais e componentes compartilhados | Publicado | [A14 §4](docs/adendos/14-revisao-visual.md) · [0.5.6](https://github.com/genesischurchunited-gif/genesis-gestao/blob/ae90dee307ef3107e5ab86e1dcfaf84b1b701de5/docs/homologacao-adendo-14.md) (fluxos já persistidos) · [Produção](docs/producao-0.5.6.md) |
 | A14-05 | P0 | Homologação visual, autenticada e responsiva, incluindo Safari/iOS, e verificação pós-publicação | A14-01 a A14-04 | Publicado | [A14 §§5–6](docs/adendos/14-revisao-visual.md) · [0.5.6](https://github.com/genesischurchunited-gif/genesis-gestao/blob/ae90dee307ef3107e5ab86e1dcfaf84b1b701de5/docs/homologacao-adendo-14.md) (Safari/iOS físico pendente) · [Produção](docs/producao-0.5.6.md) |
+
+## Adendo 15
+
+[Especificação](docs/adendos/15-connect-acolhimento-cursos.md) · [Matriz de aceite por requisito](docs/adendos/15/Matriz-Aceite.csv). A frente inicial está registrada em [STATUS.md](STATUS.md).
