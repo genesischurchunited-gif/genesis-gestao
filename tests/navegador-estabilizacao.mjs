@@ -199,8 +199,8 @@ window.supabase={
         if(name==='batismo_minha')return {data:{situacao:'nao_batizado',fase:'preparacao',progresso:{curriculo:true,curriculo_versao:1,exigidas:2,concluidas:1,pendentes:1,completo:false},celebracao:null,realizado_em:null}};
         if(name==='batismo_minhas_autorizacoes')return {data:[{candidato_id:'bc3',nome:'Filho fictício',campus:'Gênesis Bahia',celebracao:null,autorizado:!!window.batismoAutorizado}]};
         if(name==='cadastro_base_contexto')return {data:window.modoRestrito?[]:['bahia']};
-        if(name==='contribuicoes_campus')return {data:[{finalidade:'Dízimos fictícios',modalidade:'pix',titular:'Igreja Fictícia',pix_tipo:'email',pix_chave:'pix@example.invalid'}]};
-        if(name==='campus_redes_ativas')return {data:[{plataforma:'instagram',rotulo:null,url:'https://www.instagram.com/conta_ficticia/'}]};
+        if(name==='contribuicoes_campus')return {data:window.semAtribuicao?[]:[{finalidade:'Dízimos fictícios',modalidade:'pix',titular:'Igreja Fictícia',pix_tipo:'email',pix_chave:'pix@example.invalid'}]};
+        if(name==='campus_redes_ativas')return {data:window.semAtribuicao?[]:[{plataforma:'instagram',rotulo:null,url:'https://www.instagram.com/conta_ficticia/'}]};
         if(name==='cadastro_pendencias_resumo')return {data:[{campus:'bahia',nome:'Gênesis Bahia',obrigatorias:1,complementares:1,itens:[
           {codigo:'instagram',nivel:'obrigatorio',titulo:'Instagram institucional',destino:'redes'},
           {codigo:'contribuicoes',nivel:'complementar',titulo:'Formas de contribuição',destino:'contribuicoes'}]}]};
@@ -894,10 +894,17 @@ window.supabase={
   console.log('Histórico pessoal de visitas · visualização em modo restrito: OK');
   await open('/');
   await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");
+  // CO-0006 · tela de login: "Cadastro de Pessoas" (não "Cadastro Único"), Agenda pública e mostrar/ocultar senha preservados.
+  assert.equal(await evaluate("[...document.querySelectorAll('.gl-links a')].map(a=>a.textContent+'='+a.getAttribute('href')).join('|')"),'Agenda pública=/agenda-publica/|Cadastro de Pessoas=/autocadastro/');
+  assert.equal(await evaluate("!!document.getElementById('togglePassword')"),true);
   await evaluate("window.modoRestrito=true;window.semAtribuicao=true;document.getElementById('email').value='pessoa@example.invalid';document.getElementById('password').value='teste123';document.getElementById('loginForm').requestSubmit()");
   await until("document.querySelector('.gn-gen-hero')");
   await setViewport(390,844);
   assert.equal(await evaluate("getComputedStyle(document.querySelector('.gn-bottom-nav')).display"),'flex','barra inferior em tela pequena');
+  // CO-0006 · sem redes, sem contribuições e sem Agenda de gestão: nenhum texto literal "null" (antes: "null" em Próximas atividades e "nullnull" na barra inferior).
+  assert.equal(await evaluate("/null/.test(document.querySelector('.gn-bottom-nav').textContent)"),false,'barra inferior sem null');
+  assert.equal(await evaluate("/\\bnull\\b/.test(document.body.innerText)"),false,'início sem null');
+  assert.equal(await evaluate("document.querySelector('.gn-gen-networks')"),null,'sem redes cadastradas, sem bloco de redes');
   assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true);
   assert.equal(await evaluate("!!"+managementAccess),false);
   assert.equal(await evaluate("!!"+option('Retornar ao Modo Gestão')),false);

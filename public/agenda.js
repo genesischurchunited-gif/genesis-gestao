@@ -376,7 +376,7 @@ window.genesisAgenda = function ({target, campuses, campus, el, panel, button, r
         calendar.append(cell);
       }
       display.replaceChildren(calendar,types.size?el('div',{class:'gn-calendar-legend'},[...types].map(type=>
-        el('span',{'data-kind':color(type),text:'● '+type}))):null);
+        el('span',{'data-kind':color(type),text:'● '+type}))):'');
       renderDay();
       return;
     }

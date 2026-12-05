@@ -194,7 +194,7 @@ window.genesisPainelGC = async function ({target, campus, el, panel, button, rpc
     button('Cadastro e relação de GCs',()=>go('gcs')),
     button('Nova supervisão',()=>adminForm('supervisao')),button('Nova coordenação',()=>adminForm('coordenacao')),
     button('Vincular GC à coordenação',()=>adminForm('grupo')),button('Adicionar liderança',()=>adminForm('lider')),edit
-  ]):null,detail);
+  ]):'',detail);
   filters.onchange=()=>void render();
   void render();
 };

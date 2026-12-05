@@ -270,8 +270,8 @@ const batismoStates=new Map();
    if(!bottomNav)return;
    const item=(labelText,id,symbol,fn)=>el('button',{type:'button','aria-current':page===id?'page':null,onclick:fn||(()=>go(id))},[icon(symbol),el('span',{text:labelText})]);
    bottomNav.replaceChildren(item('Início','genesiano','inicio'),
-     allowedPage('agenda')?item('Agenda','agenda','agenda'):null,
-     hasGifts?item('Contribuições','contribuicoes','missao'):null,
+     allowedPage('agenda')?item('Agenda','agenda','agenda'):'',
+     hasGifts?item('Contribuições','contribuicoes','missao'):'',
      item('Meu cadastro','meu','usuario'),
      item('Sair','sair','sair',()=>document.getElementById('logout')?.click()));
  }
@@ -629,7 +629,7 @@ const batismoStates=new Map();
      networks.length?el('nav',{class:'gn-gen-networks','aria-label':'Redes sociais do campus'},networks.map(r=>{
        const name=r.rotulo||({instagram:'Instagram',youtube:'YouTube',facebook:'Facebook',tiktok:'TikTok',x:'X',site:'Site'})[r.plataforma]||'Rede';
        return el('a',{href:r.url,target:'_blank',rel:'noopener noreferrer','aria-label':name,title:name},[icon('rede'),el('span',{text:name})]);
-     })):null);
+     })):'');
    return;
  }
  if(page==='disponibilidade'){
