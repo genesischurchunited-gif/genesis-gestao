@@ -185,3 +185,16 @@ CO-0007 | V02 ENTREGUE EM HOMOLOGAÇÃO · 0.5.8-rc.12 · CHECKPOINT SEGURO | 05
 - Evidências: docs/evidencias/co0007 (antes rc.11 e depois a 320/390/1440 px, e PDF), docs/homologacao-co0007.md (reversão por git revert).
 - Próximo: V01 organograma, V04 Agenda, V05 Espaços e V03 Visão geral, em pacote incremental.
 - Produção NÃO alterada. Nenhuma publicação. R$ 0.
+
+[2026-12-05 · Claude · Entrega CO-0007 completa em homologação · 0.5.8-rc.13]
+- Origem: autorização direta do diretor nesta sessão ("Autorizo a execução integral da CO-0007..."). Central relida no HEAD 4d25349; sem ordem nova, sem duplicidade. Referência obrigatória usada: docs/prototipos/19-co0007-revisao-visual.html (commit 21f5018, blob 58ee313).
+- Branch claude/genesis-gestao-execucao-r5z48m. HEAD da candidata: 6a9ebf0. Commits de interface: V02 75137e6 (rc.12); V01 ba9f306; V04 cfaa3c7; V05 7a6abb4; V03 af7ff1a (rc.13). Docs 6a9ebf0.
+- V01 organograma: irmãos numa única linha; linha comum do centro do primeiro ao centro do último filho; data-parent por componente; rolagem com aviso; PDF com a mesma regra. Teste dos 6 eixos/24 componentes a 320/390/768/1440 px; o teste reprova a rc.12.
+- V03 visão geral: rosca da situação eclesiástica (categorias oficiais, denominador = vinculados; United = únicos) e barras dos 5 últimos cultos; estado vazio sem dado fictício.
+- V04 Agenda: ferramentas com ícones; "Exportar calendário" (ICS gregoriano, UTC); todos os formatadores de data com pt-BR-u-ca-gregory-nu-latn. "21 de quis leve" = "21 de Kislev de 5787" (01/12/2026 no calendário hebraico): hipótese de preferência do aparelho, NÃO confirmada em iPhone real. Limitação: o seletor nativo de data do iOS segue o aparelho.
+- V05 Espaços: lista vertical (uso, ocupação de hoje, situação, Editar). Capacidade do protótipo NÃO exibida: o cadastro não tem o campo; pendência registrada, nenhum campo criado.
+- Arquivos: public/app.js, app.css, agenda.js, mapa.js, index.html e datas de 13 JS públicos; tests/navegador-estabilizacao.mjs, tests/calendario-gregoriano.mjs; docs/homologacao-co0007.md, docs/evidencias/co0007 (antes/depois desktop e celular de V01–V05), CHANGELOG, STATUS, docs/execucao-claude.md.
+- Testes (Chromium, API simulada): navegador-estabilizacao 26 blocos OK; calendario-gregoriano OK; login-toque, meu-cadastro-053, connect-etapa02, browser-voluntario, config-ambientes OK; estabilizacao-052 com a falha antiga (.gn-map-axis). NÃO executado: Safari iOS real, ponta a ponta contra o banco, prévia Cloudflare.
+- Sem migração e sem mudança de regra, competência, hierarquia ou catálogo. Reversão: git revert dos commits de interface.
+- Encaminhamento: Codex, revisão independente da candidata rc.11–rc.13 (SHA 6a9ebf0). Work, homologação funcional e visual de V01–V05 contra o protótipo, com iPhone/Safari para o V04 e o organograma.
+- Produção NÃO alterada. Nenhuma publicação. R$ 0.
