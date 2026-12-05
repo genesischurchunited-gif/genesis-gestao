@@ -82,3 +82,11 @@ CO-0003 | ENTREGUE (integração e deploy; aceite pendente) | 05/12/2026 12:35 (
 - Situação real: as instruções persistentes do repositório (AGENTS.md e DEC-014) estão atualizadas. As instruções da tarefa agendada continuam com a regra anterior ("não publicar em produção sem autorização expressa do diretor").
 - Efeito, conforme o PROTOCOLO.txt: até o diretor editar a tarefa agendada, as execuções automáticas não publicam com base em autorização transmitida pelo ARQUITETURA.txt. Nas sessões manuais vale a DEC-014.
 - Pendência do diretor: editar a tarefa em claude.ai/code/routines (o texto do item 6 está proposto ao diretor no chat).
+
+RODADA AUTOMÁTICA · TAREFA AGENDADA (nova configuração, 04h America/Bahia) | VERIFICADO | 05/12/2026 12:38 (America/Bahia) | Acionamento AUTOMÁTICO (disparo da tarefa agendada fora do horário das 04h; provável execução sob demanda após a edição pelo diretor; modalidade não comprovada).
+- Acesso: leitura dos seis TXT em origin/central-operacional @ 8d67817, repositório associado nativamente (sem add_repo). Escrita comprovada pelo commit deste registro, por acréscimo, sem push forçado.
+- DEC-014 na tarefa agendada: as instruções recebidas nesta rodada contêm o item 6 (sete requisitos, autorização nominal via ARQUITETURA.txt). A pendência registrada em "CORREÇÃO DO REGISTRO ANTERIOR" fica RESOLVIDA pelo diretor. Nenhuma versão está autorizada; nenhuma determinação de publicação no ARQUITETURA.txt. Produção não alterada.
+- Triagem: CO-0001, CO-0002, CO-0003, OE-02 e Etapa 05 já registradas (sem repetição). Nenhuma ordem nova para o Claude desde 590e5a0.
+- CO-0004 Fase B: AGUARDANDO DEPENDÊNCIA. Parecer do Codex na Fase A (CODEX.txt, 15:27:48 UTC): BLOQUEADO PARA PILOTO (artefato npm não obtido, identidade @trailhq/trail-code x @nanonets/graft 0.30.5 não reconciliada, telemetria/postinstall/hooks a delimitar). Reavaliar quando o Codex registrar parecer favorável. Nada instalado ou executado.
+- CO-0003: aguardando verificação independente do Work e do Codex no endereço oficial (Codex: integração e isolamento no código comprovados; ativos servidos não verificados).
+- Próximo passo: rodadas seguintes encerram sem commit enquanto não houver ordem nova, parecer favorável da Fase A ou determinação nominal de publicação.
