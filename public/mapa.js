@@ -134,24 +134,90 @@ window.exibirMapaInstitucional = function ({target, data, campus, el, panel, but
     ]));
   }
 
+  // CO-0007 V02: percurso gráfico (ícones vetoriais, setas e linhas contínuas). Os ramos ficam numa única linha
+  // ou num trilho vertical, nunca em grade quebrada, para que a linha não sugira subordinação entre ramos.
+  const svgNS='http://www.w3.org/2000/svg';
+  const jIcons={
+    coracao:'M12 20s-7-4.4-9-8.6A4.8 4.8 0 0 1 12 7a4.8 4.8 0 0 1 9 4.4C19 15.6 12 20 12 20Z',
+    documento:'M5 2h9l5 5v15H5zM14 2v6h5M8 12h8M8 16h8',
+    conversa:'M3 3h18v13H9l-6 5zM7 8h10M7 12h7',
+    pessoas:'M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M16 4a3 3 0 0 1 0 6M18 14c2 .6 3 2.6 3 6',
+    calendario:'M3 5h18v16H3zM8 3v4M16 3v4M3 10h18',
+    concluido:'m5 12 4 4L19 6',
+    agua:'M12 2C9 7 5 11 5 15a7 7 0 0 0 14 0c0-4-4-8-7-13Z',
+    cafe:'M4 8h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM16 10h2a2 2 0 0 1 0 4h-2M8 2v3M12 2v3',
+    qr:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3z',
+    livro:'M4 4h6a3 3 0 0 1 2 1 3 3 0 0 1 2-1h6v15h-6a2 2 0 0 0-2 2 2 2 0 0 0-2-2H4zM12 5v16',
+    seta:'M12 3v17m-5-5 5 5 5-5',
+    ponto:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z'
+  };
+  const svgIcon=(name,cls)=>{
+    const svg=document.createElementNS(svgNS,'svg');
+    svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');svg.setAttribute('class',cls);
+    const path=document.createElementNS(svgNS,'path');path.setAttribute('d',jIcons[name]);svg.append(path);
+    return svg;
+  };
+  // Ícone apenas ilustrativo, escolhido pelo texto da etapa; não altera a regra.
+  const stepIcon=text=>[[/QR/i,'qr'],[/\bGC\b/,'pessoas'],[/Decis/i,'coracao'],[/Café/i,'cafe'],[/Celebra|agend/i,'calendario'],
+    [/Conclus|Confirma/i,'concluido'],[/Batism|Interesse/i,'agua'],[/aulas/i,'livro'],[/Cadastro|Termo|Registro/i,'documento'],
+    [/Pastoral|Gabinete|Acompanhamento|Sala/i,'conversa'],[/GC|Participa|Conex/i,'pessoas']].find(([re])=>re.test(text))?.[1]||'ponto';
+  const jArrow=()=>el('div',{class:'gn-jarrow','aria-hidden':'true'},[svgIcon('seta','gn-jarrow-icon')]);
+
   function jornadaFlow(record){
     const content=record.conteudo, caminhos=content.caminhos.map((path,index)=>({path,index}));
     const of=(...tipos)=>caminhos.filter(({path})=>tipos.includes(path.tipo));
-    const card=({path,index})=>el('section',{class:'gn-jornada-ramo','data-tipo':path.tipo},[
-      el('h4',{text:path.nome}),el('small',{class:'gn-status',text:tipoLabel[path.tipo]}),
-      el('ol',{class:'gn-jornada-passos'},path.etapas.map((step,position)=>el('li',{},[
-        button(step,()=>showStep(record,index,position))])))
-    ]);
-    const extras=of('complementar');
+    const step=(index,position,sub)=>{
+      const text=content.caminhos[index].etapas[position];
+      const node=button('',()=>showStep(record,index,position));
+      node.className='gn-jstep';
+      node.append(el('span',{class:'gn-jsymbol'},[svgIcon(stepIcon(text),'gn-jicon')]),
+        el('span',{class:'gn-jtext'},[el('strong',{text}),sub?el('small',{text:sub}):null]));
+      return node;
+    };
+    // Etapas em sequência, com seta. Etapa terminada em "em paralelo" fica ao lado da anterior, sem seta.
+    const sequence=(index,limit)=>{
+      const groups=[];
+      content.caminhos[index].etapas.slice(0,limit).forEach((text,position)=>{
+        if(position&&/,\s*em paralelo$/i.test(text))groups[groups.length-1].push(position);else groups.push([position]);
+      });
+      return groups.flatMap((group,order)=>[order?jArrow():null,
+        group.length>1?el('div',{class:'gn-jtogether'},group.map(position=>step(index,position,'Em paralelo'))):step(index,group[0])]);
+    };
+    const trunk=of('principal','alternativo');
+    const lasts=trunk.map(({path})=>path.etapas.at(-1));
+    const merge=trunk.length>1&&lasts.every(text=>text===lasts[0])&&trunk.every(({path})=>path.etapas.length>1);
+    const n=trunk.length;
+    const junction=()=>{
+      const svg=document.createElementNS(svgNS,'svg');
+      svg.setAttribute('viewBox','0 0 100 30');svg.setAttribute('preserveAspectRatio','none');
+      svg.setAttribute('aria-hidden','true');svg.setAttribute('class','gn-jjunction');
+      const centers=trunk.map((_,i)=>(2*i+1)*50/n);
+      const line=document.createElementNS(svgNS,'path');
+      line.setAttribute('d',centers.map(x=>'M'+x+' 0V12').join('')+'M'+centers[0]+' 12H'+centers.at(-1)+'M50 12V29');
+      line.setAttribute('vector-effect','non-scaling-stroke');
+      svg.append(line);
+      return svg;
+    };
+    const parallel=of('paralelo'), optional=of('facultativo'), extras=of('complementar');
+    const branch=({path,index})=>el('section',{class:'gn-jbranch','data-tipo':path.tipo},[
+      el('h4',{text:path.nome}),el('small',{class:'gn-jtype',text:tipoLabel[path.tipo]}),...sequence(index)]);
     return el('div',{class:'gn-process-flow gn-jornada-flow'},[
       el('p',{text:content.descricao}),
-      el('div',{class:'gn-jornada-tronco'},of('principal','alternativo').map(card)),
-      el('div',{class:'gn-jornada-seta','aria-hidden':'true',text:'↓'}),
-      el('p',{class:'gn-jornada-legenda',text:'Ramos em paralelo · nenhum ramo precisa aguardar outro'}),
-      el('div',{class:'gn-jornada-paralelos'},of('paralelo','facultativo').map(card)),
-      extras.length?el('details',{class:'gn-process-path'},[
-        el('summary',{text:'Referências complementares da versão anterior ('+extras.length+')'}),
-        ...extras.map(card)]):null,
+      trunk.length?el('div',{class:'gn-jtrunk'},[
+        el('div',{class:'gn-jcols',style:'--n:'+n},trunk.map(({path,index})=>el('div',{class:'gn-jcol','data-tipo':path.tipo},[
+          el('p',{class:'gn-jlabel'},[el('strong',{text:path.nome}),el('small',{text:tipoLabel[path.tipo]})]),
+          ...sequence(index,merge?path.etapas.length-1:undefined)]))),
+        merge?junction():null,
+        merge?step(trunk[0].index,trunk[0].path.etapas.length-1,'Ponto comum dos caminhos acima'):null
+      ]):null,
+      optional.length||parallel.length?jArrow():null,
+      ...optional.map(({path,index})=>el('div',{class:'gn-joptional','data-tipo':'facultativo'},[
+        el('p',{class:'gn-jlabel'},[el('strong',{text:path.nome}),el('small',{text:tipoLabel.facultativo})]),...sequence(index)])),
+      parallel.length?el('p',{class:'gn-jornada-legenda',text:'Ramos em paralelo · nenhum ramo precisa aguardar outro'}):null,
+      parallel.length?el('div',{class:'gn-jstem','aria-hidden':'true'}):null,
+      parallel.length?el('div',{class:'gn-jbranches',style:'--n:'+parallel.length},parallel.map(branch)):null,
+      extras.length?el('details',{class:'gn-process-path gn-jextras'},[
+        el('summary',{text:'Referências complementares da versão anterior ('+extras.length+')'}),...extras.map(branch)]):null,
       el('h3',{text:'Orientações transversais'}),
       el('ul',{},content.orientacoes.map(note=>el('li',{text:note})))
     ]);

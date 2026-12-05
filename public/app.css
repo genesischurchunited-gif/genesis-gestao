@@ -278,6 +278,8 @@ body.dark .gn-stat[data-tone="success"] strong { color: #7fdca6; }
   .gn-print-process .gn-page-heading, .gn-print-process .gn-map-detail > button,
   .gn-print-process .gn-map-controls, .gn-print-process .gn-skip, .gn-print-process .gn-a14-toolbar { display: none !important; }
   .gn-print-process .gn-shell { display: block; }
+  .gn-print-process .gn-content > :not(.gn-map-view), .gn-print-process .gn-map-view > :not(.gn-map-detail) { display: none !important; }
+  .gn-print-process .gn-map-detail { outline: none !important; }
   .gn-print-process .gn-main, .gn-print-process .gn-content, .gn-print-process .gn-print-target {
     display: block; overflow: visible; padding: 0; margin: 0; background: #fff; color: #000; border: 0; box-shadow: none;
   }
@@ -527,19 +529,57 @@ body.dashboard:not(.dark) {
 }
 @media(max-width:480px) { .gn-gen-quick { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 
-/* A15-21 · Jornada: fluxo vertical com ramos em paralelo e histórico individual */
-.gn-jornada-flow .gn-jornada-tronco, .gn-jornada-flow .gn-jornada-paralelos { display:grid; gap:10px; }
-.gn-jornada-paralelos { grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); }
-.gn-jornada-ramo { border:1px solid var(--line); border-inline-start:4px solid var(--gn-orange-ink); border-radius:8px; padding:10px 12px; min-width:0; }
-.gn-jornada-ramo[data-tipo=alternativo] { border-inline-start-style:dashed; }
-.gn-jornada-ramo[data-tipo=facultativo] { border-style:dashed; border-inline-start-color:var(--muted); }
-.gn-jornada-ramo[data-tipo=complementar] { border-inline-start-color:var(--line); margin-top:8px; }
-.gn-jornada-ramo h4 { margin:0 0 2px; }
-.gn-jornada-passos { margin:8px 0 0; padding-inline-start:20px; }
-.gn-jornada-passos li + li { margin-top:6px; }
-.gn-jornada-passos button { width:100%; text-align:start; white-space:normal; overflow-wrap:anywhere; margin:0; }
-.gn-jornada-seta { text-align:center; color:var(--gn-orange-ink); font-size:20px; margin:6px 0 0; }
-.gn-jornada-legenda { text-align:center; font-weight:600; margin:0 0 10px; }
+/* A15-21 · Jornada · CO-0007 V02: percurso gráfico com ícones, setas e ramos ligados por linha comum */
+.gn-jornada-flow { container-type:inline-size; max-width:1040px; }
+.gn-jornada-flow > p:first-child { margin-bottom:14px; }
+.gn-jstep { display:flex; align-items:center; gap:12px; width:100%; margin:0; padding:10px 12px; text-align:start; white-space:normal;
+  background:var(--panel); color:var(--fg); border:1px solid var(--line); border-radius:12px; font-weight:500; }
+.gn-jstep:hover { border-color:var(--gn-orange-ink); }
+.gn-jsymbol { flex:none; display:grid; place-items:center; width:42px; height:42px; border-radius:50%; background:#fff0e4; color:#a54c18; }
+.gn-shell .gn-jicon { width:22px; height:22px; flex:none; stroke-width:1.7; }
+.gn-jtext { min-width:0; overflow-wrap:break-word; hyphens:auto; }
+.gn-jtext strong, .gn-jtext small { display:block; }
+.gn-jtext small, .gn-jlabel small, .gn-jtype { color:var(--muted); font-size:12px; line-height:1.35; }
+.gn-jarrow { display:flex; justify-content:center; height:30px; color:#b86b33; }
+.gn-shell .gn-jarrow-icon { width:20px; height:28px; flex:none; stroke-width:1.5; }
+.gn-jtogether { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr)); gap:8px; }
+.gn-jcols { display:grid; grid-template-columns:repeat(var(--n),minmax(0,1fr)); gap:12px; align-items:end; }
+.gn-jcol { min-width:0; }
+.gn-jcol[data-tipo=alternativo] .gn-jstep { border-style:dashed; }
+.gn-jlabel { margin:0 0 6px; }
+.gn-jlabel strong { display:block; font-size:13px; }
+.gn-shell .gn-jjunction { display:block; width:100%; height:30px; flex:none; fill:none; stroke:#b86b33; stroke-width:1.5; }
+.gn-joptional { border-inline-start:3px solid #e98236; background:#fff7ef; border-radius:6px; padding:10px 12px; margin:4px 0 12px; }
+.gn-joptional .gn-jstep { border-style:dashed; }
+.gn-jornada-legenda { text-align:center; font-weight:600; margin:14px 0 0; }
+.gn-jstem { width:1.5px; height:20px; margin:4px auto 0; background:#999; }
+.gn-jbranches { position:relative; display:grid; gap:14px; padding-inline-start:18px; padding-top:14px; }
+.gn-jbranch { position:relative; min-width:0; background:var(--bg,#fafaf9); border:1px solid var(--line); border-radius:12px; padding:12px; }
+.gn-jbranch h4 { margin:0; font-size:14px; }
+.gn-jbranch .gn-jtype { display:block; margin-bottom:10px; }
+.gn-jbranches > .gn-jbranch::before { content:''; position:absolute; left:-16px; top:24px; width:15px; border-top:1.5px solid #999; }
+.gn-jbranches > .gn-jbranch::after { content:''; position:absolute; left:-16px; top:-15px; bottom:-15px; border-left:1.5px solid #999; }
+.gn-jbranches > .gn-jbranch:first-child::after { top:-15px; }
+.gn-jbranches > .gn-jbranch:last-child::after { bottom:auto; height:40px; }
+@container (min-width: 760px) {
+  .gn-jbranches { grid-template-columns:repeat(var(--n),minmax(0,1fr)); padding-inline-start:0; padding-top:22px; gap:12px; }
+  .gn-jbranches::before { content:''; position:absolute; top:0; border-top:1.5px solid #999;
+    left:calc((100% - (var(--n) - 1) * 12px) / (2 * var(--n))); right:calc((100% - (var(--n) - 1) * 12px) / (2 * var(--n))); }
+  .gn-jbranches > .gn-jbranch::before { left:50%; top:-23px; width:0; height:22px; border-top:0; border-left:1.5px solid #999; }
+  .gn-jbranches > .gn-jbranch::after, .gn-jbranches > .gn-jbranch:last-child::after { display:none; }
+}
+@container (max-width: 759px) { .gn-jstem { display:none; } }
+@container (max-width: 480px) {
+  .gn-jcol .gn-jstep { flex-direction:column; align-items:flex-start; gap:6px; }
+  .gn-jcol .gn-jtext strong { font-size:13px; }
+}
+.gn-jextras .gn-jbranch { margin-top:10px; }
+.gn-jextras .gn-jbranch::before, .gn-jextras .gn-jbranch::after { display:none; }
+@media(max-width:420px) {
+  .gn-jstep { gap:8px; padding:8px; }
+  .gn-jsymbol { width:32px; height:32px; }
+  .gn-shell .gn-jicon { width:18px; height:18px; }
+}
 .gn-map-check { display:flex; align-items:center; gap:6px; padding:2px 0; }
 .gn-map-check input { width:auto; }
 .gn-print-logo { display:none; }
@@ -558,7 +598,6 @@ body.dashboard:not(.dark) {
 .gn-jornada-etapa[data-situacao=facultativa] .gn-status, .gn-jornada-etapa[data-situacao=nao_aplicavel] .gn-status { color:var(--muted); }
 @media print {
   .gn-print-process .gn-print-logo { display:block; margin:0 0 6px; border-radius:50%; }
-  .gn-print-process .gn-jornada-paralelos { display:block; }
-  .gn-print-process .gn-jornada-ramo { break-inside:avoid; margin-bottom:8px; border-color:#999; }
-  .gn-print-process .gn-jornada-passos button { border:0; background:none; color:#000; padding:0; font:inherit; }
+  .gn-print-process .gn-jbranch, .gn-print-process .gn-jstep { break-inside:avoid; }
+  .gn-print-process .gn-jstep, .gn-print-process .gn-jsymbol, .gn-print-process .gn-joptional { print-color-adjust:exact; -webkit-print-color-adjust:exact; }
 }

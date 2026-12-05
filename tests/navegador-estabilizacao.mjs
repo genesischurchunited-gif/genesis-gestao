@@ -533,15 +533,43 @@ window.supabase={
     await evaluate(search+".value='acolhimento';"+search+".dispatchEvent(new Event('input'))");
     await evaluate("document.querySelector('.gn-map-results button').click()");
     await until("document.querySelector('.gn-jornada-flow')");
-    assert.equal(await evaluate("[...document.querySelectorAll('.gn-jornada-tronco > .gn-jornada-ramo')].map(n=>n.dataset.tipo).join()"),'principal,alternativo');
-    assert.equal(await evaluate("[...document.querySelectorAll('.gn-jornada-paralelos > .gn-jornada-ramo')].map(n=>n.dataset.tipo).join()"),'paralelo,facultativo,paralelo,paralelo,paralelo');
-    assert.equal(await evaluate("document.querySelectorAll('.gn-jornada-flow details .gn-jornada-ramo[data-tipo=complementar]').length"),3);
-    assert.match(await evaluate("document.querySelector('.gn-jornada-ramo[data-tipo=facultativo]').textContent"),/Facultativo · não é obrigatório/);
+    // CO-0007 · evidência visual opcional (capturas da página inteira).
+    if(process.env.GENESIS_SHOT_DIR){
+      const box=await evaluate("(()=>{const r=document.querySelector('.gn-map-detail .gn-panel').getBoundingClientRect();return [r.left+scrollX,r.top+scrollY,r.width,r.height]})()");
+      const shot=await call('Page.captureScreenshot',{captureBeyondViewport:true,clip:{x:box[0],y:box[1],width:box[2],height:box[3],scale:1}});
+      await writeFile(join(process.env.GENESIS_SHOT_DIR,'jornada-'+width+'.png'),Buffer.from(shot.data,'base64'));
+    }
+    assert.equal(await evaluate("[...document.querySelectorAll('.gn-jcols > .gn-jcol')].map(n=>n.dataset.tipo).join()"),'principal,alternativo');
+    // CO-0007 V02: tronco com junção; a etapa comum aparece uma vez, abaixo da junção.
+    assert.equal(await evaluate("document.querySelectorAll('.gn-jtrunk > .gn-jjunction').length"),1,'junção do tronco');
+    assert.equal(await evaluate("[...document.querySelectorAll('.gn-jtrunk .gn-jstep strong')].filter(n=>n.textContent==='Registro inicial no Connect').length"),1);
+    assert.equal(await evaluate("document.querySelector('.gn-jtrunk > .gn-jstep strong').textContent"),'Registro inicial no Connect');
+    assert.equal(await evaluate("(()=>{const [a,b]=[...document.querySelectorAll('.gn-jcol')].map(n=>n.getBoundingClientRect());return a.right<=b.left&&Math.abs(a.bottom-b.bottom)<1})()"),true,'colunas do tronco lado a lado, alinhadas na junção');
+    assert.equal(await evaluate("[...document.querySelectorAll('.gn-jbranches > .gn-jbranch')].map(n=>n.dataset.tipo+':'+n.querySelector('h4').textContent).join()"),
+      'paralelo:Acompanhamento,paralelo:Trilha,paralelo:Escola do Batismo,paralelo:GC');
+    assert.equal(await evaluate("document.querySelectorAll('.gn-joptional[data-tipo=facultativo] .gn-jstep').length"),2);
+    assert.match(await evaluate("document.querySelector('.gn-joptional').textContent"),/Café.*Facultativo · não é obrigatório/);
+    // Etapas "em paralelo" lado a lado, sem seta entre elas; Trilha em sequência com setas.
+    assert.equal(await evaluate("(()=>{const b=document.querySelector('.gn-jbranch');return b.querySelectorAll('.gn-jtogether > .gn-jstep').length+':'+b.querySelectorAll('.gn-jarrow').length})()"),'2:0');
+    assert.equal(await evaluate("[...document.querySelectorAll('.gn-jbranch')][1].querySelectorAll('.gn-jarrow').length"),3);
+    assert.equal(await evaluate("[...document.querySelectorAll('.gn-jbranch')][3].querySelector('svg.gn-jicon path').getAttribute('d').startsWith('M9 10')"),true,'ícone de pessoas no GC');
+    assert.equal(await evaluate("[...document.querySelectorAll('.gn-jornada-flow .gn-jtext strong')].every(n=>{const r=document.createRange();r.selectNodeContents(n);return [...r.getClientRects()].every(x=>x.right<=n.parentElement.parentElement.getBoundingClientRect().right+1)})"),true,'texto das etapas dentro do cartão '+width);
+    assert.equal(await evaluate("document.querySelectorAll('.gn-jornada-flow .gn-jstep').length===19&&document.querySelectorAll('.gn-jornada-flow .gn-jstep svg.gn-jicon').length===19"),true,'ícones vetoriais');
+    assert.equal(await evaluate("document.querySelectorAll('.gn-jextras .gn-jbranch[data-tipo=complementar]').length"),3);
     assert.match(await evaluate("document.querySelector('.gn-map-detail').textContent"),/atualização pendente/);
     assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true,'sem rolagem horizontal '+width);
-    if(width>=1440)assert.equal(await evaluate("new Set([...document.querySelectorAll('.gn-jornada-paralelos > .gn-jornada-ramo')].map(n=>n.offsetTop)).size<5"),true,'ramos lado a lado no desktop');
-    else if(width===320)assert.equal(await evaluate("new Set([...document.querySelectorAll('.gn-jornada-paralelos > .gn-jornada-ramo')].map(n=>n.offsetLeft)).size"),1,'ramos empilhados no celular');
-    await evaluate("[...document.querySelectorAll('.gn-jornada-passos button')].find(b=>b.textContent==='Três aulas, em qualquer ordem').click()");
+    if(width>=1440){
+      assert.equal(await evaluate("new Set([...document.querySelectorAll('.gn-jbranches > .gn-jbranch')].map(n=>n.offsetTop)).size"),1,'ramos numa única linha no desktop');
+      // A linha comum começa no centro do primeiro ramo e termina no centro do último (sem falsa subordinação).
+      const geo=await evaluate(`(()=>{const g=document.querySelector('.gn-jbranches'),r=g.getBoundingClientRect(),cs=getComputedStyle(g,'::before');
+        const b=[...g.children].map(n=>{const x=n.getBoundingClientRect();return x.left+x.width/2-r.left});
+        return [parseFloat(cs.left),r.width-parseFloat(cs.right),b[0],b.at(-1)]})()`);
+      assert.ok(Math.abs(geo[0]-geo[2])<1.5&&Math.abs(geo[1]-geo[3])<1.5,'linha comum alinhada aos ramos '+geo);
+    }else if(width===320){
+      assert.equal(await evaluate("new Set([...document.querySelectorAll('.gn-jbranches > .gn-jbranch')].map(n=>n.offsetLeft)).size"),1,'trilho vertical no celular');
+      assert.equal(await evaluate("[...document.querySelectorAll('.gn-jbranches > .gn-jbranch')].every(n=>getComputedStyle(n,'::before').width==='15px')"),true,'cada ramo ligado ao trilho');
+    }
+    await evaluate("[...document.querySelectorAll('.gn-jstep')].find(b=>b.querySelector('strong').textContent==='Três aulas, em qualquer ordem').click()");
     await until("document.querySelector('.gn-map-detail h2')?.textContent==='Três aulas, em qualquer ordem'");
     const passo=await evaluate("document.querySelector('.gn-map-detail').innerText");
     assert.match(passo,/Trilha · Etapa 1 de 4/);
@@ -553,7 +581,7 @@ window.supabase={
     assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true,'detalhe sem rolagem horizontal '+width);
     await evaluate("[...document.querySelectorAll('.gn-map-detail button')].find(b=>b.textContent==='Voltar ao fluxo').click()");
     await until("document.querySelector('.gn-jornada-flow')");
-    await evaluate("[...document.querySelectorAll('.gn-jornada-passos button')].find(b=>b.textContent==='Convite ao Café').click()");
+    await evaluate("[...document.querySelectorAll('.gn-jstep')].find(b=>b.querySelector('strong').textContent==='Convite ao Café').click()");
     await until("document.querySelector('.gn-map-detail h2')?.textContent==='Convite ao Café'");
     assert.match(await evaluate("document.querySelector('.gn-map-detail').innerText"),/não está associado a um componente/);
     await evaluate("[...document.querySelectorAll('.gn-map-detail button')].find(b=>b.textContent==='Voltar ao fluxo').click()");
@@ -564,8 +592,9 @@ window.supabase={
       await evaluate("document.body.classList.add('gn-print-process');document.querySelector('.gn-map-detail .gn-panel,.gn-map-detail section')?.classList.add('gn-print-target')");
       await call('Emulation.setEmulatedMedia',{media:'print'});
       assert.equal(await evaluate("getComputedStyle(document.querySelector('.gn-map-detail .gn-print-logo')).display"),'block','logo no PDF');
-      assert.equal(await evaluate("getComputedStyle(document.querySelector('.gn-jornada-paralelos')).display"),'block','PDF vertical');
       assert.equal(await evaluate("getComputedStyle(document.querySelector('.gn-a14-toolbar')).display"),'none','PDF sem barra de ferramentas');
+      assert.equal(await evaluate("[...document.querySelectorAll('.gn-content > .gn-panel')].every(n=>getComputedStyle(n).display==='none')"),true,'PDF só com o processo aberto');
+      assert.equal(await evaluate("getComputedStyle(document.querySelector('.gn-map-detail')).outlineStyle"),'none','PDF sem contorno de foco');
       assert.equal(await evaluate("/fictícia JOR|Pessoa fictícia/.test(document.querySelector('.gn-map-detail').innerText)"),false,'PDF sem dados individuais');
       const pdfJornada=await call('Page.printToPDF',{printBackground:true});
       if(process.env.GENESIS_JORNADA_PDF_FILE)await writeFile(process.env.GENESIS_JORNADA_PDF_FILE,Buffer.from(pdfJornada.data,'base64'));
