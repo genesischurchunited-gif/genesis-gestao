@@ -21,7 +21,7 @@ Referência de 03/12/2026. O SHA dos ativos distingue-se do HEAD documental de `
 
 | Responsável | Frente | Branch | Situação |
 | --- | --- | --- | --- |
-| Claude | **Execução técnica principal do Adendo 15** (ordem de execução de 04/12/2026): Etapa 01 estabilização; Etapa 02 Connect; Etapa 03 Acolhimento e cuidado pastoral; Etapa 04 motor de Cursos; Etapa 05 Trilha e Gabinete; Etapa 06 Escola do Batismo; Etapa 07 Jornada; Etapa 08 demais pendências. | `claude/genesis-gestao-execucao-r5z48m` (a partir de `integracao/adendo-15` · `8a2946f`) | Em andamento: Etapas 02, 03 e 04 (Cursos) e Complemento 01 do A15 em homologação (0.5.8-rc.6); próxima: Etapa 05 (Trilha e Gabinete). Ponto de continuidade em [docs/execucao-claude.md](docs/execucao-claude.md). |
+| Claude | **Execução técnica principal do Adendo 15** (ordem de execução de 04/12/2026): Etapa 01 estabilização; Etapa 02 Connect; Etapa 03 Acolhimento e cuidado pastoral; Etapa 04 motor de Cursos; Etapa 05 Trilha e Gabinete; Etapa 06 Escola do Batismo; Etapa 07 Jornada; Etapa 08 demais pendências. | `claude/genesis-gestao-execucao-r5z48m` (a partir de `integracao/adendo-15` · `8a2946f`) | Em andamento: Etapas 02, 03 e 04 (Cursos) e Complemento 01 do A15 em homologação. Ordem de Execução nº 02 (revisão Codex) em 0.5.8-rc.7: a migração corretiva aguarda aprovação ([relatório](docs/homologacao-adendo-15-rc7.md)). Próxima: Etapa 05 (Trilha e Gabinete). Ponto de continuidade em [docs/execucao-claude.md](docs/execucao-claude.md). |
 | Claude | Correções da auditoria de 04/12/2026 (AUD-006/007/008). | `claude/auditoria-2026-12-04` | Incorporada à `integracao/adendo-15` (PR nº 7). PR nº 5 permanece aberto apenas como histórico. |
 | Work | Auditoria independente, fiscalização e governança documental. A frente de integração `integracao/adendo-15` e a prévia `homologacao-adendo-15` (0.5.8-rc.2) foram transferidas ao Claude após a rc.2. | — | Sem frente de desenvolvimento ativa. |
 | Codex | Sem frente ativa. `codex/adendo-15-connect` (PR nº 6) incorporada à integração. | — | — |
@@ -110,7 +110,7 @@ A candidata do Adendo 14 está no Cloudflare Pages com Supabase de homologação
 
 ## Adendo 15
 
-[Adendo](docs/adendos/15-connect-cursos-jornada.md), [protótipo](docs/prototipos/13-adendo-15.html) e [matriz de aceite](docs/adendos/15-matriz-aceite.csv) registrados em 04/12/2026, antes do código. Esquema conferido em produção e homologação: os componentes Connect, Trilha e Batismo existem no catálogo; não há tabelas de acompanhamento do Connect, cursos, turmas ou presenças. Implementação pelo Claude na branch `claude/adendo-15`, na sequência do §10.
+[Adendo](docs/adendos/15-connect-cursos-jornada.md), [protótipo](docs/prototipos/13-adendo-15.html) e [matriz de aceite](docs/adendos/15-matriz-aceite.xlsx) registrados em 04/12/2026, antes do código. Esquema conferido em produção e homologação: os componentes Connect, Trilha e Batismo existem no catálogo; não há tabelas de acompanhamento do Connect, cursos, turmas ou presenças. Implementação pelo Claude na branch `claude/adendo-15`, na sequência do §10.
 
 ## Adendo 15 · 0.5.8-rc.2
 

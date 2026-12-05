@@ -105,27 +105,33 @@ begin
   begin perform public.cadastro_rede_salvar(gen_random_uuid(),b,null,null,'{"plataforma":"site","url":"https://exemplo.invalid"}'); raise exception 'Integrante editou rede';
   exception when insufficient_privilege then null; end;
 
-  -- Contribuições: Tesouraria cria Pix e conta sem 2FA (aal1); alertas ao pastor, não ao autor.
+  -- Contribuições: Tesouraria cria Pix e conta sem 2FA (aal1); alertas a pastor e Tesouraria, inclusive ao autor (CDX-06).
   perform set_config('request.jwt.claims',claims[3],true); perform public.alternar_modo_sessao(gen_random_uuid(),false);
   pix:=public.cadastro_contribuicao_salvar(gen_random_uuid(),b,null,null,'{"modalidade":"pix","finalidade":"Dízimos e ofertas","titular":"Igreja Fictícia","pix_tipo":"email","pix_chave":"pix@example.invalid"}');
   conta_banco:=public.cadastro_contribuicao_salvar(gen_random_uuid(),b,null,null,'{"modalidade":"conta","finalidade":"Missões","titular":"Igreja Fictícia","banco":"Banco Fictício","agencia":"0001","conta":"12345-6","tipo_conta":"corrente","divulgar":false}');
   begin perform public.cadastro_contribuicao_salvar(gen_random_uuid(),b,null,null,'{"modalidade":"conta","finalidade":"Sem banco","titular":"Igreja Fictícia"}'); raise exception 'Conta incompleta aceita';
   exception when check_violation then null; end;
-  assert jsonb_array_length(public.alertas_meus())=0, 'autor não recebe alerta da própria alteração';
+  assert jsonb_array_length(public.alertas_meus())=2, 'Tesouraria autora recebe o alerta das duas criações (CDX-06)';
 
   -- Pastor responsável altera a chave (sem 2FA): histórico antes/depois e alerta à Tesouraria.
   perform set_config('request.jwt.claims',claims[4],true); perform public.alternar_modo_sessao(gen_random_uuid(),false);
   assert jsonb_array_length(public.alertas_meus())=2, 'pastor alertado das duas criações';
+  execute 'reset role';
+  assert (select count(*) from genesis_private.alertas_internos a where a.pessoa_id=pessoas[3] and (a.dados->>'autor_destinatario')::boolean)=2;
+  assert (select count(*) from genesis_private.alertas_internos a where a.pessoa_id=pessoas[4] and not (a.dados->>'autor_destinatario')::boolean)=2;
+  execute 'set local role authenticated';
   perform public.cadastro_contribuicao_salvar(gen_random_uuid(),b,pix,1,'{"modalidade":"pix","finalidade":"Dízimos e ofertas","titular":"Igreja Fictícia","pix_tipo":"aleatoria","pix_chave":"chave-aleatoria-ficticia"}');
   begin perform public.cadastro_contribuicao_salvar(gen_random_uuid(),b,pix,1,'{"modalidade":"pix","finalidade":"X","titular":"Igreja Fictícia","pix_tipo":"email","pix_chave":"a@example.invalid"}'); raise exception 'Versão obsoleta aceita';
   exception when serialization_failure then null; end;
   assert (select count(*) from jsonb_array_elements(public.cadastro_contribuicoes_historico(b)))=3;
   assert exists(select 1 from jsonb_array_elements(public.cadastro_contribuicoes_historico(b)) h
     where h->>'acao'='alteracao' and h->'antes'->>'pix_chave'='pix@example.invalid' and h->'depois'->>'pix_chave'='chave-aleatoria-ficticia');
+  assert jsonb_array_length(public.alertas_meus())=3, 'pastor autor da troca de chave também é alertado (CDX-06)';
   -- Alteração só de divulgação não gera alerta.
   perform public.cadastro_contribuicao_salvar(gen_random_uuid(),b,conta_banco,1,'{"modalidade":"conta","finalidade":"Missões","titular":"Igreja Fictícia","banco":"Banco Fictício","agencia":"0001","conta":"12345-6","tipo_conta":"corrente","divulgar":false}');
   perform set_config('request.jwt.claims',claims[3],true);
-  assert jsonb_array_length(public.alertas_meus())=1, 'Tesouraria alertada apenas da troca de chave';
+  assert jsonb_array_length(public.alertas_meus())=3, 'Tesouraria: duas criações e a troca de chave; divulgação não alerta';
+  assert public.alertas_meus()->0->>'titulo' like 'Dados de contribuição alterados%';
   assert public.alerta_marcar_lido((public.alertas_meus()->0->>'id')::uuid);
   assert (public.alertas_meus()->0->>'lido')::boolean;
 

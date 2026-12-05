@@ -236,6 +236,17 @@ begin
     and exists(select 1 from jsonb_array_elements(meus->'atuacoes') x where x->>'funcao'='professor' and (x->>'efetiva')::boolean)
     and exists(select 1 from jsonb_array_elements(meus->'atuacoes') x where x->>'funcao'='monitor' and not (x->>'efetiva')::boolean), 'histórico de atuação';
 
+  -- CDX-01 (mesma classe): a inscrição de contato do Connect não tem pessoa; um genesiano sem papel na turma não a cancela.
+  perform set_config('request.jwt.claims',claims[6],true);
+  begin perform public.curso_inscricao_cancelar(gen_random_uuid(),b,ic); raise exception 'Genesiano cancelou inscrição de contato';
+  exception when insufficient_privilege then null; end;
+  perform set_config('request.jwt.claims',claims[7],true);
+  begin perform public.curso_inscricao_cancelar(gen_random_uuid(),b,ic); raise exception 'Admin de outro campus cancelou inscrição';
+  exception when insufficient_privilege then null; end;
+  execute 'reset role';
+  assert (select situacao from genesis_private.curso_inscricoes where inscricao_id=ic)='ativa', 'inscrição do contato intacta';
+  execute 'set local role authenticated';
+
   -- Isolamento: admin do Rio não lê a turma; cancelamento pelo líder.
   perform set_config('request.jwt.claims',claims[7],true);
   assert public.curso_edicao_detalhe(b,t1)='{}'::jsonb and public.curso_edicao_detalhe(r,t1)='{}'::jsonb, 'outro campus sem leitura';

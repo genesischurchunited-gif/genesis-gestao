@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 0.5.8-rc.7 · homologação A15 · Ordem de Execução nº 02
+
+- Correções da revisão Codex (CDX-01 a CDX-08). Somente o domínio oficial seleciona produção, e endereços desconhecidos não conectam. Autorização positiva em `connect_publico_definir` e `curso_inscricao_cancelar`. Preparo `004455` da sequência do Cadastro Base, já aplicado. Instagram com fonte única no Cadastro Base. Alerta de contribuição também ao autor. Matriz oficial única em Excel. Adendo 15 com a regra das três tentativas.
+- A migração corretiva aguarda aprovação para aplicação em homologação, e os testes SQL correspondentes ainda não rodaram. [Evidências e reversão](docs/homologacao-adendo-15-rc7.md).
+
 ## 0.5.8-rc.6 · homologação A15 · Etapa 04 · Cursos
 
 - Motor de Cursos (A15-12/13/14): liderança ministerial por campus, catálogo por ministério, turmas com identificação sugerida e importação de aulas, aulas como atividades de Formação na Agenda, atuações com confirmação após o início, inscrições própria e pela coordenação com celular obrigatório e lotação atômica, presença por aula, reposição, QR/link da turma e "Meus cursos". Teste ponta a ponta da interface contra o banco ainda pendente. [Evidências e reversão](docs/homologacao-adendo-15-rc6.md).

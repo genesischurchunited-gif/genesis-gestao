@@ -10,6 +10,9 @@ const {chromium}=require('playwright');
 
 const server=createServer(async(req,res)=>{
   const path=new URL(req.url,'http://x').pathname;
+  // CDX-02: config.js recusa endereços desconhecidos (127.0.0.1). Os testes de interface usam uma configuração fictícia, sem banco real;
+  // a seleção de ambientes é verificada em tests/config-ambientes.mjs.
+  if(path==='/config.js'){res.setHeader('Content-Type','application/javascript');res.end("window.genesisConfig=Object.freeze({endpoint:'https://teste.invalid',key:'sb_publishable_teste',ambiente:'teste'});");return;}
   try{
     const data=await readFile('public'+(path.endsWith('/')?path+'index.html':path));
     res.setHeader('Content-Type',{'.js':'application/javascript','.css':'text/css','.html':'text/html'}[extname(path)]||'text/html');

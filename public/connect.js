@@ -105,7 +105,7 @@ window.genesisConnect=async function({target,campus,local,ui,service,isCurrent,s
       :pub.ativo?'Formulário público ativo.':'Formulário público desativado.';
     body.append(panel('Situação do formulário público',[el('p',{text:status}),form([
       sel('Formulário','ativo',[['false','Desativado'],['true','Ativo']],String(!!pub.configurado))
-    ],'Salvar configuração',values=>mutate('connect_publico_definir',{ativo:values.ativo==='true',instagram:pub.instagram||null},'Configuração salva.')),
+    ],'Salvar configuração',values=>mutate('connect_publico_definir',{ativo:values.ativo==='true'},'Configuração salva.')),
       el('p',{class:'muted',text:'Instagram e canais de WhatsApp do campus são mantidos no Cadastro Base (Administração).'})]));
     if(!window.genesisQr)await import('/qr.js?v=0.5.8-rc.3');
     if(!isCurrent())return;

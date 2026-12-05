@@ -61,22 +61,25 @@ begin
   perform set_config('request.jwt.claims',claims[2],true);
   perform public.alternar_modo_sessao(gen_random_uuid(),false);
   begin
-    perform public.connect_publico_definir(gen_random_uuid(),b,true,null);
+    perform public.connect_publico_definir(gen_random_uuid(),b,true);
     raise exception 'Integrante ativou o formulário';
   exception when insufficient_privilege then null; end;
   perform set_config('request.jwt.claims',claims[1],true);
   perform public.alternar_modo_sessao(gen_random_uuid(),false);
-  begin
-    perform public.connect_publico_definir(gen_random_uuid(),b,true,'https://example.com/x');
-    raise exception 'Instagram inválido aceito';
-  exception when check_violation then null; end;
-  perform public.connect_publico_definir(gen_random_uuid(),b,true,'https://www.instagram.com/conta_ficticia/');
+  perform public.connect_publico_definir(gen_random_uuid(),b,true);
+  -- CDX-05: o Instagram vem só do Cadastro Base (redes ativas); sem rede ativa, nada é exibido.
+  execute 'reset role';
+  delete from genesis_private.campus_redes where campus_id=b and plataforma='instagram';
+  assert public.connect_publico_config('bahia')->>'instagram' is null, 'sem reserva do Connect';
+  insert into genesis_private.campus_redes(campus_id,plataforma,url,atualizado_por)
+    values(b,'instagram','https://www.instagram.com/conta_ficticia/',usuarios[1]);
+  execute 'set local role authenticated';
 
   execute 'set local role anon';
   perform set_config('request.jwt.claims','{"role":"anon"}',true);
   resultado:=public.connect_publico_config('bahia');
   assert (resultado->>'ativo')::boolean and resultado->'aviso'->>'id'=aviso::text and not (resultado ? 'contatos');
-  assert resultado->>'instagram'='https://www.instagram.com/conta_ficticia/', 'reserva do Connect mantida sem Cadastro Base';
+  assert resultado->>'instagram'='https://www.instagram.com/conta_ficticia/', 'Instagram do Cadastro Base';
   -- Validações: aviso divergente, campo obrigatório, menor sem ciência do responsável.
   begin perform public.connect_publico_enviar('bahia',ficha||'{"ciente":false}'); raise exception 'Sem ciência';
   exception when invalid_parameter_value then null; end;

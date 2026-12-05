@@ -40,6 +40,8 @@
   let t=T.pt;
   if(!/^[a-z_]{2,40}$/.test(campus)){status.textContent=t.escolher;return;}
   const {endpoint,key}=window.genesisConfig||{};
+  // CDX-02: endereço fora dos domínios autorizados não conecta a banco algum.
+  if(!endpoint||!key){status.textContent=t.indisponivel;return;}
   const client=window.supabase.createClient(endpoint,key,{auth:{persistSession:false,autoRefreshToken:false}});
   let config;
   try{

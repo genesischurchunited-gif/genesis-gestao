@@ -31,6 +31,7 @@ Documento vivo. Uma nova sessão retoma a partir daqui sem depender do históric
 | 03 Acolhimento e cuidado pastoral | Concluída em homologação (código), ~85% | 0.5.8-rc.4. Pendentes: validação das regras de designação e leitura do cuidado, iPhone real |
 | A15-C01 Complemento 01 | Concluído em homologação (código) | 0.5.8-rc.5. Pendentes: Safari iOS real, preenchimento automático, aviso de privacidade e regra de menores (institucional) |
 | 04 Motor de Cursos | Concluída em homologação (código), 🟡 | 0.5.8-rc.6. Regras integradas por SQL; interface com API simulada; falta ponta a ponta contra o banco e concorrência paralela. [Relatório](homologacao-adendo-15-rc6.md) |
+| OE-02 Correções Codex | Em homologação, 🟡 | 0.5.8-rc.7. CDX-02, 04, 07 e 08 concluídos; `004455` aplicada. A migração corretiva (CDX-01, 05, 06) aguarda aprovação, e os testes SQL dependem dela. [Relatório](homologacao-adendo-15-rc7.md) |
 | 05 Trilha e Gabinete | Pendente | |
 | 06 Escola do Batismo | Pendente | |
 | 07 Jornada do Genesiano | Pendente | |
@@ -104,4 +105,6 @@ Testes: `supabase/tests/adendo15_cursos.sql` (integrado, ROLLBACK, resíduo 0) e
 
 ## Próximo passo exato
 
-Etapa 05 · Trilha e Gabinete: auditar `docs/adendos/15-connect-cursos-jornada.md` (Trilha e Gabinete) e reutilizar o motor de Cursos (curso da Trilha com reposição, acompanhamento das três aulas pela `chave` curricular, encaminhamento a partir da Equipe Pastoral `pastoral_trilha`) antes de criar tabelas. Depois: fila do Gabinete, Etapa 06 Batismo, Etapa 07 Jornada, elegibilidade. Pendências da Etapa 02: papéis de escala do Connect (A15-06), PDF e visão United (A15-09).
+**Primeiro:** com a aprovação do diretor, aplicar `supabase/migrations/pending_oe02_correcoes_codex.sql` (MD5 `42ff2ee54d8a44b9c1e0dfae62b93b82`) em homologação, conferir o MD5 dos statements e renomear o arquivo com a versão atribuída. Depois rodar `oe02_correcoes_codex.sql`, `a15c01_cadastro_base.sql`, `adendo15_connect_publico.sql`, `adendo15_cursos.sql`, `a15c01_redes_campus.sql` e `adendo15_connect_fluxos.sql`, atualizar a matriz Excel e o relatório rc.7 e encaminhar ao Codex.
+
+Em seguida: Etapa 05 · Trilha e Gabinete: auditar `docs/adendos/15-connect-cursos-jornada.md` (Trilha e Gabinete) e reutilizar o motor de Cursos (curso da Trilha com reposição, acompanhamento das três aulas pela `chave` curricular, encaminhamento a partir da Equipe Pastoral `pastoral_trilha`) antes de criar tabelas. Depois: fila do Gabinete, Etapa 06 Batismo, Etapa 07 Jornada, elegibilidade. Pendências da Etapa 02: papéis de escala do Connect (A15-06), PDF e visão United (A15-09).

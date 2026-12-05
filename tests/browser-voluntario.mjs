@@ -9,6 +9,9 @@ import {setTimeout as sleep} from 'node:timers/promises';
 const dir=await mkdtemp(join(tmpdir(),'genesis-test-'));
 const server=createServer(async (req,res)=>{
   const path=new URL(req.url,'http://localhost').pathname;
+  // CDX-02: config.js recusa endereços desconhecidos (127.0.0.1). Os testes de interface usam uma configuração fictícia, sem banco real;
+  // a seleção de ambientes é verificada em tests/config-ambientes.mjs.
+  if(path==='/config.js'){res.setHeader('Content-Type','application/javascript');res.end("window.genesisConfig=Object.freeze({endpoint:'https://teste.invalid',key:'sb_publishable_teste',ambiente:'teste'});");return;}
   const asset=path.endsWith('/')?path+'index.html':path;
   try{
     const data=await readFile((process.env.GENESIS_PUBLIC_DIR || 'public')+asset);
@@ -203,13 +206,18 @@ window.supabase={
   ws.addEventListener('message',e=>{
     const packet=JSON.parse(e.data);
     if(packet.id){const p=pending.get(packet.id);pending.delete(packet.id);if(packet.error)p?.reject(packet.error);else p?.resolve(packet.result);}
-    if(packet.method==='Fetch.requestPaused')call('Fetch.fulfillRequest',{
+    // CDX-02: nenhuma chamada sai para um Supabase real; a configuração de cadastro do Auth também é simulada.
+    if(packet.method==='Fetch.requestPaused')call('Fetch.fulfillRequest',packet.params.request.url.includes('/auth/v1/settings')?{
+      requestId:packet.params.requestId,responseCode:200,
+      responseHeaders:[{name:'Content-Type',value:'application/json'},{name:'Access-Control-Allow-Origin',value:'*'}],
+      body:Buffer.from(JSON.stringify({disable_signup:false})).toString('base64')
+    }:{
       requestId:packet.params.requestId,responseCode:200,
       responseHeaders:[{name:'Content-Type',value:'application/javascript'}],
       body:Buffer.from(stub).toString('base64')
     }).catch(console.error);
   });
-  await call('Fetch.enable',{patterns:[{urlPattern:'*/vendor/supabase-js-*'}]});
+  await call('Fetch.enable',{patterns:[{urlPattern:'*/vendor/supabase-js-*'},{urlPattern:'*/auth/v1/settings'}]});
   await call('Page.enable');
   async function evaluate(expression){
     const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});
