@@ -61,7 +61,7 @@
       if (historyError) history.append(element('li', 'Não foi possível consultar suas solicitações anteriores.'));
       const states = { pendente: 'Em análise', aprovado: 'Aprovado', recusado: 'Não aprovado' };
       for (const entry of entries || []) {
-        history.append(element('li', new Date(entry.enviado_em).toLocaleDateString('pt-BR') + ' · ' + states[entry.estado]));
+        history.append(element('li', new Date(entry.enviado_em).toLocaleDateString('pt-BR-u-ca-gregory-nu-latn') + ' · ' + states[entry.estado]));
       }
       root.replaceChildren(history, body, button('Sair', async () => {
         await client.auth.signOut({scope:'local'});
@@ -72,7 +72,7 @@
           sistema: config.termos.sistema.termo_id, genesiano: null, idioma_escolhido: language });
         if (error) throw Error(error.message);
         status.textContent = 'Bem-vindo à ' + campuses[code] + '! Sua solicitação foi enviada para análise.';
-        history.prepend(element('li', new Date().toLocaleDateString('pt-BR') + ' · Em análise'));
+        history.prepend(element('li', new Date().toLocaleDateString('pt-BR-u-ca-gregory-nu-latn') + ' · Em análise'));
         body.replaceChildren(button('Preencher outro cadastro', () => openForm(user)));
       }});
     }

@@ -49,7 +49,7 @@ window.genesisCursos=async function({target,campus,local,ui,service,isCurrent,st
     for(const comp of componentes.filter(c=>c.designa)){
       const box=panel(comp.nome+' · '+comp.eixo,[
         el('p',{class:'muted',text:'A liderança ministerial habilita a gestão de cursos e turmas deste ministério no campus.'}),
-        ...(comp.liderancas?.length?comp.liderancas.map(l=>line(l.nome,[classes[l.classe]||'Não classificada','Desde '+new Date(l.desde).toLocaleDateString('pt-BR')],[
+        ...(comp.liderancas?.length?comp.liderancas.map(l=>line(l.nome,[classes[l.classe]||'Não classificada','Desde '+new Date(l.desde).toLocaleDateString('pt-BR-u-ca-gregory-nu-latn')],[
           ...['principal','compartilhada'].filter(c=>c!==l.classe).map(c=>act(c==='principal'?'Tornar principal':'Tornar compartilhada',
             ()=>mutate('ministerio_lideranca_definir',{componente:comp.componente_id,pessoa:l.pessoa_id,ativo:true,classe:c},'Liderança reclassificada.'))),
           act('Encerrar',()=>mutate('ministerio_lideranca_definir',{componente:comp.componente_id,pessoa:l.pessoa_id,ativo:false},'Liderança encerrada.'))])):
@@ -285,7 +285,7 @@ window.genesisCursos=async function({target,campus,local,ui,service,isCurrent,st
     const removidas=d.aulas.filter(a=>a.removida);
     if(removidas.length)body.append(panel('Aulas removidas',removidas.map(a=>line(a.ordem+'. '+a.titulo,localTime(a.inicio)))));
     if(Array.isArray(d.historico))body.append(panel('Histórico da turma',d.historico.length?d.historico.map(h=>el('p',{class:'muted',
-      text:new Date(h.em).toLocaleString('pt-BR')+' · '+(eventos[h.evento]||h.evento)})):[el('p',{class:'muted',text:'Sem registros.'})]));
+      text:new Date(h.em).toLocaleString('pt-BR-u-ca-gregory-nu-latn')+' · '+(eventos[h.evento]||h.evento)})):[el('p',{class:'muted',text:'Sem registros.'})]));
   }
 };
 

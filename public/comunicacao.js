@@ -246,7 +246,7 @@ window.genesisComunicacao = (() => {
       root.append(metrics([
         ['Solicitações',totals.registradas],['Atendidas',totals.atendidas],['Não atendidas',totals.nao_atendidas],
         ['Pendentes',totals.pendentes],['Pendentes após o prazo acordado',totals.atrasadas],
-        ['Tempo médio das concluídas',result.horas_medias==null?'—':result.horas_medias.toLocaleString('pt-BR')+' h']
+        ['Tempo médio das concluídas',result.horas_medias==null?'—':result.horas_medias.toLocaleString('pt-BR-u-ca-gregory-nu-latn')+' h']
       ]));
       const ranking=(title,items)=>panel(title,items.length?items.map(item=>el('div',{class:'gn-com-ranking'},[
         el('div',{},[el('span',{text:item.nome}),el('strong',{text:item.total})]),

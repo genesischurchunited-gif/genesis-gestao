@@ -7,7 +7,7 @@ window.genesisAgenda = function ({target, campuses, campus, el, panel, button, r
   const frequencies={unica:'Única',diaria:'Diária',semanal:'Semanal',quinzenal:'Quinzenal',mensal:'Mensal',anual:'Anual',personalizada:'Personalizada (intervalo em dias)'};
   const days=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
   const localDate=()=>{
-    const parts=new Intl.DateTimeFormat('en-CA',{timeZone:campus.fuso_iana||'America/Bahia',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts();
+    const parts=new Intl.DateTimeFormat('en-CA-u-ca-gregory-nu-latn',{timeZone:campus.fuso_iana||'America/Bahia',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts();
     const get=(type)=>parts.find(part=>part.type===type).value;
     return get('year')+'-'+get('month')+'-'+get('day');
   };
@@ -22,7 +22,7 @@ window.genesisAgenda = function ({target, campuses, campus, el, panel, button, r
     return date.toISOString().slice(0,10);
   }
   function fmt(iso, options){
-    return new Intl.DateTimeFormat('pt-BR',{timeZone:'UTC',...options}).format(new Date(iso.slice(0,10)+'T12:00:00Z'));
+    return new Intl.DateTimeFormat('pt-BR-u-ca-gregory-nu-latn',{timeZone:'UTC',...options}).format(new Date(iso.slice(0,10)+'T12:00:00Z'));
   }
   function period(){
     const {date,view}=state;
@@ -45,7 +45,24 @@ window.genesisAgenda = function ({target, campuses, campus, el, panel, button, r
   const display=el('div',{class:'gn-agenda-display'});
   const dayDetails=el('section',{class:'gn-panel gn-agenda-day-details'});
   const calendarPanel=el('section',{class:'gn-panel gn-agenda-calendar'},[controls,display,status]);
-  const actions=el('div',{class:'gn-agenda-actions'});
+  const actions=el('div',{class:'gn-agenda-actions gn-agenda-tools'});
+  // CO-0007 V04: ferramentas com ícones vetoriais padronizados e rótulos claros (mesmas ações e permissões).
+  const toolIcons={
+    espacos:'M3 21h18M6 21V4l12-2v19M14 12h.01',
+    tipos:'M3 7h11l4 5-4 5H3zM7 12h.01',
+    modelos:'M5 3h14v18H5zM9 7h6M9 11h6M9 15h4',
+    exportar:'M12 3v12m-5-5 5 5 5-5M5 21h14',
+    imprimir:'M7 8V3h10v5M7 17H4V9h16v8h-3M7 14h10v7H7z'
+  };
+  const tool=(label,kind,action)=>{
+    const node=button(label,action);
+    node.classList.add('gn-agenda-tool');
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
+    const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+    path.setAttribute('d',toolIcons[kind]);svg.append(path);node.prepend(svg);
+    return node;
+  };
   const editor=el('div');
   const printList=el('div',{class:'gn-agenda-print'});
   const fieldDate=el('input',{type:'date','aria-label':'Data da Agenda'});
@@ -269,7 +286,7 @@ window.genesisAgenda = function ({target, campuses, campus, el, panel, button, r
         ],'Salvar necessidade',(v,op)=>rpc('escala_salvar_necessidade',{...params,op,funcao:f.id,
           versao_esperada:previous?.versao??0,vagas:Number(v.vagas),observacao:v.observacao})));
       }
-      const dia=data=>new Intl.DateTimeFormat('pt-BR',{timeZone:'UTC'}).format(new Date(data+'T12:00:00Z'));
+      const dia=data=>new Intl.DateTimeFormat('pt-BR-u-ca-gregory-nu-latn',{timeZone:'UTC'}).format(new Date(data+'T12:00:00Z'));
       editor.replaceChildren(panel('Necessidades de serviço · '+row.titulo,[
         el('dl',{},[
           el('dt',{text:'Abertura da autoescala'}),el('dd',{text:dia(ciclo.abertura)}),
@@ -461,14 +478,14 @@ window.genesisAgenda = function ({target, campuses, campus, el, panel, button, r
         const avisos=pessoais.flatMap(item=>item.avisos);
         if(avisos.length)editor.append(panel('Avisos de alterações',avisos.map(aviso=>el('div',{},[
           el('p',{text:(aviso.cancelada?'Uma ocorrência acompanhada foi cancelada.':'Uma ocorrência acompanhada foi reagendada.')
-            +' '+new Date(aviso.data).toLocaleString('pt-BR')}),
+            +' '+new Date(aviso.data).toLocaleString('pt-BR-u-ca-gregory-nu-latn')}),
           button('Marcar como lido',async()=>{
             try{await rpc('agenda_marcar_aviso',{ocorrencia:aviso.id,revisao_alvo:aviso.revisao});if(isCurrent())void load();}
             catch(error){if(isCurrent())notify(error.message);}
           })
         ]))));
       }
-      if(espacos&&!personalOnly)actions.append(button('Ocupação dos espaços',ocupacao));
+      if(espacos&&!personalOnly)actions.append(tool('Ocupação dos espaços','espacos',ocupacao));
       hoje=data.length===1?data[0].hoje:null;
       if(!state.campusDateReady&&hoje){
         state.campusDateReady=true;
@@ -479,11 +496,11 @@ window.genesisAgenda = function ({target, campuses, campus, el, panel, button, r
         .sort((a,b)=>a.inicio_local.localeCompare(b.inicio_local));
       if(!personalOnly&&data.length===1&&data[0].gerir){
         if(data[0].tipos.some(tipo=>tipo.disponivel))create.append(button('＋ Nova atividade',()=>showActivity(data[0]),false));
-        actions.append(button('Tipos de atividade',()=>showTypes(data[0])),button('Modelos de celebração',editarModelos));
+        actions.append(tool('Tipos de atividade','tipos',()=>showTypes(data[0])),tool('Modelos de celebração','modelos',editarModelos));
       }
       if(rows.some(row=>['campus','publica'].includes(row.visibilidade)&&['planejada','confirmada','realizada'].includes(row.estado)))
-        actions.append(button('Exportar ICS',exportCalendar));
-      if(visibleRows().length)actions.append(button('Imprimir ou salvar em PDF',print));
+        actions.append(tool('Exportar calendário','exportar',exportCalendar));
+      if(visibleRows().length)actions.append(tool('Imprimir ou salvar em PDF','imprimir',print));
       show();
     }catch(error){
       if(isCurrent()&&token===request)status.textContent=error.message;

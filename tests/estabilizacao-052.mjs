@@ -360,9 +360,9 @@ window.supabase={
   await evaluate("document.querySelector('[name=titulo]').value='Atividade fictícia criada';document.querySelector('[name=titulo]').form.requestSubmit()");
   await until("testRequests.some(([name])=>name==='agenda_criar_atividade')");
   assert.equal(await evaluate("testRequests.find(([name])=>name==='agenda_criar_atividade')[1].campus_alvo"),'bahia');
-  await until(action('Exportar ICS'));
+  await until(action('Exportar calendário'));
   await evaluate(`const make=URL.createObjectURL;URL.createObjectURL=blob=>{window.ics=blob.text();return make.call(URL,blob);};`);
-  await evaluate(action('Exportar ICS')+".click()");
+  await evaluate(action('Exportar calendário')+".click()");
   assert.match(await evaluate("window.ics"),/BEGIN:VCALENDAR[\s\S]*DTSTART:[0-9TZ]+[\s\S]*SUMMARY:Formação fictícia/);
   for(const name of ['Mensal','Semanal','Diária']){
     await evaluate("[...document.querySelectorAll('.gn-agenda-controls button')].find(b=>b.textContent==="+JSON.stringify(name)+").click()");

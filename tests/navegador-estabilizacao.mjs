@@ -678,10 +678,31 @@ window.supabase={
   await evaluate("document.querySelector('[name=titulo]').value='Atividade fictícia criada';document.querySelector('[name=titulo]').form.requestSubmit()");
   await until("testRequests.some(([name])=>name==='agenda_criar_atividade')");
   assert.equal(await evaluate("testRequests.find(([name])=>name==='agenda_criar_atividade')[1].campus_alvo"),'bahia');
-  await until(action('Exportar ICS'));
+  await until(action('Exportar calendário'));
   await evaluate(`const make=URL.createObjectURL;URL.createObjectURL=blob=>{window.ics=blob.text();return make.call(URL,blob);};`);
-  await evaluate(action('Exportar ICS')+".click()");
+  await evaluate(action('Exportar calendário')+".click()");
   assert.match(await evaluate("window.ics"),/BEGIN:VCALENDAR[\s\S]*DTSTART:[0-9TZ]+[\s\S]*SUMMARY:Formação fictícia/);
+  // CO-0007 V04: rótulo "Exportar calendário", .ics gregoriano em UTC, ferramentas com ícones e sem corte no celular.
+  assert.match(await evaluate("window.ics"),/CALSCALE:GREGORIAN/);
+  assert.doesNotMatch(await evaluate("window.ics"),/Kislev|Tishri|hebr/i);
+  assert.equal(await evaluate("[...document.querySelectorAll('.gn-agenda-actions button')].some(b=>b.textContent==='Exportar ICS')"),false);
+  assert.deepEqual(await evaluate("[...document.querySelectorAll('.gn-agenda-tool')].map(b=>b.textContent)"),
+    ['Ocupação dos espaços','Tipos de atividade','Modelos de celebração','Exportar calendário','Imprimir ou salvar em PDF']);
+  assert.equal(await evaluate("[...document.querySelectorAll('.gn-agenda-tool')].every(b=>b.querySelector('svg path')&&b.getBoundingClientRect().right<=document.documentElement.clientWidth&&b.scrollWidth<=b.clientWidth+1)"),true,'ferramentas visíveis e sem texto cortado');
+  assert.equal(await evaluate("/Kislev|5787|AM$/.test(document.querySelector('.gn-agenda').innerText)"),false,'sem calendário hebraico');
+  // PDF da Agenda preservado: impressão sem a barra de ferramentas, com a programação e sem calendário hebraico.
+  await evaluate("window.print=()=>{};[...document.querySelectorAll('.gn-agenda-tool')].find(b=>b.textContent==='Imprimir ou salvar em PDF').click()");
+  await call('Emulation.setEmulatedMedia',{media:'print'});
+  assert.equal(await evaluate("document.body.classList.contains('gn-print-agenda')&&getComputedStyle(document.querySelector('.gn-agenda-tools')).display==='none'&&getComputedStyle(document.querySelector('.gn-agenda-print')).display==='block'"),true,'PDF da Agenda');
+  assert.match(await evaluate("document.querySelector('.gn-agenda-print').innerText"),/Formação fictícia/);
+  assert.doesNotMatch(await evaluate("document.querySelector('.gn-agenda-print').innerText"),/Kislev|5787/);
+  await call('Emulation.setEmulatedMedia',{media:''});
+  await evaluate("window.dispatchEvent(new Event('afterprint'))");
+  if(process.env.GENESIS_SHOT_DIR){
+    const box=await evaluate("(()=>{const r=document.querySelector('.gn-a14-toolbar').getBoundingClientRect();return [r.left+scrollX,r.top+scrollY,r.width,r.height]})()");
+    const shot=await call('Page.captureScreenshot',{captureBeyondViewport:true,clip:{x:box[0],y:box[1],width:box[2],height:box[3],scale:1}});
+    await writeFile(join(process.env.GENESIS_SHOT_DIR,'agenda-ferramentas-390.png'),Buffer.from(shot.data,'base64'));
+  }
   for(const name of ['Mês','Semana','Dia','Lista']){
     await evaluate("[...document.querySelectorAll('.gn-agenda-controls button')].find(b=>b.textContent==="+JSON.stringify(name)+").click()");
     await until("document.querySelector('.gn-calendar-grid,.gn-agenda-event')");

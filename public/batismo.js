@@ -175,7 +175,7 @@ window.genesisBatismo=async function({target,campus,local,ui,service,isCurrent,s
       if(p.menor)acoes.push(act('Avaliação de menor',async()=>{
         const d=await rpc('batismo_menor_detalhe',{campus,candidato:p.candidato_id});
         if(!isCurrent())return;
-        anexar(id,form([el('p',{class:'muted',text:'Registro restrito à liderança da Escola do Batismo.'+(d&&d.avaliado_em?' Última avaliação: '+new Date(d.avaliado_em).toLocaleString('pt-BR')+'.':'')}),
+        anexar(id,form([el('p',{class:'muted',text:'Registro restrito à liderança da Escola do Batismo.'+(d&&d.avaliado_em?' Última avaliação: '+new Date(d.avaliado_em).toLocaleString('pt-BR-u-ca-gregory-nu-latn')+'.':'')}),
           sel('Resultado','apto',[['true','Favorável'],['false','Não favorável']],d&&d.apto===false?'false':'true'),
           textarea('Compreensão e maturidade','avaliacao',{required:'',minlength:'3',maxlength:'3000',rows:'3'})],'Registrar avaliação',v=>
           mutate('batismo_menor_avaliar',{candidato:p.candidato_id,apto:v.apto==='true',avaliacao:v.avaliacao},'Avaliação registrada.')));
@@ -189,7 +189,7 @@ window.genesisBatismo=async function({target,campus,local,ui,service,isCurrent,s
       if(!isCurrent())return;
       const item=box.querySelector('[data-batismo="'+id+'"]');
       item?.querySelector('.gn-trilha-hist')?.remove();
-      item?.append(el('div',{class:'gn-trilha-hist'},h.map(e=>el('p',{class:'muted',text:new Date(e.registrado_em).toLocaleString('pt-BR')+' · '+(eventos[e.evento]||e.evento)+
+      item?.append(el('div',{class:'gn-trilha-hist'},h.map(e=>el('p',{class:'muted',text:new Date(e.registrado_em).toLocaleString('pt-BR-u-ca-gregory-nu-latn')+' · '+(eventos[e.evento]||e.evento)+
         (e.pastor?' · '+e.pastor:'')+(e.data?' · '+localTime(e.data):'')+(e.autor?' · por '+e.autor:'')}))));
     }));
     const item=line(p.nome||'Sem nome',detalhes,acoes);

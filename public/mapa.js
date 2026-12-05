@@ -297,7 +297,7 @@ window.exibirMapaInstitucional = function ({target, data, campus, el, panel, but
     const status=record.estado==='referencia'?'Referência em homologação':'Publicado';
     const article=panel(record.nome,[
       el('p',{class:'muted',text:campus+' · Versão '+record.versao+' · '+status+
-        (record.publicado_em?' · '+new Date(record.publicado_em).toLocaleDateString('pt-BR'):'')}),
+        (record.publicado_em?' · '+new Date(record.publicado_em).toLocaleDateString('pt-BR-u-ca-gregory-nu-latn'):'')}),
       el('img',{class:'gn-print-logo',src:'/identidade/genesis-church.png',alt:'Gênesis Church',width:56,height:56}),
       record.revisao_pendente?el('p',{class:'gn-notice',text:'Este procedimento tem atualização pendente.'}):null,
       record.conteudo.caminhos.some(path=>path.tipo)?jornadaFlow(record):flow(record.conteudo),

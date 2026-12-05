@@ -208,7 +208,7 @@ const batismoStates=new Map();
  const formBox=(label,fields,action)=>panel(label,[form(fields,'Salvar',action)]);
  const dateLabel=(v)=>v?String(v).slice(0,10).split('-').reverse().join('/'):'—';
  const timeLabel=(v)=>v?String(v).slice(0,5):'A definir';
- const stamp=(v)=>v?new Date(v).toLocaleString('pt-BR'):'—';
+ const stamp=(v)=>v?new Date(v).toLocaleString('pt-BR-u-ca-gregory-nu-latn'):'—';
  const extract=(s)=>{const p=el('pre',{class:'gn-extract',text:s});const b=button('Copiar extrato para WhatsApp',async()=>{try{await navigator.clipboard.writeText(s);notify('Extrato copiado.')}catch{notify('Selecione e copie o texto manualmente.')}});return el('div',{class:'gn-extract-box'},[p,b])};
  const afterSave=async(text)=>{await render();if(root.isConnected){content.prepend(panel('Registro concluído',[extract(text)]));notify('Salvo no banco institucional.')}};
  const getPeople=(c)=>rpc('listar_pessoas_campus',{campus_alvo:c});
@@ -466,7 +466,7 @@ const batismoStates=new Map();
    if(!document.getElementById('connect-css')){
      document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.5'}));
    }
-   if(!window.genesisConnect)await import('/connect.js?v=0.5.8-rc.7');
+   if(!window.genesisConnect)await import('/connect.js?v=0.5.8-rc.13');
    if(token!==serial)return;
    if(!connectStates.has(c))connectStates.set(c,{});
    await window.genesisConnect({target:content,campus:c,local,state:connectStates.get(c),
@@ -478,7 +478,7 @@ const batismoStates=new Map();
    if(!document.getElementById('connect-css')){
      document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.5'}));
    }
-   if(!window.genesisPastoral)await import('/pastoral.js?v=0.5.8-rc.5');
+   if(!window.genesisPastoral)await import('/pastoral.js?v=0.5.8-rc.13');
    if(token!==serial)return;
    if(!pastoralStates.has(c))pastoralStates.set(c,{});
    await window.genesisPastoral({target:content,campus:c,local,state:pastoralStates.get(c),
@@ -500,7 +500,7 @@ const batismoStates=new Map();
    if(!document.getElementById('connect-css')){
      document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.5'}));
    }
-   if(!window.genesisCursos)await import('/cursos.js?v=0.5.8-rc.10');
+   if(!window.genesisCursos)await import('/cursos.js?v=0.5.8-rc.13');
    if(token!==serial)return;
    const service={rpc,notify,op,reload:render,getPeople};
    const isCurrent=()=>token===serial&&shell.isConnected;
@@ -508,10 +508,10 @@ const batismoStates=new Map();
    if(page==='meuscursos'){
      await window.genesisMeusCursos({target:content,ui,service,isCurrent});
      if(!isCurrent())return;
-     if(!window.genesisMinhaTrilha)await import('/trilha.js?v=0.5.8-rc.8');
+     if(!window.genesisMinhaTrilha)await import('/trilha.js?v=0.5.8-rc.13');
      if(isCurrent())await window.genesisMinhaTrilha({target:content,ui,service,isCurrent});
      if(!isCurrent())return;
-     if(!window.genesisMeuBatismo)await import('/batismo.js?v=0.5.8-rc.9');
+     if(!window.genesisMeuBatismo)await import('/batismo.js?v=0.5.8-rc.13');
      if(isCurrent())await window.genesisMeuBatismo({target:content,ui,service,isCurrent});
      return;
    }
@@ -523,7 +523,7 @@ const batismoStates=new Map();
    if(!document.getElementById('connect-css')){
      document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.5'}));
    }
-   if(!window.genesisTrilha)await import('/trilha.js?v=0.5.8-rc.8');
+   if(!window.genesisTrilha)await import('/trilha.js?v=0.5.8-rc.13');
    if(token!==serial)return;
    if(!trilhaStates.has(c))trilhaStates.set(c,{});
    await window.genesisTrilha({target:content,campus:c,local,state:trilhaStates.get(c),
@@ -535,7 +535,7 @@ const batismoStates=new Map();
    if(!document.getElementById('connect-css')){
      document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.5'}));
    }
-   if(!window.genesisBatismo)await import('/batismo.js?v=0.5.8-rc.9');
+   if(!window.genesisBatismo)await import('/batismo.js?v=0.5.8-rc.13');
    if(token!==serial)return;
    if(!batismoStates.has(c))batismoStates.set(c,{});
    await window.genesisBatismo({target:content,campus:c,local,state:batismoStates.get(c),
@@ -547,7 +547,7 @@ const batismoStates=new Map();
    if(!document.getElementById('connect-css')){
      document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.5'}));
    }
-   if(!window.genesisCadastroBase)await import('/cadastro-base.js?v=0.5.8-rc.10');
+   if(!window.genesisCadastroBase)await import('/cadastro-base.js?v=0.5.8-rc.13');
    if(token!==serial)return;
    if(!cadastroStates.has(c))cadastroStates.set(c,{});
    await window.genesisCadastroBase({target:content,campus:c,local,state:cadastroStates.get(c),
@@ -627,7 +627,7 @@ const batismoStates=new Map();
      shortcut('Meu cadastro','meu','usuario'),
      shortcut('Mapa institucional','mapa','estrutura')
    ].filter(Boolean);
-   const fmtDay=new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'short',timeZone:'UTC'});
+   const fmtDay=new Intl.DateTimeFormat('pt-BR-u-ca-gregory-nu-latn',{day:'2-digit',month:'short',timeZone:'UTC'});
    const upcoming=(events||[]).filter(e=>!site||e.campus===site.nome).slice(0,3);
    content.dataset.page=page;
    content.append(hero,el('h2',{class:'gn-gen-title',text:'Acesso rápido'}),el('div',{class:'gn-gen-quick'},tiles),
@@ -836,7 +836,7 @@ const batismoStates=new Map();
      isCurrent:()=>token===serial&&shell.isConnected,directory:page==='gcdiretorio'});
    if(page==='gcpainel'&&token===serial&&shell.isConnected){
      try{
-       if(!window.genesisConnectRecebidos)await import('/connect.js?v=0.5.8-rc.7');
+       if(!window.genesisConnectRecebidos)await import('/connect.js?v=0.5.8-rc.13');
        await window.genesisConnectRecebidos({target:content,campus:c,el,panel,form,sel,button,rpc,op,notify,reload:render,
          isCurrent:()=>token===serial&&shell.isConnected});
      }catch(error){if(token===serial&&shell.isConnected)notify(error.message);}

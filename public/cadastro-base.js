@@ -14,7 +14,7 @@ window.genesisCadastroBase=async function({target,campus,local,ui,service,isCurr
   const roles=[['pastor_responsavel','Pastor responsável'],['tesouraria','Tesouraria']];
   const actions={criacao:'Criação',alteracao:'Alteração',inativacao:'Inativação',reativacao:'Reativação'};
   const label=(items,id)=>items.find(([code])=>code===id)?.[1]||'—';
-  const stamp=v=>v?new Date(v).toLocaleString('pt-BR'):'—';
+  const stamp=v=>v?new Date(v).toLocaleString('pt-BR-u-ca-gregory-nu-latn'):'—';
   const tabs=[
     ['dados','Dados institucionais','estrutura'],
     ['responsaveis','Pastor e Tesouraria','pessoas'],

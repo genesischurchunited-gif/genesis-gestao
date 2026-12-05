@@ -13,8 +13,8 @@ window.genesisConnect=async function({target,campus,local,ui,service,isCurrent,s
   const roles=[['lider','Líder'],['auxiliar','Auxiliar da liderança'],['integrante','Integrante']];
   const channels=[['whatsapp','WhatsApp'],['ligacao','Telefone'],['presencial','Presencial'],['outro','Outro']];
   const label=(items,id)=>items.find(([code])=>code===id)?.[1]||'—';
-  const stamp=new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short',timeZone:data.fuso});
-  const dayStamp=new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeZone:data.fuso});
+  const stamp=new Intl.DateTimeFormat('pt-BR-u-ca-gregory-nu-latn',{dateStyle:'short',timeStyle:'short',timeZone:data.fuso});
+  const dayStamp=new Intl.DateTimeFormat('pt-BR-u-ca-gregory-nu-latn',{dateStyle:'short',timeZone:data.fuso});
   const personNames=new Map(data.equipe.map(x=>[x.pessoa,x.nome]));
   const title=el('div',{class:'gn-connect-title'},[
     el('h1',{text:'Connect'}),el('p',{class:'muted',text:local})

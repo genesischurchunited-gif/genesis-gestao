@@ -140,7 +140,7 @@ window.genesisTrilha=async function({target,campus,local,ui,service,isCurrent,st
       if(!isCurrent())return;
       const item=box.querySelector('[data-pessoa="'+(p.pessoa_id||p.contato_id)+'"]');
       item?.querySelector('.gn-trilha-hist')?.remove();
-      item?.append(el('div',{class:'gn-trilha-hist'},h.map(e=>el('p',{class:'muted',text:new Date(e.registrado_em).toLocaleString('pt-BR')+' · '+(eventos[e.evento]||e.evento)+
+      item?.append(el('div',{class:'gn-trilha-hist'},h.map(e=>el('p',{class:'muted',text:new Date(e.registrado_em).toLocaleString('pt-BR-u-ca-gregory-nu-latn')+' · '+(eventos[e.evento]||e.evento)+
         (e.pastor?' · '+e.pastor:'')+(e.inicio?' · '+localTime(e.inicio):'')+(e.motivo?' · '+e.motivo:'')+(e.autor?' · por '+e.autor:'')}))));
     }));
     if(ctx.admin&&p.cadastro)acoes.push(act('Autorização excepcional',()=>abrirExcecao(p)));
