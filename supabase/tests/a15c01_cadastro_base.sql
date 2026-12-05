@@ -131,9 +131,10 @@ begin
   perform public.cadastro_contribuicao_salvar(gen_random_uuid(),b,conta_banco,1,'{"modalidade":"conta","finalidade":"Missões","titular":"Igreja Fictícia","banco":"Banco Fictício","agencia":"0001","conta":"12345-6","tipo_conta":"corrente","divulgar":false}');
   perform set_config('request.jwt.claims',claims[3],true);
   assert jsonb_array_length(public.alertas_meus())=3, 'Tesouraria: duas criações e a troca de chave; divulgação não alerta';
-  assert public.alertas_meus()->0->>'titulo' like 'Dados de contribuição alterados%';
-  assert public.alerta_marcar_lido((public.alertas_meus()->0->>'id')::uuid);
-  assert (public.alertas_meus()->0->>'lido')::boolean;
+  pub:=(select x from jsonb_array_elements(public.alertas_meus()) x where x->>'titulo' like 'Dados de contribuição alterados%');
+  assert pub is not null, 'Tesouraria recebe a troca de chave';
+  assert public.alerta_marcar_lido((pub->>'id')::uuid);
+  assert exists(select 1 from jsonb_array_elements(public.alertas_meus()) x where x->>'id'=pub->>'id' and (x->>'lido')::boolean);
 
   -- Admin inativa a conta: alerta a pastor e Tesouraria; inativa e não divulgada não aparecem.
   perform set_config('request.jwt.claims',claims[1],true); perform public.alternar_modo_sessao(gen_random_uuid(),false);
