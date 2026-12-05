@@ -6,7 +6,7 @@ window.exibirMapaInstitucional = function ({target, data, campus, el, panel, but
   const search = el('input',{type:'search','aria-label':'Buscar no Mapa Institucional',
     placeholder:'Buscar eixo ou ministério'});
   const matches = el('div',{class:'gn-map-results','aria-live':'polite'});
-  const axes = el('div',{class:'gn-org-branches'});
+  const axes = el('div',{class:'gn-org-branches',style:'--n:'+eixos.length});
   const axisDetail = el('div',{class:'gn-org-detail'});
   const campusTitle = (print=false)=>el('div',{class:'gn-org-root'},[
     print?el('img',{src:'/identidade/genesis-church.png',alt:'Gênesis Church',width:64,height:64}):null,
@@ -21,7 +21,7 @@ window.exibirMapaInstitucional = function ({target, data, campus, el, panel, but
     facultativo:'Facultativo · não é obrigatório',complementar:'Referência complementar · em revisão'};
   const componentIndex=new Map(eixos.flatMap(eixo=>eixo.componentes.map(item=>[item.codigo,{eixo,item}])));
   const printView = el('section',{class:'gn-org-print'},[campusTitle(true),connector(),
-    el('div',{class:'gn-org-branches'},eixos.map(eixo=>el('article',{class:'gn-org-print-branch'},[
+    el('div',{class:'gn-org-branches',style:'--n:'+eixos.length},eixos.map(eixo=>el('article',{class:'gn-org-print-branch','data-parent':'raiz'},[
       el('h2',{text:eixo.nome}), leaderList(eixo),
       ...eixo.componentes.map(item=>el('div',{class:'gn-org-print-component'},[
         el('strong',{text:item.nome}),
@@ -58,6 +58,7 @@ window.exibirMapaInstitucional = function ({target, data, campus, el, panel, but
   const axisButtons=eixos.map((eixo,index)=>{
     const node=button('',()=>selectAxis(eixo));
     node.className='gn-org-node';
+    node.dataset.parent='raiz';node.dataset.id=eixo.eixo_id;
     node.setAttribute('aria-pressed','false');
     node.append(icon(axisIcons[index]||'estrutura'),el('strong',{text:eixo.nome}),
       el('small',{text:eixo.componentes.length+' componentes'}));
@@ -76,11 +77,15 @@ window.exibirMapaInstitucional = function ({target, data, campus, el, panel, but
     const items=selected.componentes.map(item=>{
       const node=button('',()=>showComponent(eixo,item));
       node.className='gn-org-node gn-org-ministry';
+      node.dataset.parent=selected.eixo_id;node.dataset.id=item.codigo;
       node.append(icon('geral'),el('strong',{text:item.nome}));
       return node;
     });
-    axisDetail.append(el('h2',{text:eixo.nome}),el('h3',{text:'Pastor responsável'}),leaderList(eixo),
-      connector(),el('div',{class:'gn-org-ministries'},items));
+    const ministries=el('div',{class:'gn-org-ministries',style:'--n:'+items.length,'data-parent':selected.eixo_id},items);
+    const scroll=el('div',{class:'gn-org-ministries-scroll',role:'region',tabindex:'0',
+      'aria-label':'Componentes de '+selected.nome},[el('div',{class:'gn-org-tree',style:'--n:'+items.length},[connector(),ministries])]);
+    axisDetail.append(el('h2',{text:selected.nome}),el('h3',{text:'Pastor responsável'}),leaderList(selected),scroll,el('p',{class:'gn-org-scroll-hint',text:'Deslize para ver todos os componentes do eixo.'}));
+    requestAnimationFrame(()=>scroll.classList.toggle('gn-org-overflow',scroll.scrollWidth>scroll.clientWidth+1));
   }
 
   function printMap(){

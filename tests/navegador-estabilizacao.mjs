@@ -624,6 +624,40 @@ window.supabase={
     assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true,'Minha jornada sem rolagem horizontal '+width);
   }
   await evaluate("localStorage.removeItem('teste-jornada')");
+  // CO-0007 V01 · organograma: irmãos numa única linha ligados ao mesmo eixo; nenhuma falsa subordinação.
+  const linhaComum=`(g=>{const r=g.getBoundingClientRect(),cs=getComputedStyle(g,'::before'),k=[...g.children].map(n=>{const x=n.getBoundingClientRect();return x.left+x.width/2-r.left});
+    return {esq:parseFloat(cs.left),dir:r.width-parseFloat(cs.right),primeiro:k[0],ultimo:k.at(-1),linhas:new Set([...g.children].map(n=>Math.round(n.getBoundingClientRect().top))).size}})`;
+  for(const [width,height] of [[320,700],[390,844],[768,1024],[1440,900]]){
+    await setViewport(width,height);
+    await open('/?organograma='+width+'#mapa');
+    await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");
+    await evaluate("document.getElementById('email').value='admin@example.invalid';document.getElementById('password').value='teste123';document.getElementById('loginForm').requestSubmit()");
+    await until("document.querySelectorAll('.gn-org-axis-scroll .gn-org-node').length===6");
+    const eixos=await evaluate(linhaComum+"(document.querySelector('.gn-org-axis-scroll .gn-org-branches'))");
+    assert.ok(eixos.linhas===1&&Math.abs(eixos.esq-eixos.primeiro)<1.5&&Math.abs(eixos.dir-eixos.ultimo)<1.5,'linha dos eixos '+width+' '+JSON.stringify(eixos));
+    for(let index=0;index<6;index++){
+      await evaluate("document.querySelectorAll('.gn-org-axis-scroll .gn-org-node')["+index+"].click()");
+      await until("document.querySelector('.gn-org-ministries')");
+      const info=await evaluate(`(()=>{const axis=document.querySelectorAll('.gn-org-axis-scroll .gn-org-node')[${index}],g=document.querySelector('.gn-org-ministries');
+        return {nome:axis.querySelector('strong').textContent,total:+axis.querySelector('small').textContent.split(' ')[0],filhos:g.children.length,
+          pais:[...new Set([...g.children].map(n=>n.dataset.parent))],eixo:axis.dataset.id,
+          haste:(()=>{const h=document.querySelector('.gn-org-tree > .gn-org-connector').getBoundingClientRect(),r=g.getBoundingClientRect();return h.left+h.width/2-r.left})(),
+          largura:g.getBoundingClientRect().width,pagina:document.documentElement.scrollWidth===document.documentElement.clientWidth}})()`);
+      const linha=await evaluate(linhaComum+"(document.querySelector('.gn-org-ministries'))");
+      assert.equal(info.filhos,info.total,'todos os componentes de '+info.nome);
+      assert.deepEqual(info.pais,[info.eixo],'componentes de '+info.nome+' ligados diretamente ao eixo');
+      assert.equal(linha.linhas,1,'irmãos de '+info.nome+' numa única linha a '+width);
+      assert.ok(Math.abs(linha.esq-linha.primeiro)<1.5&&Math.abs(linha.dir-linha.ultimo)<1.5,'linha comum de '+info.nome+' a '+width+' '+JSON.stringify(linha));
+      assert.ok(Math.abs(info.haste-info.largura/2)<1.5&&info.haste>=linha.esq&&info.haste<=linha.dir,'haste do eixo sobre a linha comum '+info.nome);
+      assert.equal(info.pagina,true,'sem rolagem horizontal da página '+width);
+      if(process.env.GENESIS_SHOT_DIR&&(index===3||index===5)&&(width===390||width===1440)){
+        const box=await evaluate("(()=>{const r=document.querySelector('.gn-org').getBoundingClientRect();return [r.left+scrollX,r.top+scrollY,r.width,r.height]})()");
+        const shot=await call('Page.captureScreenshot',{captureBeyondViewport:true,clip:{x:box[0],y:box[1],width:box[2],height:box[3],scale:1}});
+        await writeFile(join(process.env.GENESIS_SHOT_DIR,'organograma-eixo'+(index+1)+'-'+width+'.png'),Buffer.from(shot.data,'base64'));
+      }
+    }
+  }
+  console.log('CO-0007 V01 · organograma: 6 eixos e 24 componentes ligados ao eixo, numa única linha, a 320, 390, 768 e 1440 px: OK');
   console.log('A15-21 · Jornada vertical com ramos, etapa clicável, PDF com logo, editor tipado e Minha jornada a 320, 390 e 1440 px: OK');
   await setViewport(390,740);
   await open('/#agenda');
