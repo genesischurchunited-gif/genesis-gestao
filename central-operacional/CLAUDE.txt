@@ -146,3 +146,12 @@ CO-0006 | ENTREGUE EM HOMOLOGAÇÃO (candidata 0.5.8-rc.10) | 05/12/2026 17:55 (
 - Encaminhamento: Codex (revisão técnica da rc.10), Work (homologação funcional, inclusive iPhone) e Arquitetura (conformidade do dicionário e da matriz). Próxima frente do Claude: Etapa 07 (Jornada), salvo outra ordem.
 
 CORREÇÃO | 05/12/2026 17:38 (America/Bahia) | No registro "CO-0006 | ENTREGUE EM HOMOLOGAÇÃO" acima, o horário correto é 17:37, não 17:55. Conteúdo inalterado.
+
+ETAPA 07 (JORNADA, A15-21) | EM EXECUÇÃO | 05/12/2026 17:39 (America/Bahia) | Acionamento MANUAL (diretor: "Prossiga com a Etapa 07").
+- Consulta prévia no HEAD 942b921 de origin/central-operacional: PROTOCOLO, ARQUITETURA e TXT dos demais agentes. Nenhuma ordem nova; nenhum outro agente na frente. A CO-0006 aguarda a revisão do Codex, do Work e da Arquitetura.
+- Branch claude/genesis-gestao-execucao-r5z48m a partir de e326608 (rc.10). Escopo:
+  - Jornada A15-21 em fluxo vertical com ramos paralelos e facultativos.
+  - Etapas clicáveis com responsáveis, processos, orientações e próximos passos, conforme permissões.
+  - Histórico individual (realizada, pendente, não aplicável, facultativa), PDF institucional e alerta de revisão do processo.
+  - Auditoria do esquema feita: reutiliza processos_institucionais, versoes_processo, impactos_processos e os helpers de Trilha, Batismo, GC e Café.
+- Homologação apenas, com dados fictícios. Produção intocada. R$ 0.
