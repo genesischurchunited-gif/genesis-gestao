@@ -29,6 +29,7 @@ Documento vivo. Uma nova sessão retoma a partir daqui sem depender do históric
 | 01 Estabilização | Concluída nesta branch | Tabela acima |
 | 02 Connect | Concluída em homologação (código), ~85% | Pendentes: papéis de escala e registro pelo pastor (A15-06), PDF e visão United (A15-09), publicação Cloudflare verificada e iPhone real |
 | 03 Acolhimento e cuidado pastoral | Concluída em homologação (código), ~85% | 0.5.8-rc.4. Pendentes: validação das regras de designação e leitura do cuidado, iPhone real |
+| A15-C01 Complemento 01 | Concluído em homologação (código) | 0.5.8-rc.5. Pendentes: Safari iOS real, preenchimento automático, aviso de privacidade e regra de menores (institucional) |
 | 04 Motor de Cursos | Pendente | |
 | 05 Trilha e Gabinete | Pendente | |
 | 06 Escola do Batismo | Pendente | |
@@ -62,6 +63,18 @@ Conferência de MD5: `select md5(array_to_string(statements,E'\n')) from supabas
 | `20261205002916_adendo15_pastoral_nulos` | Correção de NULL nas autorizações do cuidado (detectada pelo teste) | MD5 = arquivo |
 
 Commits: `f28353b` (migrações e teste SQL), `1afd674` (UI e testes de navegador). Evidências e reversão: [homologacao-adendo-15-rc4.md](homologacao-adendo-15-rc4.md).
+
+## Complemento 01 do A15 (0.5.8-rc.5)
+
+| Migração (homologação) | Conteúdo | MD5 |
+| --- | --- | --- |
+| `20261205004456_a15c01_cadastro_base` | Cadastro Base, redes, canais, contribuições, histórico, alertas, pendências | `d24c5c2f…` |
+| `20261205004942_a15c01_redes_url` | Correção da verificação de URL (regex > 255) | `7897dea5…` |
+| `20261205005222_a15c01_alerta_titulo` | Correção de precedência no título do alerta | `9cc18e2e…` |
+| `20261205005839_a15c01_connect_canais` | Connect lê Instagram e canais do Cadastro Base | `2ee09d23…` |
+| `20261205010605_a15c01_redes_campus` | `campus_redes_ativas` para o início Genesiano | `34661a7f…` |
+
+Commits: `95b721c` (banco e teste), `c6b7d52` (Cadastro Base UI), `2de76ca` (login, carregamento, início, Agenda Pública). Na promoção, consolidar `004456`+`004942` (ver relatório). Evidências e reversão: [homologacao-adendo-15-rc5.md](homologacao-adendo-15-rc5.md).
 
 ## Próximo passo exato
 

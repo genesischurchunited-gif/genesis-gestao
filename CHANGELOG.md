@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 0.5.8-rc.5 · homologação A15 · Complemento 01
+
+- Cadastro Base institucional por campus com pendências clicáveis, redes sociais, múltiplos canais de WhatsApp e contribuições (Pix/conta) sem 2FA, com histórico antes/depois e alerta interno ao pastor responsável e à Tesouraria. Login com olho no campo, carregamento real, início Genesiano e Agenda Pública mensal. Safari iOS real pendente. [Evidências e reversão](docs/homologacao-adendo-15-rc5.md).
+
 ## 05/12/2026 · Adendo 15 · Complemento 01
 
 - Registra o complemento oficial (A15-C01-R001 a R011), a matriz complementar de 16 testes e os protótipos de Login, Início Genesiano, Agenda Pública e Cadastro Base (proposta), antes do código.
