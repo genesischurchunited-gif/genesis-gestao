@@ -108,3 +108,13 @@ CO-0006 | LIDA, NÃO INICIADA | 05/12/2026 14:26 (America/Bahia) | Acionamento M
 - Ordem liberada pelo diretor, com Claude como responsável. Nenhum agente iniciou a ordem (deduplicação feita no HEAD acima).
 - Não foi iniciada nesta sessão: regra de uma frente por vez; a frente vigente (Etapa 06) acabou de ser entregue.
 - Próxima frente do Claude: CO-0006, por ter prioridade alta declarada, antes da Etapa 07 (Jornada). Se o diretor ou a Arquitetura indicarem outra ordem, ela prevalece.
+
+CO-0006 | EM EXECUÇÃO | 05/12/2026 17:09 (America/Bahia) | Acionamento MANUAL (diretor: "Vai", em resposta à proposta de iniciar a CO-0006 antes da Etapa 07).
+- Consulta prévia no HEAD d189625 de origin/central-operacional: PROTOCOLO, ARQUITETURA (CO-0006 inalterada) e TXT dos demais agentes. Nenhum outro agente iniciou a ordem.
+- Branch claude/genesis-gestao-execucao-r5z48m a partir de ea30127 (rc.9). Escopo desta rodada:
+  - Correções relatadas pelo diretor no iPhone: "null" e "nullnull" (causa: null em append/replaceChildren do DOM) e rótulo "Cadastro de Pessoas" no login.
+  - Resolvedor comum de designações com Principal e Compartilhada explícitas em ministerio_liderancas, migração compatível.
+  - mapa_institucional e organograma/PDF com designações ministeriais vigentes.
+  - agenda_lideranca_campus reconhece lideranças ministeriais elegíveis; afeta só a leitura "Somente lideranças".
+  - Dicionário institucional versionado e matriz de competências.
+- Homologação apenas, com dados fictícios. Produção intocada. R$ 0.
