@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 0.5.8-rc.8 · homologação A15 · Etapa 05 · Trilha e Gabinete
+
+- Trilha (A15-15): currículo de três aulas sobre o motor de Cursos, contagem em qualquer ordem e turma sem dupla contagem, equivalência para turmas montadas do zero e painel por fase. Gabinete Pastoral (A15-16): pendência automática na terceira aula, pastores designados, agendamento na Agenda e no calendário do pastor, cancelamento sem conclusão, realização condicionada ao Termo do Genesiano e parecer confidencial. Requisitos para servir (A15-17) e autorizações excepcionais com 2FA. "Minha Trilha" com assinatura do Termo.
+- Migração `20261205133702` aplicada em homologação; teste integrado e regressão de Cursos aprovados com ROLLBACK. Secretaria, Termo de menores e texto oficial do Termo pendentes. Produção não alterada. [Evidências e reversão](docs/homologacao-adendo-15-rc8.md).
+
 ## 0.5.8-rc.7 · homologação A15 · Ordem de Execução nº 02
 
 - Correções da revisão Codex (CDX-01 a CDX-08). Somente o domínio oficial seleciona produção, e endereços desconhecidos não conectam. Autorização positiva em `connect_publico_definir` e `curso_inscricao_cancelar`. Preparo `004455` da sequência do Cadastro Base, já aplicado. Instagram com fonte única no Cadastro Base. Alerta de contribuição também ao autor. Matriz oficial única em Excel. Adendo 15 com a regra das três tentativas.

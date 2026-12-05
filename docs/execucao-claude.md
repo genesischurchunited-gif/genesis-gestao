@@ -87,6 +87,14 @@ Commits: `95b721c` (banco e teste), `c6b7d52` (Cadastro Base UI), `2de76ca` (log
 
 Testes: `supabase/tests/adendo15_cursos.sql` (integrado, ROLLBACK, resíduo 0) e `tests/navegador-estabilizacao.mjs` (API simulada, 4/4). Detalhes, limitações e reversão em [homologacao-adendo-15-rc6.md](homologacao-adendo-15-rc6.md).
 
+## Etapa 05 · Trilha e Gabinete (0.5.8-rc.8)
+
+| Migração (homologação) | Conteúdo | MD5 |
+| --- | --- | --- |
+| `20261205133702_adendo15_trilha_gabinete` | Currículo, pastores, pendências, histórico e parecer do Gabinete, exceções, gatilho de presença, 15 RPCs | `029cacef…` |
+
+Testes: `supabase/tests/adendo15_trilha_gabinete.sql` (integrado, ROLLBACK, resíduo 0), regressão `adendo15_cursos.sql` e `tests/navegador-estabilizacao.mjs` (API simulada). A15-15/16/17 em 🟡. Detalhes, interpretações a validar e reversão em [homologacao-adendo-15-rc8.md](homologacao-adendo-15-rc8.md).
+
 ## Pendências: decisões do diretor × pendências técnicas
 
 | Tipo | Item | Efeito atual |
@@ -97,7 +105,9 @@ Testes: `supabase/tests/adendo15_cursos.sql` (integrado, ROLLBACK, resíduo 0) e
 | Decisão do diretor | Acesso aos registros confidenciais de cuidado | Restrito a responsáveis e atendente designado; validar |
 | Decisão do diretor | Medalhas e pontuação de cursos | Não implementadas |
 | Decisão do diretor | Equivalência curricular entre cursos; escopo de edição do catálogo; regra de designação da liderança ministerial | Implementação provisória descrita no relatório rc.6 |
-| Técnica | Teste ponta a ponta da interface contra o banco de homologação | Pendente (A15-C01 e Cursos) |
+| Decisão do diretor | Secretaria no Gabinete (A15-16); Termo de menor pelo responsável; texto oficial do Termo do Genesiano | Não implementados; nenhum texto criado |
+| Decisão do diretor | Quem designa pastores do Gabinete; leitura do parecer; papel "Master" (A01 §17); integração com `voluntario_elegivel`; lembretes de 30 dias | Implementação provisória no relatório rc.8 |
+| Técnica | Teste ponta a ponta da interface contra o banco de homologação | Pendente (A15-C01, Cursos e Trilha) |
 | Técnica | Concorrência paralela de inscrições | Pendente |
 | Técnica | Safari iOS real e preenchimento automático (A15-C01-R007) | Sem WebKit nem aparelho no contêiner |
 | Técnica | Prévia Cloudflare | Inacessível a partir do contêiner |
@@ -105,4 +115,4 @@ Testes: `supabase/tests/adendo15_cursos.sql` (integrado, ROLLBACK, resíduo 0) e
 
 ## Próximo passo exato
 
-Acompanhar a contrarrevisão do Codex sobre a rc.7 (CLAUDE.txt da Central Operacional). Em seguida: Etapa 05 · Trilha e Gabinete: auditar `docs/adendos/15-connect-cursos-jornada.md` (Trilha e Gabinete) e reutilizar o motor de Cursos (curso da Trilha com reposição, acompanhamento das três aulas pela `chave` curricular, encaminhamento a partir da Equipe Pastoral `pastoral_trilha`) antes de criar tabelas. Depois: fila do Gabinete, Etapa 06 Batismo, Etapa 07 Jornada, elegibilidade. Pendências da Etapa 02: papéis de escala do Connect (A15-06), PDF e visão United (A15-09).
+Acompanhar a contrarrevisão do Codex (rc.7 e rc.8) pela Central Operacional. Em seguida: Etapa 06 · Escola do Batismo (A15-18/19): auditar o Adendo 15 e a tabela `batismos` antes de criar tabelas; reutilizar o motor de Cursos (curso do componente `batismo`), a Agenda para a celebração e `servir_requisitos` para o requisito de batismo. Depois: Etapa 07 Jornada e Etapa 08. Pendências da Etapa 02: papéis de escala do Connect (A15-06), PDF e visão United (A15-09).

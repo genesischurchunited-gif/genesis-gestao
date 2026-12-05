@@ -165,6 +165,20 @@ window.supabase={
           atuacoes:[{curso:'Trilha fictícia',identificacao:'Turma 0',funcao:'monitor',aula:'Aula fictícia 1',designado_em:'2026-10-01T12:00:00Z',efetiva:true}]}};
         if(name==='curso_turma_por_codigo')return {data:args.codigo==='abc123'?{edicao_id:'ed1',campus_id:'bahia',curso:'Trilha fictícia',identificacao:'Turma 1',situacao:'aberta',inscrito:!!window.inscritoCurso}:null};
         if(name==='curso_inscrever_proprio'){testRequests.push([name,args]);window.inscritoCurso=true;return {data:'in9'};}
+        // A15-15/16/17 · Trilha e Gabinete (dados fictícios).
+        if(name==='trilha_contexto')return {data:args.campus==='bahia'&&!window.modoRestrito?{papel:'lider',lider:true,pastor:false,admin:true,pessoa:'pp',
+          cursos:[{curso_id:'cu1',titulo:'Trilha fictícia',curriculo:[],turmas:[{edicao_id:'ed1',identificacao:'Turma 1',situacao:'aberta',
+            aulas:[{aula_id:'au1',ordem:1,titulo:'Aula fictícia 1',numero:null},{aula_id:'au2',ordem:2,titulo:'Aula fictícia 2',numero:null},{aula_id:'au3',ordem:3,titulo:'Aula fictícia 3',numero:null}]}]}],
+          pastores:[{pessoa_id:'pg',nome:'Pastor fictício do Gabinete'}]}:{}};
+        if(name==='trilha_painel')return {data:{pastor_atual:false,pessoa:'pp',resumo:{aguarda_gabinete:1,uma:1},pessoas:[
+          {pessoa_id:'g1',contato_id:null,nome:'Aluno fictício',telefone:'75999990005',cadastro:true,aulas:[1,2,3],termo:false,fase:'aguarda_gabinete',
+            gabinete:{id:'ga1',situacao:'aberto',versao:1,pastor:null,pastor_id:null,inicio:null},excecao_trilha:false,dispensa_gabinete:false,concluida:false},
+          {pessoa_id:null,contato_id:'c7',nome:'Contato fictício da Trilha',telefone:'75988880001',cadastro:false,aulas:[2],termo:false,fase:'uma',
+            gabinete:null,excecao_trilha:false,dispensa_gabinete:false,concluida:false}]}};
+        if(name==='trilha_curriculo_definir'||name==='gabinete_agendar'||name==='trilha_termo_assinar'){testRequests.push([name,args]);if(name==='trilha_termo_assinar')window.termoAssinado=true;return {data:'ok'};}
+        if(name==='trilha_minha')return {data:{aulas:[1,2,3],termo:!!window.termoAssinado,fase:'aguarda_gabinete',gabinete:{id:'ga1',situacao:'aberto',versao:1},
+          excecao_trilha:false,concluida:false,pode_assinar:!window.termoAssinado,termo_publicado:true,
+          termo_texto:window.termoAssinado?null:{id:'tg1',versao:'teste',conteudo:'Texto fictício do Termo do Genesiano.'}}};
         if(name==='cadastro_base_contexto')return {data:window.modoRestrito?[]:['bahia']};
         if(name==='contribuicoes_campus')return {data:[{finalidade:'Dízimos fictícios',modalidade:'pix',titular:'Igreja Fictícia',pix_tipo:'email',pix_chave:'pix@example.invalid'}]};
         if(name==='campus_redes_ativas')return {data:[{plataforma:'instagram',rotulo:null,url:'https://www.instagram.com/conta_ficticia/'}]};
@@ -648,6 +662,23 @@ window.supabase={
   await until("testRequests.some(([name,args])=>name==='ministerio_lideranca_definir'&&args.componente==='trilha'&&args.pessoa==='pp'&&args.ativo===false)");
   console.log('A15-12/13/14 · Cursos: catálogo, turma sugerida e importada, QR, aulas, atuação efetiva, presença, inscrição e lideranças: OK');
 
+  // A15-15/16 · Trilha e Gabinete: navegação por trilha_contexto, painel por fase, currículo e agendamento do Gabinete.
+  await setViewport(1440,900);
+  await evaluate("window.confirm=()=>true;location.hash='#trilha'");
+  await until("document.querySelector('.gn-connect-title h1')?.textContent==='Trilha e Gabinete'&&document.querySelector('.gn-connect-body').textContent.includes('Aluno fictício')");
+  assert.match(await evaluate("document.querySelector('.gn-connect-body').textContent"),/Aguarda Gabinete.*Contato do Connect sem cadastro/s);
+  await evaluate("[...document.querySelectorAll('.gn-connect-body button')].find(b=>b.textContent==='Agendar').click()");
+  await until("document.querySelector('.gn-connect-body [name=pastor_id]')");
+  await evaluate("(()=>{const f=document.querySelector('.gn-connect-body [name=pastor_id]').form;f.elements.pastor_id.value='pg';f.elements.inicio.value='2027-02-01T09:00';f.elements.fim.value='2027-02-01T10:00';f.elements.local.value='Sala fictícia';f.requestSubmit()})()");
+  await until("testRequests.some(([name,args])=>name==='gabinete_agendar'&&args.campus==='bahia'&&args.atendimento==='ga1'&&args.versao===1&&args.dados.pastor_id==='pg'&&args.dados.inicio==='2027-02-01T09:00')");
+  await evaluate("[...document.querySelectorAll('.gn-module-tabs button')].find(b=>b.textContent==='Currículo').click()");
+  await until("document.querySelector('.gn-connect-body [name=edicao]')");
+  await evaluate("(()=>{const f=document.querySelector('.gn-connect-body [name=edicao]').form;f.elements.edicao.value='ed1';f.requestSubmit()})()");
+  await until("testRequests.some(([name,args])=>name==='trilha_curriculo_definir'&&args.curso==='cu1'&&args.edicao==='ed1'&&args.campus==='bahia')");
+  for(const width of [320,390]){await setViewport(width,900);assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true,'Trilha sem rolagem horizontal em '+width);}
+  await setViewport(1440,900);
+  console.log('A15-15/16 · Trilha e Gabinete: navegação, painel por fase, contato sem cadastro, agendamento e currículo: OK');
+
   // A15-C01-R001 a R006 · Cadastro Base: pendências clicáveis, redes, canais, contribuições sem 2FA, histórico e alertas.
   await evaluate("location.hash='#inicio'");
   await until("document.querySelector('.gn-pendencias')?.textContent.includes('Instagram institucional')");
@@ -808,7 +839,11 @@ window.supabase={
   await until("testRequests.some(([name,args])=>name==='curso_inscrever_proprio'&&args.campus==='bahia'&&args.edicao==='ed1'&&args.telefone==='(75) 99999-1234'&&!('pessoa_id' in args))");
   await until("document.querySelector('.gn-connect-body').textContent.includes('Presença em 0 de 0')&&!location.search");
   assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true);
-  console.log('A15-13 · Meus cursos: link da turma, celular obrigatório, inscrição própria e histórico de atuação: OK');
+  await until("document.querySelector('.gn-connect-body').textContent.includes('Minha Trilha')");
+  await evaluate("window.confirm=()=>true;[...document.querySelectorAll('.gn-connect-body button')].find(b=>b.textContent==='Li e aceito o Termo do Genesiano').click()");
+  await until("testRequests.some(([name,args])=>name==='trilha_termo_assinar'&&args.termo==='tg1'&&!('pessoa' in args))");
+  await until("document.querySelector('.gn-connect-body').textContent.includes('Termo do Genesiano assinado')");
+  console.log('A15-13 · Meus cursos: link da turma, celular obrigatório, inscrição própria e histórico de atuação, Minha Trilha e Termo do Genesiano: OK');
   console.log('Histórico pessoal de visitas · visualização em modo restrito: OK');
   await open('/');
   await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");

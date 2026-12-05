@@ -23,11 +23,14 @@ window.mountGenesis = function(client,ctx,root) {
    .filter(site=>cadastroCampuses.has(site.campus_id));
  const communicationCampuses=new Set();
  const cursosCampuses=new Set();
+const trilhaCampuses=new Set();
+const trilhaSites=()=>[...new Map([...mapSites,...campusList].map(site=>[site.campus_id,site])).values()]
+  .filter(site=>trilhaCampuses.has(site.campus_id));
  const cursosSites=()=>[...new Map([...mapSites,...campusList].map(site=>[site.campus_id,site])).values()]
    .filter(site=>cursosCampuses.has(site.campus_id));
  const communicationSites=()=>[...new Map([...mapSites,...campusList].map(site=>[site.campus_id,site])).values()]
    .filter(site=>communicationCampuses.has(site.campus_id));
- const availableCampuses=()=>page==='voluntario'?serviceSites():page==='legacykids'?campusList:page==='connect'?connectSites():page==='pastoral'?pastoralSites():page==='cadastrobase'?cadastroSites():page==='comunicacao'?communicationSites():page==='cursos'?cursosSites():(page==='atribuicoescomunicacao'||page==='meuscursos')?[]:(['disponibilidade','gcpainel','gcdiretorio','gclembretes'].includes(page))?mapSites:(page==='agenda'||page==='minhaagenda'||page==='mapa')?(global?[united,...mapSites]:mapSites):options;
+ const availableCampuses=()=>page==='voluntario'?serviceSites():page==='legacykids'?campusList:page==='connect'?connectSites():page==='pastoral'?pastoralSites():page==='cadastrobase'?cadastroSites():page==='comunicacao'?communicationSites():page==='cursos'?cursosSites():page==='trilha'?trilhaSites():(page==='atribuicoescomunicacao'||page==='meuscursos')?[]:(['disponibilidade','gcpainel','gcdiretorio','gclembretes'].includes(page))?mapSites:(page==='agenda'||page==='minhaagenda'||page==='mapa')?(global?[united,...mapSites]:mapSites):options;
  const initialCampus=[...options,...mapSites].find(site=>site.campus_id===ctx.ficha?.campus_vinculo);
  const fallbackCampus=options[0]||mapSites[0]||{campus_id:'proprio',nome:'Minha igreja'};
  let current=initialCampus||fallbackCampus, page=defaultPage, axisId=null, serial=0;
@@ -37,6 +40,7 @@ window.mountGenesis = function(client,ctx,root) {
  const connectStates=new Map();
  const pastoralStates=new Map();
  const cursosStates=new Map();
+const trilhaStates=new Map();
  const cadastroStates=new Map();
  const serviceState={};
  const mobile=window.matchMedia('(max-width: 850px)');
@@ -211,6 +215,7 @@ window.mountGenesis = function(client,ctx,root) {
  function allowedPage(id){
    if(id==='meu'||id==='configuracoes'||id==='meugc'||id==='genesiano'||id==='contribuicoes'||id==='meuscursos')return true;
    if(id==='cursos')return !ctx.modoSessao?.genesiano&&cursosSites().length>0;
+   if(id==='trilha')return !ctx.modoSessao?.genesiano&&trilhaSites().length>0;
    if(id==='voluntario')return !ctx.modoSessao?.genesiano&&serviceSites().length>0;
    if(id==='legacykids')return global&&!ctx.modoSessao?.genesiano&&campusList.length>0;
    if(id==='connect')return !ctx.modoSessao?.genesiano&&connectSites().length>0;
@@ -308,6 +313,7 @@ window.mountGenesis = function(client,ctx,root) {
      if(allowedPage('connect'))nav.append(primaryNav('Connect','connect','missao'));
      if(allowedPage('pastoral'))nav.append(primaryNav('Equipe Pastoral','pastoral','pessoas'));
      if(allowedPage('cursos'))nav.append(primaryNav('Cursos','cursos','agenda'));
+     if(allowedPage('trilha'))nav.append(primaryNav('Trilha e Gabinete','trilha','pessoas'));
      nav.append(navItem('Meus cursos','meuscursos'));
      if(allowedPage('cadastrobase'))nav.append(primaryNav('Cadastro Base','cadastrobase','estrutura'));
      if(allowedPage('comunicacao'))nav.append(navItem('Comunicação · Demandas','comunicacao'));
@@ -317,7 +323,7 @@ window.mountGenesis = function(client,ctx,root) {
      return;
    }
    if(mode==='gestao'){
-     const general=[['Visão geral','inicio','geral'],['Agenda','agenda','agenda'],['Equipe Pastoral','pastoral','pessoas'],['Cursos','cursos','agenda']];
+     const general=[['Visão geral','inicio','geral'],['Agenda','agenda','agenda'],['Equipe Pastoral','pastoral','pessoas'],['Cursos','cursos','agenda'],['Trilha e Gabinete','trilha','pessoas']];
      const institutional=[['Mapa institucional','mapa','estrutura'],['Funções ministeriais','funcoes','culto'],
        ['Processos institucionais','processos','estrutura'],['Cadastro Base','cadastrobase','estrutura'],['Configurações','configuracoes','usuario']];
      nav.replaceChildren(el('p',{class:'gn-nav-label',text:'Gestão institucional'}),
@@ -483,9 +489,27 @@ window.mountGenesis = function(client,ctx,root) {
    const service={rpc,notify,op,reload:render,getPeople};
    const isCurrent=()=>token===serial&&shell.isConnected;
    const ui={el,button,panel,field,sel,form,moduleTabs,metrics};
-   if(page==='meuscursos'){await window.genesisMeusCursos({target:content,ui,service,isCurrent});return;}
+   if(page==='meuscursos'){
+     await window.genesisMeusCursos({target:content,ui,service,isCurrent});
+     if(!isCurrent())return;
+     if(!window.genesisMinhaTrilha)await import('/trilha.js?v=0.5.8-rc.8');
+     if(isCurrent())await window.genesisMinhaTrilha({target:content,ui,service,isCurrent});
+     return;
+   }
    if(!cursosStates.has(c))cursosStates.set(c,{});
    await window.genesisCursos({target:content,campus:c,local,state:cursosStates.get(c),isCurrent,ui,service});
+   return;
+ }
+ if(page==='trilha'){
+   if(!document.getElementById('connect-css')){
+     document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.5'}));
+   }
+   if(!window.genesisTrilha)await import('/trilha.js?v=0.5.8-rc.8');
+   if(token!==serial)return;
+   if(!trilhaStates.has(c))trilhaStates.set(c,{});
+   await window.genesisTrilha({target:content,campus:c,local,state:trilhaStates.get(c),
+     isCurrent:()=>token===serial&&shell.isConnected,
+     ui:{el,button,panel,field,sel,form,moduleTabs,metrics},service:{rpc,notify,op,reload:render,getPeople}});
    return;
  }
  if(page==='cadastrobase'){
@@ -1208,6 +1232,19 @@ window.mountGenesis = function(client,ctx,root) {
    }).catch(()=>{}))).then(()=>{
      if(!root.contains(shell))return;
      if(directCursos&&page===initialPage&&allowedPage('cursos'))go('cursos');
+     else navRender();
+   });
+ }
+ // A15-15/16 · Trilha e Gabinete: navegação só nos campus em que trilha_contexto devolve liderança, pastor designado ou admin.
+ const directTrilha=location.hash==='#trilha';
+ if(!ctx.modoSessao?.genesiano){
+   const initialPage=page;
+   const sites=[...new Map([...mapSites,...campusList].map(site=>[site.campus_id,site])).values()];
+   Promise.all(sites.map(site=>rpc('trilha_contexto',{campus:site.campus_id}).then(data=>{
+     if(data&&data.papel)trilhaCampuses.add(site.campus_id);
+   }).catch(()=>{}))).then(()=>{
+     if(!root.contains(shell))return;
+     if(directTrilha&&page===initialPage&&allowedPage('trilha'))go('trilha');
      else navRender();
    });
  }
