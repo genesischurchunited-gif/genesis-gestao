@@ -416,9 +416,9 @@ window.mountGenesis = function(client,ctx,root) {
  }
  if(page==='connect'){
    if(!document.getElementById('connect-css')){
-     document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=a15-01'}));
+     document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.3'}));
    }
-   if(!window.genesisConnect)await import('/connect.js?v=a15-02');
+   if(!window.genesisConnect)await import('/connect.js?v=0.5.8-rc.3');
    if(token!==serial)return;
    if(!connectStates.has(c))connectStates.set(c,{});
    await window.genesisConnect({target:content,campus:c,local,state:connectStates.get(c),
@@ -643,7 +643,7 @@ window.mountGenesis = function(client,ctx,root) {
      isCurrent:()=>token===serial&&shell.isConnected,directory:page==='gcdiretorio'});
    if(page==='gcpainel'&&token===serial&&shell.isConnected){
      try{
-       if(!window.genesisConnectRecebidos)await import('/connect.js?v=a15-02');
+       if(!window.genesisConnectRecebidos)await import('/connect.js?v=0.5.8-rc.3');
        await window.genesisConnectRecebidos({target:content,campus:c,el,panel,form,sel,button,rpc,op,notify,reload:render,
          isCurrent:()=>token===serial&&shell.isConnected});
      }catch(error){if(token===serial&&shell.isConnected)notify(error.message);}

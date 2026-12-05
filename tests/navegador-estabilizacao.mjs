@@ -108,9 +108,20 @@ window.supabase={
         if(name==='escala_ciclo_mensal')return {data:{mes_servico:'2027-01-01',abertura:'2026-12-21',ajustes:'2026-12-25',publicar_ate:'2026-12-28',fuso:'America/Bahia'}};
         if(name==='connect_contexto')return {data:['bahia']};
         if(name==='connect_painel')return {data:{papel:'lider',admin:true,fuso:'America/Bahia',agora:'2026-12-04T13:00:00Z',
+          codigo:'bahia',aviso_publicado:true,publico:{ativo:true,configurado:true,instagram:null},
           equipe:[{pessoa:'atendente',nome:'Integrante fictício',papel:'integrante'}],
           contatos:[{contato_id:'c1',nome:'Pessoa fictícia',telefone:'75999999999',cidade:'Feira',bairro:'Centro',classificacao:'visitante',
-            intencao:'integrar',responsavel:null,versao:1,iniciado_em:'2026-12-01T12:00:00Z',prazo_em:'2026-12-22T12:00:00Z',tentativas_sem_resposta:2}]}};
+            intencao:'integrar',responsavel:null,versao:1,iniciado_em:'2026-12-01T12:00:00Z',prazo_em:'2026-12-22T12:00:00Z',tentativas_sem_resposta:2,
+            primeiro_contato_atrasado:true,origem:'sala_pastoral'},
+            {contato_id:'c2',nome:'Encerrado fictício',telefone:'75988888888',cidade:'Feira',bairro:'Centro',classificacao:'nao_enturmado',
+            intencao:'indeciso',responsavel:'atendente',versao:3,iniciado_em:'2026-11-01T12:00:00Z',prazo_em:'2026-11-22T12:00:00Z',
+            encerrado_em:'2026-12-03T12:00:00Z',motivo:'outro',detalhe_motivo:'Mudou-se (fictício)',ciencia_pendente:true}]}};
+        if(name==='connect_modelos')return {data:{instagram:null,modelos:[{id:'m1',global:false,categoria:'visitante',tipo:'mensagem',titulo:'Boas-vindas fictícia',conteudo:'Olá, {nome}!',versao:1},
+          {id:'m2',global:true,categoria:'geral',tipo:'orientacao',titulo:'Orientação United fictícia',conteudo:'Texto global.',versao:1}]}};
+        if(name==='connect_indicadores')return {data:{total:2,em_acompanhamento:1,sem_responsavel:1,atrasados:1,gc_encaminhados:1,gc_conectados:1,vinculados_cadastro:0,
+          por_categoria:{visitante:1,nao_enturmado:1},por_intencao:{integrar:1,indeciso:1},por_origem:{sala_pastoral:1},por_motivo:{outro:1},
+          por_responsavel:[{nome:'Integrante fictício',contatos:1,abertos:0,pendencias:0}]}};
+        if(name==='connect_exportar'){testRequests.push([name,args]);return {data:[{nome:'Encerrado fictício',recebido:'2026-11-01',classificacao:'nao_enturmado',intencao:'indeciso',bairro:'Centro',responsavel:'Integrante fictício',situacao:'encerrado',motivo:'outro'}]};}
         if(name==='connect_gc_opcoes')return {data:{grupos:[{id:'gc-test',nome:'GC fictício',bairro:'Centro',horario:'19:00'}],historico:[]}};
         if(name==='connect_gc_recebidos')return {data:[{id:'env-test',nome:'Pessoa fictícia',gc:'GC fictício',recebido_em:window.recebido?'2026-12-04T13:00:00Z':null,resultado:window.resultado||null}]};
         if(name==='connect_gc_responder'){
@@ -469,6 +480,35 @@ window.supabase={
   await evaluate("(()=>{const form=document.querySelector('[name=resposta]').form;form.elements.resposta.value='conectado';form.requestSubmit()})()");
   await until("testRequests.some(([name,args])=>name==='connect_gc_responder'&&args.resposta==='conectado')");
   console.log('A15-07 e A15-08: contador, encaminhamento, recebimento e devolutiva OK');
+  await evaluate("location.hash='#connect'");
+  await until("document.querySelector('.gn-connect-title')");
+  await evaluate(connect('Painel')+".click()");
+  await until("document.querySelector('.gn-connect-body').textContent.includes('Encerramentos aguardando')");
+  await until("document.querySelector('.gn-connect-body').textContent.includes('Primeiro contato em atraso (24 h)')");
+  assert.equal(await evaluate("document.querySelector('.gn-connect-body').textContent.includes('Encerramentos aguardando ciência da liderança')&&document.querySelector('.gn-connect-body').textContent.includes('Mudou-se (fictício)')"),true);
+  await evaluate("[...document.querySelectorAll('.gn-connect-line')].find(x=>x.textContent.includes('Encerrado fictício')).querySelector('button').click()");
+  await until("[...document.querySelectorAll('button')].some(b=>b.textContent==='Registrar ciência da liderança')");
+  await evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent==='Registrar ciência da liderança').click()");
+  await until("testRequests.some(([name,args])=>name==='connect_acompanhar'&&args.acao==='ciencia'&&args.alvo==='c2')");
+  await evaluate(connect('Formulário e QR Code')+".click()");
+  await until("document.querySelectorAll('.gn-connect-qr svg').length===4");
+  assert.equal(await evaluate("[...document.querySelectorAll('.gn-connect-url')].every(x=>x.textContent.startsWith(location.origin+'/conhecer/?campus=bahia&origem='))"),true);
+  assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true);
+  await evaluate(connect('Biblioteca')+".click()");
+  await until("document.querySelector('.gn-connect-body').textContent.includes('Orientação United fictícia')");
+  assert.equal(await evaluate("[...document.querySelectorAll('.gn-connect-lib article')].find(x=>x.textContent.includes('United fictícia')).querySelector('button')"),null);
+  await evaluate(connect('Indicadores')+".click()");
+  await until("[...document.querySelectorAll('button')].some(b=>b.textContent==='Exportar lista nominal (CSV)')");
+  await evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent==='Exportar lista nominal (CSV)').click()");
+  await until("testRequests.some(([name])=>name==='connect_exportar')");
+  await evaluate(connect('Contatos')+".click()");
+  await until("document.querySelector('.gn-connect-line button')");
+  await evaluate("document.querySelector('.gn-connect-line button').click()");
+  await until("document.querySelector('.gn-connect-wa')");
+  await evaluate("(()=>{const s=document.querySelector('.gn-connect-wa-box select');s.value='m1';s.dispatchEvent(new Event('change'))})()");
+  assert.equal(await evaluate("document.querySelector('.gn-connect-wa').href"),'https://wa.me/5575999999999?text=Ol%C3%A1%2C%20Pessoa!');
+  assert.equal(await evaluate("testRequests.filter(([name,args])=>name==='connect_acompanhar'&&args.acao==='contato').length"),0);
+  console.log('A15 Etapa 02 · alertas, ciência, QR Codes, biblioteca United/local, indicadores, exportação e WhatsApp manual: OK');
 
   await open('/#comunicacao');
   await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");
