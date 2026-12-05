@@ -794,9 +794,26 @@ const batismoStates=new Map();
      }));
      area.querySelector('input').focus();
    }
-   content.append(panel('Cadastro de espaços de Igrejas',[
-     button('Novo espaço',()=>editar(null),false),
-     ...dados.espacos.map(espaco=>button(espaco.nome+(espaco.ativo?'':' · inativo'),()=>editar(espaco))),area
+   // CO-0007 V05: um ambiente por linha, com ícone, uso, ocupação do dia e situação; mesmo cadastro e mesmas ações.
+   const ocupacoes=nome=>(dados.ocupacao||[]).filter(row=>row.espaco===nome).length;
+   const linha=espaco=>{
+     const n=ocupacoes(espaco.nome);
+     const predio=document.createElementNS('http://www.w3.org/2000/svg','svg');
+     predio.setAttribute('viewBox','0 0 24 24');predio.setAttribute('aria-hidden','true');
+     predio.innerHTML='<path d="M3 21h18M6 21V4l12-2v19M14 12h.01"/>';
+     const simbolo=el('span',{class:'gn-space-symbol'},[predio]);
+     return el('div',{class:'gn-space-row','data-ativo':String(espaco.ativo)},[simbolo,
+       el('div',{class:'gn-space-name'},[el('strong',{text:espaco.nome}),
+         el('small',{text:espaco.compartilhavel?'Compartilhamento autorizado':'Uso exclusivo'})]),
+       el('span',{class:'gn-space-use',text:n?n+(n===1?' ocupação hoje':' ocupações hoje'):'Sem ocupação hoje'}),
+       el('span',{class:'gn-space-state'+(espaco.ativo?'':' gn-space-off'),text:espaco.ativo?'Ativo':'Inativo'}),
+       button('Editar',()=>editar(espaco))]);
+   };
+   content.append(panel('Ambientes cadastrados',[
+     el('div',{class:'gn-space-head'},[el('small',{class:'muted',text:dados.espacos.length+(dados.espacos.length===1?' espaço':' espaços')}),
+       button('＋ Novo espaço',()=>editar(null),false)]),
+     dados.espacos.length?el('div',{class:'gn-space-list'},dados.espacos.map(linha)):
+       el('p',{class:'muted',text:'Nenhum espaço cadastrado para este campus.'}),area
    ]));
    return;
  }
