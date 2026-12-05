@@ -320,7 +320,8 @@ window.genesisConnect=async function({target,campus,local,ui,service,isCurrent,s
       catch(error){if(isCurrent())notify(error.message);}
     }));
   }
-  const eventLabels={acolhimento:'Acolhimento',atribuicao:'Alteração de responsável',contato:'Contato',revisao:'Atualização da classificação',encerramento:'Encerramento',reabertura:'Reabertura',prorrogacao:'Prorrogação',vinculacao:'Vínculo com Cadastro Único',ciencia:'Ciência da liderança'};
+  const eventLabels={acolhimento:'Acolhimento',atribuicao:'Alteração de responsável',contato:'Contato',revisao:'Atualização da classificação',encerramento:'Encerramento',reabertura:'Reabertura',prorrogacao:'Prorrogação',vinculacao:'Vínculo com Cadastro Único',ciencia:'Ciência da liderança',cafe:'Café de Recepção',trilha:'Encaminhamento à Trilha'};
+  const cafeStates={convidado:'Convidado',confirmado:'Confirmou presença',recusou:'Não poderá participar',presente:'Participou',ausente:'Não participou'};
   const contactDetail=h=>label(channels,h.dados.canal)+' · '+(h.dados.resultado==='efetivo'?'Contato efetivo':'Sem resposta')+(h.dados.conta===false?' · mesma janela de 24 h':'');
   const gc=panel('Encaminhamentos para GC',referrals.historico.map(item=>el('p',{text:item.gc+' · '+gcSituation(item)})));
   if(!current.encerrado_em && referrals.grupos.length){
@@ -332,11 +333,19 @@ window.genesisConnect=async function({target,campus,local,ui,service,isCurrent,s
     }));
   }
   if(!referrals.historico.length&&!referrals.grupos.length)gc.append(el('p',{class:'muted',text:'Nenhum encaminhamento ou grupo disponível.'}));
-  body.append(summary,gc,panel('Histórico',history.map(h=>el('article',{class:'gn-connect-line'},[
+  // A15-08: cuidado pastoral confidencial. O conteúdo vai somente à Equipe Pastoral; não aparece no Connect.
+  const care=panel('Cuidado pastoral',[el('p',{class:'muted',text:'O motivo fica restrito aos responsáveis da Equipe Pastoral e ao atendente designado. Ele não aparece no Connect.'}),form([
+    el('label',{class:'gn-field'},[el('span',{text:'Motivo do encaminhamento'}),el('textarea',{name:'motivo',maxlength:1000,minlength:3,rows:3,required:''})])
+  ],'Encaminhar ao cuidado pastoral',({motivo})=>{
+    if((motivo||'').trim().length<3)throw Error('Descreva o motivo do encaminhamento.');
+    return mutate('pastoral_cuidado_solicitar',{contato:current.contato_id,motivo},'Encaminhado ao cuidado pastoral.');
+  })]);
+  body.append(summary,gc,care,panel('Histórico',history.map(h=>el('article',{class:'gn-connect-line'},[
     el('div',{class:'gn-connect-grow'},[
       el('strong',{text:eventLabels[h.tipo]||h.tipo}),
       el('p',{class:'muted',text:[stamp.format(new Date(h.data)),h.autor||(h.dados.autoatendimento?'Autoatendimento (QR Code)':h.dados.automatico?'Sistema':null)].filter(Boolean).join(' · ')}),
-      h.tipo==='acolhimento'?el('p',{text:label(origins,h.dados.canal)+(h.dados.celebracao?' · '+h.dados.celebracao:'')}):null,
+      h.tipo==='acolhimento'?el('p',{text:label(origins,h.dados.canal)+(h.dados.celebracao?' · '+h.dados.celebracao:'')+(h.dados.atuacao==='equipe_pastoral'?' · Equipe Pastoral':'')}):null,
+      h.tipo==='cafe'?el('p',{text:cafeStates[h.dados.estado]||h.dados.estado}):null,
       h.tipo==='contato'?el('p',{text:contactDetail(h)}):null,
       h.tipo==='encerramento'&&h.dados.motivo?el('p',{text:label(reasons,h.dados.motivo)+(h.dados.detalhe?' · '+h.dados.detalhe:'')}):null,
       h.dados.observacao?el('p',{text:h.dados.observacao}):null

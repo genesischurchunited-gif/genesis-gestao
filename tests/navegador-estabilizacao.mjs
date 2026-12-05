@@ -130,6 +130,16 @@ window.supabase={
           return {data:'env-test'};
         }
         if(name==='connect_detalhes')return {data:[{tipo:'acolhimento',autor:'Operador fictício',data:'2026-12-01T12:00:00Z',dados:{canal:'recepcao'}}]};
+        if(name==='pastoral_contexto')return {data:['bahia']};
+        if(name==='pastoral_painel')return {data:{papeis:['responsavel'],admin:true,gestor:true,fuso:'America/Bahia',
+          equipe:[{pessoa:'pp',nome:'Pastor fictício',papel:'pastor'}],
+          fila:[{contato_id:'c1',nome:'Interessado fictício',telefone:'75999999999',cidade:'Feira',bairro:'Centro',classificacao:'novo_convertido',
+            recebido_em:'2026-12-01T12:00:00Z',responsavel_connect:null,acolhido_por:'Pastor fictício',origem:'sala_pastoral',cafe:null,trilha:false}],
+          cafes:[{cafe_id:'cf1',titulo:'Café fictício',inicio:'2027-01-10T09:00:00',fim:'2027-01-10T11:00:00',cancelado:false,iniciado:false,
+            convites:[{contato_id:'c1',nome:'Interessado fictício',estado:'convidado'}]}],
+          cuidados:[{caso_id:'k1',contato:'Interessado fictício',telefone:'75999999999',motivo:'Motivo fictício confidencial',estado:'aberto',
+            atribuido:null,atribuido_nome:null,aberto_em:'2026-12-02T12:00:00Z',versao:1,registros:[]}],
+          atendentes:[{pessoa:'pp',nome:'Pastor fictício'}]}};
         if(name==='comunicacao_contexto')return {data:['bahia']};
         if(name==='comunicacao_painel')return {data:{gestao:true,lider:true,eixos:[],equipe:[],hoje:'2027-01-22',demandas:[{
           id:'dem1',titulo:'Projeção de teste',situacao:'nova',tipo:'Projeção',solicitante_nome:'Pessoa fictícia',descricao:'Descrição fictícia',
@@ -509,6 +519,31 @@ window.supabase={
   assert.equal(await evaluate("document.querySelector('.gn-connect-wa').href"),'https://wa.me/5575999999999?text=Ol%C3%A1%2C%20Pessoa!');
   assert.equal(await evaluate("testRequests.filter(([name,args])=>name==='connect_acompanhar'&&args.acao==='contato').length"),0);
   console.log('A15 Etapa 02 · alertas, ciência, QR Codes, biblioteca United/local, indicadores, exportação e WhatsApp manual: OK');
+  // Etapa 03: encaminhamento confidencial a partir do Connect, sem exibir o conteúdo no Connect.
+  await evaluate("(()=>{const f=document.querySelector('textarea[name=motivo]').form;f.elements.motivo.value='Pedido de oração fictício';f.requestSubmit()})()");
+  await until("testRequests.some(([name,args])=>name==='pastoral_cuidado_solicitar'&&args.contato==='c1'&&args.motivo==='Pedido de oração fictício')");
+  await evaluate("location.hash='#pastoral'");
+  await until("document.querySelector('.gn-connect-title h1')?.textContent==='Equipe Pastoral'");
+  await until("document.querySelector('.gn-connect-body').textContent.includes('Acolhido por Pastor fictício')");
+  await evaluate("[...document.querySelectorAll('.gn-connect-body input[type=checkbox]')][0].click()");
+  await evaluate("(()=>{const f=document.querySelector('[name=cafe]').form;f.elements.cafe.value='cf1';f.requestSubmit()})()");
+  await until("testRequests.some(([name,args])=>name==='pastoral_convidar'&&args.cafe==='cf1'&&args.contatos[0]==='c1')");
+  await evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent==='Encaminhar à Trilha').click()");
+  await until("testRequests.some(([name,args])=>name==='pastoral_trilha'&&args.contato==='c1')");
+  await evaluate(connect('Sala Pastoral')+".click()");
+  await until("document.querySelector('.gn-connect-body [name=canal]')");
+  assert.equal(await evaluate("document.querySelector('.gn-connect-body [name=canal]').value"),'sala_pastoral');
+  await evaluate(connect('Café de Recepção')+".click()");
+  await until("document.querySelector('.gn-connect-body').textContent.includes('Café fictício')");
+  assert.equal(await evaluate("[...document.querySelectorAll('.gn-connect-body select[aria-label^=Situação] option')].some(o=>o.value==='presente')"),false,'presença só após o início');
+  await evaluate("(()=>{const f=document.querySelector('[name=inicio]').form;f.elements.inicio.value='2027-02-01T09:00';f.elements.fim.value='2027-02-01T11:00';f.requestSubmit()})()");
+  await until("testRequests.some(([name,args])=>name==='pastoral_cafe_criar'&&args.dados.inicio==='2027-02-01T09:00')");
+  await evaluate(connect('Cuidado pastoral')+".click()");
+  await until("document.querySelector('.gn-connect-body').textContent.includes('Motivo fictício confidencial')");
+  await evaluate("(()=>{const f=document.querySelector('[name=pessoa]').form;f.elements.pessoa.value='pp';f.requestSubmit()})()");
+  await until("testRequests.some(([name,args])=>name==='pastoral_cuidado_atualizar'&&args.acao==='atribuir'&&args.dados.pessoa==='pp'&&args.versao===1)");
+  assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true);
+  console.log('A15 Etapa 03 · cuidado pelo Connect, fila, convite ao Café, Trilha, Sala Pastoral, Café na Agenda e cuidado restrito: OK');
 
   await open('/#comunicacao');
   await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");
