@@ -1,5 +1,16 @@
 # Histórico de versões
 
+## 0.5.8-rc.10 · homologação A15 · CO-0006 · Designações institucionais
+
+- Dicionário institucional 1.0 e matriz de competências, com fontes normativas: 24 componentes, 6 eixos, 4 campus, United como escopo distinto e os aliases Batismo/Escola do Batismo e Mídia/Comunicação.
+- Resolvedor comum de designações no servidor:
+  - Liderança principal ou compartilhada explícita, com no máximo um principal vigente por componente e campus.
+  - Legado sem classe preservado.
+  - Auxiliar e integrante não contam como liderança.
+- Organograma e PDF com liderança ministerial e do Connect. A Agenda "Somente lideranças" reconhece lideranças vigentes com vínculo ativo, sem ampliar a integrantes, outros campus ou designações encerradas.
+- Correções do iPhone: "null" e "nullnull", título "Cadastro de Pessoas" e toque descartado no retorno Gestão/Genesiano.
+- Migrações `20261205202136` e `20261205202556` aplicadas em homologação. Teste integrado e regressões de Cursos e Agenda aprovados com ROLLBACK. Produção não alterada. [Evidências e reversão](docs/homologacao-adendo-15-rc10.md).
+
 ## 0.5.8-rc.9 · homologação A15 · Etapa 06 · Escola do Batismo
 
 - Escola do Batismo (A15-18/19/20):

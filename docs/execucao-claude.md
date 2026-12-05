@@ -103,6 +103,15 @@ Testes: `supabase/tests/adendo15_trilha_gabinete.sql` (integrado, ROLLBACK, res�
 
 Testes: `supabase/tests/adendo15_batismo.sql` e `adendo15_batismo_vinculacao.sql` (integrados, ROLLBACK, resíduo 0) e `tests/navegador-estabilizacao.mjs` (API simulada). A15-18/19/20 em 🟡. Detalhes, interpretações a validar e reversão em [homologacao-adendo-15-rc9.md](homologacao-adendo-15-rc9.md).
 
+## CO-0006 · Designações institucionais (0.5.8-rc.10)
+
+| Migração (homologação) | Conteúdo | MD5 |
+| --- | --- | --- |
+| `20261205202136_co0006_liderancas` | Classe principal/compartilhada, índice de um principal vigente, resolvedor comum, designação com classe, Agenda, organograma, contexto de Cursos | `55edba7f…` |
+| `20261205202556_co0006_modo_lideranca_ministerial` | Liderança ministerial elegível ao Modo Gestão | `4765e10a…` |
+
+Testes: `supabase/tests/co0006_liderancas.sql` (integrado, ROLLBACK), regressões `adendo15_cursos.sql` e `adendo14_agenda_e_comunicacao.sql`, e `tests/navegador-estabilizacao.mjs` (API simulada, inclui a corrida do retorno Gestão/Genesiano). Documentos: [dicionário](dicionario-institucional.md), [matriz](matriz-competencias.md), [relatório](homologacao-adendo-15-rc10.md).
+
 ## Pendências: decisões do diretor × pendências técnicas
 
 | Tipo | Item | Efeito atual |
@@ -116,6 +125,7 @@ Testes: `supabase/tests/adendo15_batismo.sql` e `adendo15_batismo_vinculacao.sql
 | Decisão do diretor | Secretaria no Gabinete (A15-16); Termo de menor pelo responsável; texto oficial do Termo do Genesiano | Não implementados; nenhum texto criado |
 | Decisão do diretor | Quem designa pastores do Gabinete; leitura do parecer; papel "Master" (A01 §17); integração com `voluntario_elegivel`; lembretes de 30 dias | Implementação provisória no relatório rc.8 |
 | Decisão do diretor | Regra de menores no batismo: validação do responsável pela Secretaria e vários responsáveis (A01 §20); menor sem cadastro; currículo por curso e versão preservada; admin só leitura | Implementação provisória no relatório rc.9 |
+| Decisão do diretor | CO-0006: um único líder principal por componente e campus (A01 §24); classe das lideranças legadas, do Connect e da Comunicação; `tipo` de 18 componentes | Índice aplicado em homologação; legado preservado sem classe |
 | Técnica | Teste ponta a ponta da interface contra o banco de homologação | Pendente (A15-C01, Cursos, Trilha e Batismo) |
 | Técnica | Busca de contatos do Connect para a liderança do Batismo | Não criada (acesso a dados pessoais depende de decisão); inscrição por identificador |
 | Técnica | Concorrência paralela de inscrições | Pendente |
@@ -125,4 +135,4 @@ Testes: `supabase/tests/adendo15_batismo.sql` e `adendo15_batismo_vinculacao.sql
 
 ## Próximo passo exato
 
-Acompanhar a contrarrevisão do Codex (rc.7, rc.8 e rc.9) pela Central Operacional. Em seguida: Etapa 07 · Jornada do Genesiano. Antes de criar tabelas, auditar o Adendo 15 (§ Jornada) e o esquema. Reutilizar Cursos, Trilha (`trilha_situacao`), Batismo (`batismos`, `batismo_situacao`), `servir_requisitos`, vínculos e Agenda. Depois: Etapa 08. Pendências da Etapa 02: papéis de escala do Connect (A15-06), PDF e visão United (A15-09).
+Acompanhar a contrarrevisão do Codex (rc.7, rc.8, rc.9 e rc.10) pela Central Operacional. Em seguida: Etapa 07 · Jornada do Genesiano. Antes de criar tabelas, auditar o Adendo 15 (§ Jornada) e o esquema. Reutilizar Cursos, Trilha (`trilha_situacao`), Batismo (`batismos`, `batismo_situacao`), `servir_requisitos`, vínculos e Agenda. Depois: Etapa 08. Pendências da Etapa 02: papéis de escala do Connect (A15-06), PDF e visão United (A15-09).
