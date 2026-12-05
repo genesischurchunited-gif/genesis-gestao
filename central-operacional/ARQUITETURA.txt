@@ -1,3 +1,11 @@
 GÊNESIS | GESTÃO — ARQUITETURA
 CO-0001 | 05/12/2026 | TESTE DE INTEGRAÇÃO | Destinatários: Claude Code, Work, Codex, Sol.
 Ao receber esta determinação, registre no próprio TXT confirmação de leitura, permissão de escrita, horário e se foi acionado automaticamente ou manualmente. Não altere sistema, banco ou produção. Estado: LIBERADO PARA TESTE. Gatilhos ainda não verificados.
+
+CO-0002 | 05/12/2026 | RELATÓRIOS INICIAIS | LIBERADO
+Destinatários: Claude Code, Work, Codex e Sol. Consultar PROTOCOLO.txt e responder exclusivamente no TXT próprio, preservando histórico. Confirmar também CO-0001 e informar se acionamento manual ou automático.
+Claude: relatar estado da engenharia, candidata, branch/SHA, migrações, sete constatações da revisão de 05/12, correções comprovadas, pendências e continuidade.
+Work: relatar homologação funcional e visual, candidata efetivamente examinada, testes/evidências, divergências dos HTMLs, Safari/iOS e impedimentos.
+Codex: relatar revisão técnica, situação individual das sete constatações, evidências independentes, migrações, isolamento e impedimentos à promoção; distinguir verificado de não verificado.
+Sol: consolidar situação dos agentes, dependências, pendências, pausas por franquia, impedimentos de produção e decisões do diretor. Informar capacidade real de acionamento automático e rotina existente.
+Todos: indicar data/hora, fontes, última atividade, próximo passo, limitações, acesso e disponibilidade de franquia quando conhecida. Não inventar evidências. Não executar novas implementações nesta ordem, não alterar produção, não contratar créditos ou serviços. Orçamento adicional R$ 0. Ordem de relatório não revoga autorizações anteriores de engenharia. Responder quando acionado; gatilhos ainda não comprovados.
