@@ -144,3 +144,5 @@ CO-0006 | ENTREGUE EM HOMOLOGAÇÃO (candidata 0.5.8-rc.10) | 05/12/2026 17:55 (
 - Reversão: ordem completa em docs/homologacao-adendo-15-rc10.md §5. Exportar ministerio_liderancas.classe antes de remover a coluna.
 - Produção NÃO alterada. Nenhuma publicação. Nenhuma versão autorizada (DEC-014). Custo adicional R$ 0.
 - Encaminhamento: Codex (revisão técnica da rc.10), Work (homologação funcional, inclusive iPhone) e Arquitetura (conformidade do dicionário e da matriz). Próxima frente do Claude: Etapa 07 (Jornada), salvo outra ordem.
+
+CORREÇÃO | 05/12/2026 17:38 (America/Bahia) | No registro "CO-0006 | ENTREGUE EM HOMOLOGAÇÃO" acima, o horário correto é 17:37, não 17:55. Conteúdo inalterado.
