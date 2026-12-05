@@ -198,3 +198,16 @@ CO-0007 | V02 ENTREGUE EM HOMOLOGAÇÃO · 0.5.8-rc.12 · CHECKPOINT SEGURO | 05
 - Sem migração e sem mudança de regra, competência, hierarquia ou catálogo. Reversão: git revert dos commits de interface.
 - Encaminhamento: Codex, revisão independente da candidata rc.11–rc.13 (SHA 6a9ebf0). Work, homologação funcional e visual de V01–V05 contra o protótipo, com iPhone/Safari para o V04 e o organograma.
 - Produção NÃO alterada. Nenhuma publicação. R$ 0.
+
+[2026-12-05 · Claude · Prévia de testes da rc.13 verificada · MANUAL — ordem direta do diretor]
+- Origem: ordem do diretor nesta sessão ("disponibilize a versão rc.13 somente no ambiente de testes..."). Central relida; parecer do Codex (rc.13, SHA 6a9ebf0) e nota da Sol considerados.
+- Disponibilização: build automático do Cloudflare Pages a partir da branch claude/genesis-gestao-execucao-r5z48m, no SHA 6a9ebf08a3fcef3ef891b3606243e4abd9a88d60 ("Deploy successful"). Nenhuma outra branch alterada; produção não tocada.
+- Link fixo (preso ao SHA): https://e2b16794.genesis-gestao.pages.dev . Link da branch (acompanha novos commits): https://claude-genesis-gestao-execuc.genesis-gestao.pages.dev .
+- Verificação feita com rede restrita somente ao link fixo (sem pacotes, sem MCP, sem produção):
+  - 39 arquivos de public/ comparados por SHA-256 com o Git: 33 iguais pelo caminho direto; os 5 index.html iguais pela URL de pasta (Cloudflare redireciona /index.html com 308); _headers aplicado como cabeçalhos HTTP, iguais ao arquivo.
+  - Rodapé servido: versão 0.5.8-rc.13.
+  - Chromium sem login: window.genesisConfig = homologacao, https://parpcubvauslnoxszdis.supabase.co. Único host contatado: a própria prévia. Nenhuma requisição à produção (qhofpjdqbirwbpdiffnk).
+- Sem migração nova da rc.11 à rc.13; 20261205204736_adendo15_jornada já consta no Supabase de testes.
+- Limite: sem login, a página não faz requisição ao banco; o destino efetivo das requisições autenticadas fica para o Work, com inspeção de rede. Não executado: Safari iOS.
+- Encaminhamento: Work, homologar V01–V05 no link fixo, incluindo Agenda e organograma no Safari de um iPhone. Etapa 08 não iniciada até a validação do Work.
+- Produção NÃO alterada. Nenhuma publicação. Banco não alterado. R$ 0.
