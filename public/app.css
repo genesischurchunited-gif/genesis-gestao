@@ -276,7 +276,7 @@ body.dark .gn-stat[data-tone="success"] strong { color: #7fdca6; }
   body.gn-print-process { color: #000; background: #fff; }
   .gn-print-process .gn-head, .gn-print-process .gn-sidebar, .gn-print-process footer,
   .gn-print-process .gn-page-heading, .gn-print-process .gn-map-detail > button,
-  .gn-print-process .gn-map-controls, .gn-print-process .gn-skip { display: none !important; }
+  .gn-print-process .gn-map-controls, .gn-print-process .gn-skip, .gn-print-process .gn-a14-toolbar { display: none !important; }
   .gn-print-process .gn-shell { display: block; }
   .gn-print-process .gn-main, .gn-print-process .gn-content, .gn-print-process .gn-print-target {
     display: block; overflow: visible; padding: 0; margin: 0; background: #fff; color: #000; border: 0; box-shadow: none;
@@ -526,3 +526,39 @@ body.dashboard:not(.dark) {
   .gn-bottom-nav button[aria-current=page] span { color:#a84c16; }
 }
 @media(max-width:480px) { .gn-gen-quick { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+
+/* A15-21 · Jornada: fluxo vertical com ramos em paralelo e histórico individual */
+.gn-jornada-flow .gn-jornada-tronco, .gn-jornada-flow .gn-jornada-paralelos { display:grid; gap:10px; }
+.gn-jornada-paralelos { grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); }
+.gn-jornada-ramo { border:1px solid var(--line); border-inline-start:4px solid var(--gn-orange-ink); border-radius:8px; padding:10px 12px; min-width:0; }
+.gn-jornada-ramo[data-tipo=alternativo] { border-inline-start-style:dashed; }
+.gn-jornada-ramo[data-tipo=facultativo] { border-style:dashed; border-inline-start-color:var(--muted); }
+.gn-jornada-ramo[data-tipo=complementar] { border-inline-start-color:var(--line); margin-top:8px; }
+.gn-jornada-ramo h4 { margin:0 0 2px; }
+.gn-jornada-passos { margin:8px 0 0; padding-inline-start:20px; }
+.gn-jornada-passos li + li { margin-top:6px; }
+.gn-jornada-passos button { width:100%; text-align:start; white-space:normal; overflow-wrap:anywhere; margin:0; }
+.gn-jornada-seta { text-align:center; color:var(--gn-orange-ink); font-size:20px; margin:6px 0 0; }
+.gn-jornada-legenda { text-align:center; font-weight:600; margin:0 0 10px; }
+.gn-map-check { display:flex; align-items:center; gap:6px; padding:2px 0; }
+.gn-map-check input { width:auto; }
+.gn-print-logo { display:none; }
+.gn-jornada-ramos { display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); }
+.gn-jornada-ramos > * { margin:0; min-width:0; }
+.gn-jornada-etapas { list-style:none; padding:0; margin:0; }
+.gn-jornada-etapa { display:flex; align-items:flex-start; gap:10px; padding:8px 0; border-top:1px solid var(--line); }
+.gn-jornada-etapa:first-child { border-top:0; }
+.gn-jornada-texto { flex:1; min-width:0; overflow-wrap:anywhere; }
+.gn-jornada-texto small { display:block; color:var(--muted); }
+.gn-jornada-etapa .gn-status { flex:none; max-width:45%; text-align:end; }
+.gn-jornada-marca { flex:none; width:12px; height:12px; margin-top:4px; border-radius:50%; border:2px solid var(--muted); }
+.gn-jornada-etapa[data-situacao=realizada] .gn-jornada-marca { background:var(--gn-orange-ink); border-color:var(--gn-orange-ink); }
+.gn-jornada-etapa[data-situacao=em_andamento] .gn-jornada-marca { border-color:var(--gn-orange-ink); background:linear-gradient(90deg,var(--gn-orange-ink) 50%,transparent 50%); }
+.gn-jornada-etapa[data-situacao=facultativa] .gn-jornada-marca, .gn-jornada-etapa[data-situacao=nao_aplicavel] .gn-jornada-marca { border-style:dashed; }
+.gn-jornada-etapa[data-situacao=facultativa] .gn-status, .gn-jornada-etapa[data-situacao=nao_aplicavel] .gn-status { color:var(--muted); }
+@media print {
+  .gn-print-process .gn-print-logo { display:block; margin:0 0 6px; border-radius:50%; }
+  .gn-print-process .gn-jornada-paralelos { display:block; }
+  .gn-print-process .gn-jornada-ramo { break-inside:avoid; margin-bottom:8px; border-color:#999; }
+  .gn-print-process .gn-jornada-passos button { border:0; background:none; color:#000; padding:0; font:inherit; }
+}

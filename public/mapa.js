@@ -16,6 +16,10 @@ window.exibirMapaInstitucional = function ({target, data, campus, el, panel, but
   // CO-0006: classe explícita (principal/compartilhada); designação sem classe não é rotulada.
   const liderNome = lider=>lider.classe==='principal'?lider.nome+' · Líder principal':lider.classe==='compartilhada'?lider.nome+' · Liderança compartilhada':lider.nome;
   const connector = ()=>el('div',{class:'gn-org-connector','aria-hidden':'true'});
+  // A15-21: tipos dos caminhos da Jornada; o servidor valida os mesmos valores.
+  const tipoLabel={principal:'Caminho principal',alternativo:'Entrada alternativa',paralelo:'Ramo em paralelo',
+    facultativo:'Facultativo · não é obrigatório',complementar:'Referência complementar · em revisão'};
+  const componentIndex=new Map(eixos.flatMap(eixo=>eixo.componentes.map(item=>[item.codigo,{eixo,item}])));
   const printView = el('section',{class:'gn-org-print'},[campusTitle(true),connector(),
     el('div',{class:'gn-org-branches'},eixos.map(eixo=>el('article',{class:'gn-org-print-branch'},[
       el('h2',{text:eixo.nome}), leaderList(eixo),
@@ -130,6 +134,60 @@ window.exibirMapaInstitucional = function ({target, data, campus, el, panel, but
     ]));
   }
 
+  function jornadaFlow(record){
+    const content=record.conteudo, caminhos=content.caminhos.map((path,index)=>({path,index}));
+    const of=(...tipos)=>caminhos.filter(({path})=>tipos.includes(path.tipo));
+    const card=({path,index})=>el('section',{class:'gn-jornada-ramo','data-tipo':path.tipo},[
+      el('h4',{text:path.nome}),el('small',{class:'gn-status',text:tipoLabel[path.tipo]}),
+      el('ol',{class:'gn-jornada-passos'},path.etapas.map((step,position)=>el('li',{},[
+        button(step,()=>showStep(record,index,position))])))
+    ]);
+    const extras=of('complementar');
+    return el('div',{class:'gn-process-flow gn-jornada-flow'},[
+      el('p',{text:content.descricao}),
+      el('div',{class:'gn-jornada-tronco'},of('principal','alternativo').map(card)),
+      el('div',{class:'gn-jornada-seta','aria-hidden':'true',text:'↓'}),
+      el('p',{class:'gn-jornada-legenda',text:'Ramos em paralelo · nenhum ramo precisa aguardar outro'}),
+      el('div',{class:'gn-jornada-paralelos'},of('paralelo','facultativo').map(card)),
+      extras.length?el('details',{class:'gn-process-path'},[
+        el('summary',{text:'Referências complementares da versão anterior ('+extras.length+')'}),
+        ...extras.map(card)]):null,
+      el('h3',{text:'Orientações transversais'}),
+      el('ul',{},content.orientacoes.map(note=>el('li',{text:note})))
+    ]);
+  }
+
+  function showStep(record,index,position){
+    const content=record.conteudo, path=content.caminhos[index];
+    const owners=(path.componentes||[]).map(code=>componentIndex.get(code)).filter(Boolean);
+    const next=path.etapas.slice(position+1);
+    const eixoIds=new Set(owners.map(({eixo})=>eixo.eixo_id));
+    const related=processos.filter(processo=>processo!==record&&eixoIds.has(processo.eixo_id));
+    const trunk=['principal','alternativo'].includes(path.tipo);
+    openDetail(panel(path.etapas[position],[
+      el('p',{class:'muted',text:record.nome+' · '+path.nome+' · Etapa '+(position+1)+' de '+path.etapas.length}),
+      record.revisao_pendente?el('p',{class:'gn-notice',text:'Este procedimento tem atualização pendente de revisão pela Gestão United.'}):null,
+      el('h3',{text:'Tipo do caminho'}),
+      el('p',{text:tipoLabel[path.tipo]||'Não classificado'}),
+      el('h3',{text:'Responsáveis'}),
+      owners.length?el('div',{},owners.map(({eixo,item})=>el('div',{},[
+        el('strong',{text:item.nome}),
+        item.liderancas?.length?el('ul',{},item.liderancas.map(lider=>el('li',{text:liderNome(lider)}))):
+          el('p',{class:'muted',text:'Nenhuma liderança ministerial disponível para consulta.'}),
+        el('small',{class:'muted',text:'Pastor responsável · '+eixo.nome}),leaderList(eixo)
+      ]))):el('p',{class:'muted',text:'Este caminho não está associado a um componente institucional.'}),
+      el('h3',{text:'Próximas etapas'}),
+      next.length?el('ol',{},next.map(step=>el('li',{text:step}))):
+        el('p',{text:trunk?'Última etapa deste caminho. Em seguida, os ramos em paralelo.':'Última etapa deste caminho.'}),
+      el('h3',{text:'Orientações'}),
+      el('ul',{},content.orientacoes.map(note=>el('li',{text:note}))),
+      el('h3',{text:'Processos relacionados'}),
+      related.length?el('div',{},related.map(processo=>button(processo.nome,()=>showProcess(processo)))):
+        el('p',{class:'muted',text:'Nenhum outro processo relacionado disponível.'}),
+      el('div',{class:'gn-map-controls'},[button('Voltar ao fluxo',()=>showProcess(record))])
+    ]));
+  }
+
   function flow(content, expanded=false){
     return el('div',{class:'gn-process-flow'},[
       el('p',{text:content.descricao}),
@@ -169,8 +227,9 @@ window.exibirMapaInstitucional = function ({target, data, campus, el, panel, but
     const article=panel(record.nome,[
       el('p',{class:'muted',text:campus+' · Versão '+record.versao+' · '+status+
         (record.publicado_em?' · '+new Date(record.publicado_em).toLocaleDateString('pt-BR'):'')}),
+      el('img',{class:'gn-print-logo',src:'/identidade/genesis-church.png',alt:'Gênesis Church',width:56,height:56}),
       record.revisao_pendente?el('p',{class:'gn-notice',text:'Este procedimento tem atualização pendente.'}):null,
-      flow(record.conteudo),
+      record.conteudo.caminhos.some(path=>path.tipo)?jornadaFlow(record):flow(record.conteudo),
       el('div',{class:'gn-map-controls'},[
         button('Imprimir ou salvar em PDF',()=>printProcess(article)),
         edicao_united?button('Abrir editor',async()=>{
@@ -201,6 +260,23 @@ window.exibirMapaInstitucional = function ({target, data, campus, el, panel, but
       content.caminhos.forEach((path,index)=>{
         const group=el('fieldset',{},[el('legend',{text:'Caminho '+(index+1)}),
           input('Nome do caminho',path.nome,value=>{path.nome=value;})]);
+        const tipo=el('select',{'aria-label':'Tipo do caminho '+(index+1)},[el('option',{value:'',text:'Sem tipo'}),
+          ...Object.entries(tipoLabel).map(([value,text])=>el('option',{value,text}))]);
+        tipo.value=path.tipo||'';
+        tipo.onchange=()=>{if(tipo.value)path.tipo=tipo.value;else delete path.tipo;};
+        const chosen=new Set(path.componentes||[]);
+        const boxes=[...componentIndex.values()].map(({item})=>{
+          const box=el('input',{type:'checkbox',value:item.codigo});
+          box.checked=chosen.has(item.codigo);
+          box.onchange=()=>{
+            if(box.checked&&chosen.size>=6){box.checked=false;notify('Selecione no máximo 6 componentes por caminho.');return;}
+            if(box.checked)chosen.add(item.codigo);else chosen.delete(item.codigo);
+            if(chosen.size)path.componentes=[...chosen];else delete path.componentes;
+          };
+          return el('label',{class:'gn-map-check'},[box,el('span',{text:item.nome})]);
+        });
+        group.append(el('label',{},[el('span',{text:'Tipo do caminho'}),tipo]),
+          el('details',{},[el('summary',{text:'Componentes responsáveis ('+chosen.size+')'}),...boxes]));
         path.etapas.forEach((step,position)=>{
           group.append(el('div',{class:'gn-map-step-edit'},[
             input('Etapa '+(position+1),step,value=>{path.etapas[position]=value;}),

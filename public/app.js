@@ -33,7 +33,7 @@ const trilhaSites=()=>[...new Map([...mapSites,...campusList].map(site=>[site.ca
    .filter(site=>cursosCampuses.has(site.campus_id));
  const communicationSites=()=>[...new Map([...mapSites,...campusList].map(site=>[site.campus_id,site])).values()]
    .filter(site=>communicationCampuses.has(site.campus_id));
- const availableCampuses=()=>page==='voluntario'?serviceSites():page==='legacykids'?campusList:page==='connect'?connectSites():page==='pastoral'?pastoralSites():page==='cadastrobase'?cadastroSites():page==='comunicacao'?communicationSites():page==='cursos'?cursosSites():page==='trilha'?trilhaSites():page==='batismo'?batismoSites():(page==='atribuicoescomunicacao'||page==='meuscursos')?[]:(['disponibilidade','gcpainel','gcdiretorio','gclembretes'].includes(page))?mapSites:(page==='agenda'||page==='minhaagenda'||page==='mapa')?(global?[united,...mapSites]:mapSites):options;
+ const availableCampuses=()=>page==='voluntario'?serviceSites():page==='legacykids'?campusList:page==='connect'?connectSites():page==='pastoral'?pastoralSites():page==='cadastrobase'?cadastroSites():page==='comunicacao'?communicationSites():page==='cursos'?cursosSites():page==='trilha'?trilhaSites():page==='batismo'?batismoSites():(page==='atribuicoescomunicacao'||page==='meuscursos'||page==='minhajornada')?[]:(['disponibilidade','gcpainel','gcdiretorio','gclembretes'].includes(page))?mapSites:(page==='agenda'||page==='minhaagenda'||page==='mapa')?(global?[united,...mapSites]:mapSites):options;
  const initialCampus=[...options,...mapSites].find(site=>site.campus_id===ctx.ficha?.campus_vinculo);
  const fallbackCampus=options[0]||mapSites[0]||{campus_id:'proprio',nome:'Minha igreja'};
  let current=initialCampus||fallbackCampus, page=defaultPage, axisId=null, serial=0;
@@ -93,7 +93,7 @@ const batismoStates=new Map();
      affiliation,lembretesGC,communicationAlerts,
      ctx.modoSessao?.alternavel?button(ctx.modoSessao.genesiano?'Retornar ao Modo Gestão':'Ativar Modo Genesiano',
        ()=>ctx.alternarModo(!ctx.modoSessao.genesiano)):null,
-     mapSites.length?button('Minha disponibilidade',()=>go('disponibilidade')):null,button('Meu GC',()=>go('meugc')),button('Meus cursos',()=>go('meuscursos')),mapSites.length?button('Minha Agenda',()=>go('minhaagenda')):null,button('Meu cadastro',()=>go('meu')),button('Configurações',()=>go('configuracoes')),
+     mapSites.length?button('Minha disponibilidade',()=>go('disponibilidade')):null,button('Meu GC',()=>go('meugc')),button('Meus cursos',()=>go('meuscursos')),button('Minha jornada',()=>go('minhajornada')),mapSites.length?button('Minha Agenda',()=>go('minhaagenda')):null,button('Meu cadastro',()=>go('meu')),button('Configurações',()=>go('configuracoes')),
      button('Sair',()=>document.getElementById('logout')?.click())
    ]));
  const modeControl=el('div',{class:'gn-modes',role:'group','aria-label':'Modalidade de navegação'},[
@@ -217,7 +217,7 @@ const batismoStates=new Map();
  const getCultos=(c)=>rpc('listar_cultos',{campus_alvo:c});
  const op=()=>crypto.randomUUID();
  function allowedPage(id){
-   if(id==='meu'||id==='configuracoes'||id==='meugc'||id==='genesiano'||id==='contribuicoes'||id==='meuscursos')return true;
+   if(id==='meu'||id==='configuracoes'||id==='meugc'||id==='genesiano'||id==='contribuicoes'||id==='meuscursos'||id==='minhajornada')return true;
    if(id==='cursos')return !ctx.modoSessao?.genesiano&&cursosSites().length>0;
    if(id==='trilha')return !ctx.modoSessao?.genesiano&&trilhaSites().length>0;
    if(id==='batismo')return !ctx.modoSessao?.genesiano&&batismoSites().length>0;
@@ -320,7 +320,7 @@ const batismoStates=new Map();
      if(allowedPage('cursos'))nav.append(primaryNav('Cursos','cursos','agenda'));
      if(allowedPage('trilha'))nav.append(primaryNav('Trilha e Gabinete','trilha','pessoas'));
      if(allowedPage('batismo'))nav.append(primaryNav('Escola do Batismo','batismo','pessoas'));
-     nav.append(navItem('Meus cursos','meuscursos'));
+     nav.append(navItem('Meus cursos','meuscursos'),navItem('Minha jornada','minhajornada'));
      if(allowedPage('cadastrobase'))nav.append(primaryNav('Cadastro Base','cadastrobase','estrutura'));
      if(allowedPage('comunicacao'))nav.append(navItem('Comunicação · Demandas','comunicacao'));
      if(allowedPage('gcpainel'))nav.append(navItem('Painel de GCs','gcpainel'));
@@ -486,6 +486,16 @@ const batismoStates=new Map();
      ui:{el,button,panel,field,sel,form,moduleTabs,metrics},service:{rpc,notify,op,reload:render,getPeople}});
    return;
  }
+ if(page==='minhajornada'){
+   if(!document.getElementById('connect-css')){
+     document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.5'}));
+   }
+   if(!window.genesisMinhaJornada)await import('/jornada.js?v=0.5.8-rc.11');
+   if(token!==serial)return;
+   await window.genesisMinhaJornada({target:content,ui:{el,button,panel,field,sel,form,moduleTabs,metrics},
+     service:{rpc,notify,op,reload:render,getPeople},isCurrent:()=>token===serial&&shell.isConnected});
+   return;
+ }
  if(page==='cursos'||page==='meuscursos'){
    if(!document.getElementById('connect-css')){
      document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.5'}));
@@ -609,6 +619,7 @@ const batismoStates=new Map();
      hasGifts?shortcut('Contribuições','contribuicoes','missao'):null,
      shortcut('Meu GC','meugc','pessoas'),
      shortcut('Meus cursos','meuscursos','agenda'),
+     shortcut('Minha jornada','minhajornada','pessoas'),
      shortcut('Buscar GCs','gcdiretorio','comunidade'),
      shortcut('Minha Agenda','minhaagenda','agenda'),
      shortcut('Disponibilidade','disponibilidade','agenda'),
