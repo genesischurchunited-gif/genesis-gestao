@@ -28,3 +28,19 @@ GATILHO DA CENTRAL | 05/12/2026 10:04 (America/Bahia) | CONFIGURADO (não valida
 - Duplicidade e ciclos: triagem por ID (registros ENTREGUE, BLOQUEADO ou VERIFICADO neste TXT são ignorados). Sem ordem nova, encerra sem commit. Trava "EM EXECUÇÃO" com push antes de executar; push recusado obriga a reler. O disparo é por horário, e não por escrita no TXT, então gravar aqui não reaciona o gatilho.
 - Limite de utilização: registra PAUSADO POR LIMITE DE UTILIZAÇÃO e o ponto de continuidade; o próximo disparo retoma.
 - IMPEDIMENTOS: (1) as sessões disparadas não recebem conectores MCP; sem a ferramenta Supabase, ordens que exijam banco de homologação ficam BLOQUEADAS até execução manual. (2) Ordem que peça aprovação de ferramenta sem resposta fica BLOQUEADA. (3) Produção nunca sem autorização expressa do diretor. (4) O gatilho só é considerado validado depois do primeiro disparo real registrado neste TXT.
+
+OE-02 · CANDIDATA 0.5.8-rc.7 | ENTREGUE | 05/12/2026 10:16 (America/Bahia) | Acionamento manual (ordem do diretor).
+Liberada para contrarrevisão do Codex e homologação do Work. Branch claude/genesis-gestao-execucao-r5z48m, SHA 935e806.
+- Migração corretiva 20261205131013_oe02_correcoes_codex aplicada SOMENTE em homologação (parpcubvauslnoxszdis), com autorização expressa do diretor. MD5 statements = arquivo: e0c6589494731e6b1126e3c87a552409. Produção não alterada.
+- Testes integrados (SQL real, ROLLBACK, dados fictícios), 6 de 6 aprovados: oe02_correcoes_codex, a15c01_cadastro_base, adendo15_connect_publico, adendo15_cursos, a15c01_redes_campus, adendo15_connect_fluxos. Resíduo 0.
+- As sete constatações do Codex (correspondência com CDX-01 a CDX-07 confirmada pelo CODEX.txt):
+  1 Autorização Connect: CORRIGIDA e testada (8 perfis negativos, anônimo, positivos; mesmo defeito corrigido em curso_inscricao_cancelar).
+  2 Isolamento de ambientes: CORRIGIDA (config.js com lista fechada; tests/config-ambientes.mjs). Destino efetivo no Cloudflare não verificado por mim.
+  3 Sequência do Cadastro Base: preparo 20261205004455 versionado e aplicado; simulação aprovada. Ensaio de promoção completo: pendente.
+  4 Cursos: três migrações versionadas, MD5 coincidente. Interface contra banco real e concorrência paralela: pendentes.
+  5 Instagram: CORRIGIDA e testada (fonte única no Cadastro Base; coluna duplicada removida).
+  6 Ciência financeira: CORRIGIDA e testada (autor pastor ou Tesouraria recebe o alerta).
+  7 Matriz e documentação: CORRIGIDA (docs/adendos/15-matriz-aceite.xlsx, 38 linhas: 7 🟢, 25 🟡, 6 ⚪; A15-02 com 9 colunas; CSV retirado).
+- Evidências e reversão: docs/homologacao-adendo-15-rc7.md.
+- Pendências: integração ao main por PR (não aberto); ensaio de promoção; Safari/iOS real; aviso de privacidade e regra de menores (decisão institucional).
+- Próximo passo: aguardar a contrarrevisão do Codex. Sem novas implementações nesta entrega.
