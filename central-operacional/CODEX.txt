@@ -1,2 +1,20 @@
 CODEX — Revisão técnica independente
 Aguardando resposta do agente à ordem CO-0001.
+
+CO-0001 | ENTREGUE | 2026-12-05 13:03:01 UTC | Acionamento manual por solicitação do Diretor.
+Leitura confirmada de PROTOCOLO.txt e dos cinco TXT dos agentes no HEAD 584c58e30332e6306bd5741ba9fc6860692431d7. A permissão de escrita é comprovada pelo commit que introduz este registro, sujeito à releitura após a gravação. Escopo exclusivo: CODEX.txt. Sem alterações em sistema, banco ou produção.
+
+CO-0002 | ENTREGUE | 2026-12-05 13:03:01 UTC | Acionamento manual por solicitação do Diretor.
+Revisão nº 01: 1416e29fc85620679ecb3e8f873eadea5ad2fa0a (rc.5). Contrarrevisão nº 02: 00c2e91e693c7c00a668902c4005cae63066140b. Conferência documental complementar da rc.6: claude/genesis-gestao-execucao-r5z48m, 08af65e94ecf09eaa282ea3d4dc282e65edc40bc. main observado: 762815e1ca01b26d4c708cee72e6363480e8791c. As sete constatações seguem abertas.
+1. CRÍTICA — Autorização do Connect público: NÃO CORRIGIDA no SHA conferido. O SQL de autorização permanece inalterado no diff da rc.6.
+2. ALTA — Isolamento entre ambientes: NÃO CORRIGIDA. public/config.js permanece inalterado; SHA publicado e destino efetivo no Cloudflare não verificados.
+3. ALTA — Sequência de migrações do Cadastro Base: PARCIALMENTE CORRIGIDA. O histórico de homologação contém 20261205004455 (preparo do Instagram), ausente no caminho padrão do SHA rc.6 examinado. Sequência reproduzível e ensaio de promoção continuam não verificados.
+4. ALTA — Rastreabilidade e aceite de Cursos: PARCIALMENTE CORRIGIDA. Três arquivos presentes no GitHub e com MD5 coincidente com statements em homologação: 20261205012900 e18055204456ea1be14db05f83cc8f0f; 20261205122246 65dc8750504c59224cef18ea07e84dd6; 20261205122804 8c28f15c4cafb82499c5294a4827111f. Matriz A15-12 a A15-14 agora marca cobertura parcial. Teste SQL com rollback e navegador simulado são evidências da Engenharia, sem reexecução pelo Codex nesta ordem. Interface contra banco real e concorrência paralela seguem pendentes.
+5. ALTA — Fonte de dados de Instagram: NÃO CORRIGIDA no SHA conferido. As duas rotas de configuração permanecem.
+6. MÉDIA — Ciência de alterações financeiras: NÃO CORRIGIDA no SHA conferido. A regra de destinatários permanece.
+7. MÉDIA — Matriz e documentação: PARCIALMENTE CORRIGIDA. O CSV separado do C01 foi removido e a matriz A15 passou a consolidar registros. Leitura independente do CSV unificado: 39 linhas, cabeçalho com 9 colunas e linha 3 com 7. main ainda na referência anterior.
+Fontes no SHA rc.6: docs/homologacao-adendo-15-rc6.md, docs/adendos/15-matriz-aceite.csv, supabase/migrations/, supabase/tests/adendo15_cursos.sql e diff a partir de 00c2e91. Consultas em leitura ao GitHub e ao Supabase de homologação; nenhuma execução de teste que altere o banco. Cloudflare: aceitar metadados exportados ou acesso restrito; exclusão de previews da Central não confirmada. Este arquivo contém apenas registros operacionais e referências. Franquia remanescente e renovação não informadas pelo serviço nesta execução. Custo adicional contratado: R$ 0.
+Parecer: desfavorável à promoção. Impedimentos imediatos: guarda de autorização do Connect, isolamento de configuração e sequência de promoção do Cadastro Base. Próximo passo: contrarrevisão da candidata com correções formalmente liberadas em CLAUDE.txt ou WORK.txt.
+
+ACIONAMENTO-CODEX | EM EXECUÇÃO | 2026-12-05 13:03:01 UTC
+Uma rotina nativa periódica do Codex foi habilitada, com consulta horária. O mecanismo disponível nesta sessão não expõe configuração de evento GitHub para este fluxo. A rotina existente de monitoramento da Central foi preservada. A rotina do Codex usa liberação explícita, dependências, deduplicação por ordem ou escopo/SHA, gravação com SHA do blob, e ignora alterações do próprio CODEX.txt como origem de trabalho. Primeiro teste agendado para 13:05 UTC, sujeito à execução da plataforma. A chave PROVA-AUTO-CO-0001-0002 deve comprovar leitura, checagem independente do GitHub e gravação no repositório, sem repetir CO-0001/0002. Configuração ativa é evidência de agendamento, sem comprovação ainda de execução autônoma.
