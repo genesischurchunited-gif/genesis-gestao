@@ -29,7 +29,7 @@ function loading(step){
 }
 let client=null;
 let unmountDashboard;
-let changingMode=false;
+let changingMode=false,pendingMode=null;
 function clearPrivate(){$('retryContext').hidden=true;unmountDashboard?.();unmountDashboard=undefined;document.body.classList.remove('dashboard');$('dashboardRoot').replaceChildren();$('password').value='';setPasswordVisible(false);$('identity').textContent='';$('campuses').replaceChildren();$('access').textContent=''}
 async function proceed(){
 let u;
@@ -69,7 +69,8 @@ else{$('welcome').textContent='Minha conta';$('access').textContent='Conta auten
 for(const campus of c?.campus||[]){const li=document.createElement('li');li.textContent=campus.nome;$('campuses').append(li)}
 }
 async function alternarModo(genesiano){
-  if(changingMode)return;
+  // Toque durante uma troca em andamento não é descartado: aplica-se ao final (CO-0006, retorno Gestão/Genesiano).
+  if(changingMode){pendingMode=genesiano;return;}
   changingMode=true;
   clearPrivate();
   $('access').textContent='Atualizando modo de acesso…';
@@ -84,6 +85,8 @@ async function alternarModo(genesiano){
     msg(error.message||'Não foi possível alterar o modo de acesso.');
   }finally{
     changingMode=false;
+    const next=pendingMode;pendingMode=null;
+    if(next!==null&&next!==genesiano)alternarModo(next);
   }
 }
 $('retryContext').onclick=async()=>{

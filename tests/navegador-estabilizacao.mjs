@@ -145,7 +145,7 @@ window.supabase={
           atendentes:[{pessoa:'pp',nome:'Pastor fictício'}]}};
         // A15-12/13/14 · Cursos (dados fictícios).
         if(name==='cursos_contexto')return {data:args.campus==='bahia'&&!window.modoRestrito?{componentes:[{componente_id:'trilha',nome:'Trilha',eixo:'Integração',lidera:true,designa:true,
-          liderancas:[{pessoa_id:'pp',nome:'Líder fictício',desde:'2026-12-01T12:00:00Z'}]}],
+          liderancas:[{pessoa_id:'pp',nome:'Líder fictício',desde:'2026-12-01T12:00:00Z',classe:'principal'}]}],
           cursos:[{curso_id:'cu1',componente_id:'trilha',titulo:'Trilha fictícia',descricao:'Três aulas fictícias',permite_reposicao:true,ativo:true,versao:1,
             edicoes:[{edicao_id:'ed1',identificacao:'Turma 1',numero:1,situacao:'aberta',limite:30,publico:'genesianos',inscritos:1}]}],atuacoes:[]}:{}};
         if(name==='curso_edicao_sugestao')return {data:{numero:2,identificacao:'Turma 2'}};
@@ -239,7 +239,8 @@ window.supabase={
             componentes:axis.componentes.map((name,j)=>({
               componente_id:'c'+i+j,
               codigo:({'GC (Grupo de Crescimento)':'gc','Legacy Kids':'kids','Mídia':'midia','Voluntários':'voluntarios','Secretaria':'secretaria'})[name]||'c'+i+j,
-              nome:name,idade_minima_servico:name.startsWith('GC (')?18:null
+              nome:name,idade_minima_servico:name.startsWith('GC (')?18:null,
+              liderancas:name==='Trilha'?[{nome:'Líder fictício CO6',classe:'principal'},{nome:'Líder legado CO6',classe:null}]:[]
             }))
           })),
           processos:[{processo_id:'jornada',eixo_id:'axis',nome:'Jornada Oficial de Acolhimento',estado:'referencia',
@@ -476,6 +477,9 @@ window.supabase={
   await call('Emulation.setEmulatedMedia',{media:'print'});
   assert.equal(await evaluate("document.querySelectorAll('.gn-org-print-branch').length"),6);
   assert.equal(await evaluate("document.querySelectorAll('.gn-org-print-component').length"),24);
+  // CO-0006: organograma/PDF com liderança ministerial e classe explícita; designação sem classe não é rotulada.
+  assert.equal(await evaluate("[...document.querySelectorAll('.gn-org-print-component')].find(n=>n.querySelector('strong').textContent==='Trilha').textContent"),
+    'TrilhaLíder fictício CO6 · Líder principalLíder legado CO6');
   const pdf=await call('Page.printToPDF',{preferCSSPageSize:true,printBackground:true});
   if(process.env.GENESIS_PDF_FILE)await writeFile(process.env.GENESIS_PDF_FILE,Buffer.from(pdf.data,'base64'));
   await call('Emulation.setEmulatedMedia',{media:''});
@@ -677,6 +681,14 @@ window.supabase={
   await until("document.querySelector('.gn-connect-body').textContent.includes('Novo curso')");
   await evaluate("[...document.querySelectorAll('.gn-module-tabs button')].find(b=>b.textContent==='Lideranças ministeriais').click()");
   await until("document.querySelector('.gn-connect-body').textContent.includes('Líder fictício')");
+  // CO-0006: classe exibida, reclassificação e classe obrigatória na designação.
+  assert.match(await evaluate("document.querySelector('.gn-connect-body').textContent"),/Líder fictício.*Líder principal/s);
+  assert.equal(await evaluate("[...document.querySelectorAll('.gn-connect-body button')].some(b=>b.textContent==='Tornar principal')"),false);
+  await evaluate("[...document.querySelectorAll('.gn-connect-body button')].find(b=>b.textContent==='Tornar compartilhada').click()");
+  await until("testRequests.some(([name,args])=>name==='ministerio_lideranca_definir'&&args.pessoa==='pp'&&args.ativo===true&&args.classe==='compartilhada')");
+  await evaluate("[...document.querySelectorAll('.gn-connect-body button')].find(b=>b.textContent==='Designar liderança').click()");
+  await until("document.querySelector('.gn-connect-body select[name=classe]')");
+  assert.equal(await evaluate("[...document.querySelector('.gn-connect-body select[name=classe]').options].map(o=>o.value).join('|')"),'|principal|compartilhada');
   await evaluate("[...document.querySelectorAll('.gn-connect-body button')].find(b=>b.textContent==='Encerrar').click()");
   await until("testRequests.some(([name,args])=>name==='ministerio_lideranca_definir'&&args.componente==='trilha'&&args.pessoa==='pp'&&args.ativo===false)");
   console.log('A15-12/13/14 · Cursos: catálogo, turma sugerida e importada, QR, aulas, atuação efetiva, presença, inscrição e lideranças: OK');
@@ -801,6 +813,14 @@ window.supabase={
   assert.equal(await evaluate("document.querySelector('.gn-head select').options.length"),0);
   assert.doesNotMatch(await evaluate("document.querySelector('.gn-nav').textContent"),/Relação de Genesianos/);
   await evaluate("document.querySelector('.gn-user').open=true;"+option('Retornar ao Modo Gestão')+".click()");
+  await until("location.hash==='#inicio'&&document.querySelector('.gn-nav').textContent.includes('Relação de Genesianos')");
+  // CO-0006: toque em "Retornar ao Modo Gestão" enquanto a troca anterior ainda conclui não é descartado.
+  await evaluate("window.rafPendentes=[];window.rafOriginal=window.requestAnimationFrame;window.requestAnimationFrame=cb=>{rafPendentes.push(cb);return rafPendentes.length}");
+  await until(option('Ativar Modo Genesiano'));
+  await evaluate("document.querySelector('.gn-user').open=true;"+option('Ativar Modo Genesiano')+".click()");
+  await until("location.hash==='#genesiano'&&document.querySelector('.gn-gen-hero')&&rafPendentes.length>0");
+  await evaluate("document.querySelector('.gn-user').open=true;"+option('Retornar ao Modo Gestão')+".click()");
+  await evaluate("window.requestAnimationFrame=window.rafOriginal;rafPendentes.splice(0).forEach(cb=>cb(performance.now()))");
   await until("location.hash==='#inicio'&&document.querySelector('.gn-nav').textContent.includes('Relação de Genesianos')");
   console.log('Modo Genesiano · alternância e restauração da navegação em 390 px: OK');
 

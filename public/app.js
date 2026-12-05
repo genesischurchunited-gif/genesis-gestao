@@ -490,7 +490,7 @@ const batismoStates=new Map();
    if(!document.getElementById('connect-css')){
      document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.5'}));
    }
-   if(!window.genesisCursos)await import('/cursos.js?v=0.5.8-rc.6');
+   if(!window.genesisCursos)await import('/cursos.js?v=0.5.8-rc.10');
    if(token!==serial)return;
    const service={rpc,notify,op,reload:render,getPeople};
    const isCurrent=()=>token===serial&&shell.isConnected;
@@ -537,7 +537,7 @@ const batismoStates=new Map();
    if(!document.getElementById('connect-css')){
      document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.5'}));
    }
-   if(!window.genesisCadastroBase)await import('/cadastro-base.js?v=0.5.8-rc.5');
+   if(!window.genesisCadastroBase)await import('/cadastro-base.js?v=0.5.8-rc.10');
    if(token!==serial)return;
    if(!cadastroStates.has(c))cadastroStates.set(c,{});
    await window.genesisCadastroBase({target:content,campus:c,local,state:cadastroStates.get(c),

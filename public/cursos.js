@@ -3,6 +3,7 @@
 // a tela só reflete o que o servidor devolve. Datas das aulas são locais do campus (Agenda): exibidas sem conversão de fuso.
 (()=>{
 const situacoes={planejada:'Planejada',aberta:'Inscrições abertas',fechada:'Inscrições fechadas',concluida:'Concluída',cancelada:'Cancelada'};
+const classes={principal:'Líder principal',compartilhada:'Liderança compartilhada'};
 const transicoes={planejada:['aberta','cancelada'],aberta:['fechada','cancelada'],fechada:['aberta','concluida','cancelada'],concluida:[],cancelada:[]};
 const funcoes={coordenador:'Coordenador',adjunto:'Coordenador adjunto',professor:'Professor',monitor:'Monitor'};
 const publicos=[['genesianos','Somente genesianos'],['externo','Aberta a contatos do Connect']];
@@ -48,16 +49,20 @@ window.genesisCursos=async function({target,campus,local,ui,service,isCurrent,st
     for(const comp of componentes.filter(c=>c.designa)){
       const box=panel(comp.nome+' · '+comp.eixo,[
         el('p',{class:'muted',text:'A liderança ministerial habilita a gestão de cursos e turmas deste ministério no campus.'}),
-        ...(comp.liderancas?.length?comp.liderancas.map(l=>line(l.nome,'Desde '+new Date(l.desde).toLocaleDateString('pt-BR'),[
+        ...(comp.liderancas?.length?comp.liderancas.map(l=>line(l.nome,[classes[l.classe]||'Não classificada','Desde '+new Date(l.desde).toLocaleDateString('pt-BR')],[
+          ...['principal','compartilhada'].filter(c=>c!==l.classe).map(c=>act(c==='principal'?'Tornar principal':'Tornar compartilhada',
+            ()=>mutate('ministerio_lideranca_definir',{componente:comp.componente_id,pessoa:l.pessoa_id,ativo:true,classe:c},'Liderança reclassificada.'))),
           act('Encerrar',()=>mutate('ministerio_lideranca_definir',{componente:comp.componente_id,pessoa:l.pessoa_id,ativo:false},'Liderança encerrada.'))])):
           [el('p',{class:'muted',text:'Nenhuma liderança ativa.'})])]);
       box.append(act('Designar liderança',async()=>{
         const people=await getPeople(campus);
         if(!isCurrent())return;
         box.querySelector('form')?.remove();
-        box.append(form([sel('Genesiano','pessoa',[['','Selecione'],...people.map(p=>[p.pessoa_id,p.nome])])],'Salvar designação',({pessoa})=>{
+        box.append(form([sel('Genesiano','pessoa',[['','Selecione'],...people.map(p=>[p.pessoa_id,p.nome])]),
+          sel('Classe da liderança','classe',[['','Selecione'],['principal',classes.principal],['compartilhada',classes.compartilhada]])],'Salvar designação',({pessoa,classe})=>{
           if(!pessoa)throw Error('Selecione o Genesiano.');
-          return mutate('ministerio_lideranca_definir',{componente:comp.componente_id,pessoa,ativo:true},'Liderança designada.');
+          if(!classe)throw Error('Selecione a classe da liderança.');
+          return mutate('ministerio_lideranca_definir',{componente:comp.componente_id,pessoa,ativo:true,classe},'Liderança designada.');
         }));
       }));
       body.append(box);

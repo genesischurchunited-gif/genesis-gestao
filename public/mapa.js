@@ -13,13 +13,15 @@ window.exibirMapaInstitucional = function ({target, data, campus, el, panel, but
     el('strong',{text:campus}),
     el('small',{text:'Estrutura institucional · '+eixos.length+' eixos · '+eixos.reduce((sum,eixo)=>sum+eixo.componentes.length,0)+' componentes'})
   ]);
+  // CO-0006: classe explícita (principal/compartilhada); designação sem classe não é rotulada.
+  const liderNome = lider=>lider.classe==='principal'?lider.nome+' · Líder principal':lider.classe==='compartilhada'?lider.nome+' · Liderança compartilhada':lider.nome;
   const connector = ()=>el('div',{class:'gn-org-connector','aria-hidden':'true'});
   const printView = el('section',{class:'gn-org-print'},[campusTitle(true),connector(),
     el('div',{class:'gn-org-branches'},eixos.map(eixo=>el('article',{class:'gn-org-print-branch'},[
       el('h2',{text:eixo.nome}), leaderList(eixo),
       ...eixo.componentes.map(item=>el('div',{class:'gn-org-print-component'},[
         el('strong',{text:item.nome}),
-        ...(item.liderancas||[]).map(lider=>el('small',{text:lider.nome}))
+        ...(item.liderancas||[]).map(lider=>el('small',{text:liderNome(lider)}))
       ]))
     ])))
   ]);
@@ -116,7 +118,7 @@ window.exibirMapaInstitucional = function ({target, data, campus, el, panel, but
       item.idade_minima_servico==null?null:el('p',{text:'Idade mínima para servir · '+item.idade_minima_servico+' anos'}),
       el('h3',{text:'Pastor responsável'}),leaderList(eixo),
       el('h3',{text:'Liderança ministerial'}),
-      item.liderancas?.length?el('ul',{},item.liderancas.map(lider=>el('li',{text:lider.nome}))):
+      item.liderancas?.length?el('ul',{},item.liderancas.map(lider=>el('li',{text:liderNome(lider)}))):
         el('p',{class:'muted',text:'Nenhuma liderança ministerial disponível para consulta.'}),
       el('h3',{text:'Estrutura interna'}),
       item.estrutura?.length?el('ul',{},item.estrutura.map(registro=>el('li',{text:registro.nome}))):
