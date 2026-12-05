@@ -714,3 +714,16 @@ O catálogo de requisitos preserva as regras de cada seção do [texto integral]
 | A15-20 | P4 | Celebração de batismo, confirmação condicionada às aulas e proteção de menores | Agenda, autorizações de menores | Aprovado | [A15](docs/adendos/15-connect-cursos-jornada.md) · [Matriz](docs/adendos/15-matriz-aceite.csv) |
 | A15-21 | P4 | Jornada do Genesiano em fluxo vertical, detalhes e PDF institucional | Mapa, processos | Aprovado | [A15](docs/adendos/15-connect-cursos-jornada.md) · [Matriz](docs/adendos/15-matriz-aceite.csv) |
 | A15-22 | P4 | Reuso do esquema, RLS/RPC, 2FA, auditoria, concorrência e limites do plano Free | Todos os anteriores | Aprovado | [A15](docs/adendos/15-connect-cursos-jornada.md) · [Matriz](docs/adendos/15-matriz-aceite.csv) |
+
+## Arquitetura de Sistemas · 05/12/2026
+
+| ID | Prioridade | Requisito | Dependências | Situação | Evidência |
+| --- | --- | --- | --- | --- | --- |
+| ARQ-01 | P4 | Cadastro Base institucional por campus | Campus, catálogo | Aprovado | [Decisões](DECISOES.md) |
+| ARQ-02 | P4 | Redes sociais, múltiplos canais de WhatsApp e formas de contribuição | ARQ-01, A15-02 | Aprovado | [Decisões](DECISOES.md) |
+| ARQ-03 | P4 | Painel de pendências do Cadastro Base com regularização direta | ARQ-01 | Aprovado | [Decisões](DECISOES.md) |
+| ARQ-04 | P4 | Contribuições sem 2FA, perfis autorizados, auditoria e notificação a pastor e Tesouraria na alteração bancária | ARQ-02, A09 §2 | Aprovado | [Decisões](DECISOES.md) |
+| ARQ-05 | P4 | Revisão da tela de login | Protótipo revisado | Aprovado | [Decisões](DECISOES.md) |
+| ARQ-06 | P4 | Página inicial própria do Modo Genesiano | A06, A14 | Aprovado | [Decisões](DECISOES.md) |
+| ARQ-07 | P4 | Contribuições como ícone de acesso rápido | ARQ-02 | Aprovado | [Decisões](DECISOES.md) |
+| ARQ-08 | P4 | Preservar o modelo aprovado da Agenda Pública | A04 | Aprovado | [Decisões](DECISOES.md) |

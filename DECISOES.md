@@ -100,3 +100,18 @@ Clayton enviou o [Adendo 15](docs/adendos/15-connect-cursos-jornada.md) para imp
 **Em validação (A15 §11):** URLs oficiais de Instagram por campus; design e concessão de medalhas; equivalência curricular entre versões; texto de privacidade e demais campos do cadastro inicial.
 
 **Condição de publicação do formulário público:** por coletar dados pessoais e religiosos sem login, aplicam-se as condições do A01 §30 (aviso oficial de privacidade, testes de abuso, tratamento de menores e autorização específica) antes da liberação em produção.
+
+## Arquitetura de Sistemas · decisões complementares · 05/12/2026
+
+Aprovadas pelo responsável e enviadas ao Claude em 05/12/2026. Protótipos revisados serão encaminhados como referência visual; o Design System 2.1 e as regras aprovadas anteriores permanecem.
+
+- **ARQ-01.** Cadastro Base institucional por campus.
+- **ARQ-02.** Gestão de redes sociais, múltiplos canais de WhatsApp e formas de contribuição no Cadastro Base. O Instagram por campus do A15-02 passa a residir nesta configuração única.
+- **ARQ-03.** Painel de pendências do Cadastro Base, com acesso direto à regularização.
+- **ARQ-04.** Cadastro de contribuições **sem exigência de 2FA**, restrito aos perfis autorizados, com auditoria e notificação ao pastor responsável e à Tesouraria quando houver alteração de dados bancários. (Especialização do A09 §2: não se trata de exportação de dados pessoais nem de permissão administrativa crítica.)
+- **ARQ-05.** Revisão da tela de login.
+- **ARQ-06.** Página inicial própria do Modo Genesiano.
+- **ARQ-07.** Contribuições como mais um ícone de acesso rápido.
+- **ARQ-08.** Preservação do modelo de Agenda Pública anteriormente aprovado.
+
+**Em aguardo:** protótipos revisados (referência visual de ARQ-01 a ARQ-07). Perfis autorizados a editar contribuições e identificação da Tesouraria por campus seguem as atribuições vigentes até definição específica.

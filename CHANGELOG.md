@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 05/12/2026 · Arquitetura de Sistemas
+
+- Registra as decisões complementares ARQ-01 a ARQ-08 (Cadastro Base, canais e contribuições, pendências, login, início do Modo Genesiano, acesso rápido e preservação da Agenda Pública) antes do código.
+
 ## 0.5.8-rc.2 · homologação A15
 
 - Consolida os dois agentes, recupera as migrações e integra encaminhamento e devolutiva entre Connect e GCs. [Evidências](docs/homologacao-adendo-15-rc2.md).
