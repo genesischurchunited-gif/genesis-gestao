@@ -1,5 +1,13 @@
 # Histórico de versões
 
+## 0.5.8-rc.13 · homologação · CO-0007 V01, V03, V04 e V05
+
+- **Organograma (V01).** Linhas por relação pai-filho em todos os eixos e no PDF: irmãos numa única linha, linha comum do centro do primeiro ao centro do último filho, rolagem horizontal com aviso quando falta espaço.
+- **Visão geral (V03).** Rosca da situação eclesiástica, com percentuais sobre o total de vinculados, e barras dos 5 últimos cultos. Estado vazio sem gráfico fictício.
+- **Agenda (V04).** Ferramentas com ícones; "Exportar calendário" no lugar de "Exportar ICS"; todas as datas formatadas no calendário gregoriano, para evitar a exibição no calendário hebraico ("21 de Kislev") em aparelhos com essa preferência.
+- **Espaços (V05).** Lista vertical, um ambiente por linha, com uso, ocupação de hoje e situação.
+- Só interface. Sem migração e sem mudança de regra. Testes de navegador a 320, 390, 768 e 1440 px. [Evidências, antes/depois e reversão](docs/homologacao-co0007.md).
+
 ## 0.5.8-rc.12 · homologação · CO-0007 V02 · Percurso gráfico da Jornada
 
 - Jornada em percurso gráfico, conforme o protótipo da CO-0007:

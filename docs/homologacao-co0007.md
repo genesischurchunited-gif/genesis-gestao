@@ -12,9 +12,9 @@
 | --- | --- | --- |
 | V02 · Processos institucionais (percurso gráfico) | 🟡 Entregue em homologação, integrado à Etapa 07 | 0.5.8-rc.12 |
 | V01 · Organogramas com conexões lógicas | 🟡 Entregue em homologação | 0.5.8-rc.13 |
-| V03 · Visão geral com gráficos | 🔴 Próximo pacote | — |
-| V04 · Barra de ferramentas da Agenda; "Exportar calendário"; sem calendário judaico | 🔴 Próximo pacote | — |
-| V05 · Espaços em lista vertical | 🔴 Próximo pacote | — |
+| V03 · Visão geral com gráficos | 🟡 Entregue em homologação | 0.5.8-rc.13 |
+| V04 · Barra de ferramentas da Agenda; "Exportar calendário"; sem calendário judaico | 🟡 Entregue em homologação | 0.5.8-rc.13 |
+| V05 · Espaços em lista vertical | 🟡 Entregue em homologação | 0.5.8-rc.13 |
 
 ## V02 · Percurso gráfico da Jornada (rc.12)
 
@@ -109,6 +109,103 @@ O mesmo teste reprova a rc.12, ou seja, detecta o defeito.
 ### Reversão
 
 Faça `git revert` do commit de interface da rc.13. Não há migração.
+
+## V04 · Ferramentas da Agenda e calendário gregoriano (rc.13)
+
+### Antes e depois
+
+| Antes (rc.13 parcial, 390 px) | Depois (390 px) |
+| --- | --- |
+| [Botões de texto, "Exportar ICS"](evidencias/co0007/v04-antes-agenda-ferramentas-390.png) | [Ferramentas com ícones](evidencias/co0007/v04-depois-agenda-ferramentas-390.png) |
+
+### O que mudou
+
+- **Barra de ferramentas.** Cinco ferramentas com ícone vetorial e rótulo: Ocupação dos espaços, Tipos de atividade, Modelos de celebração, Exportar calendário e Imprimir ou salvar em PDF. No celular (até 720 px), ficam numa grade de 3 colunas, sem corte de texto.
+- **"Exportar calendário".** Substitui "Exportar ICS". O arquivo continua no formato iCalendar, com `CALSCALE:GREGORIAN` e horários em UTC. As permissões e o conteúdo exportado não mudaram.
+- **Calendário judaico ("21 de quis leve").**
+  - **Causa provável (hipótese, não confirmada em iPhone real).** Os formatadores usavam `pt-BR` sem fixar o calendário. Um aparelho com o calendário hebraico ativo nas preferências faz o navegador formatar 01/12/2026 como "21 de Kislev de 5787". Esse texto corresponde ao relato do diretor.
+  - **Correção.** Os formatadores de data dos 13 arquivos JavaScript públicos passaram a usar `pt-BR-u-ca-gregory-nu-latn`. As datas armazenadas e os fusos não mudaram.
+  - **Limitação.** O seletor nativo de data do iOS (`<input type=date>`) segue a preferência do aparelho. O aplicativo não controla esse seletor. O valor enviado continua no formato ISO gregoriano.
+
+### Testes
+
+- `tests/calendario-gregoriano.mjs` varre todos os formatadores de data e reprova formatador sem calendário gregoriano. Também confirma que o calendário hebraico produziria "Kislev", ou seja, que o teste detecta o defeito.
+- `tests/navegador-estabilizacao.mjs` verifica:
+  - o `.ics` com `CALSCALE:GREGORIAN` e sem termos hebraicos;
+  - as 5 ferramentas, na ordem, com ícone e sem corte a 390 px;
+  - que o rótulo "Exportar ICS" não existe mais;
+  - que a Agenda não mostra "Kislev" nem "5787";
+  - o PDF da Agenda sem a barra de ferramentas, com a programação e sem datas hebraicas;
+  - as visões Mês, Semana, Dia e Lista sem rolagem horizontal.
+
+### Reversão
+
+Faça `git revert` do commit `cfaa3c7`. Não há migração.
+
+## V05 · Espaços em lista vertical (rc.13)
+
+### Antes e depois
+
+| Antes (390 px) | Depois |
+| --- | --- |
+| [Cartões em grade](evidencias/co0007/v05-antes-espacos-390.png) | [390 px](evidencias/co0007/v05-depois-espacos-390.png) · [1440 px](evidencias/co0007/v05-depois-espacos-1440.png) |
+
+### O que mudou
+
+- Painel "Ambientes cadastrados", com "＋ Novo espaço".
+- Um ambiente por linha: ícone, nome, uso ("Uso exclusivo" ou "Compartilhamento autorizado"), ocupação de hoje, situação (Ativo ou Inativo) e botão Editar.
+- A ocupação de hoje vem dos dados de ocupação já carregados pela página. Não há consulta nova.
+- **Sem capacidade.** O protótipo mostra capacidade, mas o cadastro de espaços não tem esse campo. Não criei campo nem regra. Fica registrado como pendência de definição.
+
+### Testes
+
+O teste verifica: a ordem e o texto das linhas; todas as linhas alinhadas à esquerda, uma por linha; ícone e botão dentro da tela; e a edição, que abre o formulário com a situação correta.
+
+### Reversão
+
+Faça `git revert` do commit `7a6abb4`. Não há migração.
+
+## V03 · Visão geral com gráficos (rc.13)
+
+### Antes e depois
+
+| Antes (390 px) | Depois |
+| --- | --- |
+| [Tabelas](evidencias/co0007/v03-antes-visao-geral-390.png) | [390 px](evidencias/co0007/v03-depois-visao-geral-390.png) · [1440 px](evidencias/co0007/v03-depois-visao-geral-1440.png) |
+
+### O que mudou
+
+- **Situação eclesiástica.** Rosca com as categorias oficiais da situação e "Sem situação registrada". A legenda mostra quantidade e percentual. O denominador é o total de genesianos vinculados ao campus. Na visão United, o denominador é o de genesianos únicos, sem contar a mesma pessoa duas vezes. Cada categoria tem cor fixa, independente da quantidade.
+- **Últimos cultos.** Barras dos 5 últimos cultos registrados, em ordem cronológica, com data, tipo, total, visitantes e crianças. O período aparece no rodapé. "Ver dados em tabela" mantém a leitura acessível.
+- **Estado vazio.** Sem dados, a página mostra uma mensagem e nenhum gráfico. Não há dado fictício na interface.
+- Os dados vêm das mesmas consultas da versão anterior. Não há consulta nova nem migração.
+
+### Testes
+
+A 390 e 1440 px, o teste verifica:
+
+- o estado vazio, sem rosca e sem barras;
+- o total e o "100%";
+- a soma da legenda igual ao denominador;
+- a rosca proporcional;
+- os 5 últimos cultos, em ordem, com barras proporcionais;
+- que um culto fora do recorte não entra;
+- a ausência de rolagem horizontal.
+
+### Reversão
+
+Faça `git revert` do commit `af7ff1a`, só da parte de `public/`. Não há migração.
+
+## Testes do pacote rc.13
+
+| Suíte | Tipo | Resultado |
+| --- | --- | --- |
+| `tests/navegador-estabilizacao.mjs` | Navegador, API simulada | ✅ 26 blocos |
+| `tests/calendario-gregoriano.mjs` | Estático (Node) | ✅ |
+| `login-toque`, `meu-cadastro-053`, `connect-etapa02`, `browser-voluntario`, `config-ambientes` | Navegador, API simulada | ✅ |
+| `tests/estabilizacao-052.mjs` | Navegador, API simulada | ❌ Falha antiga (`.gn-map-axis`), igual à linha de base |
+
+**Não executado:** Safari iOS real (sem WebKit nem aparelho no contêiner); teste ponta a ponta contra o banco de homologação; prévia Cloudflare. O pacote não tem migração.
 
 ## Publicação
 

@@ -120,9 +120,9 @@ Testes: `supabase/tests/co0006_liderancas.sql` (integrado, ROLLBACK), regressõe
 
 Testes: `supabase/tests/adendo15_jornada.sql` (integrado, ROLLBACK), regressão `co0006_liderancas.sql` e `tests/navegador-estabilizacao.mjs` (API simulada, 320/390/1440 px). A15-21 em 🟡. Detalhes e reversão em [homologacao-adendo-15-rc11.md](homologacao-adendo-15-rc11.md).
 
-## CO-0007 · Adequações visuais (em andamento)
+## CO-0007 · Adequações visuais (entregue em homologação)
 
-V02 (percurso gráfico da Jornada) entregue em 0.5.8-rc.12, só interface, com testes de geometria e capturas em `docs/evidencias/co0007/`. V01, V03, V04 e V05 vêm no próximo pacote. Relatório: [homologacao-co0007.md](homologacao-co0007.md).
+V02 (percurso gráfico da Jornada) entregue em 0.5.8-rc.12. V01 (organograma), V03 (gráficos da visão geral), V04 (ferramentas da Agenda e calendário gregoriano) e V05 (Espaços em lista) entregues em 0.5.8-rc.13. Só interface, sem migração. Testes de navegador com API simulada e capturas antes/depois em `docs/evidencias/co0007/`. Relatório: [homologacao-co0007.md](homologacao-co0007.md).
 
 ## Pendências: decisões do diretor × pendências técnicas
 
@@ -139,6 +139,7 @@ V02 (percurso gráfico da Jornada) entregue em 0.5.8-rc.12, só interface, com t
 | Decisão do diretor | Regra de menores no batismo: validação do responsável pela Secretaria e vários responsáveis (A01 §20); menor sem cadastro; currículo por curso e versão preservada; admin só leitura | Implementação provisória no relatório rc.9 |
 | Decisão do diretor | CO-0006: um único líder principal por componente e campus (A01 §24); classe das lideranças legadas, do Connect e da Comunicação; `tipo` de 18 componentes | Índice aplicado em homologação; legado preservado sem classe |
 | Decisão do diretor | Jornada: visão do histórico individual pela liderança; vinculação a documentos; revisão dos 3 caminhos do A01 pela Gestão United | Só a própria pessoa vê; caminhos do A01 como complementares, com alerta |
+| Decisão do diretor | CO-0007 V05: capacidade dos espaços (o protótipo mostra, o cadastro não tem o campo) | Não exibida; nenhum campo criado |
 | Técnica | Teste ponta a ponta da interface contra o banco de homologação | Pendente (A15-C01, Cursos, Trilha, Batismo e Jornada) |
 | Técnica | Busca de contatos do Connect para a liderança do Batismo | Não criada (acesso a dados pessoais depende de decisão); inscrição por identificador |
 | Técnica | Concorrência paralela de inscrições | Pendente |
@@ -148,11 +149,7 @@ V02 (percurso gráfico da Jornada) entregue em 0.5.8-rc.12, só interface, com t
 
 ## Próximo passo exato
 
-CO-0007, pacote incremental, nesta ordem:
+1. Aguardar a revisão do Codex e a homologação do Work da candidata rc.11 a rc.13 pela Central Operacional, inclusive iPhone/Safari para o V04. Corrigir os achados.
+2. Etapa 08 do A15 (demais pendências).
 
-1. **V01 · Organograma.** Conectores por relação pai-filho em todos os seis eixos e no PDF. Testar a 320, 390, 768 e 1440 px.
-2. **V04 · Agenda.** Barra de ferramentas com ícones; "Exportar calendário"; investigar "21 de quis leve" e remover o calendário judaico sem alterar datas.
-3. **V05 · Espaços.** Lista vertical.
-4. **V03 · Visão geral.** Gráficos com dados reais e estados vazios.
-
-Depois: Etapa 08 do A15. Acompanhar o Codex (rc.7 a rc.12) e o Work pela Central Operacional. Na promoção da rc.11/rc.12, verificar se há minuta pendente da `jornada-acolhimento` em produção.
+Acompanhar o Codex (rc.7 a rc.13) e o Work pela Central Operacional. Na promoção da rc.11/rc.12, verificar se há minuta pendente da `jornada-acolhimento` em produção.
