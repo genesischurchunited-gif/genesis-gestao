@@ -246,7 +246,7 @@ window.genesisConnect=async function({target,campus,local,ui,service,isCurrent,s
             label(categories,c.classificacao)+' · '+(c.responsavel?personNames.get(c.responsavel)||'Responsável designado':'Não atribuído')+(alertOf(c)?' · '+alertOf(c):'')})]),
           el('span',{class:'gn-connect-tag',text:c.encerrado_em?'Encerrado':'Em acompanhamento'}),button('Abrir',()=>follow(c))
         ]);
-      }),visible.length?null:el('p',{class:'muted',text:'Nenhum contato encontrado.'}));
+      }),...(visible.length?[]:[el('p',{class:'muted',text:'Nenhum contato encontrado.'})]));
     };
     search.oninput=draw;situation.onchange=draw;
     draw();

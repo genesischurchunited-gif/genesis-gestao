@@ -99,8 +99,9 @@ window.supabase={
         if(name==='gc_pendencias')return {data:[{id:'gc-a',previstos:3,sem_registro:1,realizados:1,nao_realizados:1}]};
         if(name==='gc_encontros')return {data:[{id:'occ-a',dia:'2026-12-01',situacao:'sem_registro',pendente:true,inicio:'2026-12-01T19:00',inicio_utc:'2026-12-01T22:00:00Z'}]};
         if(name==='agenda_espacos')return {data:{gerir:true,excepcao:false,
-          espacos:[{id:'a',nome:'Templo fictício',ativo:true,compartilhavel:false},{id:'b',nome:'Sala fictícia',ativo:true}],
-          ocupacao:[]}};
+          espacos:[{id:'a',nome:'Templo fictício',ativo:true,compartilhavel:false},{id:'b',nome:'Sala fictícia',ativo:true,compartilhavel:true},
+            {id:'c',nome:'Sala multiuso fictícia com nome longo para teste',ativo:false,compartilhavel:false}],
+          ocupacao:location.hash==='#espacos'?[{espaco:'Templo fictício',inicio:'2026-12-05T09:00',fim:'2026-12-05T11:00',reserva:'r1'}]:[]}};
         if(name==='agenda_minha')return {data:{compromissos:[],avisos:[]}};
         if(name==='agenda_publico_realizado')return {data:{}};
         if(name==='agenda_publica')return {data:[{titulo:'Culto público de teste',descricao:'Evento fictício',
@@ -424,6 +425,30 @@ window.supabase={
   await until("document.querySelector('.gn-notice').textContent.includes('dois autenticadores verificados')");
   assert.equal(await evaluate("testRequests.filter(([name])=>name==='mfa-enroll').length"),1);
   console.log('TOTP · fator existente, código incorreto, enrollment de reserva e proteção contra repetição: OK');
+  // CO-0007 V05 · Espaços: um ambiente por linha, com uso, ocupação e situação; mesma ação de edição.
+  for(const [width,height] of [[320,700],[390,844],[1440,900]]){
+    await setViewport(width,height);
+    await open('/?espacos='+width+'#espacos');
+    await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");
+    await evaluate("document.getElementById('email').value='admin@example.invalid';document.getElementById('password').value='teste123';document.getElementById('loginForm').requestSubmit()");
+    await until("document.querySelector('.gn-head select')");
+    await evaluate("(()=>{const cp=document.querySelector('.gn-head select');cp.value='bahia';cp.dispatchEvent(new Event('change'))})()");
+    await until("document.querySelectorAll('.gn-space-row').length===3");
+    const linhas=await evaluate("[...document.querySelectorAll('.gn-space-row')].map(n=>[...n.children].slice(1,4).map(x=>x.innerText.replace(/\\n/g,' | ')).join(' · '))");
+    assert.deepEqual(linhas,['Templo fictício | Uso exclusivo · 1 ocupação hoje · Ativo','Sala fictícia | Compartilhamento autorizado · Sem ocupação hoje · Ativo',
+      'Sala multiuso fictícia com nome longo para teste | Uso exclusivo · Sem ocupação hoje · Inativo']);
+    assert.equal(await evaluate("new Set([...document.querySelectorAll('.gn-space-row')].map(n=>n.getBoundingClientRect().left)).size===1&&[...document.querySelectorAll('.gn-space-row')].every((n,i,a)=>!i||n.getBoundingClientRect().top>=a[i-1].getBoundingClientRect().bottom-1)"),true,'um ambiente por linha '+width);
+    assert.equal(await evaluate("[...document.querySelectorAll('.gn-space-row')].every(n=>n.querySelector('svg')&&n.querySelector('button').getBoundingClientRect().right<=document.documentElement.clientWidth)&&document.documentElement.scrollWidth===document.documentElement.clientWidth"),true,'sem corte '+width);
+    if(process.env.GENESIS_SHOT_DIR&&width!==320){
+      const box=await evaluate("(()=>{const r=document.querySelector('.gn-space-list').closest('.gn-panel').getBoundingClientRect();return [r.left+scrollX,r.top+scrollY,r.width,r.height]})()");
+      const shot=await call('Page.captureScreenshot',{captureBeyondViewport:true,clip:{x:box[0],y:box[1],width:box[2],height:box[3],scale:1}});
+      await writeFile(join(process.env.GENESIS_SHOT_DIR,'espacos-'+width+'.png'),Buffer.from(shot.data,'base64'));
+    }
+  }
+  await evaluate("[...document.querySelectorAll('.gn-space-row')][2].querySelector('button').click()");
+  await until("document.querySelector('.gn-space-list ~ div form [name=nome]')?.value.startsWith('Sala multiuso')");
+  assert.equal(await evaluate("document.querySelector('[name=ativo]').value"),'false');
+  console.log('CO-0007 V05 · Espaços: um ambiente por linha com uso, ocupação, situação e edição a 320, 390 e 1440 px: OK');
   await setViewport(390,740);
   await open('/#mapa');
   await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");
@@ -495,6 +520,15 @@ window.supabase={
     assert.equal(await evaluate("document.querySelector('.gn-agenda-controls [aria-pressed=true]').textContent"),name);
     assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true);
   }
+  // REQ-AGENDA-CELEBRACAO-SEM-NULL: dia com atividade no calendário (celular) não mostra "null" abaixo do cartão.
+  await evaluate("[...document.querySelectorAll('.gn-agenda-controls button')].find(b=>b.textContent==='Mês').click()");
+  await until("document.querySelector('.gn-calendar-cell .gn-calendar-pill')");
+  await evaluate("document.querySelector('.gn-calendar-pill').closest('.gn-calendar-cell').click()");
+  await until("document.querySelector('.gn-agenda-event')");
+  {const dia=await evaluate("(()=>{const d=document.querySelector('.gn-agenda-event').parentElement;return {texto:d.innerText,nos:[...d.childNodes].filter(n=>n.nodeType===3&&n.textContent.trim()).map(n=>n.textContent)}})()");
+  assert.match(dia.texto,/Formação fictícia/);
+  assert.doesNotMatch(dia.texto,/\bnull\b/,'sem "null" no painel do dia');
+  assert.deepEqual(dia.nos,[],'sem nó de texto solto no painel do dia');}
   await open('/#pessoas');
   await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");
   await evaluate("document.getElementById('email').value='admin@example.invalid';document.getElementById('password').value='teste123';document.getElementById('loginForm').requestSubmit()");

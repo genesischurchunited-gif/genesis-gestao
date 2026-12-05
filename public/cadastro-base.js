@@ -41,7 +41,7 @@ window.genesisCadastroBase=async function({target,campus,local,ui,service,isCurr
     el('div',{class:'gn-connect-title'},[el('h1',{text:'Cadastro Base'}),el('p',{class:'muted',text:local+' · Administração'})]),
     unread.length?panel('Alertas internos',unread.map(a=>el('div',{class:'gn-connect-line'},[
       el('div',{class:'gn-connect-grow'},[el('strong',{text:a.titulo}),el('p',{class:'muted',text:a.campus+' · '+stamp(a.criado_em)})]),
-      button('Marcar como lido',async()=>{try{await rpc('alerta_marcar_lido',{alerta:a.id});if(isCurrent())reload();}catch(e){notify(e.message);}})]))):null,
+      button('Marcar como lido',async()=>{try{await rpc('alerta_marcar_lido',{alerta:a.id});if(isCurrent())reload();}catch(e){notify(e.message);}})]))):'',
     panel('Pendências do Cadastro Base',[
       metrics([['Obrigatórias',obrig.length,obrig.length?'orange':'success'],['Complementares',compl.length,compl.length?'neutral':'success']]),
       ...(pend.length?pend.map(pendLine):[el('p',{class:'muted',text:'Cadastro completo para este campus.'})])
