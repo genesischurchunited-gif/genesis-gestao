@@ -500,3 +500,29 @@ body.dashboard:not(.dark) {
   .gn-pendencia-item { flex-wrap:wrap; }
   .gn-pendencia-item .gn-pendencia-texto { flex-basis:calc(100% - 110px); }
 }
+
+/* A15-C01-R009 · Início Genesiano (protótipo 15) */
+.gn-gen-hero { display:flex; justify-content:space-between; align-items:center; gap:12px; margin:0 0 10px; }
+.gn-gen-hero h1 { margin:3px 0; }
+.gn-gen-eyebrow { margin:0; font-size:11px; letter-spacing:1.1px; text-transform:uppercase; font-weight:700; color:var(--gn-orange-ink, #a54c18); }
+.gn-gen-profile { width:44px; height:44px; padding:0; margin:0; flex:none; display:grid; place-items:center; border:1px solid var(--line); border-radius:50%; background:var(--panel)!important; color:var(--fg)!important; }
+.gn-gen-profile svg, .gn-gen-tile svg, .gn-bottom-nav svg, .gn-gen-networks svg { width:20px; height:20px; fill:none; stroke:#e98236; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; flex-shrink:0; }
+.gn-gen-title { font-size:17px; margin:14px 0 10px; }
+.gn-gen-quick { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-auto-rows:1fr; gap:8px; }
+.gn-gen-tile { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; min-height:64px; margin:0; padding:8px 3px; width:auto;
+  border:1px solid var(--line); border-radius:9px; background:var(--panel)!important; color:var(--fg)!important; font-size:12px; font-weight:550; overflow-wrap:anywhere; text-align:center; }
+.gn-gen-tile:hover { border-color:#e98236; }
+.gn-gen-networks { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+.gn-gen-networks a { display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border:1px solid var(--line); border-radius:999px; color:var(--fg); text-decoration:none; font-size:12px; }
+.gn-gift { padding:10px 0; border-top:1px solid var(--line); overflow-wrap:anywhere; }
+.gn-gift p { margin:4px 0; }
+.gn-bottom-nav { display:none; }
+@media(max-width:850px) {
+  .gn-has-bottom .gn-main { margin-bottom:72px; }
+  .gn-bottom-nav { display:flex; justify-content:center; position:fixed; left:0; right:0; bottom:0; z-index:30; background:var(--panel); border-top:1px solid var(--line);
+    padding:7px 8px calc(7px + env(safe-area-inset-bottom)); }
+  .gn-bottom-nav button { flex:1; max-width:160px; display:grid; justify-items:center; gap:3px; margin:0; padding:5px; border:0; width:auto;
+    background:transparent!important; color:var(--fg)!important; font-size:11px; font-weight:600; }
+  .gn-bottom-nav button[aria-current=page] span { color:#a84c16; }
+}
+@media(max-width:480px) { .gn-gen-quick { grid-template-columns:repeat(3,minmax(0,1fr)); } }

@@ -140,7 +140,9 @@ window.supabase={
           cuidados:[{caso_id:'k1',contato:'Interessado fictício',telefone:'75999999999',motivo:'Motivo fictício confidencial',estado:'aberto',
             atribuido:null,atribuido_nome:null,aberto_em:'2026-12-02T12:00:00Z',versao:1,registros:[]}],
           atendentes:[{pessoa:'pp',nome:'Pastor fictício'}]}};
-        if(name==='cadastro_base_contexto')return {data:['bahia']};
+        if(name==='cadastro_base_contexto')return {data:window.modoRestrito?[]:['bahia']};
+        if(name==='contribuicoes_campus')return {data:[{finalidade:'Dízimos fictícios',modalidade:'pix',titular:'Igreja Fictícia',pix_tipo:'email',pix_chave:'pix@example.invalid'}]};
+        if(name==='campus_redes_ativas')return {data:[{plataforma:'instagram',rotulo:null,url:'https://www.instagram.com/conta_ficticia/'}]};
         if(name==='cadastro_pendencias_resumo')return {data:[{campus:'bahia',nome:'Gênesis Bahia',obrigatorias:1,complementares:1,itens:[
           {codigo:'instagram',nivel:'obrigatorio',titulo:'Instagram institucional',destino:'redes'},
           {codigo:'contribuicoes',nivel:'complementar',titulo:'Formas de contribuição',destino:'contribuicoes'}]}]};
@@ -288,6 +290,17 @@ window.supabase={
   await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");
   await evaluate("document.getElementById('email').value='admin@example.invalid';document.getElementById('password').value='teste123';document.getElementById('togglePassword').click()");
   assert.equal(await evaluate("document.getElementById('password').type"),'text');
+  // A15-C01-R007 · olho dentro do campo, traço quando visível, sem enviar nem limpar, acessível e sem zoom no iPhone (≥16 px).
+  assert.equal(await evaluate("document.getElementById('password').value"),'teste123');
+  assert.equal(await evaluate("document.getElementById('togglePassword').getAttribute('aria-pressed')"),'true');
+  assert.equal(await evaluate("document.getElementById('togglePassword').getAttribute('aria-label')"),'Ocultar senha');
+  assert.notEqual(await evaluate("getComputedStyle(document.querySelector('#togglePassword .gl-slash')).display"),'none');
+  assert.equal(await evaluate("(()=>{const b=document.getElementById('togglePassword').getBoundingClientRect(),i=document.getElementById('password').getBoundingClientRect();return b.left>=i.left&&b.right<=i.right&&b.top>=i.top&&b.bottom<=i.bottom})()"),true,'olho dentro do campo');
+  assert.equal(await evaluate("parseFloat(getComputedStyle(document.getElementById('password')).fontSize)>=16&&parseFloat(getComputedStyle(document.getElementById('email')).fontSize)>=16"),true);
+  assert.equal(await evaluate("!document.getElementById('home').hidden"),false,'olho não envia o formulário');
+  await evaluate("document.getElementById('togglePassword').click()");
+  assert.equal(await evaluate("document.getElementById('password').type+'|'+document.getElementById('password').value+'|'+getComputedStyle(document.querySelector('#togglePassword .gl-slash')).display"),'password|teste123|none');
+  await evaluate("document.getElementById('togglePassword').click()");
   await evaluate("window.failContextOnce=true;document.getElementById('loginForm').requestSubmit()");
   await until("!document.getElementById('retryContext').hidden");
   assert.match(await evaluate("document.getElementById('access').textContent"),/permissões/);
@@ -619,17 +632,28 @@ window.supabase={
   await until("document.querySelector('.gn-content').textContent.includes('Referência técnica de teste')");
   assert.equal(await evaluate("!!document.querySelector('.gn-com-card')"),false);
   console.log('Comunicação · abas, necessidades, detalhes de demanda e biblioteca: OK');
-  await open('/agenda-publica/');
-  await until("document.querySelector('#agenda article h2')?.textContent==='Culto público de teste'");
+  await open('/agenda-publica/?mes=2027-01');
+  await until("[...document.querySelectorAll('#calendar .ap-day')].find(d=>d.querySelector('strong').textContent==='22'&&!d.classList.contains('ap-out'))?.querySelector('.ap-dots')");
+  assert.equal(await evaluate("document.querySelectorAll('#calendar .ap-weekday').length"),7,'calendário mensal de 7 colunas');
+  assert.equal(await evaluate("getComputedStyle(document.querySelector('.ap-calendar')).gridTemplateColumns.split(' ').length"),7);
+  await evaluate("[...document.querySelectorAll('#calendar .ap-day')].find(d=>d.querySelector('strong').textContent==='22'&&!d.classList.contains('ap-out')).click()");
+  await until("document.querySelector('#events .ap-event h3')?.textContent==='Culto público de teste'");
+  await evaluate("document.querySelector('#views [data-view=lista]').click()");
+  await until("document.querySelector('#calendar .ap-event h3')?.textContent==='Culto público de teste'");
+  assert.equal(await evaluate("document.getElementById('redes').hidden"),true,'sem campus, nenhuma rede presumida');
   assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true);
   console.log('Continuidade da Agenda · reserva múltipla e programação pública em tela móvel: OK');
   await open('/');
   await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");
+  // A15-C01-R008 · carregamento com etapas reais e encerramento ao abrir o ambiente.
+  await evaluate("window.loadingSeen=[];new MutationObserver(()=>{const s=document.getElementById('loadingScreen');if(!s.hidden)loadingSeen.push(document.getElementById('loadingStep').textContent+'|'+document.querySelector('#loadingScreen [role=progressbar]').getAttribute('aria-valuenow'))}).observe(document.getElementById('loadingScreen'),{subtree:true,childList:true,attributes:true,characterData:true})");
   await evaluate("document.getElementById('email').value='admin@example.invalid';document.getElementById('password').value='teste123';document.getElementById('loginForm').requestSubmit()");
+  await until("document.querySelector('.gn-shell')&&document.getElementById('loadingScreen').hidden");
+  assert.equal(await evaluate("loadingSeen.some(x=>x==='Carregando permissões|67')&&loadingSeen.some(x=>x==='Preparando seu ambiente|100')"),true,'progresso real por etapa');
   const option=label=>"[...document.querySelectorAll('.gn-user-popover button')].find(x=>x.textContent==="+JSON.stringify(label)+")";
   await until(option('Ativar Modo Genesiano'));
   await evaluate("document.querySelector('.gn-user').open=true;"+option('Ativar Modo Genesiano')+".click()");
-  await until("location.hash==='#meu'&&document.querySelector('.gn-content h1')?.textContent==='Meu cadastro'");
+  await until("location.hash==='#genesiano'&&document.querySelector('.gn-gen-hero')");
   assert.equal(await evaluate("document.querySelector('.gn-head select').options.length"),0);
   assert.doesNotMatch(await evaluate("document.querySelector('.gn-nav').textContent"),/Relação de Genesianos/);
   await evaluate("document.querySelector('.gn-user').open=true;"+option('Retornar ao Modo Gestão')+".click()");
@@ -660,7 +684,25 @@ window.supabase={
   await open('/');
   await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");
   await evaluate("window.modoRestrito=true;window.campusVinculo='bahia';document.getElementById('email').value='admin@example.invalid';document.getElementById('password').value='teste123';document.getElementById('loginForm').requestSubmit()");
-  await until("document.querySelector('.gn-content h1')?.textContent==='Meu cadastro'");
+  await until("document.querySelector('.gn-gen-hero h1')");
+  // A15-C01-R008/R009 · após o login abre o início Genesiano (não o Meu cadastro); Contribuições é um ícone como os demais.
+  assert.notEqual(await evaluate("document.querySelector('.gn-content h1').textContent"),'Meu cadastro');
+  assert.match(await evaluate("document.querySelector('.gn-gen-eyebrow').textContent"),/Modo Genesiano · Gênesis Bahia/);
+  await until("[...document.querySelectorAll('.gn-gen-tile')].some(t=>t.textContent==='Contribuições')");
+  assert.equal(await evaluate("[...document.querySelectorAll('.gn-gen-tile')].filter(t=>t.textContent==='Contribuições').length"),1);
+  assert.equal(await evaluate("new Set([...document.querySelectorAll('.gn-gen-tile')].map(t=>t.getBoundingClientRect().height)).size"),1,'ícones de mesmo tamanho');
+  assert.equal(await evaluate("[...document.querySelectorAll('.gn-gen-tile')].some(t=>['Store','Documentos','Aniversariantes','Kids'].includes(t.textContent))"),false,'somente destinos reais');
+  assert.equal(await evaluate("document.querySelector('.gn-gen-networks a')?.href"),'https://www.instagram.com/conta_ficticia/');
+  await setViewport(1440,900);
+  assert.equal(await evaluate("getComputedStyle(document.querySelector('.gn-bottom-nav')).display"),'none','sem barra inferior em 1440 px');
+  await setViewport(390,844);
+  assert.equal(await evaluate("getComputedStyle(document.querySelector('.gn-bottom-nav')).display"),'flex','barra inferior em 390 px');
+  assert.equal(await evaluate("[...document.querySelectorAll('.gn-bottom-nav button')].map(b=>b.textContent).join(',')"),'Início,Agenda,Contribuições,Meu cadastro,Sair');
+  assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true);
+  await evaluate("[...document.querySelectorAll('.gn-gen-tile')].find(t=>t.textContent==='Contribuições').click()");
+  await until("document.querySelector('.gn-content').textContent.includes('pix@example.invalid')");
+  await evaluate("location.hash='#genesiano'");
+  await until("document.querySelector('.gn-gen-hero')");
   assert.doesNotMatch(await evaluate("document.querySelector('.gn-nav').textContent"),/Relação de Genesianos/);
   const managementAccess="document.querySelector('.gn-management-access button')";
   await until(managementAccess);
@@ -685,7 +727,10 @@ window.supabase={
   await open('/');
   await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");
   await evaluate("window.modoRestrito=true;window.semAtribuicao=true;document.getElementById('email').value='pessoa@example.invalid';document.getElementById('password').value='teste123';document.getElementById('loginForm').requestSubmit()");
-  await until("document.querySelector('.gn-content h1')?.textContent==='Meu cadastro'");
+  await until("document.querySelector('.gn-gen-hero')");
+  await setViewport(390,844);
+  assert.equal(await evaluate("getComputedStyle(document.querySelector('.gn-bottom-nav')).display"),'flex','barra inferior em tela pequena');
+  assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true);
   assert.equal(await evaluate("!!"+managementAccess),false);
   assert.equal(await evaluate("!!"+option('Retornar ao Modo Gestão')),false);
   console.log('Conta comum · sem atalho de gestão e sem alternância no menu: OK');

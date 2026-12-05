@@ -4,29 +4,52 @@ const show=(id)=>{for(const name of ['login','home']) $(name).hidden=name!==id; 
 const msg=(value)=>{$('message').textContent=value||'';$('message').hidden=!value};
 const setBusy=(on)=>document.querySelectorAll('form button').forEach(b=>b.disabled=on);
 $('theme').onclick=()=>document.body.classList.toggle('dark');
-$('togglePassword').onclick=()=>{
-  const visible=$('password').type==='password';
+// A15-C01-R007 · Olho dentro do campo: alterna por toque/clique (não por pressionar), sem enviar nem limpar a senha.
+function setPasswordVisible(visible){
   $('password').type=visible?'text':'password';
-  $('togglePassword').textContent=visible?'Ocultar senha':'Mostrar senha';
   $('togglePassword').setAttribute('aria-pressed',String(visible));
-};
+  $('togglePassword').setAttribute('aria-label',visible?'Ocultar senha':'Mostrar senha');
+}
+$('togglePassword').addEventListener('mousedown',event=>event.preventDefault());
+$('togglePassword').addEventListener('click',()=>{
+  const field=$('password'), start=field.selectionStart, end=field.selectionEnd, focused=document.activeElement===field;
+  setPasswordVisible(field.type==='password');
+  if(focused){try{field.setSelectionRange(start,end);}catch{}}
+});
+// A15-C01-R008 · Carregamento com progresso real: cada etapa avança quando concluída.
+const loadingSteps=['Validando sua sessão','Carregando permissões','Preparando seu ambiente'];
+function loading(step){
+  const screen=$('loadingScreen');
+  if(step===null){screen.hidden=true;return;}
+  screen.hidden=false;
+  const percent=Math.round((step+1)/loadingSteps.length*100);
+  $('loadingBar').style.width=percent+'%';
+  screen.querySelector('[role=progressbar]').setAttribute('aria-valuenow',String(percent));
+  $('loadingStep').textContent=loadingSteps[step];
+}
 let client=null;
 let unmountDashboard;
 let changingMode=false;
-function clearPrivate(){$('retryContext').hidden=true;unmountDashboard?.();unmountDashboard=undefined;document.body.classList.remove('dashboard');$('dashboardRoot').replaceChildren();$('password').value='';$('identity').textContent='';$('campuses').replaceChildren();$('access').textContent=''}
+function clearPrivate(){$('retryContext').hidden=true;unmountDashboard?.();unmountDashboard=undefined;document.body.classList.remove('dashboard');$('dashboardRoot').replaceChildren();$('password').value='';setPasswordVisible(false);$('identity').textContent='';$('campuses').replaceChildren();$('access').textContent=''}
 async function proceed(){
 let u;
 try{
+  loading(0);
   const result=await client.auth.getUser();
   if(result.error||!result.data?.user)throw Error('Não foi possível validar esta sessão. Tente novamente ou saia e entre.');
   u=result.data.user;
   clearPrivate();show('home');$('identity').textContent=u.email||'Conta autenticada';
   $('access').textContent='Carregando acesso…';
+  loading(1);
   const resultContexto=await client.rpc('contexto_sessao_aplicacao');
   if(resultContexto.error||!resultContexto.data?.modo||!resultContexto.data?.pessoas)
     throw Error('Não foi possível carregar suas permissões. Tente novamente.');
-  return openContext(resultContexto.data);
+  loading(2);
+  openContext(resultContexto.data);
+  await new Promise(done=>requestAnimationFrame(()=>done()));
+  loading(null);
 }catch(error){
+  loading(null);
   clearPrivate();show('home');
   $('welcome').textContent='Minha conta';
   $('identity').textContent=u?.email||'';
@@ -54,7 +77,7 @@ async function alternarModo(genesiano){
   try{
     const {error}=await client.rpc('alternar_modo_sessao',{op:crypto.randomUUID(),genesiano});
     if(error)throw Error(error.message);
-    history.replaceState(null,'',genesiano?'#meu':'#inicio');
+    history.replaceState(null,'',genesiano?'#genesiano':'#inicio');
     await proceed();
   }catch(error){
     await proceed();
@@ -70,6 +93,6 @@ $('retryContext').onclick=async()=>{
   try{await proceed();}finally{action.disabled=false;}
 };
 async function run(action){setBusy(true);msg('');try{await action()}catch(e){msg(e.message||'Não foi possível concluir a operação.')}finally{setBusy(false)}}
-$('loginForm').onsubmit=e=>{e.preventDefault();if(!client)return;run(async()=>{const email=$('email').value.trim(),password=$('password').value;$('password').value='';const {error}=await client.auth.signInWithPassword({email,password});if(error)throw Error('Não foi possível entrar. Confira seu e-mail, senha e ativação da conta.');await proceed()})};
+$('loginForm').onsubmit=e=>{e.preventDefault();if(!client)return;run(async()=>{const email=$('email').value.trim(),password=$('password').value;$('password').value='';loading(0);let result;try{result=await client.auth.signInWithPassword({email,password});}finally{if(!result||result.error)loading(null);}if(result.error)throw Error('Não foi possível entrar. Confira seu e-mail, senha e ativação da conta.');await proceed()})};
 $('logout').onclick=()=>run(async()=>{const {error}=await client.auth.signOut({scope:'local'});clearPrivate();show('login');if(error)msg('Sessão local encerrada. Feche esta página.')});
 try{client=window.supabase.createClient(window.genesisConfig.endpoint,window.genesisConfig.key,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}});$('enter').disabled=false}catch(e){msg('Não foi possível carregar o serviço de autenticação. Recarregue a página.')}
