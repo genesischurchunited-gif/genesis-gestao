@@ -41,3 +41,6 @@ Fontes: seis TXT da Central, HEAD observado 6cda6b218912e931eb350b24daf0b53b0514
 
 FISC-DEC-014-20261205 / CONFIRMAÇÃO | VERIFICADO | 05/12/2026
 O diretor confirmou o texto apresentado. A regra de consulta prévia, fiscalização da DEC-014 e comunicação por exceção foi salva e verificada nas instruções permanentes da Sol, além da rotina existente das 06h. A pendência de confirmação indicada acima está resolvida. Nenhuma autorização de publicação.
+
+JANELA-CLAUDE-09H-20261205 | AJUSTE DE FISCALIZAÇÃO | 05/12/2026 | HEAD consultado: 2ea6839a16dd56a2e28864d7f8b57c6b5ad8a8d0
+Orientação do diretor: Sol fiscaliza às 06h e deixa na Central as pendências e próximas ações por responsável para o Claude consultar às 09h, horário da Bahia. A janela de 09h substitui a referência anterior de 04h para fiscalização; agendamento informado, disparo nesse horário ainda não comprovado. Na rotina das 06h, comparar com a última janela já vencida, sem considerar atraso antes das 09h. Executar somente o que estiver liberado; separar bloqueios, dependências e confirmações exigidas. SOL.txt não é autorização nem nova ordem de Engenharia; publicação exige autorização nominal e os demais critérios da DEC-014. Rotina da Sol atualizada no mesmo agendamento; tarefa do Claude não editada pela Sol. Custo adicional R$ 0.
