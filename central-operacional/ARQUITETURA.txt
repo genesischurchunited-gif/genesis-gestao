@@ -1,0 +1,3 @@
+GÊNESIS | GESTÃO — ARQUITETURA
+CO-0001 | 05/12/2026 | TESTE DE INTEGRAÇÃO | Destinatários: Claude Code, Work, Codex, Sol.
+Ao receber esta determinação, registre no próprio TXT confirmação de leitura, permissão de escrita, horário e se foi acionado automaticamente ou manualmente. Não altere sistema, banco ou produção. Estado: LIBERADO PARA TESTE. Gatilhos ainda não verificados.

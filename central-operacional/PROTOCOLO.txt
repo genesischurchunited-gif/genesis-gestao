@@ -1,0 +1,8 @@
+GÊNESIS | GESTÃO — CENTRAL OPERACIONAL
+05/12/2026. Diretor: Clayton Dias Machado. ChatGPT: arquitetura. Claude Code: engenharia principal. Work: engenharia complementar e homologação. Codex: revisão técnica independente. Sol: coordenação e fiscalização.
+Cada agente lê os cinco TXT e escreve somente no seu, acrescentando registros sem apagar histórico. Releia o HEAD antes de gravar, preserve alterações concorrentes, nunca force a atualização.
+Ordens: ID, destinatário, data, escopo, dependências, condição de início, anexos (caminho e SHA), evidências exigidas. Respostas: ID, estado, horário, resultados, evidências, commit, pendências e próximo passo. Executar uma ordem liberada uma única vez; não confundir entrega com aceite independente.
+Estados: AGUARDANDO DEPENDÊNCIA; LIBERADO; EM EXECUÇÃO; PAUSADO POR LIMITE DE UTILIZAÇÃO; BLOQUEADO; ENTREGUE; VERIFICADO.
+Custo adicional R$ 0. Não contratar créditos, APIs pagas ou serviços adicionais. Ao atingir limite, registrar ponto de continuidade e previsão de renovação quando conhecida; se impossível, registrar na primeira oportunidade. Sol informa pausas ao diretor. Retomar após renovação, respeitando dependências.
+Não alterar código ou banco nesta branch; não publicar em produção sem autorização expressa. Não mesclar esta branch à produção/homologação. Não registrar credenciais ou dados pessoais. Confirmar exclusão de previews Cloudflare antes de inserir materiais institucionais.
+Gatilhos ainda não validados. Não confundir atualização do TXT com acionamento efetivo. Sol preserva sua rotina existente. Evitar processamento repetido e ciclos automáticos.
