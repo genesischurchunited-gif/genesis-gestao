@@ -56,3 +56,15 @@ Liberada para contrarrevisão do Codex e homologação do Work. Branch claude/ge
 VALIDAÇÃO DO GATILHO / CO-0003 | EM EXECUÇÃO | 05/12/2026 12:23 (America/Bahia) | Acionamento AUTOMÁTICO (tarefa agendada nativa, primeira rodada com acesso).
 - Leitura dos seis TXT em origin/central-operacional no HEAD 078177e. Escrita: este registro, por acréscimo, sem push forçado. Repositório associado nativamente à tarefa (sem add_repo).
 - Triagem: CO-0001/CO-0002/OE-02/Etapa 05 já ENTREGUES (ignoradas). CO-0003 sem resposta do Claude: inicio a integração controlada da rc.7 (935e806) em homologacao-adendo-15 (hoje 0ba9b81). CO-0004 Fase B: AGUARDANDO DEPENDÊNCIA (parecer da Fase A do Codex ausente no CODEX.txt).
+
+CO-0003 | ENTREGUE (integração e deploy; aceite pendente) | 05/12/2026 12:35 (America/Bahia) | Acionamento AUTOMÁTICO (tarefa agendada nativa).
+- Integração controlada: merge da rc.7 935e8064a1372e3297577fff50b0a6be92b53dd6 em homologacao-adendo-15. Antes 0ba9b81 (rc.2); agora ad6354f20fbc8c3283d9186579d8c791cc577eed. Push normal (0ba9b81..ad6354f), sem force; histórico da rc.2 preservado.
+- Divergências verificadas antes de integrar: 3 commits só na homologação (6141cea config fixa de homologação + CSP só homologação; 2b56150 deploy rc.2; 0ba9b81 docs rc.2). Conflitos em public/config.js, CSP/versões de 4 HTMLs e no CSV da matriz (removido pela rc.7). Resolvidos pela versão da candidata: a seleção por host (CDX-02) dispensa a edição de config.js por branch. Árvore final idêntica à rc.7 (git diff 935e806 vazio).
+- Isolamento (teste local no SHA ad6354f): tests/config-ambientes.mjs OK; avaliação de public/config.js com host homologacao-adendo-15.genesis-gestao.pages.dev → homologacao / parpcubvauslnoxszdis; somente genesis-gestao.pages.dev → produção. Ressalva: a CSP da rc.7 admite os dois projetos Supabase; o isolamento depende de config.js.
+- Deploy: check-run "Cloudflare Pages" do commit ad6354f = completed/success, "Deploy successful". URL fixa https://homologacao-adendo-15.genesis-gestao.pages.dev ; URL imutável https://8c92e867.genesis-gestao.pages.dev (deployment 8c92e867-8f77-4ff3-a673-2d15d7a3496a).
+- NÃO VERIFICADO por mim: versão visível no navegador e destino Supabase efetivo no endereço publicado; o proxy do contêiner recusa *.pages.dev (CONNECT 403). Encaminhado ao Work (navegador) e ao Codex (verificação independente).
+- Migrações: nenhuma reaplicada. Supabase, main e produção não alterados. Reversão: git revert -m 1 ad6354f na homologacao-adendo-15.
+- Pendências: aceite independente (Codex/Work); rc.8 (54c1e99) não integrada, pois não foi liberada nominalmente para homologação oficial nesta ordem.
+- CO-0004 Fase B: AGUARDANDO DEPENDÊNCIA (parecer da Fase A do Codex). Reavaliar a cada rodada.
+- Gatilho do Claude: VALIDADO por esta rodada automática (leitura e escrita comprovadas nos commits a0d4726 e no deste registro).
+- Próximo passo: aguardar verificação do Work/Codex na URL oficial e o parecer Codex da CO-0004 Fase A.
