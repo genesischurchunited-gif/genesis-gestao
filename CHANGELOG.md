@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 05/12/2026 · Governança de publicação (DEC-014)
+
+- Registra a determinação do diretor sobre autorização nominal de publicação em produção, inclusive transmitida pela Arquitetura no `ARQUITETURA.txt`, com os sete requisitos e publicações incrementais. Incorporada ao `AGENTS.md`, junto da consulta prévia obrigatória à Central Operacional. Nenhuma publicação realizada.
+
 ## 0.5.8-rc.8 · homologação A15 · Etapa 05 · Trilha e Gabinete
 
 - Trilha (A15-15): currículo de três aulas sobre o motor de Cursos, contagem em qualquer ordem e turma sem dupla contagem, equivalência para turmas montadas do zero e painel por fase. Gabinete Pastoral (A15-16): pendência automática na terceira aula, pastores designados, agendamento na Agenda e no calendário do pastor, cancelamento sem conclusão, realização condicionada ao Termo do Genesiano e parecer confidencial. Requisitos para servir (A15-17) e autorizações excepcionais com 2FA. "Minha Trilha" com assinatura do Termo.
