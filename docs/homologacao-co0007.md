@@ -11,7 +11,7 @@
 | Item | Situação | Versão |
 | --- | --- | --- |
 | V02 · Processos institucionais (percurso gráfico) | 🟡 Entregue em homologação, integrado à Etapa 07 | 0.5.8-rc.12 |
-| V01 · Organogramas com conexões lógicas | 🔴 Próximo pacote | — |
+| V01 · Organogramas com conexões lógicas | 🟡 Entregue em homologação | 0.5.8-rc.13 |
 | V03 · Visão geral com gráficos | 🔴 Próximo pacote | — |
 | V04 · Barra de ferramentas da Agenda; "Exportar calendário"; sem calendário judaico | 🔴 Próximo pacote | — |
 | V05 · Espaços em lista vertical | 🔴 Próximo pacote | — |
@@ -68,6 +68,47 @@ As demais suítes de navegador foram aprovadas. A `estabilizacao-052` mantém a 
 ### Reversão
 
 Faça `git revert` do commit de interface da rc.12. A rc.11 volta aos cartões, com o mesmo conteúdo e a mesma API. Não há migração.
+
+## V01 · Organograma (rc.13)
+
+### Antes e depois
+
+| Eixo | Antes (rc.12) | Depois (rc.13) |
+| --- | --- | --- |
+| Famílias & Gerações (6 componentes) | [1440 px](evidencias/co0007/v01-antes-organograma-eixo4-1440.png) · [390 px](evidencias/co0007/v01-antes-organograma-eixo4-390.png) | [1440 px](evidencias/co0007/v01-depois-organograma-eixo4-1440.png) · [390 px](evidencias/co0007/v01-depois-organograma-eixo4-390.png) |
+| Administração & Governança (3 componentes) | [1440 px](evidencias/co0007/v01-antes-organograma-eixo6-1440.png) · [390 px](evidencias/co0007/v01-antes-organograma-eixo6-390.png) | [1440 px](evidencias/co0007/v01-depois-organograma-eixo6-1440.png) · [390 px](evidencias/co0007/v01-depois-organograma-eixo6-390.png) |
+
+### Causa e correção
+
+**Causa.** Os componentes ficavam numa grade fixa de 4 colunas (2 no celular), com uma linha CSS de largura fixa:
+
+- Com 6 componentes, a grade quebrava em duas linhas. ONE | Família e Teens apareciam pendurados sob Burning e Legacy Kids, como se descendessem deles.
+- Com 3 componentes, a linha passava do último componente.
+
+**Correção.**
+
+- Cada eixo mostra os filhos numa única linha, com o número real de irmãos (`--n`).
+- A linha comum vai do centro do primeiro ao centro do último filho. O cálculo desconta o espaçamento entre colunas. A mesma fórmula vale para a linha dos 6 eixos e para o PDF do organograma.
+- Se faltar espaço, a área dos componentes rola na horizontal, com um aviso. A haste do eixo rola junto e fica sempre no centro da linha.
+- Cada componente tem `data-parent` com o ID do eixo.
+- O conteúdo institucional não mudou.
+
+### Testes
+
+Para os 6 eixos (24 componentes), a 320, 390, 768 e 1440 px, o teste verifica:
+
+- todos os componentes estão presentes, e todos têm o eixo como pai;
+- os irmãos ficam numa única linha;
+- a linha comum se alinha ao centro do primeiro e do último filho (tolerância de 1,5 px);
+- a haste do eixo cai no centro da linha;
+- a linha dos 6 eixos está alinhada;
+- a página não rola na horizontal.
+
+O mesmo teste reprova a rc.12, ou seja, detecta o defeito.
+
+### Reversão
+
+Faça `git revert` do commit de interface da rc.13. Não há migração.
 
 ## Publicação
 
