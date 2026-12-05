@@ -32,8 +32,8 @@ Documento vivo. Uma nova sessão retoma a partir daqui sem depender do históric
 | A15-C01 Complemento 01 | Concluído em homologação (código) | 0.5.8-rc.5. Pendentes: Safari iOS real, preenchimento automático, aviso de privacidade e regra de menores (institucional) |
 | 04 Motor de Cursos | Concluída em homologação (código), 🟡 | 0.5.8-rc.6. Regras integradas por SQL; interface com API simulada; falta ponta a ponta contra o banco e concorrência paralela. [Relatório](homologacao-adendo-15-rc6.md) |
 | OE-02 Correções Codex | Entregue em homologação | 0.5.8-rc.7. CDX-01 a CDX-08 corrigidos; `004455` e `131013` aplicadas; 6 testes SQL integrados aprovados. Aguarda a contrarrevisão do Codex. [Relatório](homologacao-adendo-15-rc7.md) |
-| 05 Trilha e Gabinete | Pendente | |
-| 06 Escola do Batismo | Pendente | |
+| 05 Trilha e Gabinete | Concluída em homologação (código), 🟡 | 0.5.8-rc.8. [Relatório](homologacao-adendo-15-rc8.md) |
+| 06 Escola do Batismo | Concluída em homologação (código), 🟡 | 0.5.8-rc.9. [Relatório](homologacao-adendo-15-rc9.md) |
 | 07 Jornada do Genesiano | Pendente | |
 | 08 Demais adendos | Pendente | |
 
@@ -95,6 +95,14 @@ Testes: `supabase/tests/adendo15_cursos.sql` (integrado, ROLLBACK, resíduo 0) e
 
 Testes: `supabase/tests/adendo15_trilha_gabinete.sql` (integrado, ROLLBACK, resíduo 0), regressão `adendo15_cursos.sql` e `tests/navegador-estabilizacao.mjs` (API simulada). A15-15/16/17 em 🟡. Detalhes, interpretações a validar e reversão em [homologacao-adendo-15-rc8.md](homologacao-adendo-15-rc8.md).
 
+## Etapa 06 · Escola do Batismo (0.5.8-rc.9)
+
+| Migração (homologação) | Conteúdo | MD5 |
+| --- | --- | --- |
+| `20261205160001_adendo15_batismo` | Currículos versionados, equivalências, declarações, celebrações e pastores, candidaturas, menores, histórico, gatilho de transporte ao cadastro, 16 RPCs | `c98c61db…` |
+
+Testes: `supabase/tests/adendo15_batismo.sql` e `adendo15_batismo_vinculacao.sql` (integrados, ROLLBACK, resíduo 0) e `tests/navegador-estabilizacao.mjs` (API simulada). A15-18/19/20 em 🟡. Detalhes, interpretações a validar e reversão em [homologacao-adendo-15-rc9.md](homologacao-adendo-15-rc9.md).
+
 ## Pendências: decisões do diretor × pendências técnicas
 
 | Tipo | Item | Efeito atual |
@@ -107,7 +115,9 @@ Testes: `supabase/tests/adendo15_trilha_gabinete.sql` (integrado, ROLLBACK, res�
 | Decisão do diretor | Equivalência curricular entre cursos; escopo de edição do catálogo; regra de designação da liderança ministerial | Implementação provisória descrita no relatório rc.6 |
 | Decisão do diretor | Secretaria no Gabinete (A15-16); Termo de menor pelo responsável; texto oficial do Termo do Genesiano | Não implementados; nenhum texto criado |
 | Decisão do diretor | Quem designa pastores do Gabinete; leitura do parecer; papel "Master" (A01 §17); integração com `voluntario_elegivel`; lembretes de 30 dias | Implementação provisória no relatório rc.8 |
-| Técnica | Teste ponta a ponta da interface contra o banco de homologação | Pendente (A15-C01, Cursos e Trilha) |
+| Decisão do diretor | Regra de menores no batismo: validação do responsável pela Secretaria e vários responsáveis (A01 §20); menor sem cadastro; currículo por curso e versão preservada; admin só leitura | Implementação provisória no relatório rc.9 |
+| Técnica | Teste ponta a ponta da interface contra o banco de homologação | Pendente (A15-C01, Cursos, Trilha e Batismo) |
+| Técnica | Busca de contatos do Connect para a liderança do Batismo | Não criada (acesso a dados pessoais depende de decisão); inscrição por identificador |
 | Técnica | Concorrência paralela de inscrições | Pendente |
 | Técnica | Safari iOS real e preenchimento automático (A15-C01-R007) | Sem WebKit nem aparelho no contêiner |
 | Técnica | Prévia Cloudflare | Inacessível a partir do contêiner |
@@ -115,4 +125,4 @@ Testes: `supabase/tests/adendo15_trilha_gabinete.sql` (integrado, ROLLBACK, res�
 
 ## Próximo passo exato
 
-Acompanhar a contrarrevisão do Codex (rc.7 e rc.8) pela Central Operacional. Em seguida: Etapa 06 · Escola do Batismo (A15-18/19): auditar o Adendo 15 e a tabela `batismos` antes de criar tabelas; reutilizar o motor de Cursos (curso do componente `batismo`), a Agenda para a celebração e `servir_requisitos` para o requisito de batismo. Depois: Etapa 07 Jornada e Etapa 08. Pendências da Etapa 02: papéis de escala do Connect (A15-06), PDF e visão United (A15-09).
+Acompanhar a contrarrevisão do Codex (rc.7, rc.8 e rc.9) pela Central Operacional. Em seguida: Etapa 07 · Jornada do Genesiano. Antes de criar tabelas, auditar o Adendo 15 (§ Jornada) e o esquema. Reutilizar Cursos, Trilha (`trilha_situacao`), Batismo (`batismos`, `batismo_situacao`), `servir_requisitos`, vínculos e Agenda. Depois: Etapa 08. Pendências da Etapa 02: papéis de escala do Connect (A15-06), PDF e visão United (A15-09).

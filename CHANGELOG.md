@@ -1,5 +1,16 @@
 # Histórico de versões
 
+## 0.5.8-rc.9 · homologação A15 · Etapa 06 · Escola do Batismo
+
+- Escola do Batismo (A15-18/19/20):
+  - Participação de contato do Connect sem cadastro e sem Trilha. "Não informado" é distinto de "não batizado". Batismo anterior registrado sem impor novo batismo.
+  - Currículo versionado sobre o motor de Cursos, com reposição em qualquer turma e equivalência explícita.
+  - Celebração na Agenda com pastores da Equipe Pastoral. Confirmação individual pela liderança após o início da celebração e com todas as aulas.
+  - Menores: avaliação restrita à liderança e autorização eletrônica revogável do responsável legal.
+  - Transporte ao Cadastro Único.
+  - "Meu batismo" em Meus cursos.
+- Migração `20261205160001` aplicada em homologação. Dois testes integrados aprovados com ROLLBACK. Interface testada com API simulada. Regra de menores e Secretaria pendentes. Produção não alterada. [Evidências e reversão](docs/homologacao-adendo-15-rc9.md).
+
 ## 05/12/2026 · Governança de publicação (DEC-014)
 
 - Registra a determinação do diretor sobre autorização nominal de publicação em produção, inclusive transmitida pela Arquitetura no `ARQUITETURA.txt`, com os sete requisitos e publicações incrementais. Incorporada ao `AGENTS.md`, junto da consulta prévia obrigatória à Central Operacional. Nenhuma publicação realizada.
