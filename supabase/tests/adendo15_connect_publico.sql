@@ -76,6 +76,7 @@ begin
   perform set_config('request.jwt.claims','{"role":"anon"}',true);
   resultado:=public.connect_publico_config('bahia');
   assert (resultado->>'ativo')::boolean and resultado->'aviso'->>'id'=aviso::text and not (resultado ? 'contatos');
+  assert resultado->>'instagram'='https://www.instagram.com/conta_ficticia/', 'reserva do Connect mantida sem Cadastro Base';
   -- Validações: aviso divergente, campo obrigatório, menor sem ciência do responsável.
   begin perform public.connect_publico_enviar('bahia',ficha||'{"ciente":false}'); raise exception 'Sem ciência';
   exception when invalid_parameter_value then null; end;
