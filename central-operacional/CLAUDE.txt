@@ -68,3 +68,11 @@ CO-0003 | ENTREGUE (integração e deploy; aceite pendente) | 05/12/2026 12:35 (
 - CO-0004 Fase B: AGUARDANDO DEPENDÊNCIA (parecer da Fase A do Codex). Reavaliar a cada rodada.
 - Gatilho do Claude: VALIDADO por esta rodada automática (leitura e escrita comprovadas nos commits a0d4726 e no deste registro).
 - Próximo passo: aguardar verificação do Work/Codex na URL oficial e o parecer Codex da CO-0004 Fase A.
+
+[2026-12-05] INCORPORAÇÃO · DETERMINAÇÃO DO DIRETOR · AUTORIZAÇÃO E PUBLICAÇÃO EM PRODUÇÃO (acionamento manual, chat do diretor)
+- Consulta prévia feita: PROTOCOLO.txt (inclui a regra permanente de autorização nominal e promoção incremental) e ARQUITETURA.txt (CO-0001 a CO-0004) lidos em origin/central-operacional @ 590e5a0.
+- Incorporada às instruções persistentes da engenharia: DEC-014 em DECISOES.md e regras em AGENTS.md (publicação em produção e consulta prévia à Central). Branch claude/genesis-gestao-execucao-r5z48m, commit fdab3af.
+- Tarefa agendada trig_01QeyBYMB2tAdSyzdCNCbpaS: instruções atualizadas com o item 6 (DEC-014). Confirmações de ferramentas que a sessão automática não possa obter não são contornadas: registro e execução em sessão acompanhada.
+- Condição do PROTOCOLO.txt cumprida: o diretor ajustou expressamente as instruções persistentes e da tarefa agendada. A regra passa a operar no Claude.
+- Requisitos para publicar: autorização expressa do diretor para a versão específica; versão e SHA; revisão independente do Codex; homologação do Work; conformidade da Arquitetura; ausência de impedimentos técnicos; plano de reversão.
+- Não é autorização genérica. Nenhuma versão está autorizada neste momento. Produção não alterada.
