@@ -28,7 +28,7 @@ Documento vivo. Uma nova sessão retoma a partir daqui sem depender do históric
 | --- | --- | --- |
 | 01 Estabilização | Concluída nesta branch | Tabela acima |
 | 02 Connect | Concluída em homologação (código), ~85% | Pendentes: papéis de escala e registro pelo pastor (A15-06), PDF e visão United (A15-09), publicação Cloudflare verificada e iPhone real |
-| 03 Acolhimento e cuidado pastoral | Pendente | |
+| 03 Acolhimento e cuidado pastoral | Concluída em homologação (código), ~85% | 0.5.8-rc.4. Pendentes: validação das regras de designação e leitura do cuidado, iPhone real |
 | 04 Motor de Cursos | Pendente | |
 | 05 Trilha e Gabinete | Pendente | |
 | 06 Escola do Batismo | Pendente | |
@@ -54,6 +54,15 @@ Evidências e reversão: [homologacao-adendo-15-rc3.md](homologacao-adendo-15-rc
 
 Conferência de MD5: `select md5(array_to_string(statements,E'\n')) from supabase_migrations.schema_migrations where name=...` comparado com `head -c -1 arquivo | md5sum`.
 
+## Etapa 03 · Equipe Pastoral (0.5.8-rc.4)
+
+| Migração (homologação) | Conteúdo | Conferência |
+| --- | --- | --- |
+| `20261205002705_adendo15_equipe_pastoral_cafe` | Equipe pastoral, fila, Café na Agenda, Trilha, cuidado confidencial, `connect_acolher` para pastores | MD5 = arquivo |
+| `20261205002916_adendo15_pastoral_nulos` | Correção de NULL nas autorizações do cuidado (detectada pelo teste) | MD5 = arquivo |
+
+Commits: `f28353b` (migrações e teste SQL), `1afd674` (UI e testes de navegador). Evidências e reversão: [homologacao-adendo-15-rc4.md](homologacao-adendo-15-rc4.md).
+
 ## Próximo passo exato
 
-Etapa 03: auditar o esquema (pessoas, agenda, escalas, connect) e implementar Equipe Pastoral, Sala Pastoral, Café de Recepção ligado à Agenda e encaminhamento confidencial de cuidado pastoral, reutilizando as entidades existentes. Em paralelo, verificar a prévia do Cloudflare da branch (o contêiner não alcança `*.pages.dev`).
+Etapa 04 · motor de Cursos (A15-12/13): auditar `docs/adendos/15-connect-cursos-jornada.md` §5 e o esquema (agenda, escalas, pessoas, connect) e implementar catálogo, turmas, aulas versionadas na Agenda, inscrições com vagas atômicas e presença por aula, reutilizando contato do Connect e Cadastro Único. Pendências da Etapa 02: papéis de escala do Connect (A15-06), PDF e visão United (A15-09).

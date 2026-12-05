@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 0.5.8-rc.4 · homologação A15 · Etapa 03
+
+- Equipe Pastoral de Acolhimento e Integração: designações por campus, acolhimento na Sala Pastoral por pastores e presbíteros, fila de interessados, Café de Recepção na Agenda com convites e presenças, encaminhamento à Trilha e cuidado pastoral confidencial a partir do Connect. [Evidências e reversão](docs/homologacao-adendo-15-rc4.md).
+
 ## 0.5.8-rc.3 · homologação A15 · Etapa 02
 
 - Connect: formulário público "Queremos te conhecer" com QR Code local por origem, aviso de privacidade com ciência, alertas no servidor, ciência da liderança, biblioteca United/local, indicadores, exportações (nominal com 2FA) e WhatsApp manual. [Evidências e reversão](docs/homologacao-adendo-15-rc3.md).
