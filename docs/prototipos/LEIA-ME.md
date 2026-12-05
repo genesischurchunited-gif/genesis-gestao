@@ -28,3 +28,12 @@ A [página inicial](index.html) reúne os sete protótipos aprovados. O pacote c
 ### Adendo 15 · Complemento 01
 
 [14 · Login](14-a15c01-login.html), [15 · Início Genesiano](15-a15c01-inicio-genesiano.html) e [16 · Agenda Pública](16-a15c01-agenda-publica.html) são referências visuais aprovadas do [Complemento 01](../adendos/15-complemento-01.md). [17 · Cadastro Base](17-a15c01-cadastro-base.html) é proposta visual: não cria obrigatoriedades, privilégios nem regras. Os HTMLs não têm Supabase e não comprovam o comportamento do olho da senha no Safari.
+
+
+### Adendo 16 — Zeladoria
+
+[18 · Zeladoria V04](18-zeladoria.html) — referência visual aprovada com correção de painéis por perfil; [especificação](../adendos/16-zeladoria.md) e [matriz](../adendos/16-matriz-aceite.xlsx). A autorização de implementação é tratada separadamente.
+
+### CO-0007 — Revisão visual
+
+[19 · Revisão visual CO-0007](19-co0007-revisao-visual.html) — aprovada pelo diretor em 05/12/2026. Referência obrigatória para V01–V05 da ordem CO-0007 na Central Operacional. Abrange visão geral, mapa institucional, processos, Agenda e Espaços. Dados, calendário e interações ilustrativos; não copiar dados nem alterar regras de negócio. Preservar motor de Agenda, exportações, permissões, catálogo e PDF aprovados. Homologação independente ainda exigida.
