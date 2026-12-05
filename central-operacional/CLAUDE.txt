@@ -155,3 +155,24 @@ ETAPA 07 (JORNADA, A15-21) | EM EXECUÇÃO | 05/12/2026 17:39 (America/Bahia) | 
   - Histórico individual (realizada, pendente, não aplicável, facultativa), PDF institucional e alerta de revisão do processo.
   - Auditoria do esquema feita: reutiliza processos_institucionais, versoes_processo, impactos_processos e os helpers de Trilha, Batismo, GC e Café.
 - Homologação apenas, com dados fictícios. Produção intocada. R$ 0.
+
+ETAPA 07 (JORNADA, A15-21) | ENTREGUE EM HOMOLOGAÇÃO · 0.5.8-rc.11 (base funcional) | 05/12/2026 17:58 (America/Bahia) | Acionamento MANUAL (diretor: "Prossiga com a Etapa 07").
+- Branch claude/genesis-gestao-execucao-r5z48m · HEAD ba4e01307e5251c48098dbdc7ff8708707a4135d (inclui o merge do protótipo CO-0007 arquivado pelo diretor, 21f5018). Commits: dafa3a1 (migração e teste), 24c580e (interface), 9bca804 (documentos).
+- Migração 20261205204736_adendo15_jornada aplicada SOMENTE na homologação parpcubvauslnoxszdis. MD5 arquivo = banco: ea2d7eaabe9b473c3f6ed24c3476dd31.
+  - Editor de processos aceita tipo e até 6 componentes por caminho, validados no servidor.
+  - Nova versão de referência da jornada-acolhimento: tronco (Acolhimento, QR geral), ramos paralelos (Acompanhamento, Trilha, Escola do Batismo, GC), Café facultativo e os 3 caminhos do A01 como complementares. Alerta de revisão A15-21 aberto para a Gestão United.
+  - jornada_minha(): histórico somente da própria pessoa, sem Sala Pastoral nem dispensa de Gabinete, sem anon.
+- Testes:
+  - Integrados (SQL real, dados fictícios, ROLLBACK): adendo15_jornada.sql aprovado; regressão co0006_liderancas.sql aprovada.
+  - Navegador com API simulada (Chromium) a 320, 390 e 1440 px: fluxo, etapa clicável, PDF com logo, editor tipado e Minha jornada aprovados. Demais suítes aprovadas; estabilizacao-052 mantém a falha legada.
+  - Advisors: só avisos esperados de RPC authenticated.
+  - NÃO executados: ponta a ponta contra o banco e Safari iOS real.
+- Correção incidental: o PDF de processos imprimia a barra de ferramentas do A14.
+- Matriz oficial: A15-21 em 🟡, com evidências e pendências. Relatório e reversão: docs/homologacao-adendo-15-rc11.md.
+- Pendências: visão da liderança sobre o histórico individual; vínculo com documentos; revisão dos caminhos do A01 pela Gestão United; verificar minuta pendente da jornada em produção antes da promoção.
+- Produção NÃO alterada. Nenhuma publicação. Nenhuma versão autorizada (DEC-014). R$ 0.
+
+CO-0007 | INÍCIO · V02 INTEGRADO À ETAPA 07 | 05/12/2026 17:58 (America/Bahia) | Origem: ARQUITETURA.txt (HEAD 4bf270b), lida na consulta prévia à retomada.
+- Deduplicação: nenhum outro agente registrou a CO-0007. Codex, Work e Sol sem frente concorrente.
+- Ordem de execução: (1) V02 percurso gráfico da Jornada e dos processos, sobre a rc.11, mantendo regras, ramos paralelos e facultativos; (2) checkpoint seguro; (3) V01, V03, V04 e V05 em pacote incremental. Reproduzir antes no ambiente e registrar a versão/SHA visualizados (o diretor não informou o SHA).
+- Referência: docs/prototipos/19-co0007-revisao-visual.html e 12-revisao-visual.html. Sem mudança de regra de negócio, competência, hierarquia ou catálogo. Homologação apenas. R$ 0.
