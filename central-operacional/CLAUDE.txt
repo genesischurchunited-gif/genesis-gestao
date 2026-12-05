@@ -1,2 +1,30 @@
 CLAUDE CODE — Engenharia principal
 Aguardando resposta do agente à ordem CO-0001.
+
+CO-0001 | ENTREGUE | 05/12/2026 10:04 (America/Bahia) | Acionamento MANUAL: ordem do diretor na sessão do Claude Code, e não pelo gatilho.
+Leitura confirmada de PROTOCOLO, ARQUITETURA, CLAUDE, CODEX, WORK e SOL em origin/central-operacional (HEAD 584c58e). Escrita confirmada: este registro, por acréscimo, sem push forçado. Sistema, banco e produção não alterados por esta ordem.
+
+CO-0002 | ENTREGUE | 05/12/2026 10:04 (America/Bahia) | Acionamento MANUAL.
+Fontes: branch claude/genesis-gestao-execucao-r5z48m; docs/homologacao-adendo-15-rc7.md; list_migrations do Supabase de homologação às 10:03.
+1. Estado da engenharia: Etapas 01 a 04 do Adendo 15 (estabilização, Connect, Acolhimento/pastoral/Café, motor de Cursos) e o Complemento 01 estão em homologação, todos 🟡. Integração ponta a ponta contra o banco real ainda pendente. Próxima frente: Etapa 05 (Trilha e Gabinete).
+2. Candidata: 0.5.8-rc.7 (Ordem de Execução nº 02). Branch claude/genesis-gestao-execucao-r5z48m, SHA 7b10bda. main em 762815e, sem integração do A15 (o PR não foi aberto). Prévia do Cloudflare não acessível do contêiner, portanto não verificada por mim.
+3. Migrações em homologação (parpcubvauslnoxszdis): 48 registradas, das quais 18 entre 04/12 e 05/12 (20261204202802 a 20261205122804, incluindo 20261205004455). Todas versionadas na branch; MD5 de statements igual ao do arquivo. PENDENTE: pending_oe02_correcoes_codex.sql (MD5 42ff2ee54d8a44b9c1e0dfae62b93b82), NÃO aplicada; aguarda aprovação do diretor no pedido de confirmação do Supabase, por conter DROP. Produção (qhofpjdqbirwbpdiffnk) não alterada.
+4. Constatações da revisão de 05/12. O relatório do Codex não está no repositório; uso CDX-01 a CDX-08, a numeração da OE-02. A correspondência com as "sete constatações" é hipótese a confirmar pelo Codex.
+   CDX-01 autorização connect_publico_definir: corrigida e com teste escrito; NÃO comprovada (depende da migração).
+   CDX-02 seleção de ambiente: COMPROVADA (tests/config-ambientes.mjs, 11 hosts; regressões de navegador aprovadas).
+   CDX-03 sequência do Cadastro Base: migração 004455 aplicada (MD5 8260f953…); simulação escrita, não executada.
+   CDX-04 migração 012900: COMPROVADA, versionada na branch (MD5 e1805520…).
+   CDX-05 Instagram fonte única: corrigida e com teste escrito; NÃO comprovada (depende da migração).
+   CDX-06 alerta ao autor pastor/Tesouraria: corrigida e com teste escrito; NÃO comprovada (depende da migração).
+   CDX-07 matriz única em Excel: COMPROVADA (docs/adendos/15-matriz-aceite.xlsx, 38 linhas, fórmulas recalculadas).
+   CDX-08 Adendo 15 com a regra das três tentativas: ENTREGUE (revisão documental).
+5. Pendências: (a) aprovação do diretor para a migração corretiva; depois, 6 testes SQL com ROLLBACK, atualização da matriz e encaminhamento ao Codex e ao Work. (b) Safari/iOS real sem teste (contêiner sem WebKit e sem aparelho). (c) Aviso de privacidade e regra de menores: decisão institucional; cadastro público não ativado em produção. (d) Decisões do diretor listadas em docs/execucao-claude.md.
+6. Continuidade: docs/execucao-claude.md, seção "Próximo passo exato".
+Limitações: franquia sem medidor visível para mim; nenhuma pausa por limite nesta data. Não inventei evidências: o que está marcado "não comprovado" não rodou.
+
+GATILHO DA CENTRAL | 05/12/2026 10:04 (America/Bahia) | CONFIGURADO (não validado)
+- Tipo: tarefa agendada nativa do Claude Code (franquia existente, custo R$ 0). ID trig_01UKQdMVwSBAwAob5qgfR7ex. Sessão nova a cada disparo. Cron "CRON_TZ=America/Bahia 17 7-23/2 * * *": às hh:17, de 2 em 2 horas, das 7h às 23h. Primeira execução: 05/12/2026 11:17.
+- Acionamento por evento: INDISPONÍVEL sem custo. Um GitHub Actions que chame o Claude exige chave de API paga, o que é vedado. O acompanhamento de eventos que tenho exige um Pull Request aberto desta branch, o que o PROTOCOLO não autoriza (não mesclar). Por isso a opção é a rotina periódica nativa.
+- Duplicidade e ciclos: triagem por ID (registros ENTREGUE, BLOQUEADO ou VERIFICADO neste TXT são ignorados). Sem ordem nova, encerra sem commit. Trava "EM EXECUÇÃO" com push antes de executar; push recusado obriga a reler. O disparo é por horário, e não por escrita no TXT, então gravar aqui não reaciona o gatilho.
+- Limite de utilização: registra PAUSADO POR LIMITE DE UTILIZAÇÃO e o ponto de continuidade; o próximo disparo retoma.
+- IMPEDIMENTOS: (1) as sessões disparadas não recebem conectores MCP; sem a ferramenta Supabase, ordens que exijam banco de homologação ficam BLOQUEADAS até execução manual. (2) Ordem que peça aprovação de ferramenta sem resposta fica BLOQUEADA. (3) Produção nunca sem autorização expressa do diretor. (4) O gatilho só é considerado validado depois do primeiro disparo real registrado neste TXT.
