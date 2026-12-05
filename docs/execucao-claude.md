@@ -112,6 +112,14 @@ Testes: `supabase/tests/adendo15_batismo.sql` e `adendo15_batismo_vinculacao.sql
 
 Testes: `supabase/tests/co0006_liderancas.sql` (integrado, ROLLBACK), regressões `adendo15_cursos.sql` e `adendo14_agenda_e_comunicacao.sql`, e `tests/navegador-estabilizacao.mjs` (API simulada, inclui a corrida do retorno Gestão/Genesiano). Documentos: [dicionário](dicionario-institucional.md), [matriz](matriz-competencias.md), [relatório](homologacao-adendo-15-rc10.md).
 
+## Etapa 07 · Jornada (0.5.8-rc.11)
+
+| Migração (homologação) | Conteúdo | MD5 |
+| --- | --- | --- |
+| `20261205204736_adendo15_jornada` | Editor com tipo e componentes por caminho; versão de referência com 10 caminhos; alerta de revisão; `jornada_minha` | `ea2d7eaa…` |
+
+Testes: `supabase/tests/adendo15_jornada.sql` (integrado, ROLLBACK), regressão `co0006_liderancas.sql` e `tests/navegador-estabilizacao.mjs` (API simulada, 320/390/1440 px). A15-21 em 🟡. Detalhes e reversão em [homologacao-adendo-15-rc11.md](homologacao-adendo-15-rc11.md).
+
 ## Pendências: decisões do diretor × pendências técnicas
 
 | Tipo | Item | Efeito atual |
@@ -126,7 +134,8 @@ Testes: `supabase/tests/co0006_liderancas.sql` (integrado, ROLLBACK), regressõe
 | Decisão do diretor | Quem designa pastores do Gabinete; leitura do parecer; papel "Master" (A01 §17); integração com `voluntario_elegivel`; lembretes de 30 dias | Implementação provisória no relatório rc.8 |
 | Decisão do diretor | Regra de menores no batismo: validação do responsável pela Secretaria e vários responsáveis (A01 §20); menor sem cadastro; currículo por curso e versão preservada; admin só leitura | Implementação provisória no relatório rc.9 |
 | Decisão do diretor | CO-0006: um único líder principal por componente e campus (A01 §24); classe das lideranças legadas, do Connect e da Comunicação; `tipo` de 18 componentes | Índice aplicado em homologação; legado preservado sem classe |
-| Técnica | Teste ponta a ponta da interface contra o banco de homologação | Pendente (A15-C01, Cursos, Trilha e Batismo) |
+| Decisão do diretor | Jornada: visão do histórico individual pela liderança; vinculação a documentos; revisão dos 3 caminhos do A01 pela Gestão United | Só a própria pessoa vê; caminhos do A01 como complementares, com alerta |
+| Técnica | Teste ponta a ponta da interface contra o banco de homologação | Pendente (A15-C01, Cursos, Trilha, Batismo e Jornada) |
 | Técnica | Busca de contatos do Connect para a liderança do Batismo | Não criada (acesso a dados pessoais depende de decisão); inscrição por identificador |
 | Técnica | Concorrência paralela de inscrições | Pendente |
 | Técnica | Safari iOS real e preenchimento automático (A15-C01-R007) | Sem WebKit nem aparelho no contêiner |
@@ -135,4 +144,4 @@ Testes: `supabase/tests/co0006_liderancas.sql` (integrado, ROLLBACK), regressõe
 
 ## Próximo passo exato
 
-Acompanhar a contrarrevisão do Codex (rc.7, rc.8, rc.9 e rc.10) pela Central Operacional. Em seguida: Etapa 07 · Jornada do Genesiano. Antes de criar tabelas, auditar o Adendo 15 (§ Jornada) e o esquema. Reutilizar Cursos, Trilha (`trilha_situacao`), Batismo (`batismos`, `batismo_situacao`), `servir_requisitos`, vínculos e Agenda. Depois: Etapa 08. Pendências da Etapa 02: papéis de escala do Connect (A15-06), PDF e visão United (A15-09).
+Acompanhar a contrarrevisão do Codex (rc.7 a rc.11) e a homologação do Work pela Central Operacional. Em seguida: Etapa 08 · demais pendências do A15. Antes, consultar a Central Operacional e auditar a matriz oficial: papéis de escala do Connect (A15-06), PDF e visão United do Connect (A15-09), cobertura integral de segurança (A15-22) e teste ponta a ponta contra o banco de homologação. Na promoção da rc.11, verificar se há minuta pendente da `jornada-acolhimento` em produção.

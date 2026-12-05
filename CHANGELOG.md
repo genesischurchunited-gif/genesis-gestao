@@ -1,5 +1,15 @@
 # Histórico de versões
 
+## 0.5.8-rc.11 · homologação A15 · Etapa 07 · Jornada
+
+- Jornada (A15-21):
+  - Versão de referência com fluxo vertical: Acolhimento e entrada pelo QR geral, seguidos dos ramos em paralelo (Acompanhamento, Café facultativo, Trilha, Escola do Batismo e GC). Os 3 caminhos do A01 seguem como complementares, com alerta de revisão à Gestão United.
+  - Etapas clicáveis: tipo do caminho, responsáveis, próximas etapas, orientações e processos relacionados.
+  - PDF vertical com logo e sem dados individuais. A barra de ferramentas deixou de sair na impressão de processos.
+  - Editor com tipo e componentes por caminho, validados no servidor.
+  - "Minha jornada": histórico da própria pessoa, sem Sala Pastoral nem dispensa de Gabinete.
+- Migração `20261205204736` aplicada em homologação. Teste integrado e regressão do organograma aprovados com ROLLBACK. Interface testada com API simulada a 320, 390 e 1440 px. Produção não alterada. [Evidências e reversão](docs/homologacao-adendo-15-rc11.md).
+
 ## 0.5.8-rc.10 · homologação A15 · CO-0006 · Designações institucionais
 
 - Dicionário institucional 1.0 e matriz de competências, com fontes normativas: 24 componentes, 6 eixos, 4 campus, United como escopo distinto e os aliases Batismo/Escola do Batismo e Mídia/Comunicação.
