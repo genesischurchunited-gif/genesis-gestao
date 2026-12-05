@@ -13,6 +13,7 @@
 | DEC-009 | Publicar somente funcionalidade integralmente homologada, com segurança, integridade, regressões verificadas e reversão. A autorização de 02/12/2026 permanece condicionada a esses critérios. | Autorização expressa de continuidade anterior ao A07 |
 | DEC-010 | Registros técnicos das entregas continuam junto aos commits correspondentes. A documentação canônica fica em `main`. | Organização documental do A07 |
 | DEC-011 | Claude atua em implementação, testes, homologação e auditoria independente. Substitui a parte da DEC-008 que limitava Claude à leitura. O GitHub permanece como fonte oficial. Claude trabalha em `claude/<assunto>` a partir de `main`, integra por Pull Request e publica em produção somente com aceite expresso do responsável para cada publicação, conforme DEC-009. | Decisão de Clayton, responsável pelo projeto, em 04/12/2026 |
+| DEC-012 | Estrutura de governança: Diretor do Projeto (Clayton), Arquitetura de Sistemas (ChatGPT), Engenharia de Software principal (Claude Code), Engenharia e Homologação (ChatGPT Work), Revisão Técnica (Codex) e Auditoria de Sistemas (Sol, rotina diária às 7h). Claude tem autonomia técnica em desenvolvimento e homologação; produção segue a DEC-009/DEC-011. Classificação de aceite 🟢/🟡/🔴/⚪, separando teste simulado de integrado, e uma única lista de aceite por adendo, incorporando complementos. Complementa a DEC-011. | Decisão de Clayton, diretor do projeto, em 05/12/2026 |
 
 ## Precedência e histórico
 

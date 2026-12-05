@@ -13,10 +13,14 @@ A documentação oficial está na branch [main](https://github.com/genesischurch
 
 | Responsável | Competência |
 | --- | --- |
-| Responsável pelo projeto | Aprova decisões institucionais e funcionais e delimita autorizações. |
-| ChatGPT | Arquitetura, requisitos, planejamento e consolidação das especificações. |
-| Work e Codex | Implementação, testes, homologação e publicação dentro das autorizações vigentes. |
-| Claude | Implementação, testes, homologação e auditoria independente, dentro das autorizações vigentes. Publicação em produção somente com aceite expresso do responsável. |
+| Clayton Dias Machado · Diretor do Projeto | Decisões institucionais, prioridades, validações e autorizações. |
+| ChatGPT · Arquitetura de Sistemas | Arquitetura funcional, regras de negócio, Prompt Mestre, adendos executivos, protótipos HTML e matrizes de aceite. |
+| Claude Code · Engenharia de Software (engenheiro principal) | Implementação, integração, Supabase e migrações, segurança, testes, homologação, documentação técnica e continuidade. Publicação em produção somente com aceite expresso do diretor. |
+| ChatGPT Work · Engenharia e Homologação | Desenvolvimento complementar, homologação funcional e visual e continuidade quando necessário. |
+| Codex · Revisão Técnica de Software | Revisão de código, segurança, banco, migrações e testes técnicos; desenvolvimento quando autorizado pelo diretor. |
+| Sol · Auditoria de Sistemas | Fiscalização independente e permanente, com rotina diária às 7h. |
+
+Cada adendo novo traz três entregáveis com numeração consistente: adendo executivo, protótipo HTML navegável e matriz de aceite. A situação de cada requisito usa 🟢 implementado, integrado e testado; 🟡 parcial; 🔴 não implementado; ⚪ não verificado. Teste simulado não equivale a teste integrado. Há uma única lista oficial de aceite por adendo, incorporando seus complementos (DEC-012).
 
 ## Implementação e publicação
 
