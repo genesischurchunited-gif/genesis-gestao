@@ -114,4 +114,4 @@ Aprovadas pelo responsável e enviadas ao Claude em 05/12/2026. Protótipos revi
 - **ARQ-07.** Contribuições como mais um ícone de acesso rápido.
 - **ARQ-08.** Preservação do modelo de Agenda Pública anteriormente aprovado.
 
-**Em aguardo:** protótipos revisados (referência visual de ARQ-01 a ARQ-07). Perfis autorizados a editar contribuições e identificação da Tesouraria por campus seguem as atribuições vigentes até definição específica.
+**Protótipos recebidos em 05/12/2026** no [Adendo 15 · Complemento 01](docs/adendos/15-complemento-01.md) (A15-C01-R001 a R011). Login, início Genesiano e Agenda Pública são referências aprovadas; o Cadastro Base é proposta visual. Tesouraria, pastor responsável local, Gestor e Master editam contribuições no seu escopo; a Liderança de Comunicação só com atribuição financeira expressa (R005). Perfis autorizados a editar contribuições e identificação da Tesouraria por campus seguem as atribuições vigentes até definição específica.

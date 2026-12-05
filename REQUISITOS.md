@@ -727,3 +727,19 @@ O catálogo de requisitos preserva as regras de cada seção do [texto integral]
 | ARQ-06 | P4 | Página inicial própria do Modo Genesiano | A06, A14 | Aprovado | [Decisões](DECISOES.md) |
 | ARQ-07 | P4 | Contribuições como ícone de acesso rápido | ARQ-02 | Aprovado | [Decisões](DECISOES.md) |
 | ARQ-08 | P4 | Preservar o modelo aprovado da Agenda Pública | A04 | Aprovado | [Decisões](DECISOES.md) |
+
+## Adendo 15 · Complemento 01 · 05/12/2026
+
+| ID | Prioridade | Requisito | Dependências | Situação | Evidência |
+| --- | --- | --- | --- | --- | --- |
+| A15-C01-R001 | P4 | Cadastro Base em Administração, por campus, reaproveitando cadastros existentes | ARQ-01 | Aprovado | [C01](docs/adendos/15-complemento-01.md) · [Matriz](docs/adendos/15-C01-matriz-aceite.csv) |
+| A15-C01-R002 | P4 | Pendências do Cadastro Base clicáveis no painel Gestão (obrigatório, complementar, completo) | ARQ-03 | Aprovado | [C01](docs/adendos/15-complemento-01.md) · [Matriz](docs/adendos/15-C01-matriz-aceite.csv) |
+| A15-C01-R003 | P4 | Redes sociais institucionais por campus, sem valores fixos no código | ARQ-02, A15-02 | Aprovado | [C01](docs/adendos/15-complemento-01.md) · [Matriz](docs/adendos/15-C01-matriz-aceite.csv) |
+| A15-C01-R004 | P4 | Vários canais de WhatsApp identificados por campus | ARQ-02 | Aprovado | [C01](docs/adendos/15-complemento-01.md) · [Matriz](docs/adendos/15-C01-matriz-aceite.csv) |
+| A15-C01-R005 | P4 | Contribuições: Pix e contas por campus, sem 2FA nesta operação, perfis autorizados | ARQ-04 | Aprovado | [C01](docs/adendos/15-complemento-01.md) · [Matriz](docs/adendos/15-C01-matriz-aceite.csv) |
+| A15-C01-R006 | P4 | Auditoria antes/depois e alerta interno a pastor responsável e Tesouraria | ARQ-04 | Aprovado | [C01](docs/adendos/15-complemento-01.md) · [Matriz](docs/adendos/15-C01-matriz-aceite.csv) |
+| A15-C01-R007 | P4 | Login aprovado com olho da senha por toque | ARQ-05 | Aprovado | [C01](docs/adendos/15-complemento-01.md) · [Matriz](docs/adendos/15-C01-matriz-aceite.csv) |
+| A15-C01-R008 | P4 | Carregamento institucional real e entrada no início Genesiano | ARQ-06 | Aprovado | [C01](docs/adendos/15-complemento-01.md) · [Matriz](docs/adendos/15-C01-matriz-aceite.csv) |
+| A15-C01-R009 | P4 | Início Genesiano com atalhos compactos; Contribuições como mais um ícone | ARQ-06, ARQ-07 | Aprovado | [C01](docs/adendos/15-complemento-01.md) · [Matriz](docs/adendos/15-C01-matriz-aceite.csv) |
+| A15-C01-R010 | P4 | Agenda Pública mensal de sete colunas, modelo A14 | ARQ-08 | Aprovado | [C01](docs/adendos/15-complemento-01.md) · [Matriz](docs/adendos/15-C01-matriz-aceite.csv) |
+| A15-C01-R011 | P4 | Continuidade técnica: testes do Connect, integração sem duplicar PR #7, evidências | A15-22 | Aprovado | [C01](docs/adendos/15-complemento-01.md) · [Matriz](docs/adendos/15-C01-matriz-aceite.csv) |

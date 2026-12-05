@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 05/12/2026 · Adendo 15 · Complemento 01
+
+- Registra o complemento oficial (A15-C01-R001 a R011), a matriz complementar de 16 testes e os protótipos de Login, Início Genesiano, Agenda Pública e Cadastro Base (proposta), antes do código.
+
 ## 0.5.8-rc.4 · homologação A15 · Etapa 03
 
 - Equipe Pastoral de Acolhimento e Integração: designações por campus, acolhimento na Sala Pastoral por pastores e presbíteros, fila de interessados, Café de Recepção na Agenda com convites e presenças, encaminhamento à Trilha e cuidado pastoral confidencial a partir do Connect. [Evidências e reversão](docs/homologacao-adendo-15-rc4.md).

@@ -79,3 +79,7 @@ Consulte o [Adendo 14](docs/adendos/14-revisao-visual.md) e seu [protótipo](doc
 ## Adendo 15
 
 Leia o [Adendo 15](docs/adendos/15-connect-cursos-jornada.md), a [matriz de aceite](docs/adendos/15-matriz-aceite.csv) e o [protótipo](docs/prototipos/13-adendo-15.html). Audite o esquema antes de criar tabela, coluna ou RPC e reutilize pessoas, cadastro, vínculos, catálogo, Agenda, Escalas e auditoria. O formulário público segue o A01 §30 antes da liberação. Os pontos do §11 não habilitam regras dependentes até validação.
+
+## Adendo 15 · Complemento 01
+
+Leia o [Complemento 01](docs/adendos/15-complemento-01.md) e a [matriz complementar](docs/adendos/15-C01-matriz-aceite.csv). Use [Login](docs/prototipos/14-a15c01-login.html), [Início Genesiano](docs/prototipos/15-a15c01-inicio-genesiano.html) e [Agenda Pública](docs/prototipos/16-a15c01-agenda-publica.html) como referências aprovadas. O [Cadastro Base](docs/prototipos/17-a15c01-cadastro-base.html) é proposta visual. Reaproveite cadastros existentes e não fixe URLs, chaves ou contas no código. Contribuições dispensam 2FA apenas nas suas alterações; registre antes/depois e alerte pastor responsável e Tesouraria.

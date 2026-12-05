@@ -24,3 +24,7 @@ A [página inicial](index.html) reúne os sete protótipos aprovados. O pacote c
 ### Adendo 15
 
 [13 · Adendo 15](13-adendo-15.html) é a referência visual navegável do [Adendo 15](../adendos/15-connect-cursos-jornada.md): Connect, Acolhimento, Cursos, Trilha, Escola do Batismo, Jornada e formulário público. Dados fictícios, sem autenticação, RLS ou persistência. Algumas telas são simplificadas; a especificação prevalece.
+
+### Adendo 15 · Complemento 01
+
+[14 · Login](14-a15c01-login.html), [15 · Início Genesiano](15-a15c01-inicio-genesiano.html) e [16 · Agenda Pública](16-a15c01-agenda-publica.html) são referências visuais aprovadas do [Complemento 01](../adendos/15-complemento-01.md). [17 · Cadastro Base](17-a15c01-cadastro-base.html) é proposta visual: não cria obrigatoriedades, privilégios nem regras. Os HTMLs não têm Supabase e não comprovam o comportamento do olho da senha no Safari.
