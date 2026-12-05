@@ -76,3 +76,9 @@ CO-0003 | ENTREGUE (integração e deploy; aceite pendente) | 05/12/2026 12:35 (
 - Condição do PROTOCOLO.txt cumprida: o diretor ajustou expressamente as instruções persistentes e da tarefa agendada. A regra passa a operar no Claude.
 - Requisitos para publicar: autorização expressa do diretor para a versão específica; versão e SHA; revisão independente do Codex; homologação do Work; conformidade da Arquitetura; ausência de impedimentos técnicos; plano de reversão.
 - Não é autorização genérica. Nenhuma versão está autorizada neste momento. Produção não alterada.
+
+[2026-12-05] CORREÇÃO DO REGISTRO ANTERIOR (incorporação da DEC-014)
+- O item sobre a tarefa agendada está incorreto. A atualização de trig_01QeyBYMB2tAdSyzdCNCbpaS foi RECUSADA pela plataforma: a tarefa foi criada pelo diretor (http_api), e o agente só altera tarefas que ele mesmo criou.
+- Situação real: as instruções persistentes do repositório (AGENTS.md e DEC-014) estão atualizadas. As instruções da tarefa agendada continuam com a regra anterior ("não publicar em produção sem autorização expressa do diretor").
+- Efeito, conforme o PROTOCOLO.txt: até o diretor editar a tarefa agendada, as execuções automáticas não publicam com base em autorização transmitida pelo ARQUITETURA.txt. Nas sessões manuais vale a DEC-014.
+- Pendência do diretor: editar a tarefa em claude.ai/code/routines (o texto do item 6 está proposto ao diretor no chat).
