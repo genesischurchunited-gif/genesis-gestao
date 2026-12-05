@@ -30,7 +30,7 @@ Documento vivo. Uma nova sessão retoma a partir daqui sem depender do históric
 | 02 Connect | Concluída em homologação (código), ~85% | Pendentes: papéis de escala e registro pelo pastor (A15-06), PDF e visão United (A15-09), publicação Cloudflare verificada e iPhone real |
 | 03 Acolhimento e cuidado pastoral | Concluída em homologação (código), ~85% | 0.5.8-rc.4. Pendentes: validação das regras de designação e leitura do cuidado, iPhone real |
 | A15-C01 Complemento 01 | Concluído em homologação (código) | 0.5.8-rc.5. Pendentes: Safari iOS real, preenchimento automático, aviso de privacidade e regra de menores (institucional) |
-| 04 Motor de Cursos | Pendente | |
+| 04 Motor de Cursos | Concluída em homologação (código), 🟡 | 0.5.8-rc.6. Regras integradas por SQL; interface com API simulada; falta ponta a ponta contra o banco e concorrência paralela. [Relatório](homologacao-adendo-15-rc6.md) |
 | 05 Trilha e Gabinete | Pendente | |
 | 06 Escola do Batismo | Pendente | |
 | 07 Jornada do Genesiano | Pendente | |
@@ -76,6 +76,32 @@ Commits: `f28353b` (migrações e teste SQL), `1afd674` (UI e testes de navegado
 
 Commits: `95b721c` (banco e teste), `c6b7d52` (Cadastro Base UI), `2de76ca` (login, carregamento, início, Agenda Pública). Na promoção, consolidar `004456`+`004942` (ver relatório). Evidências e reversão: [homologacao-adendo-15-rc5.md](homologacao-adendo-15-rc5.md).
 
+## Etapa 04 · Motor de Cursos (0.5.8-rc.6)
+
+| Migração (homologação) | Conteúdo | MD5 |
+| --- | --- | --- |
+| `20261205012900_adendo15_cursos` | Liderança ministerial, catálogo, turmas, aulas na Agenda, atuações, inscrições, presenças, histórico | `e1805520…` |
+| `20261205122246_adendo15_cursos_variaveis` | Correção 42P01 (variáveis locais) | `65dc8750…` |
+| `20261205122804_adendo15_cursos_inscricao_propria` | Inscrição própria pela sessão | `8c28f15c…` |
+
+Testes: `supabase/tests/adendo15_cursos.sql` (integrado, ROLLBACK, resíduo 0) e `tests/navegador-estabilizacao.mjs` (API simulada, 4/4). Detalhes, limitações e reversão em [homologacao-adendo-15-rc6.md](homologacao-adendo-15-rc6.md).
+
+## Pendências: decisões do diretor × pendências técnicas
+
+| Tipo | Item | Efeito atual |
+| --- | --- | --- |
+| Decisão do diretor | Aviso de privacidade do cadastro público (A01 §30) | Cadastro público e link público de inscrição em cursos não ativados em produção |
+| Decisão do diretor | Regra de cadastro de menores | Idem |
+| Decisão do diretor | Designações pastorais (quem designa e quem lê o cuidado confidencial) | Implementado por proposta técnica; validar |
+| Decisão do diretor | Acesso aos registros confidenciais de cuidado | Restrito a responsáveis e atendente designado; validar |
+| Decisão do diretor | Medalhas e pontuação de cursos | Não implementadas |
+| Decisão do diretor | Equivalência curricular entre cursos; escopo de edição do catálogo; regra de designação da liderança ministerial | Implementação provisória descrita no relatório rc.6 |
+| Técnica | Teste ponta a ponta da interface contra o banco de homologação | Pendente (A15-C01 e Cursos) |
+| Técnica | Concorrência paralela de inscrições | Pendente |
+| Técnica | Safari iOS real e preenchimento automático (A15-C01-R007) | Sem WebKit nem aparelho no contêiner |
+| Técnica | Prévia Cloudflare | Inacessível a partir do contêiner |
+| Técnica | Consolidar `004456`+`004942` e `012900`+`122246` na promoção | Registrado nos relatórios rc.5 e rc.6 |
+
 ## Próximo passo exato
 
-Etapa 04 · motor de Cursos (A15-12/13): auditar `docs/adendos/15-connect-cursos-jornada.md` §5 e o esquema (agenda, escalas, pessoas, connect) e implementar catálogo, turmas, aulas versionadas na Agenda, inscrições com vagas atômicas e presença por aula, reutilizando contato do Connect e Cadastro Único. Pendências da Etapa 02: papéis de escala do Connect (A15-06), PDF e visão United (A15-09).
+Etapa 05 · Trilha e Gabinete: auditar `docs/adendos/15-connect-cursos-jornada.md` (Trilha e Gabinete) e reutilizar o motor de Cursos (curso da Trilha com reposição, acompanhamento das três aulas pela `chave` curricular, encaminhamento a partir da Equipe Pastoral `pastoral_trilha`) antes de criar tabelas. Depois: fila do Gabinete, Etapa 06 Batismo, Etapa 07 Jornada, elegibilidade. Pendências da Etapa 02: papéis de escala do Connect (A15-06), PDF e visão United (A15-09).

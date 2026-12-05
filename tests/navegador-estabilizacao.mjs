@@ -140,6 +140,28 @@ window.supabase={
           cuidados:[{caso_id:'k1',contato:'Interessado fictício',telefone:'75999999999',motivo:'Motivo fictício confidencial',estado:'aberto',
             atribuido:null,atribuido_nome:null,aberto_em:'2026-12-02T12:00:00Z',versao:1,registros:[]}],
           atendentes:[{pessoa:'pp',nome:'Pastor fictício'}]}};
+        // A15-12/13/14 · Cursos (dados fictícios).
+        if(name==='cursos_contexto')return {data:args.campus==='bahia'&&!window.modoRestrito?{componentes:[{componente_id:'trilha',nome:'Trilha',eixo:'Integração',lidera:true,designa:true,
+          liderancas:[{pessoa_id:'pp',nome:'Líder fictício',desde:'2026-12-01T12:00:00Z'}]}],
+          cursos:[{curso_id:'cu1',componente_id:'trilha',titulo:'Trilha fictícia',descricao:'Três aulas fictícias',permite_reposicao:true,ativo:true,versao:1,
+            edicoes:[{edicao_id:'ed1',identificacao:'Turma 1',numero:1,situacao:'aberta',limite:30,publico:'genesianos',inscritos:1}]}],atuacoes:[]}:{}};
+        if(name==='curso_edicao_sugestao')return {data:{numero:2,identificacao:'Turma 2'}};
+        if(name==='curso_edicao_detalhe')return {data:{papel:'lider',curso:{curso_id:'cu1',titulo:'Trilha fictícia',permite_reposicao:true},
+          edicao:{edicao_id:'ed1',identificacao:'Turma 1',numero:1,codigo:'abc123',publico:'genesianos',limite:30,situacao:'aberta',versao:4,inscricao_inicio:null,inscricao_fim:null},
+          aulas:[{aula_id:'au1',ordem:1,titulo:'Aula fictícia 1',chave:'k1',local:'Sala fictícia',versao:2,removida:false,inicio:'2026-12-01T19:00',fim:'2026-12-01T21:00',visibilidade:'campus',estado:'confirmada',iniciada:true},
+            {aula_id:'au2',ordem:2,titulo:'Aula fictícia 2',chave:'k2',local:null,versao:1,removida:false,inicio:null,fim:null,visibilidade:null,estado:null,iniciada:false}],
+          atuacoes:[{atuacao_id:'at1',pessoa_id:'pp',nome:'Professor fictício',funcao:'professor',aula_id:'au1',efetiva:false}],
+          inscricoes:[{inscricao_id:'in1',nome:'Inscrito fictício',tipo:'pessoa',origem:'proprio',telefone:'75999990000'}],
+          presencas:[],historico:[{evento:'turma_criada',em:'2026-11-30T12:00:00Z'}]}};
+        if(name==='curso_candidatos')return {data:[{tipo:'pessoa',id:'p9',nome:'Candidato fictício',telefone_final:'0000'}]};
+        if(name==='cursos_meus')return {data:{tem_celular:false,
+          disponiveis:window.inscritoCurso?[]:[{edicao_id:'ed1',campus_id:'bahia',campus:'Gênesis Bahia',curso:'Trilha fictícia',descricao:null,identificacao:'Turma 1',vagas:29,
+            aulas:[{aula_id:'au1',ordem:1,titulo:'Aula fictícia 1',inicio:'2027-01-10T19:00',local:null,iniciada:false}]}],
+          inscricoes:window.inscritoCurso?[{inscricao_id:'in9',campus_id:'bahia',curso:'Trilha fictícia',identificacao:'Turma 1',situacao:'aberta',
+            aulas:[{aula_id:'au1',ordem:1,titulo:'Aula fictícia 1',inicio:'2027-01-10T19:00',iniciada:false,presente:false}]}]:[],
+          atuacoes:[{curso:'Trilha fictícia',identificacao:'Turma 0',funcao:'monitor',aula:'Aula fictícia 1',designado_em:'2026-10-01T12:00:00Z',efetiva:true}]}};
+        if(name==='curso_turma_por_codigo')return {data:args.codigo==='abc123'?{edicao_id:'ed1',campus_id:'bahia',curso:'Trilha fictícia',identificacao:'Turma 1',situacao:'aberta',inscrito:!!window.inscritoCurso}:null};
+        if(name==='curso_inscrever_proprio'){testRequests.push([name,args]);window.inscritoCurso=true;return {data:'in9'};}
         if(name==='cadastro_base_contexto')return {data:window.modoRestrito?[]:['bahia']};
         if(name==='contribuicoes_campus')return {data:[{finalidade:'Dízimos fictícios',modalidade:'pix',titular:'Igreja Fictícia',pix_tipo:'email',pix_chave:'pix@example.invalid'}]};
         if(name==='campus_redes_ativas')return {data:[{plataforma:'instagram',rotulo:null,url:'https://www.instagram.com/conta_ficticia/'}]};
@@ -578,6 +600,46 @@ window.supabase={
   assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true);
   console.log('A15 Etapa 03 · cuidado pelo Connect, fila, convite ao Café, Trilha, Sala Pastoral, Café na Agenda e cuidado restrito: OK');
 
+  // A15-12/13/14 · Cursos: catálogo, nova turma com sugestão, aulas, atuações, inscrição pela liderança, presença e QR.
+  await evaluate("location.hash='#cursos'");
+  await until("document.querySelector('.gn-nav').textContent.includes('Cursos')");
+  await until("document.querySelector('.gn-connect-title h1')?.textContent==='Cursos'&&document.querySelector('.gn-connect-body').textContent.includes('Trilha fictícia')");
+  await evaluate("(()=>{const f=document.querySelector('.gn-connect-body [name=titulo]').form;f.elements.titulo.value='Curso fictício novo';f.elements.permite_reposicao.value='true';f.requestSubmit()})()");
+  await until("testRequests.some(([name,args])=>name==='curso_salvar'&&args.dados.titulo==='Curso fictício novo'&&args.dados.permite_reposicao===true&&args.dados.componente_id==='trilha'&&args.campus==='bahia')");
+  await evaluate("[...document.querySelectorAll('.gn-connect-body button')].find(b=>b.textContent==='Nova turma').click()");
+  await until("document.querySelector('.gn-connect-body [name=identificacao]')?.value==='Turma 2'");
+  await evaluate("(()=>{const f=document.querySelector('.gn-connect-body [name=identificacao]').form;f.elements.limite.value='25';f.elements.importar_de.value='ed1';f.requestSubmit()})()");
+  await until("testRequests.some(([name,args])=>name==='curso_edicao_salvar'&&args.dados.curso_id==='cu1'&&args.dados.identificacao==='Turma 2'&&args.dados.limite==='25'&&args.dados.importar_de==='ed1'&&!('inscricao_inicio' in args.dados))");
+  await until("document.querySelector('.gn-connect-title h1')?.textContent==='Trilha fictícia · Turma 1'");
+  assert.equal(await evaluate("!!document.querySelector('.gn-connect-qr svg')"),true,'QR da turma');
+  assert.match(await evaluate("document.querySelector('.gn-connect-url').textContent"),/\/\?turma=abc123#meuscursos$/);
+  assert.match(await evaluate("document.querySelector('.gn-connect-body').textContent"),/Inscrito fictício.*Inscrição própria.*75999990000/);
+  await evaluate("[...document.querySelectorAll('.gn-connect-body button')].find(b=>b.textContent==='Confirmar atuação').click()");
+  await until("testRequests.some(([name,args])=>name==='curso_atuacao_efetivar'&&args.atuacao==='at1')");
+  await evaluate("document.querySelector('input[aria-label^=\"Presença de Inscrito fictício\"]').click()");
+  await until("testRequests.some(([name,args])=>name==='curso_presenca_registrar'&&args.aula==='au1'&&args.inscricao==='in1'&&args.presente===true)");
+  assert.equal(await evaluate("!!document.querySelector('input[aria-label*=\"Aula fictícia 2\"]')"),false,'presença só em aula iniciada');
+  await evaluate("[...document.querySelectorAll('.gn-connect-body button')].find(b=>b.textContent==='Nova aula').click()");
+  await evaluate("(()=>{const f=document.querySelector('.gn-connect-body [name=visibilidade]').form;f.elements.titulo.value='Aula fictícia 3';f.elements.inicio.value='2027-01-20T19:00';f.requestSubmit()})()");
+  await until("document.querySelector('.gn-notice')?.textContent.includes('Informe início e término')");
+  await evaluate("(()=>{const f=document.querySelector('.gn-connect-body [name=visibilidade]').form;f.elements.fim.value='2027-01-20T21:00';f.requestSubmit()})()");
+  await until("testRequests.some(([name,args])=>name==='curso_aula_salvar'&&args.dados.edicao_id==='ed1'&&args.dados.titulo==='Aula fictícia 3'&&args.dados.ordem===3&&args.dados.inicio==='2027-01-20T19:00'&&args.dados.visibilidade==='campus')");
+  await evaluate("[...document.querySelectorAll('.gn-connect-body button')].find(b=>b.textContent==='Inscrever pessoa').click()");
+  await evaluate("(()=>{const q=document.querySelector('input[aria-label=\"Buscar pessoa\"]');q.value='cand';q.dispatchEvent(new Event('input'))})()");
+  await until("document.querySelector('.gn-connect-body').textContent.includes('Candidato fictício')");
+  await evaluate("[...document.querySelectorAll('.gn-connect-body button')].find(b=>b.textContent==='Inscrever').click()");
+  await until("testRequests.some(([name,args])=>name==='curso_inscrever'&&args.dados.edicao_id==='ed1'&&args.dados.pessoa_id==='p9'&&args.dados.telefone===null)");
+  await evaluate("[...document.querySelectorAll('.gn-connect-body button')].find(b=>b.textContent==='Fechar inscrições').click()");
+  await until("testRequests.some(([name,args])=>name==='curso_edicao_salvar'&&args.dados.edicao_id==='ed1'&&args.dados.versao===4&&args.dados.situacao==='fechada')");
+  for(const width of [320,390]){await setViewport(width,900);assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true,'sem rolagem horizontal em '+width);}
+  await evaluate("[...document.querySelectorAll('.gn-actions button')].find(b=>b.textContent==='Voltar às turmas').click()");
+  await until("document.querySelector('.gn-connect-body').textContent.includes('Novo curso')");
+  await evaluate("[...document.querySelectorAll('.gn-module-tabs button')].find(b=>b.textContent==='Lideranças ministeriais').click()");
+  await until("document.querySelector('.gn-connect-body').textContent.includes('Líder fictício')");
+  await evaluate("[...document.querySelectorAll('.gn-connect-body button')].find(b=>b.textContent==='Encerrar').click()");
+  await until("testRequests.some(([name,args])=>name==='ministerio_lideranca_definir'&&args.componente==='trilha'&&args.pessoa==='pp'&&args.ativo===false)");
+  console.log('A15-12/13/14 · Cursos: catálogo, turma sugerida e importada, QR, aulas, atuação efetiva, presença, inscrição e lideranças: OK');
+
   // A15-C01-R001 a R006 · Cadastro Base: pendências clicáveis, redes, canais, contribuições sem 2FA, histórico e alertas.
   await evaluate("location.hash='#inicio'");
   await until("document.querySelector('.gn-pendencias')?.textContent.includes('Instagram institucional')");
@@ -712,17 +774,33 @@ window.supabase={
     assert.equal(await evaluate(`${managementAccess}.getBoundingClientRect().right<=innerWidth`),true);
     assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true);
   }
+  await until("document.getElementById('loadingScreen').hidden");
+  await sleep(100);
   await evaluate(managementAccess+".click()");
   await until("location.hash==='#inicio'&&document.querySelector('.gn-nav').textContent.includes('Relação de Genesianos')");
   assert.equal(await evaluate("!!"+managementAccess),false);
   assert.equal(await evaluate("document.querySelector('.gn-head select').value"),'bahia');
   assert.deepEqual(await evaluate("[...document.querySelector('.gn-head select').options].map(o=>o.value)"),['united','bahia','rio']);
+  // A troca de modo ignora cliques até concluir o carregamento anterior (login.js · changingMode).
+  await until("document.getElementById('loadingScreen').hidden");
+  await sleep(100);
   await evaluate(option('Ativar Modo Genesiano')+".click()");
   await until(managementAccess);
   console.log('Acesso ao Modo Gestão · visível sem abrir menu em 320, 390 e 1440 px · alternância: OK');
 
   await evaluate("location.hash='#meugc'");
   await until("document.querySelector('.gn-content').textContent.includes('GC RJ fictício')");
+  // A15-13 · Meus cursos pelo link/QR da turma: celular exigido quando o cadastro não tem, inscrição própria sem identificador no navegador.
+  await evaluate("history.replaceState(null,'','/?turma=abc123#meuscursos');dispatchEvent(new PopStateEvent('popstate'))");
+  await until("document.querySelector('.gn-connect-title h1')?.textContent==='Meus cursos'&&document.querySelector('.gn-connect-body').textContent.includes('Turma do link')");
+  assert.match(await evaluate("document.querySelector('.gn-connect-body').textContent"),/Monitor · Trilha fictícia · Turma 0 · Aula fictícia 1 · Atuação confirmada/);
+  await evaluate("document.querySelector('.gn-connect-body form button').click()");
+  assert.equal(await evaluate("testRequests.some(([name])=>name==='curso_inscrever_proprio')"),false,'celular obrigatório no navegador');
+  await evaluate("(()=>{const f=document.querySelector('.gn-connect-body form');f.elements.telefone.value='(75) 99999-1234';f.requestSubmit()})()");
+  await until("testRequests.some(([name,args])=>name==='curso_inscrever_proprio'&&args.campus==='bahia'&&args.edicao==='ed1'&&args.telefone==='(75) 99999-1234'&&!('pessoa_id' in args))");
+  await until("document.querySelector('.gn-connect-body').textContent.includes('Presença em 0 de 0')&&!location.search");
+  assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true);
+  console.log('A15-13 · Meus cursos: link da turma, celular obrigatório, inscrição própria e histórico de atuação: OK');
   console.log('Histórico pessoal de visitas · visualização em modo restrito: OK');
   await open('/');
   await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");

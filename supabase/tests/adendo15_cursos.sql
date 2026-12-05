@@ -24,6 +24,7 @@ begin
   assert not has_table_privilege('authenticated','genesis_private.curso_inscricoes','select');
   assert not has_function_privilege('anon','public.curso_inscrever(uuid,uuid,jsonb)','execute');
   assert not has_function_privilege('anon','public.cursos_meus()','execute');
+  assert not has_function_privilege('anon','public.curso_inscrever_proprio(uuid,uuid,uuid,text)','execute');
   assert not has_function_privilege('authenticated','genesis_private.curso_papel(uuid)','execute');
 
   -- 1 admin Bahia, 2 líder da Trilha, 3 coordenador, 4 professor/monitor, 5 e 6 genesianos, 7 admin Rio, 8 genesiano Rio, 9 adjunto.
@@ -135,8 +136,11 @@ begin
   assert meus->'disponiveis' @> jsonb_build_array(jsonb_build_object('edicao_id',t1)) and not (meus->>'tem_celular')::boolean, 'turma aberta visível';
   begin perform public.curso_inscrever(gen_random_uuid(),b,jsonb_build_object('edicao_id',t1,'pessoa_id',pessoas[5]));
     raise exception 'Inscrição sem celular'; exception when invalid_parameter_value then null; end;
-  i5:=public.curso_inscrever(gen_random_uuid(),b,jsonb_build_object('edicao_id',t1,'pessoa_id',pessoas[5],'telefone','(75) 99999-0000'));
-  begin perform public.curso_inscrever(gen_random_uuid(),b,jsonb_build_object('edicao_id',t1,'pessoa_id',pessoas[5],'telefone','75999990000'));
+  begin perform public.curso_inscrever_proprio(gen_random_uuid(),b,t1,'  ');
+    raise exception 'Inscrição própria sem celular'; exception when invalid_parameter_value then null; end;
+  i5:=public.curso_inscrever_proprio(gen_random_uuid(),b,t1,'(75) 99999-0000');
+  assert public.cursos_meus()->'inscricoes' @> jsonb_build_array(jsonb_build_object('inscricao_id',i5)), 'inscrição própria pela sessão';
+  begin perform public.curso_inscrever_proprio(gen_random_uuid(),b,t1,'75999990000');
     raise exception 'Inscrição duplicada'; exception when unique_violation then null; end;
   begin perform public.curso_inscrever(gen_random_uuid(),b,jsonb_build_object('edicao_id',t1,'pessoa_id',pessoas[6],'telefone','75999990001'));
     raise exception 'Genesiano inscreveu terceiro'; exception when insufficient_privilege then null; end;
@@ -158,6 +162,8 @@ begin
   begin perform public.curso_inscrever(gen_random_uuid(),b,jsonb_build_object('edicao_id',t1,'pessoa_id',pessoas[9],'telefone','75999992222'));
     raise exception 'Lotação ultrapassada'; exception when invalid_parameter_value then null; end;
   det:=public.curso_edicao_detalhe(b,t1);
+  assert det->'inscricoes' @> jsonb_build_array(jsonb_build_object('inscricao_id',i5,'origem','proprio','telefone','75999990000'))
+    and det->'inscricoes' @> jsonb_build_array(jsonb_build_object('inscricao_id',i6,'origem','lideranca')), 'origem da inscrição registrada';
   begin perform public.curso_edicao_salvar(gen_random_uuid(),b,jsonb_build_object('edicao_id',t1,'versao',(det->'edicao'->>'versao')::int,'limite',1));
     raise exception 'Limite abaixo das inscrições'; exception when invalid_parameter_value then null; end;
 

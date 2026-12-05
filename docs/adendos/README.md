@@ -20,6 +20,6 @@ Os textos aqui preservados são fontes de requisitos. O estado da implementaçã
 | [13 · Gourmet, Store e Gestão Comercial e Financeira](13-gourmet-store-financas.md) | Texto aprovado em 03/12/2026. Implementação após estabilização. |
 | [14 · Revisão visual, navegação e contexto institucional](14-revisao-visual.md) | Texto aprovado em 03/12/2026. |
 | [15 · Connect, Acolhimento e Integração, Cursos, Trilha, Escola do Batismo e Jornada](15-connect-cursos-jornada.md) | Consolidação de 04/12/2026 enviada pelo responsável para implementação. [Matriz de aceite](15-matriz-aceite.csv) · [Orientações do pacote](15-leia-me.md). |
-| [15 · Complemento 01 · Cadastro Base, contribuições, login, início Genesiano e Agenda Pública](15-complemento-01.md) | Recebido em 05/12/2026. Requisitos A15-C01-R001 a R011. [Matriz complementar](15-C01-matriz-aceite.csv). |
+| [15 · Complemento 01 · Cadastro Base, contribuições, login, início Genesiano e Agenda Pública](15-complemento-01.md) | Recebido em 05/12/2026. Requisitos A15-C01-R001 a R011. [Matriz complementar](15-matriz-aceite.csv). |
 
 O texto **Execução prioritária — evolução funcional e preparação do Adendo 06** é um antecedente. Nas divergências, aplique a regra posterior expressamente aprovada do Adendo 06.

@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 0.5.8-rc.6 · homologação A15 · Etapa 04 · Cursos
+
+- Motor de Cursos (A15-12/13/14): liderança ministerial por campus, catálogo por ministério, turmas com identificação sugerida e importação de aulas, aulas como atividades de Formação na Agenda, atuações com confirmação após o início, inscrições própria e pela coordenação com celular obrigatório e lotação atômica, presença por aula, reposição, QR/link da turma e "Meus cursos". Teste ponta a ponta da interface contra o banco ainda pendente. [Evidências e reversão](docs/homologacao-adendo-15-rc6.md).
+- Lista única de aceite do A15 (DEC-012): os 16 testes do Complemento 01 foram incorporados a `15-matriz-aceite.csv` com classificação 🟢/🟡; a matriz separada foi retirada. Corrige colunas deslocadas no registro anterior do complemento.
+
 ## 0.5.8-rc.5 · homologação A15 · Complemento 01
 
 - Cadastro Base institucional por campus com pendências clicáveis, redes sociais, múltiplos canais de WhatsApp e contribuições (Pix/conta) sem 2FA, com histórico antes/depois e alerta interno ao pastor responsável e à Tesouraria. Login com olho no campo, carregamento real, início Genesiano e Agenda Pública mensal. Safari iOS real pendente. [Evidências e reversão](docs/homologacao-adendo-15-rc5.md).

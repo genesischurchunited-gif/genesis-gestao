@@ -1,7 +1,7 @@
 <!-- Recebido do responsável pelo projeto em 05/12/2026 (pacote Genesis-Adendo15-Complemento01). Texto reproduzido sem alteração abaixo do bloco de referência. -->
 
 > **Registro no GitHub.** Complemento oficial do [Adendo 15](15-connect-cursos-jornada.md), registrado antes do código. Não renumera os grupos A15-01 a A15-22.
-> Referências visuais: [Login](../prototipos/14-a15c01-login.html) · [Início Genesiano](../prototipos/15-a15c01-inicio-genesiano.html) · [Agenda Pública](../prototipos/16-a15c01-agenda-publica.html) · [Cadastro Base (proposta)](../prototipos/17-a15c01-cadastro-base.html) · [Matriz complementar](15-C01-matriz-aceite.csv).
+> Referências visuais: [Login](../prototipos/14-a15c01-login.html) · [Início Genesiano](../prototipos/15-a15c01-inicio-genesiano.html) · [Agenda Pública](../prototipos/16-a15c01-agenda-publica.html) · [Cadastro Base (proposta)](../prototipos/17-a15c01-cadastro-base.html) · [Matriz complementar](15-matriz-aceite.csv).
 > Correspondência com as decisões ARQ-01 a ARQ-08 ([DECISOES.md](../../DECISOES.md)): R001 ↔ ARQ-01 · R002 ↔ ARQ-03 · R003/R004 ↔ ARQ-02 · R005/R006 ↔ ARQ-02/ARQ-04 · R007 ↔ ARQ-05 · R008/R009 ↔ ARQ-06/ARQ-07 · R010 ↔ ARQ-08. R011 é continuidade técnica.
 
 # GÊNESIS | GESTÃO — Adendo 15 · Complemento 01
