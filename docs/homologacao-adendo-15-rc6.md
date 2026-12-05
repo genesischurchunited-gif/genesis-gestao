@@ -60,5 +60,5 @@ Para conferir, compare `md5(array_to_string(statements,E'\n'))` em `supabase_mig
 
 ## Reversão
 
-1. **Interface:** reverta o commit da rc.6. Os assets voltam à rc.5 e Cursos e Meus cursos saem da navegação.
+1. **Interface:** reverta o commit `dbff1ca`. Os assets voltam à rc.5 e Cursos e Meus cursos saem da navegação.
 2. **Banco (homologação):** crie uma migração corretiva que revogue de `authenticated` as funções `ministerio_lideranca_definir`, `cursos_contexto`, `curso_*` e `cursos_meus`. As tabelas e o histórico permanecem para auditoria. A remoção física só ocorre com decisão expressa.
