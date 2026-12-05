@@ -118,3 +118,29 @@ CO-0006 | EM EXECUÇÃO | 05/12/2026 17:09 (America/Bahia) | Acionamento MANUAL 
   - agenda_lideranca_campus reconhece lideranças ministeriais elegíveis; afeta só a leitura "Somente lideranças".
   - Dicionário institucional versionado e matriz de competências.
 - Homologação apenas, com dados fictícios. Produção intocada. R$ 0.
+
+CO-0006 | ENTREGUE EM HOMOLOGAÇÃO (candidata 0.5.8-rc.10) | 05/12/2026 17:55 (America/Bahia) | Acionamento MANUAL (diretor: "aplica").
+- Consulta prévia no HEAD 3d9a423 de origin/central-operacional. Nenhum outro agente atuou na frente. A Sol registrou a interpretação de um único Líder Principal como ponto a validar com a Arquitetura (ver pendências).
+- Branch claude/genesis-gestao-execucao-r5z48m. SHA da candidata: e3266087f3bf6c8fcf95fa6f01a2aa2087920d85. Commits: 81077b0 (correções do iPhone), 8a60fd1 (migrações e teste), 9987170 (interface), e326608 (documentos). O merge 9c133de incorporou os documentos do Adendo 16 enviados à branch por outro autor, sem conflito.
+- Migrações aplicadas UMA vez no Supabase de homologação parpcubvauslnoxszdis. A confirmação da ferramenta foi aprovada pelo diretor em cada uma. MD5 do arquivo igual ao do banco:
+  - 20261205202136_co0006_liderancas (55edba7fbe8534c8b167bb14b649c416): coluna classe principal/compartilhada; índice de no máximo um principal vigente por componente e campus; resolvedor comum privado (designacoes_vigentes e lideranca_componente_vigente); ministerio_lideranca_definir com 6º parâmetro opcional (chamadas de 5 argumentos preservadas); reclassificação com histórico; agenda_lideranca_campus; mapa_institucional; cursos_contexto.
+  - 20261205202556_co0006_modo_lideranca_ministerial (4765e10a02051e0c7256c5729a614aa4): liderança ministerial vigente elegível ao Modo Gestão. Sem ela, a Agenda nunca a reconheceria (sessão sempre Genesiana). Não concede escrita.
+- Testes integrados (SQL real, ROLLBACK, dados fictícios), todos APROVADOS:
+  - co0006_liderancas.sql: positivos e negativos para principal, compartilhada, legado, Connect líder, auxiliar, integrante e sem designação; outro campus; designação e vínculo encerrados; Modo Genesiano; revogação; idempotência; auditoria; índice; organograma com 24 IDs únicos e 6 eixos; permissões.
+  - Regressões: adendo15_cursos.sql e adendo14_agenda_e_comunicacao.sql.
+  - Trilha e Batismo NÃO reexecutados (não chamam funções alteradas). Advisor sem exposição a anon.
+- Interface (Chromium com API SIMULADA, 320, 390 e 1440 px):
+  - Correções do iPhone: "null" e "nullnull" eliminados; título "Cadastro de Pessoas" com Cadastre-se, Agenda Pública e mostrar/ocultar senha preservados.
+  - Classe obrigatória e reclassificação em Cursos; organograma e PDF com a classe.
+  - Revalidação Gestão/Genesiano: encontrada e corrigida uma corrida real (o toque em "Retornar ao Modo Gestão" durante uma troca em andamento era descartado). O teste novo falha sem a correção e passa com ela (3 de 3).
+  - estabilizacao-052 mantém a falha legada da linha de base.
+  - NÃO executados: teste ponta a ponta contra o banco, Safari iOS real e concorrência real entre duas sessões.
+- Documentos: docs/dicionario-institucional.md 1.0, docs/matriz-competencias.md 1.0, docs/homologacao-adendo-15-rc10.md (evidências e reversão), CHANGELOG, STATUS e docs/execucao-claude.md.
+- Pendências para a Arquitetura e o diretor:
+  - Confirmar um único Líder Principal por componente e campus (A01 §24; interpretação aplicada só em homologação; a reversão parcial é remover o índice).
+  - Classe das lideranças legadas, do Connect e da Comunicação.
+  - tipo dos 18 componentes não informados.
+  - Auxiliares de Gourmet e Store (A13 §2) fora desta frente.
+- Reversão: ordem completa em docs/homologacao-adendo-15-rc10.md §5. Exportar ministerio_liderancas.classe antes de remover a coluna.
+- Produção NÃO alterada. Nenhuma publicação. Nenhuma versão autorizada (DEC-014). Custo adicional R$ 0.
+- Encaminhamento: Codex (revisão técnica da rc.10), Work (homologação funcional, inclusive iPhone) e Arquitetura (conformidade do dicionário e da matriz). Próxima frente do Claude: Etapa 07 (Jornada), salvo outra ordem.
