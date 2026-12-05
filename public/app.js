@@ -212,6 +212,43 @@ const batismoStates=new Map();
  const extract=(s)=>{const p=el('pre',{class:'gn-extract',text:s});const b=button('Copiar extrato para WhatsApp',async()=>{try{await navigator.clipboard.writeText(s);notify('Extrato copiado.')}catch{notify('Selecione e copie o texto manualmente.')}});return el('div',{class:'gn-extract-box'},[p,b])};
  const afterSave=async(text)=>{await render();if(root.isConnected){content.prepend(panel('Registro concluído',[extract(text)]));notify('Salvo no banco institucional.')}};
  const getPeople=(c)=>rpc('listar_pessoas_campus',{campus_alvo:c});
+ // CO-0007 V03: gráficos legíveis com números, proporções e denominador explícito; estados vazios sem dados fictícios.
+ const chartColors={genesiano_membro:'#e98236',genesiano:'#363636',frequentador:'#c9c6c2',desligado:'#a5683d',outros:'#8f8f8f'};
+ const pct=(n,total)=>total?Math.round(n*1000/total)/10:0;
+ function situacaoChart(people,unidade='genesianos vinculados'){
+   const total=people.length;
+   if(!total)return [el('p',{class:'muted',text:'Nenhum genesiano vinculado para exibir.'})];
+   const rows=Object.entries(statusNames).map(([k,v])=>[v,people.filter(x=>x.situacao===k).length,chartColors[k]||chartColors.outros]);
+   const outros=total-rows.reduce((sum,[,n])=>sum+n,0);
+   if(outros>0)rows.push(['Sem situação registrada',outros,chartColors.outros]);
+   let acc=0;
+   const stops=rows.map(([,n,cor])=>{const from=acc;acc+=n*100/total;return n?cor+' '+from+'% '+acc+'%':null;}).filter(Boolean);
+   const donut=el('div',{class:'gn-donut',role:'img','aria-label':rows.map(([v,n])=>v+': '+n).join('; ')+'. Total: '+total},
+     [el('div',{},[el('strong',{text:String(total)}),el('small',{text:'Total'})])]);
+   donut.style.background='conic-gradient('+stops.join(',')+')';
+   return [el('p',{class:'muted',text:'Total: '+total+' '+unidade+' (100%)'}),
+     el('div',{class:'gn-chart-row'},[donut,el('ul',{class:'gn-chart-legend'},rows.map(([v,n,cor])=>el('li',{'data-valor':String(n)},[
+       el('span',{class:'gn-chart-dot','aria-hidden':'true',style:'background:'+cor}),
+       el('span',{},[el('span',{text:v}),el('strong',{text:n+' · '+String(pct(n,total)).replace('.',',')+'%'})])])))])];
+ }
+ function cultosChart(cultos){
+   const lista=cultos.slice(0,5).slice().sort((a,b)=>String(a.data_culto).localeCompare(String(b.data_culto)));
+   if(!lista.length)return [el('p',{class:'muted',text:'Nenhum culto registrado neste campus.'})];
+   const max=Math.max(1,...lista.map(x=>Number(x.total_pessoas)||0));
+   return [el('p',{class:'muted',text:'Últimos '+lista.length+(lista.length===1?' culto registrado':' cultos registrados')+' · '+dateLabel(lista[0].data_culto)+
+       (lista.length>1?' a '+dateLabel(lista.at(-1).data_culto):'')+' · total de pessoas registrado no culto'}),
+     el('ul',{class:'gn-bars'},lista.map(x=>{
+       const n=Number(x.total_pessoas)||0, fill=el('span',{class:'gn-bar-fill'});
+       fill.style.width=(n*100/max)+'%';
+       return el('li',{class:'gn-bar','data-valor':String(n)},[
+         el('span',{class:'gn-bar-label'},[el('strong',{text:dateLabel(x.data_culto).slice(0,5)}),el('small',{text:x.tipo_nome||'Culto'})]),
+         el('span',{class:'gn-bar-track',role:'img','aria-label':(x.tipo_nome||'Culto')+' em '+dateLabel(x.data_culto)+': '+n+' pessoas'},[fill]),
+         el('strong',{class:'gn-bar-value',text:String(n)}),
+         el('small',{class:'gn-bar-extra',text:'Visitantes '+(x.visitantes??0)+' · Crianças '+(x.total_criancas??0)})]);
+     })),
+     el('details',{},[el('summary',{text:'Ver dados em tabela'}),
+       table(['Culto','Data','Pessoas','Visitantes','Crianças'],lista.map(x=>[x.tipo_nome,dateLabel(x.data_culto),x.total_pessoas,x.visitantes,x.total_criancas]))])];
+ }
  const getGcs=(c)=>rpc('listar_gcs',{campus_alvo:c});
  const getTypes=(c)=>rpc('listar_tipos_culto',{campus_alvo:c});
  const getCultos=(c)=>rpc('listar_cultos',{campus_alvo:c});
@@ -1093,7 +1130,7 @@ const batismoStates=new Map();
  const all=groups.flatMap(x=>x.p.map(p=>({...p,site:x.site})));const unique=new Map(all.map(x=>[x.pessoa_id,x]));
  content.replaceChildren();title(page==='inicio'?'Visão geral — United':page==='pessoas'?'Genesianos — United':'Vida eclesiástica — United','Consolidado dos campus autorizados');
  if(page==='inicio'){const stats=[['Genesianos únicos',unique.size],['GCs ativos',groups.reduce((s,x)=>s+x.g.filter(z=>z.ativo).length,0)],['Tipos de culto ativos',groups.reduce((s,x)=>s+x.t.filter(z=>z.ativo).length,0)],['Cultos recentes',groups.reduce((s,x)=>s+x.cu.length,0)]];
- content.append(metrics(stats),panel('Resumo por campus',[table(['Campus','Genesianos','GCs','Tipos de culto','Cultos recentes','Ação'],groups.map(x=>[x.site.nome,x.p.length,x.g.filter(z=>z.ativo).length,x.t.filter(z=>z.ativo).length,x.cu.length,button('Abrir campus',()=>{current=x.site;cp.value=x.site.campus_id;render()})]))]),panel('Situação eclesiástica',[table(['Situação','Genesianos únicos'],Object.entries(statusNames).map(([k,v])=>[v,[...unique.values()].filter(x=>x.situacao===k).length]))]));
+ content.append(metrics(stats),panel('Resumo por campus',[table(['Campus','Genesianos','GCs','Tipos de culto','Cultos recentes','Ação'],groups.map(x=>[x.site.nome,x.p.length,x.g.filter(z=>z.ativo).length,x.t.filter(z=>z.ativo).length,x.cu.length,button('Abrir campus',()=>{current=x.site;cp.value=x.site.campus_id;render()})]))]),panel('Situação eclesiástica',situacaoChart([...unique.values()],'genesianos únicos')));
  showPendencias(token);
  try {
    const impacts=await rpc('impactos_processos');
@@ -1117,7 +1154,7 @@ const batismoStates=new Map();
  const [p,g,t,cu]=await Promise.all([getPeople(c),getGcs(c),getTypes(c),getCultos(c)]);if(token!==serial)return;
  content.replaceChildren();title('Visão geral',local+' · dados reais registrados');
  const stats=[['Genesianos vinculados',p.length],['GCs ativos',g.filter(x=>x.ativo).length],['Tipos de culto ativos',t.filter(x=>x.ativo).length],['Cultos registrados (até 500 recentes)',cu.length]];
- content.append(metrics(stats),panel('Situação eclesiástica',[table(['Situação','Genesianos'],Object.entries(statusNames).map(([k,v])=>[v,p.filter(x=>x.situacao===k).length]))]),panel('Últimos cultos',[table(['Culto','Data','Pessoas','Visitantes','Crianças'],cu.slice(0,5).map(x=>[x.tipo_nome,dateLabel(x.data_culto),x.total_pessoas,x.visitantes,x.total_criancas]))]));
+ content.append(metrics(stats),el('div',{class:'gn-chart-grid'},[panel('Situação eclesiástica',situacaoChart(p)),panel('Últimos cultos',cultosChart(cu))]));
  showPendencias(token);
  }else if(page==='pessoas'||page==='vida'){
  const p=await getPeople(c);if(token!==serial)return;content.replaceChildren();title(page==='pessoas'?'Genesianos':'Vida eclesiástica',local+' · cadastro e histórico real');

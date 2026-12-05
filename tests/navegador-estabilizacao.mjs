@@ -264,6 +264,18 @@ window.supabase={
         }};
         if(name==='campus_mapa_institucional')return {data:campus};
         if(name==='edicao_processo_institucional')return {data:null};
+        // CO-0007 V03 · dados simulados da Visão geral (somente quando o teste pede).
+        if(name==='listar_pessoas_campus'&&localStorage.getItem('teste-visao'))return {data:[
+          ...Array.from({length:6},(_,i)=>({pessoa_id:'v'+i,nome:'Pessoa fictícia V'+i,situacao:'genesiano_membro'})),
+          ...Array.from({length:3},(_,i)=>({pessoa_id:'w'+i,nome:'Pessoa fictícia W'+i,situacao:'genesiano'})),
+          {pessoa_id:'x0',nome:'Pessoa fictícia X0',situacao:'desligado'}]};
+        if(name==='listar_cultos'&&localStorage.getItem('teste-visao'))return {data:[
+          {tipo_nome:'Culto fictício de domingo',data_culto:'2026-11-29',total_pessoas:200,visitantes:12,total_criancas:30},
+          {tipo_nome:'Culto fictício de quarta',data_culto:'2026-11-25',total_pessoas:100,visitantes:4,total_criancas:8},
+          {tipo_nome:'Culto fictício de domingo',data_culto:'2026-11-22',total_pessoas:150,visitantes:9,total_criancas:21},
+          {tipo_nome:'Culto fictício de quarta',data_culto:'2026-11-18',total_pessoas:50,visitantes:2,total_criancas:5},
+          {tipo_nome:'Culto fictício de domingo',data_culto:'2026-11-15',total_pessoas:0,visitantes:0,total_criancas:0},
+          {tipo_nome:'Culto fictício antigo',data_culto:'2026-11-08',total_pessoas:999,visitantes:1,total_criancas:1}]};
         // A15-21 · histórico individual fictício (somente a própria pessoa).
         if(name==='jornada_minha')return {data:{processo:'jornada-acolhimento',ramos:[
           {nome:'Acolhimento',etapas:[{etapa:'Registro inicial no Connect',situacao:'realizada'}]},
@@ -658,6 +670,42 @@ window.supabase={
       }
     }
   }
+  // CO-0007 V03 · Visão geral: rosca com categorias oficiais e denominador; barras dos últimos 5 cultos; estado vazio.
+  for(const [width,height,dados] of [[390,844,false],[390,844,true],[1440,900,true]]){
+    await setViewport(width,height);
+    await evaluate(dados?"localStorage.setItem('teste-visao','1')":"localStorage.removeItem('teste-visao')");
+    await open('/?visao='+width+dados+'#inicio');
+    await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");
+    await evaluate("document.getElementById('email').value='admin@example.invalid';document.getElementById('password').value='teste123';document.getElementById('loginForm').requestSubmit()");
+    await until("document.querySelector('.gn-head select')");
+    await evaluate("(()=>{const cp=document.querySelector('.gn-head select');cp.value='bahia';cp.dispatchEvent(new Event('change'))})()");
+    await until("document.querySelector('.gn-chart-grid')");
+    const texto=await evaluate("document.querySelector('.gn-chart-grid').innerText");
+    if(!dados){
+      assert.match(texto,/Nenhum genesiano vinculado para exibir/);
+      assert.match(texto,/Nenhum culto registrado neste campus/);
+      assert.equal(await evaluate("document.querySelectorAll('.gn-donut,.gn-bar').length"),0,'estado vazio sem gráfico fictício');
+      continue;
+    }
+    assert.match(texto,/Total: 10 genesianos vinculados \(100%\)/);
+    assert.deepEqual(await evaluate("[...document.querySelectorAll('.gn-chart-legend li')].map(n=>n.innerText.replace(/\\n/g,' '))"),
+      ['Frequentador (legado) 0 · 0%','Genesiano 3 · 30%','Genesiano membro 6 · 60%','Desligado 1 · 10%']);
+    assert.equal(await evaluate("[...document.querySelectorAll('.gn-chart-legend li')].reduce((s,n)=>s+ +n.dataset.valor,0)"),10,'soma igual ao denominador');
+    assert.match(await evaluate("document.querySelector('.gn-donut').style.background"),/30%.*90%.*100%/,'rosca proporcional');
+    assert.deepEqual(await evaluate("[...document.querySelectorAll('.gn-bar')].map(n=>n.dataset.valor+'@'+n.querySelector('.gn-bar-label strong').textContent)"),
+      ['0@15/11','50@18/11','150@22/11','100@25/11','200@29/11'],'últimos 5 cultos em ordem cronológica');
+    assert.deepEqual(await evaluate("[...document.querySelectorAll('.gn-bar-fill')].map(n=>Math.round(n.getBoundingClientRect().width*100/n.parentElement.getBoundingClientRect().width))"),[0,25,75,50,100],'barras proporcionais');
+    assert.match(texto,/Últimos 5 cultos registrados · 15\/11\/2026 a 29\/11\/2026/);
+    assert.doesNotMatch(texto,/999/,'culto fora do recorte não entra');
+    assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true,'sem rolagem horizontal '+width);
+    if(process.env.GENESIS_SHOT_DIR){
+      const box=await evaluate("(()=>{const r=document.querySelector('.gn-chart-grid').getBoundingClientRect();return [r.left+scrollX,r.top+scrollY,r.width,r.height]})()");
+      const shot=await call('Page.captureScreenshot',{captureBeyondViewport:true,clip:{x:box[0],y:box[1],width:box[2],height:box[3],scale:1}});
+      await writeFile(join(process.env.GENESIS_SHOT_DIR,'visao-geral-'+width+'.png'),Buffer.from(shot.data,'base64'));
+    }
+  }
+  await evaluate("localStorage.removeItem('teste-visao')");
+  console.log('CO-0007 V03 · Visão geral: rosca com categorias oficiais e denominador, barras dos 5 últimos cultos e estado vazio a 390 e 1440 px: OK');
   // CO-0007 V05 · Espaços: um ambiente por linha, com uso, ocupação e situação; mesma ação de edição.
   for(const [width,height] of [[320,700],[390,844],[1440,900]]){
     await setViewport(width,height);
