@@ -120,6 +120,10 @@ Testes: `supabase/tests/co0006_liderancas.sql` (integrado, ROLLBACK), regressõe
 
 Testes: `supabase/tests/adendo15_jornada.sql` (integrado, ROLLBACK), regressão `co0006_liderancas.sql` e `tests/navegador-estabilizacao.mjs` (API simulada, 320/390/1440 px). A15-21 em 🟡. Detalhes e reversão em [homologacao-adendo-15-rc11.md](homologacao-adendo-15-rc11.md).
 
+## CO-0007 · Adequações visuais (em andamento)
+
+V02 (percurso gráfico da Jornada) entregue em 0.5.8-rc.12, só interface, com testes de geometria e capturas em `docs/evidencias/co0007/`. V01, V03, V04 e V05 vêm no próximo pacote. Relatório: [homologacao-co0007.md](homologacao-co0007.md).
+
 ## Pendências: decisões do diretor × pendências técnicas
 
 | Tipo | Item | Efeito atual |
@@ -144,4 +148,11 @@ Testes: `supabase/tests/adendo15_jornada.sql` (integrado, ROLLBACK), regressão 
 
 ## Próximo passo exato
 
-Acompanhar a contrarrevisão do Codex (rc.7 a rc.11) e a homologação do Work pela Central Operacional. Em seguida: Etapa 08 · demais pendências do A15. Antes, consultar a Central Operacional e auditar a matriz oficial: papéis de escala do Connect (A15-06), PDF e visão United do Connect (A15-09), cobertura integral de segurança (A15-22) e teste ponta a ponta contra o banco de homologação. Na promoção da rc.11, verificar se há minuta pendente da `jornada-acolhimento` em produção.
+CO-0007, pacote incremental, nesta ordem:
+
+1. **V01 · Organograma.** Conectores por relação pai-filho em todos os seis eixos e no PDF. Testar a 320, 390, 768 e 1440 px.
+2. **V04 · Agenda.** Barra de ferramentas com ícones; "Exportar calendário"; investigar "21 de quis leve" e remover o calendário judaico sem alterar datas.
+3. **V05 · Espaços.** Lista vertical.
+4. **V03 · Visão geral.** Gráficos com dados reais e estados vazios.
+
+Depois: Etapa 08 do A15. Acompanhar o Codex (rc.7 a rc.12) e o Work pela Central Operacional. Na promoção da rc.11/rc.12, verificar se há minuta pendente da `jornada-acolhimento` em produção.

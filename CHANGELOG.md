@@ -1,5 +1,16 @@
 # Histórico de versões
 
+## 0.5.8-rc.12 · homologação · CO-0007 V02 · Percurso gráfico da Jornada
+
+- Jornada em percurso gráfico, conforme o protótipo da CO-0007:
+  - Etapas com ícones vetoriais e setas.
+  - Tronco com junção na etapa comum.
+  - Café destacado como facultativo.
+  - Ramos em paralelo ligados a uma linha comum: numa única linha no desktop e num trilho vertical no celular, sem grade quebrada.
+- Regras e conteúdo inalterados. Sem migração.
+- PDF de processos só com o processo aberto, sem o painel de GC e sem o contorno de foco (defeitos anteriores).
+- Testes de navegador com geometria das linhas a 320, 390 e 1440 px. [Evidências, antes/depois e reversão](docs/homologacao-co0007.md).
+
 ## 0.5.8-rc.11 · homologação A15 · Etapa 07 · Jornada
 
 - Jornada (A15-21):
