@@ -18,10 +18,13 @@ window.mountGenesis = function(client,ctx,root) {
  const pastoralCampuses=new Set();
  const pastoralSites=()=>[...new Map([...mapSites,...campusList].map(site=>[site.campus_id,site])).values()]
    .filter(site=>pastoralCampuses.has(site.campus_id));
+ const cadastroCampuses=new Set();
+ const cadastroSites=()=>[...new Map([...mapSites,...campusList].map(site=>[site.campus_id,site])).values()]
+   .filter(site=>cadastroCampuses.has(site.campus_id));
  const communicationCampuses=new Set();
  const communicationSites=()=>[...new Map([...mapSites,...campusList].map(site=>[site.campus_id,site])).values()]
    .filter(site=>communicationCampuses.has(site.campus_id));
- const availableCampuses=()=>page==='voluntario'?serviceSites():page==='legacykids'?campusList:page==='connect'?connectSites():page==='pastoral'?pastoralSites():page==='comunicacao'?communicationSites():page==='atribuicoescomunicacao'?[]:(['disponibilidade','gcpainel','gcdiretorio','gclembretes'].includes(page))?mapSites:(page==='agenda'||page==='minhaagenda'||page==='mapa')?(global?[united,...mapSites]:mapSites):options;
+ const availableCampuses=()=>page==='voluntario'?serviceSites():page==='legacykids'?campusList:page==='connect'?connectSites():page==='pastoral'?pastoralSites():page==='cadastrobase'?cadastroSites():page==='comunicacao'?communicationSites():page==='atribuicoescomunicacao'?[]:(['disponibilidade','gcpainel','gcdiretorio','gclembretes'].includes(page))?mapSites:(page==='agenda'||page==='minhaagenda'||page==='mapa')?(global?[united,...mapSites]:mapSites):options;
  const initialCampus=[...options,...mapSites].find(site=>site.campus_id===ctx.ficha?.campus_vinculo);
  const fallbackCampus=options[0]||mapSites[0]||{campus_id:'proprio',nome:'Minha igreja'};
  let current=initialCampus||fallbackCampus, page=defaultPage, axisId=null, serial=0;
@@ -30,6 +33,7 @@ window.mountGenesis = function(client,ctx,root) {
  const communicationState={};
  const connectStates=new Map();
  const pastoralStates=new Map();
+ const cadastroStates=new Map();
  const serviceState={};
  const mobile=window.matchMedia('(max-width: 850px)');
  const groups=[
@@ -203,6 +207,7 @@ window.mountGenesis = function(client,ctx,root) {
    if(id==='legacykids')return global&&!ctx.modoSessao?.genesiano&&campusList.length>0;
    if(id==='connect')return !ctx.modoSessao?.genesiano&&connectSites().length>0;
    if(id==='pastoral')return !ctx.modoSessao?.genesiano&&pastoralSites().length>0;
+   if(id==='cadastrobase')return !ctx.modoSessao?.genesiano&&cadastroSites().length>0;
    if(id==='comunicacao')return !ctx.modoSessao?.genesiano&&communicationSites().length>0;
    if(id==='atribuicoescomunicacao')return mapSites.length>0;
    if(id==='gcdiretorio')return mapSites.length>0;
@@ -280,6 +285,7 @@ window.mountGenesis = function(client,ctx,root) {
      if(allowedPage('voluntario'))nav.append(navItem('Serviço Voluntário','voluntario'));
      if(allowedPage('connect'))nav.append(primaryNav('Connect','connect','missao'));
      if(allowedPage('pastoral'))nav.append(primaryNav('Equipe Pastoral','pastoral','pessoas'));
+     if(allowedPage('cadastrobase'))nav.append(primaryNav('Cadastro Base','cadastrobase','estrutura'));
      if(allowedPage('comunicacao'))nav.append(navItem('Comunicação · Demandas','comunicacao'));
      if(allowedPage('gcpainel'))nav.append(navItem('Painel de GCs','gcpainel'));
      if(allowedPage('gcdiretorio'))nav.append(navItem('Buscar GCs','gcdiretorio'));
@@ -289,7 +295,7 @@ window.mountGenesis = function(client,ctx,root) {
    if(mode==='gestao'){
      const general=[['Visão geral','inicio','geral'],['Agenda','agenda','agenda'],['Equipe Pastoral','pastoral','pessoas']];
      const institutional=[['Mapa institucional','mapa','estrutura'],['Funções ministeriais','funcoes','culto'],
-       ['Processos institucionais','processos','estrutura'],['Configurações','configuracoes','usuario']];
+       ['Processos institucionais','processos','estrutura'],['Cadastro Base','cadastrobase','estrutura'],['Configurações','configuracoes','usuario']];
      nav.replaceChildren(el('p',{class:'gn-nav-label',text:'Gestão institucional'}),
        ...general.filter(([,id])=>allowedPage(id)).map(args=>primaryNav(...args)),
        ...groups.filter(([, ,items])=>items.some(([id])=>allowedPage(id))).map(([key,label,items])=>navGroup(key,label,key==='igrejas'?'estrutura':'pessoas',
@@ -442,6 +448,19 @@ window.mountGenesis = function(client,ctx,root) {
    await window.genesisPastoral({target:content,campus:c,local,state:pastoralStates.get(c),
      isCurrent:()=>token===serial&&shell.isConnected,
      ui:{el,button,panel,field,sel,form,moduleTabs,metrics},service:{rpc,notify,op,reload:render,getPeople}});
+   return;
+ }
+ if(page==='cadastrobase'){
+   if(!document.getElementById('connect-css')){
+     document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.4'}));
+   }
+   if(!window.genesisCadastroBase)await import('/cadastro-base.js?v=0.5.8-rc.4');
+   if(token!==serial)return;
+   if(!cadastroStates.has(c))cadastroStates.set(c,{});
+   await window.genesisCadastroBase({target:content,campus:c,local,state:cadastroStates.get(c),
+     isCurrent:()=>token===serial&&shell.isConnected,
+     ui:{el,button,panel,field,sel,form,moduleTabs,metrics},
+     service:{rpc,notify,op,reload:render,getPeople,goPage:go,canOpen:allowedPage}});
    return;
  }
  if(page==='comunicacao'||page==='atribuicoescomunicacao'){
@@ -902,6 +921,7 @@ window.mountGenesis = function(client,ctx,root) {
  content.replaceChildren();title(page==='inicio'?'Visão geral — United':page==='pessoas'?'Genesianos — United':'Vida eclesiástica — United','Consolidado dos campus autorizados');
  if(page==='inicio'){const stats=[['Genesianos únicos',unique.size],['GCs ativos',groups.reduce((s,x)=>s+x.g.filter(z=>z.ativo).length,0)],['Tipos de culto ativos',groups.reduce((s,x)=>s+x.t.filter(z=>z.ativo).length,0)],['Cultos recentes',groups.reduce((s,x)=>s+x.cu.length,0)]];
  content.append(metrics(stats),panel('Resumo por campus',[table(['Campus','Genesianos','GCs','Tipos de culto','Cultos recentes','Ação'],groups.map(x=>[x.site.nome,x.p.length,x.g.filter(z=>z.ativo).length,x.t.filter(z=>z.ativo).length,x.cu.length,button('Abrir campus',()=>{current=x.site;cp.value=x.site.campus_id;render()})]))]),panel('Situação eclesiástica',[table(['Situação','Genesianos únicos'],Object.entries(statusNames).map(([k,v])=>[v,[...unique.values()].filter(x=>x.situacao===k).length]))]));
+ showPendencias(token);
  try {
    const impacts=await rpc('impactos_processos');
    if(token!==serial)return;
@@ -925,6 +945,7 @@ window.mountGenesis = function(client,ctx,root) {
  content.replaceChildren();title('Visão geral',local+' · dados reais registrados');
  const stats=[['Genesianos vinculados',p.length],['GCs ativos',g.filter(x=>x.ativo).length],['Tipos de culto ativos',t.filter(x=>x.ativo).length],['Cultos registrados (até 500 recentes)',cu.length]];
  content.append(metrics(stats),panel('Situação eclesiástica',[table(['Situação','Genesianos'],Object.entries(statusNames).map(([k,v])=>[v,p.filter(x=>x.situacao===k).length]))]),panel('Últimos cultos',[table(['Culto','Data','Pessoas','Visitantes','Crianças'],cu.slice(0,5).map(x=>[x.tipo_nome,dateLabel(x.data_culto),x.total_pessoas,x.visitantes,x.total_criancas]))]));
+ showPendencias(token);
  }else if(page==='pessoas'||page==='vida'){
  const p=await getPeople(c);if(token!==serial)return;content.replaceChildren();title(page==='pessoas'?'Genesianos':'Vida eclesiástica',local+' · cadastro e histórico real');
  if(page==='pessoas'&&admins.has(c))content.append(panel('Cadastro',[button('+ Novo cadastro',()=>{go('cadastro')},false)]));
@@ -991,6 +1012,38 @@ window.mountGenesis = function(client,ctx,root) {
  }
  }catch(e){if(token===serial){content.replaceChildren(el('h1',{text:'Não foi possível carregar'}),el('p',{text:e.message||'Erro de acesso.'}),button('Tentar novamente',render))}}
  }
+ // A15-C01-R002 · Pendências clicáveis do Cadastro Base na visão geral (por campus; consolidado para Gestor/Master).
+ async function showPendencias(token){
+   if(page!=='inicio'||!cadastroSites().length||content.querySelector('.gn-pendencias'))return;
+   let resumo;
+   try{resumo=await rpc('cadastro_pendencias_resumo');}catch{return;}
+   if(token!==serial||page!=='inicio'||content.querySelector('.gn-pendencias'))return;
+   const united=current.campus_id==='united';
+   const rows=resumo.filter(r=>united||r.campus===current.campus_id);
+   if(!rows.length)return;
+   const site=id=>[...mapSites,...campusList].find(x=>x.campus_id===id);
+   const openItem=(campusId,destino)=>{
+     if(site(campusId)&&current.campus_id!==campusId)current=site(campusId);
+     if((destino==='cultos'||destino==='espacos')&&allowedPage(destino)&&!united){go(destino);return;}
+     if(!cadastroStates.has(campusId))cadastroStates.set(campusId,{});
+     cadastroStates.get(campusId).tab=destino;
+     go('cadastrobase');
+   };
+   const item=(r,p)=>el('div',{class:'gn-pendencia-item'},[
+     el('span',{class:'gn-status','data-nivel':p.nivel,text:p.nivel==='obrigatorio'?'Obrigatório':'Complementar'}),
+     el('span',{class:'gn-pendencia-texto',text:(united?r.nome+' · ':'')+p.titulo}),
+     button('Regularizar',()=>openItem(r.campus,p.destino))]);
+   const total=rows.reduce((n,r)=>n+r.obrigatorias,0), extra=rows.reduce((n,r)=>n+r.complementares,0);
+   const box=panel('Pendências do Cadastro Base',[
+     el('p',{class:'muted',text:total+' obrigatória(s) · '+extra+' complementar(es)'+(total+extra?'':' · cadastro completo')}),
+     ...(united?[table(['Campus','Obrigatórias','Complementares','Ação'],rows.map(r=>[r.nome,r.obrigatorias,r.complementares,
+       button('Abrir',()=>openItem(r.campus,r.itens[0]?.destino||'dados'))]))]:[]),
+     ...rows.flatMap(r=>r.itens.filter(p=>!united||p.nivel==='obrigatorio').map(p=>item(r,p)))
+   ]);
+   box.classList.add('gn-pendencias');
+   const heading=content.querySelector('.gn-page-heading');
+   if(heading)heading.after(box);else content.prepend(box);
+ }
  function personDetail(d,c,local,cadastro){const children=[el('p',{text:'Cadastro: '+d.nome}),...(cadastro?[table(['Campo','Informação'],entries(cadastro))]:[el('p',{text:'Cadastro anterior sem dados complementares. Atualização complementar ainda pendente.'})]),table(['Campus','Início','Fim'],(d.vinculos||[]).map(v=>[v.nome,stamp(v.inicio_em),stamp(v.fim_em)])),table(['Situação','Registro'],(d.historico||[]).map(v=>[statusNames[v.situacao_codigo]||v.situacao_codigo,stamp(v.registrada_em)])),form([field('Corrigir nome','nome','text',d.nome,{required:'',maxlength:160})],'Salvar correção',async v=>{await rpc('corrigir_cadastro_minimo',{op:op(),alvo:d.pessoa_id,nome_pessoa:v.nome,versao_esperada:d.versao,campus_alvo:c});await afterSave('*'+local+'*\nCorreção cadastral concluída.\nConsulte o registro autorizado na plataforma.');})];
  const origin=(d.vinculos||[]).find(v=>!v.fim_em&&v.campus_id===c);const dest=campusList.filter(z=>z.campus_id!==c);if(origin&&dest.length)children.push(form([sel('Transferir para','destino',dest.map(z=>[z.campus_id,z.nome]),dest[0].campus_id)],'Transferir vínculo',async v=>{if(!confirm('Confirmar transferência? O histórico será preservado.'))return;await rpc('transferir_vinculo',{op:op(),alvo:d.pessoa_id,origem:c,destino:v.destino,versao_esperada:d.versao});await afterSave('*GÊNESIS UNITED*\nTransferência de vínculo concluída.\nOrigem: '+local+'\nDestino: '+dest.find(z=>z.campus_id===v.destino).nome+'\nConsulte o registro autorizado na plataforma.');}));if(cadastro?.nascimento&&admins.has(c))children.push(formBox('Corrigir nascimento',[
    field('Data de nascimento','nascimento','date',cadastro.nascimento,{required:''}),
@@ -1031,6 +1084,16 @@ window.mountGenesis = function(client,ctx,root) {
      ids.forEach(id=>pastoralCampuses.add(id));
      if(directPastoral&&page===initialPage&&allowedPage('pastoral'))go('pastoral');
      else navRender();
+   }).catch(()=>{});
+ }
+ const directCadastro=location.hash==='#cadastrobase';
+ if(!ctx.modoSessao?.genesiano){
+   const initialPage=page;
+   rpc('cadastro_base_contexto').then(ids=>{
+     if(!root.contains(shell)||!Array.isArray(ids))return;
+     ids.forEach(id=>cadastroCampuses.add(id));
+     if(directCadastro&&page===initialPage&&allowedPage('cadastrobase'))go('cadastrobase');
+     else{navRender();if(page==='inicio')showPendencias(serial);}
    }).catch(()=>{});
  }
  const directCommunication=location.hash==='#comunicacao';

@@ -104,9 +104,9 @@ window.genesisConnect=async function({target,campus,local,ui,service,isCurrent,s
     const status=!data.aviso_publicado?'Aguardando publicação do aviso de privacidade validado pelo responsável institucional (A01 §30).'
       :pub.ativo?'Formulário público ativo.':'Formulário público desativado.';
     body.append(panel('Situação do formulário público',[el('p',{text:status}),form([
-      sel('Formulário','ativo',[['false','Desativado'],['true','Ativo']],String(!!pub.configurado)),
-      field('Instagram oficial do campus (opcional)','instagram','url',pub.instagram||'',{placeholder:'https://www.instagram.com/…',maxlength:80})
-    ],'Salvar configuração',values=>mutate('connect_publico_definir',{ativo:values.ativo==='true',instagram:values.instagram||null},'Configuração salva.'))]));
+      sel('Formulário','ativo',[['false','Desativado'],['true','Ativo']],String(!!pub.configurado))
+    ],'Salvar configuração',values=>mutate('connect_publico_definir',{ativo:values.ativo==='true',instagram:pub.instagram||null},'Configuração salva.')),
+      el('p',{class:'muted',text:'Instagram e canais de WhatsApp do campus são mantidos no Cadastro Base (Administração).'})]));
     if(!window.genesisQr)await import('/qr.js?v=0.5.8-rc.3');
     if(!isCurrent())return;
     const celebration=el('input',{type:'text',maxlength:80,placeholder:'Opcional · ex.: Celebração de domingo 18h','aria-label':'Celebração'});
@@ -128,7 +128,7 @@ window.genesisConnect=async function({target,campus,local,ui,service,isCurrent,s
   if(active==='biblioteca'){
     const libData=await rpc('connect_modelos',{campus});
     if(!isCurrent())return;
-    const lib={modelos:libData?.modelos||[],instagram:libData?.instagram||null};
+    const lib={modelos:libData?.modelos||[],instagram:libData?.instagram||null,canais:libData?.canais||[]};
     const types=[['mensagem','Mensagem'],['video','Vídeo'],['orientacao','Orientação'],['link','Link útil']];
     const cats=[...categories,['geral','Geral']];
     const editor=el('div');
@@ -144,6 +144,9 @@ window.genesisConnect=async function({target,campus,local,ui,service,isCurrent,s
     body.append(panel('Biblioteca do Connect',[
       el('p',{class:'muted',text:'Modelos United (globais) e do campus. Os globais não são alterados pelo campus. Vídeos e materiais não têm sequência obrigatória.'}),
       leadership?button('Novo modelo local',()=>openEditor(null)):null,
+      lib.instagram||lib.canais.length?el('div',{class:'gn-connect-lib'},[el('h3',{text:'Canais institucionais do campus'}),
+        lib.instagram?el('p',{},[el('a',{href:lib.instagram,target:'_blank',rel:'noopener noreferrer',text:'Instagram oficial'})]):null,
+        ...lib.canais.map(k=>el('p',{},[el('a',{href:'https://wa.me/'+k.telefone,target:'_blank',rel:'noopener noreferrer',text:'WhatsApp · '+k.nome})]))]):null,
       ...cats.map(([code,name])=>{
         const items=lib.modelos.filter(m=>m.categoria===code);
         if(!items.length)return null;

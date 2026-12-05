@@ -35,6 +35,7 @@ begin
     (usuarios[7],'campus',b,'visualizador',usuarios[1]);
   insert into genesis_private.comunicacao_equipe(campus_id,pessoa_id,papel,inicio) values
     (b,pessoas[2],'lider',now()-interval '1 day'),(b,pessoas[7],'integrante',now()-interval '1 day');
+  insert into genesis_private.connect_equipe(campus_id,pessoa_id,papel,autor) values(b,pessoas[2],'integrante',usuarios[1]);
   aal2:=jsonb_build_object('sub',contas[1],'role','authenticated','aal','aal2','session_id',sessoes[1],
     'amr',jsonb_build_array(jsonb_build_object('method','totp','timestamp',extract(epoch from now())::bigint-60)))::text;
 
@@ -92,6 +93,9 @@ begin
   perform public.cadastro_canal_salvar(gen_random_uuid(),b,null,null,'{"nome":"Canal inativo","finalidade":"outro","telefone":"5575977770000","ativo":false}');
   begin perform public.cadastro_canal_salvar(gen_random_uuid(),b,null,null,'{"nome":"Curto","finalidade":"connect","telefone":"123"}'); raise exception 'Telefone inválido aceito';
   exception when invalid_parameter_value then null; end;
+  pub:=public.connect_modelos(b);
+  assert pub->>'instagram'='https://www.instagram.com/conta_ficticia_c01/' and jsonb_array_length(pub->'canais')=1
+    and pub->'canais'->0->>'nome'='Connect fictício', 'Connect lê Instagram e canais ativos de finalidade Connect';
   begin perform public.cadastro_contribuicao_salvar(gen_random_uuid(),b,null,null,'{"modalidade":"pix","finalidade":"Dízimos","titular":"Igreja Fictícia","pix_tipo":"email","pix_chave":"pix@example.invalid"}');
     raise exception 'Comunicação editou contribuição';
   exception when insufficient_privilege then null; end;

@@ -116,7 +116,7 @@ window.supabase={
             {contato_id:'c2',nome:'Encerrado fictício',telefone:'75988888888',cidade:'Feira',bairro:'Centro',classificacao:'nao_enturmado',
             intencao:'indeciso',responsavel:'atendente',versao:3,iniciado_em:'2026-11-01T12:00:00Z',prazo_em:'2026-11-22T12:00:00Z',
             encerrado_em:'2026-12-03T12:00:00Z',motivo:'outro',detalhe_motivo:'Mudou-se (fictício)',ciencia_pendente:true}]}};
-        if(name==='connect_modelos')return {data:{instagram:null,modelos:[{id:'m1',global:false,categoria:'visitante',tipo:'mensagem',titulo:'Boas-vindas fictícia',conteudo:'Olá, {nome}!',versao:1},
+        if(name==='connect_modelos')return {data:{instagram:'https://www.instagram.com/conta_ficticia/',canais:[{nome:'Connect fictício',telefone:'5575988880000'}],modelos:[{id:'m1',global:false,categoria:'visitante',tipo:'mensagem',titulo:'Boas-vindas fictícia',conteudo:'Olá, {nome}!',versao:1},
           {id:'m2',global:true,categoria:'geral',tipo:'orientacao',titulo:'Orientação United fictícia',conteudo:'Texto global.',versao:1}]}};
         if(name==='connect_indicadores')return {data:{total:2,em_acompanhamento:1,sem_responsavel:1,atrasados:1,gc_encaminhados:1,gc_conectados:1,vinculados_cadastro:0,
           por_categoria:{visitante:1,nao_enturmado:1},por_intencao:{integrar:1,indeciso:1},por_origem:{sala_pastoral:1},por_motivo:{outro:1},
@@ -140,6 +140,24 @@ window.supabase={
           cuidados:[{caso_id:'k1',contato:'Interessado fictício',telefone:'75999999999',motivo:'Motivo fictício confidencial',estado:'aberto',
             atribuido:null,atribuido_nome:null,aberto_em:'2026-12-02T12:00:00Z',versao:1,registros:[]}],
           atendentes:[{pessoa:'pp',nome:'Pastor fictício'}]}};
+        if(name==='cadastro_base_contexto')return {data:['bahia']};
+        if(name==='cadastro_pendencias_resumo')return {data:[{campus:'bahia',nome:'Gênesis Bahia',obrigatorias:1,complementares:1,itens:[
+          {codigo:'instagram',nivel:'obrigatorio',titulo:'Instagram institucional',destino:'redes'},
+          {codigo:'contribuicoes',nivel:'complementar',titulo:'Formas de contribuição',destino:'contribuicoes'}]}]};
+        if(name==='alertas_meus')return {data:window.alertaLido?[]:[{id:'al1',campus:'Gênesis Bahia',tipo:'contribuicao_alterada',titulo:'Dados de contribuição alterados · Dízimos fictícios',criado_em:'2026-12-05T12:00:00Z',lido:false}]};
+        if(name==='alerta_marcar_lido'){window.alertaLido=true;testRequests.push([name,args]);return {data:true};}
+        if(name==='cadastro_base')return {data:{permissoes:{admin:true,redes:true,financeiro:true},
+          pendencias:[{codigo:'instagram',nivel:'obrigatorio',titulo:'Instagram institucional',destino:'redes'},
+            {codigo:'contribuicoes',nivel:'complementar',titulo:'Formas de contribuição',destino:'contribuicoes'}],
+          dados:{endereco:'Rua Fictícia, 100',bairro:null,cidade:'Feira de Santana',cep:null,versao:2},
+          responsaveis:[{pessoa:'pp',nome:'Pastor fictício',funcao:'pastor_responsavel'}],cultos:2,espacos:1,
+          redes:[{id:'r1',plataforma:'youtube',rotulo:null,url:'https://www.youtube.com/@ficticio',ativo:false,versao:1}],
+          canais:[{id:'k1',nome:'Secretaria fictícia',finalidade:'secretaria',telefone:'5575999990000',ativo:true,versao:1}],
+          contribuicoes:[{contribuicao_id:'p1',modalidade:'pix',finalidade:'Dízimos fictícios',titular:'Igreja Fictícia',pix_tipo:'email',
+            pix_chave:'pix@example.invalid',banco:null,agencia:null,conta:null,tipo_conta:null,divulgar:true,ativo:true,versao:3}]}};
+        if(name==='cadastro_contribuicoes_historico')return {data:[{contribuicao:'p1',acao:'alteracao',em:'2026-12-05T12:00:00Z',ator:'Tesouraria fictícia',
+          antes:{modalidade:'pix',finalidade:'Dízimos fictícios',titular:'Igreja Fictícia',pix_tipo:'cpf',pix_chave:'000.000.000-00',divulgar:true,ativo:true},
+          depois:{modalidade:'pix',finalidade:'Dízimos fictícios',titular:'Igreja Fictícia',pix_tipo:'email',pix_chave:'pix@example.invalid',divulgar:true,ativo:true}}]};
         if(name==='comunicacao_contexto')return {data:['bahia']};
         if(name==='comunicacao_painel')return {data:{gestao:true,lider:true,eixos:[],equipe:[],hoje:'2027-01-22',demandas:[{
           id:'dem1',titulo:'Projeção de teste',situacao:'nova',tipo:'Projeção',solicitante_nome:'Pessoa fictícia',descricao:'Descrição fictícia',
@@ -502,11 +520,13 @@ window.supabase={
   await until("testRequests.some(([name,args])=>name==='connect_acompanhar'&&args.acao==='ciencia'&&args.alvo==='c2')");
   await evaluate(connect('Formulário e QR Code')+".click()");
   await until("document.querySelectorAll('.gn-connect-qr svg').length===4");
+  assert.equal(await evaluate("!!document.querySelector('.gn-connect-body [name=instagram]')"),false,'Instagram mantido no Cadastro Base');
   assert.equal(await evaluate("[...document.querySelectorAll('.gn-connect-url')].every(x=>x.textContent.startsWith(location.origin+'/conhecer/?campus=bahia&origem='))"),true);
   assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true);
   await evaluate(connect('Biblioteca')+".click()");
   await until("document.querySelector('.gn-connect-body').textContent.includes('Orientação United fictícia')");
   assert.equal(await evaluate("[...document.querySelectorAll('.gn-connect-lib article')].find(x=>x.textContent.includes('United fictícia')).querySelector('button')"),null);
+  assert.equal(await evaluate("[...document.querySelectorAll('.gn-connect-lib a')].some(a=>a.href==='https://wa.me/5575988880000'&&a.textContent.includes('Connect fictício'))"),true,'canal Connect do Cadastro Base');
   await evaluate(connect('Indicadores')+".click()");
   await until("[...document.querySelectorAll('button')].some(b=>b.textContent==='Exportar lista nominal (CSV)')");
   await evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent==='Exportar lista nominal (CSV)').click()");
@@ -544,6 +564,44 @@ window.supabase={
   await until("testRequests.some(([name,args])=>name==='pastoral_cuidado_atualizar'&&args.acao==='atribuir'&&args.dados.pessoa==='pp'&&args.versao===1)");
   assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true);
   console.log('A15 Etapa 03 · cuidado pelo Connect, fila, convite ao Café, Trilha, Sala Pastoral, Café na Agenda e cuidado restrito: OK');
+
+  // A15-C01-R001 a R006 · Cadastro Base: pendências clicáveis, redes, canais, contribuições sem 2FA, histórico e alertas.
+  await evaluate("location.hash='#inicio'");
+  await until("document.querySelector('.gn-pendencias')?.textContent.includes('Instagram institucional')");
+  assert.match(await evaluate("document.querySelector('.gn-pendencias').textContent"),/1 obrigatória\(s\) · 1 complementar\(es\)/);
+  await evaluate("[...document.querySelectorAll('.gn-pendencias .gn-pendencia-item')].find(x=>x.textContent.includes('Instagram')).querySelector('button').click()");
+  await until("document.querySelector('.gn-connect-title h1')?.textContent==='Cadastro Base'&&document.querySelector('.gn-module-tabs [aria-current=page]')?.textContent==='Redes sociais'");
+  await until("document.querySelector('.gn-connect-body').textContent.includes('youtube.com/@ficticio')");
+  await evaluate("[...document.querySelectorAll('.gn-connect-body button')].find(b=>b.textContent==='Nova rede').click()");
+  await evaluate("(()=>{const f=document.querySelector('.gn-connect-body [name=url]').form;f.elements.url.value='https://www.instagram.com/conta_ficticia/';f.requestSubmit()})()");
+  await until("testRequests.some(([name,args])=>name==='cadastro_rede_salvar'&&args.rede===null&&args.dados.plataforma==='instagram'&&args.dados.url==='https://www.instagram.com/conta_ficticia/'&&args.campus==='bahia')");
+  await evaluate("[...document.querySelectorAll('.gn-connect-body button')].find(b=>b.textContent==='Reativar').click()");
+  await until("testRequests.some(([name,args])=>name==='cadastro_rede_salvar'&&args.rede==='r1'&&args.versao===1&&args.dados.ativo===true)");
+  await evaluate("[...document.querySelectorAll('.gn-module-tabs button')].find(b=>b.textContent==='Canais de atendimento').click()");
+  await until("document.querySelector('.gn-connect-body').textContent.includes('Secretaria fictícia')");
+  await evaluate("[...document.querySelectorAll('.gn-connect-body button')].find(b=>b.textContent==='Novo canal').click()");
+  await evaluate("(()=>{const f=document.querySelector('.gn-connect-body [name=telefone]').form;f.elements.nome.value='Connect fictício';f.elements.finalidade.value='connect';f.elements.telefone.value='+55 75 98888-0000';f.requestSubmit()})()");
+  await until("testRequests.some(([name,args])=>name==='cadastro_canal_salvar'&&args.canal===null&&args.dados.finalidade==='connect'&&args.dados.telefone==='+55 75 98888-0000')");
+  await evaluate("[...document.querySelectorAll('.gn-module-tabs button')].find(b=>b.textContent==='Contribuições').click()");
+  await until("document.querySelector('.gn-connect-body').textContent.includes('pix@example.invalid')");
+  const mfaBefore=await evaluate("testRequests.filter(([name])=>name==='mfa-verify').length");
+  await evaluate("[...document.querySelectorAll('.gn-connect-body button')].find(b=>b.textContent==='Nova forma de contribuição').click()");
+  await evaluate("(()=>{const s=document.querySelector('.gn-connect-body [name=modalidade]');s.value='conta';s.dispatchEvent(new Event('change'))})()");
+  assert.equal(await evaluate("document.querySelector('.gn-connect-body [name=pix_chave]').closest('div').hidden"),true,'campos Pix ocultos para conta');
+  await evaluate("(()=>{const f=document.querySelector('.gn-connect-body [name=banco]').form;f.elements.finalidade.value='Missões fictícias';f.elements.titular.value='Igreja Fictícia';f.requestSubmit()})()");
+  await until("document.querySelector('.gn-main>.gn-notice')?.textContent.includes('banco, agência e conta')");
+  assert.equal(await evaluate("testRequests.some(([name,args])=>name==='cadastro_contribuicao_salvar'&&args.contribuicao===null)"),false,'conta incompleta não enviada');
+  await evaluate("(()=>{const f=document.querySelector('.gn-connect-body [name=banco]').form;f.elements.banco.value='Banco Fictício';f.elements.agencia.value='0001';f.elements.conta.value='12345-6';f.elements.divulgar.value='false';f.requestSubmit()})()");
+  await until("testRequests.some(([name,args])=>name==='cadastro_contribuicao_salvar'&&args.contribuicao===null&&args.dados.modalidade==='conta'&&args.dados.banco==='Banco Fictício'&&args.dados.divulgar===false)");
+  assert.equal(await evaluate("testRequests.filter(([name])=>name==='mfa-verify').length"),mfaBefore,'contribuição sem 2FA');
+  await evaluate("[...document.querySelectorAll('.gn-module-tabs button')].find(b=>b.textContent==='Histórico financeiro').click()");
+  await until("document.querySelector('.gn-connect-body').textContent.includes('Chave Pix: 000.000.000-00 → pix@example.invalid')");
+  await evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent==='Marcar como lido').click()");
+  await until("testRequests.some(([name,args])=>name==='alerta_marcar_lido'&&args.alerta==='al1')");
+  await evaluate("[...document.querySelectorAll('.gn-module-tabs button')].find(b=>b.textContent==='Horários de culto').click()");
+  await until("document.querySelector('.gn-connect-body').textContent.includes('2 tipo(s) de culto')");
+  assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true);
+  console.log('A15-C01 · pendências clicáveis, redes, canais, contribuições sem 2FA, histórico antes/depois e alertas: OK');
 
   await open('/#comunicacao');
   await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");

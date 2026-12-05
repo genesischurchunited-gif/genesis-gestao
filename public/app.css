@@ -489,3 +489,14 @@ body.dashboard:not(.dark) {
 .gn-org-axis-scroll .gn-org-branches { min-width:780px; }
 .gn-org-flow { flex-direction:column; align-items:stretch; }
 .gn-org-flow span { text-align:center; transform:rotate(90deg); }
+
+/* A15-C01-R002 · Pendências clicáveis do Cadastro Base */
+.gn-pendencia-item { display:flex; align-items:center; gap:10px; padding:8px 0; border-top:1px solid var(--line); }
+.gn-pendencia-item .gn-pendencia-texto { flex:1; min-width:0; overflow-wrap:anywhere; }
+.gn-pendencia-item .gn-status { flex:none; min-width:96px; }
+.gn-pendencia-item .gn-status[data-nivel="obrigatorio"] { font-weight:600; }
+.gn-pendencia-item button { flex:none; margin:0; }
+@media(max-width:560px) {
+  .gn-pendencia-item { flex-wrap:wrap; }
+  .gn-pendencia-item .gn-pendencia-texto { flex-basis:calc(100% - 110px); }
+}
