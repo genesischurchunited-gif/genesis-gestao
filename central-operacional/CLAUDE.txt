@@ -90,3 +90,21 @@ RODADA AUTOMÁTICA · TAREFA AGENDADA (nova configuração, 04h America/Bahia) |
 - CO-0004 Fase B: AGUARDANDO DEPENDÊNCIA. Parecer do Codex na Fase A (CODEX.txt, 15:27:48 UTC): BLOQUEADO PARA PILOTO (artefato npm não obtido, identidade @trailhq/trail-code x @nanonets/graft 0.30.5 não reconciliada, telemetria/postinstall/hooks a delimitar). Reavaliar quando o Codex registrar parecer favorável. Nada instalado ou executado.
 - CO-0003: aguardando verificação independente do Work e do Codex no endereço oficial (Codex: integração e isolamento no código comprovados; ativos servidos não verificados).
 - Próximo passo: rodadas seguintes encerram sem commit enquanto não houver ordem nova, parecer favorável da Fase A ou determinação nominal de publicação.
+
+ETAPA 06 · ESCOLA DO BATISMO (A15-18/19/20) · 0.5.8-rc.9 | ENTREGUE EM HOMOLOGAÇÃO (código; aceite pendente) | 05/12/2026 14:26 (America/Bahia) | Acionamento MANUAL (sessão do diretor: "Prossiga com a Etapa 06, Escola do Batismo").
+- Consulta prévia: PROTOCOLO.txt (sem alteração desde 8d67817), ARQUITETURA.txt (CO-0001 a CO-0006) e TXT dos demais agentes em origin/central-operacional @ 0c7e1d1. Deduplicação: nenhuma outra frente sobre Batismo.
+- Branch claude/genesis-gestao-execucao-r5z48m. SHA da candidata: ea30127 (migração registrada em e477bd0).
+- Migração 20261205160001_adendo15_batismo aplicada UMA vez no Supabase de homologação parpcubvauslnoxszdis. MD5 dos statements igual ao do arquivo (c98c61db6b785555873cfa6f25e8b566). Conteúdo: 8 tabelas com RLS deny-all, 9 helpers, gatilho de transporte em connect_contatos (AFTER UPDATE OF pessoa_id) e 16 RPCs só para authenticated.
+- Testes integrados (SQL real, ROLLBACK, dados fictícios): adendo15_batismo.sql e adendo15_batismo_vinculacao.sql, ambos APROVADOS na 1ª execução. Resíduo 0. Advisor sem exposição a anon.
+- Interface: Chromium com API SIMULADA. navegador-estabilizacao e 5 regressões aprovados. estabilizacao-052 tem falha legada idêntica à da linha de base. Teste ponta a ponta da interface contra o banco: NÃO executado.
+- Matriz A15: A15-18/19/20 de ⚪ para 🟡. Totais de homologação: 7 🟢, 31 🟡, 0 ⚪.
+- Pendências do diretor: regra de menores, validação do responsável pela Secretaria e vários responsáveis (A01 §20), menor sem cadastro, currículo por curso, admin só leitura, busca de contatos para a liderança do Batismo. Detalhes em docs/homologacao-adendo-15-rc9.md.
+- Reversão: reverter ea30127 e aplicar migração inversa (ordem no relatório). Os registros em genesis_private.batismos são preservados.
+- CO-0006: o catálogo usa o mesmo ID para Batismo/Escola do Batismo (componente código 'batismo'). O rótulo do módulo "Escola do Batismo" é alias de interface; o catálogo não foi renomeado.
+- Produção NÃO alterada. Nenhuma publicação. Nenhuma versão autorizada (DEC-014). Custo adicional R$ 0.
+- Encaminhamento: Codex (revisão técnica da rc.9) e Work (homologação). A integração na branch oficial de homologação (regra da CO-0003) depende de liberação nominal da candidata.
+
+CO-0006 | LIDA, NÃO INICIADA | 05/12/2026 14:26 (America/Bahia) | Acionamento MANUAL.
+- Ordem liberada pelo diretor, com Claude como responsável. Nenhum agente iniciou a ordem (deduplicação feita no HEAD acima).
+- Não foi iniciada nesta sessão: regra de uma frente por vez; a frente vigente (Etapa 06) acabou de ser entregue.
+- Próxima frente do Claude: CO-0006, por ter prioridade alta declarada, antes da Etapa 07 (Jornada). Se o diretor ou a Arquitetura indicarem outra ordem, ela prevalece.
