@@ -1,5 +1,35 @@
 # Histórico de versões
 
+## 0.5.8-rc.7 · homologação A15 · Ordem de Execução nº 02
+
+- Correções da revisão Codex (CDX-01 a CDX-08). Somente o domínio oficial seleciona produção, e endereços desconhecidos não conectam. Autorização positiva em `connect_publico_definir` e `curso_inscricao_cancelar`. Preparo `004455` da sequência do Cadastro Base, já aplicado. Instagram com fonte única no Cadastro Base. Alerta de contribuição também ao autor. Matriz oficial única em Excel. Adendo 15 com a regra das três tentativas.
+- Migração corretiva `20261205131013` aplicada em homologação com autorização do diretor. Seis testes SQL integrados aprovados com ROLLBACK. Produção não alterada. [Evidências e reversão](docs/homologacao-adendo-15-rc7.md).
+
+## 0.5.8-rc.6 · homologação A15 · Etapa 04 · Cursos
+
+- Motor de Cursos (A15-12/13/14): liderança ministerial por campus, catálogo por ministério, turmas com identificação sugerida e importação de aulas, aulas como atividades de Formação na Agenda, atuações com confirmação após o início, inscrições própria e pela coordenação com celular obrigatório e lotação atômica, presença por aula, reposição, QR/link da turma e "Meus cursos". Teste ponta a ponta da interface contra o banco ainda pendente. [Evidências e reversão](docs/homologacao-adendo-15-rc6.md).
+- Lista única de aceite do A15 (DEC-012): os 16 testes do Complemento 01 foram incorporados a `15-matriz-aceite.csv` com classificação 🟢/🟡; a matriz separada foi retirada. Corrige colunas deslocadas no registro anterior do complemento.
+
+## 0.5.8-rc.5 · homologação A15 · Complemento 01
+
+- Cadastro Base institucional por campus com pendências clicáveis, redes sociais, múltiplos canais de WhatsApp e contribuições (Pix/conta) sem 2FA, com histórico antes/depois e alerta interno ao pastor responsável e à Tesouraria. Login com olho no campo, carregamento real, início Genesiano e Agenda Pública mensal. Safari iOS real pendente. [Evidências e reversão](docs/homologacao-adendo-15-rc5.md).
+
+## 05/12/2026 · Adendo 15 · Complemento 01
+
+- Registra o complemento oficial (A15-C01-R001 a R011), a matriz complementar de 16 testes e os protótipos de Login, Início Genesiano, Agenda Pública e Cadastro Base (proposta), antes do código.
+
+## 0.5.8-rc.4 · homologação A15 · Etapa 03
+
+- Equipe Pastoral de Acolhimento e Integração: designações por campus, acolhimento na Sala Pastoral por pastores e presbíteros, fila de interessados, Café de Recepção na Agenda com convites e presenças, encaminhamento à Trilha e cuidado pastoral confidencial a partir do Connect. [Evidências e reversão](docs/homologacao-adendo-15-rc4.md).
+
+## 0.5.8-rc.3 · homologação A15 · Etapa 02
+
+- Connect: formulário público "Queremos te conhecer" com QR Code local por origem, aviso de privacidade com ciência, alertas no servidor, ciência da liderança, biblioteca United/local, indicadores, exportações (nominal com 2FA) e WhatsApp manual. [Evidências e reversão](docs/homologacao-adendo-15-rc3.md).
+
+## 05/12/2026 · Arquitetura de Sistemas
+
+- Registra as decisões complementares ARQ-01 a ARQ-08 (Cadastro Base, canais e contribuições, pendências, login, início do Modo Genesiano, acesso rápido e preservação da Agenda Pública) antes do código.
+
 ## 0.5.8-rc.2 · homologação A15
 
 - Consolida os dois agentes, recupera as migrações e integra encaminhamento e devolutiva entre Connect e GCs. [Evidências](docs/homologacao-adendo-15-rc2.md).

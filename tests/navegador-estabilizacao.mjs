@@ -9,6 +9,9 @@ import {setTimeout as sleep} from 'node:timers/promises';
 const dir=await mkdtemp(join(tmpdir(),'genesis-test-'));
 const server=createServer(async (req,res)=>{
   const path=new URL(req.url,'http://localhost').pathname;
+  // CDX-02: config.js recusa endereços desconhecidos (127.0.0.1). Os testes de interface usam uma configuração fictícia, sem banco real;
+  // a seleção de ambientes é verificada em tests/config-ambientes.mjs.
+  if(path==='/config.js'){res.setHeader('Content-Type','application/javascript');res.end("window.genesisConfig=Object.freeze({endpoint:'https://teste.invalid',key:'sb_publishable_teste',ambiente:'teste'});");return;}
   const asset=path.endsWith('/')?path+'index.html':path;
   try{
     const data=await readFile((process.env.GENESIS_PUBLIC_DIR || 'public')+asset);
@@ -48,7 +51,7 @@ window.impactos=[{
 window.supabase={
   createClient(endpoint,key){
     window.testRequests.push(['endpoint',endpoint,key.startsWith('sb_publishable_')]);
-    if(endpoint!=='https://qhofpjdqbirwbpdiffnk.supabase.co')throw Error('Projeto incorreto');
+    if(endpoint!=='https://teste.invalid')throw Error('Projeto incorreto: testes de interface nunca usam um Supabase real');
     const campus=[{campus_id:'bahia',codigo:'bahia',nome:'Gênesis Bahia',ler:true,escrever:true},{campus_id:'rio',codigo:'rio',nome:'Gênesis Rio',ler:true,escrever:true}];
     const publicForm=location.pathname==='/autocadastro/';
     return {
@@ -108,9 +111,20 @@ window.supabase={
         if(name==='escala_ciclo_mensal')return {data:{mes_servico:'2027-01-01',abertura:'2026-12-21',ajustes:'2026-12-25',publicar_ate:'2026-12-28',fuso:'America/Bahia'}};
         if(name==='connect_contexto')return {data:['bahia']};
         if(name==='connect_painel')return {data:{papel:'lider',admin:true,fuso:'America/Bahia',agora:'2026-12-04T13:00:00Z',
+          codigo:'bahia',aviso_publicado:true,publico:{ativo:true,configurado:true,instagram:null},
           equipe:[{pessoa:'atendente',nome:'Integrante fictício',papel:'integrante'}],
           contatos:[{contato_id:'c1',nome:'Pessoa fictícia',telefone:'75999999999',cidade:'Feira',bairro:'Centro',classificacao:'visitante',
-            intencao:'integrar',responsavel:null,versao:1,iniciado_em:'2026-12-01T12:00:00Z',prazo_em:'2026-12-22T12:00:00Z',tentativas_sem_resposta:2}]}};
+            intencao:'integrar',responsavel:null,versao:1,iniciado_em:'2026-12-01T12:00:00Z',prazo_em:'2026-12-22T12:00:00Z',tentativas_sem_resposta:2,
+            primeiro_contato_atrasado:true,origem:'sala_pastoral'},
+            {contato_id:'c2',nome:'Encerrado fictício',telefone:'75988888888',cidade:'Feira',bairro:'Centro',classificacao:'nao_enturmado',
+            intencao:'indeciso',responsavel:'atendente',versao:3,iniciado_em:'2026-11-01T12:00:00Z',prazo_em:'2026-11-22T12:00:00Z',
+            encerrado_em:'2026-12-03T12:00:00Z',motivo:'outro',detalhe_motivo:'Mudou-se (fictício)',ciencia_pendente:true}]}};
+        if(name==='connect_modelos')return {data:{instagram:'https://www.instagram.com/conta_ficticia/',canais:[{nome:'Connect fictício',telefone:'5575988880000'}],modelos:[{id:'m1',global:false,categoria:'visitante',tipo:'mensagem',titulo:'Boas-vindas fictícia',conteudo:'Olá, {nome}!',versao:1},
+          {id:'m2',global:true,categoria:'geral',tipo:'orientacao',titulo:'Orientação United fictícia',conteudo:'Texto global.',versao:1}]}};
+        if(name==='connect_indicadores')return {data:{total:2,em_acompanhamento:1,sem_responsavel:1,atrasados:1,gc_encaminhados:1,gc_conectados:1,vinculados_cadastro:0,
+          por_categoria:{visitante:1,nao_enturmado:1},por_intencao:{integrar:1,indeciso:1},por_origem:{sala_pastoral:1},por_motivo:{outro:1},
+          por_responsavel:[{nome:'Integrante fictício',contatos:1,abertos:0,pendencias:0}]}};
+        if(name==='connect_exportar'){testRequests.push([name,args]);return {data:[{nome:'Encerrado fictício',recebido:'2026-11-01',classificacao:'nao_enturmado',intencao:'indeciso',bairro:'Centro',responsavel:'Integrante fictício',situacao:'encerrado',motivo:'outro'}]};}
         if(name==='connect_gc_opcoes')return {data:{grupos:[{id:'gc-test',nome:'GC fictício',bairro:'Centro',horario:'19:00'}],historico:[]}};
         if(name==='connect_gc_recebidos')return {data:[{id:'env-test',nome:'Pessoa fictícia',gc:'GC fictício',recebido_em:window.recebido?'2026-12-04T13:00:00Z':null,resultado:window.resultado||null}]};
         if(name==='connect_gc_responder'){
@@ -119,6 +133,58 @@ window.supabase={
           return {data:'env-test'};
         }
         if(name==='connect_detalhes')return {data:[{tipo:'acolhimento',autor:'Operador fictício',data:'2026-12-01T12:00:00Z',dados:{canal:'recepcao'}}]};
+        if(name==='pastoral_contexto')return {data:['bahia']};
+        if(name==='pastoral_painel')return {data:{papeis:['responsavel'],admin:true,gestor:true,fuso:'America/Bahia',
+          equipe:[{pessoa:'pp',nome:'Pastor fictício',papel:'pastor'}],
+          fila:[{contato_id:'c1',nome:'Interessado fictício',telefone:'75999999999',cidade:'Feira',bairro:'Centro',classificacao:'novo_convertido',
+            recebido_em:'2026-12-01T12:00:00Z',responsavel_connect:null,acolhido_por:'Pastor fictício',origem:'sala_pastoral',cafe:null,trilha:false}],
+          cafes:[{cafe_id:'cf1',titulo:'Café fictício',inicio:'2027-01-10T09:00:00',fim:'2027-01-10T11:00:00',cancelado:false,iniciado:false,
+            convites:[{contato_id:'c1',nome:'Interessado fictício',estado:'convidado'}]}],
+          cuidados:[{caso_id:'k1',contato:'Interessado fictício',telefone:'75999999999',motivo:'Motivo fictício confidencial',estado:'aberto',
+            atribuido:null,atribuido_nome:null,aberto_em:'2026-12-02T12:00:00Z',versao:1,registros:[]}],
+          atendentes:[{pessoa:'pp',nome:'Pastor fictício'}]}};
+        // A15-12/13/14 · Cursos (dados fictícios).
+        if(name==='cursos_contexto')return {data:args.campus==='bahia'&&!window.modoRestrito?{componentes:[{componente_id:'trilha',nome:'Trilha',eixo:'Integração',lidera:true,designa:true,
+          liderancas:[{pessoa_id:'pp',nome:'Líder fictício',desde:'2026-12-01T12:00:00Z'}]}],
+          cursos:[{curso_id:'cu1',componente_id:'trilha',titulo:'Trilha fictícia',descricao:'Três aulas fictícias',permite_reposicao:true,ativo:true,versao:1,
+            edicoes:[{edicao_id:'ed1',identificacao:'Turma 1',numero:1,situacao:'aberta',limite:30,publico:'genesianos',inscritos:1}]}],atuacoes:[]}:{}};
+        if(name==='curso_edicao_sugestao')return {data:{numero:2,identificacao:'Turma 2'}};
+        if(name==='curso_edicao_detalhe')return {data:{papel:'lider',curso:{curso_id:'cu1',titulo:'Trilha fictícia',permite_reposicao:true},
+          edicao:{edicao_id:'ed1',identificacao:'Turma 1',numero:1,codigo:'abc123',publico:'genesianos',limite:30,situacao:'aberta',versao:4,inscricao_inicio:null,inscricao_fim:null},
+          aulas:[{aula_id:'au1',ordem:1,titulo:'Aula fictícia 1',chave:'k1',local:'Sala fictícia',versao:2,removida:false,inicio:'2026-12-01T19:00',fim:'2026-12-01T21:00',visibilidade:'campus',estado:'confirmada',iniciada:true},
+            {aula_id:'au2',ordem:2,titulo:'Aula fictícia 2',chave:'k2',local:null,versao:1,removida:false,inicio:null,fim:null,visibilidade:null,estado:null,iniciada:false}],
+          atuacoes:[{atuacao_id:'at1',pessoa_id:'pp',nome:'Professor fictício',funcao:'professor',aula_id:'au1',efetiva:false}],
+          inscricoes:[{inscricao_id:'in1',nome:'Inscrito fictício',tipo:'pessoa',origem:'proprio',telefone:'75999990000'}],
+          presencas:[],historico:[{evento:'turma_criada',em:'2026-11-30T12:00:00Z'}]}};
+        if(name==='curso_candidatos')return {data:[{tipo:'pessoa',id:'p9',nome:'Candidato fictício',telefone_final:'0000'}]};
+        if(name==='cursos_meus')return {data:{tem_celular:false,
+          disponiveis:window.inscritoCurso?[]:[{edicao_id:'ed1',campus_id:'bahia',campus:'Gênesis Bahia',curso:'Trilha fictícia',descricao:null,identificacao:'Turma 1',vagas:29,
+            aulas:[{aula_id:'au1',ordem:1,titulo:'Aula fictícia 1',inicio:'2027-01-10T19:00',local:null,iniciada:false}]}],
+          inscricoes:window.inscritoCurso?[{inscricao_id:'in9',campus_id:'bahia',curso:'Trilha fictícia',identificacao:'Turma 1',situacao:'aberta',
+            aulas:[{aula_id:'au1',ordem:1,titulo:'Aula fictícia 1',inicio:'2027-01-10T19:00',iniciada:false,presente:false}]}]:[],
+          atuacoes:[{curso:'Trilha fictícia',identificacao:'Turma 0',funcao:'monitor',aula:'Aula fictícia 1',designado_em:'2026-10-01T12:00:00Z',efetiva:true}]}};
+        if(name==='curso_turma_por_codigo')return {data:args.codigo==='abc123'?{edicao_id:'ed1',campus_id:'bahia',curso:'Trilha fictícia',identificacao:'Turma 1',situacao:'aberta',inscrito:!!window.inscritoCurso}:null};
+        if(name==='curso_inscrever_proprio'){testRequests.push([name,args]);window.inscritoCurso=true;return {data:'in9'};}
+        if(name==='cadastro_base_contexto')return {data:window.modoRestrito?[]:['bahia']};
+        if(name==='contribuicoes_campus')return {data:[{finalidade:'Dízimos fictícios',modalidade:'pix',titular:'Igreja Fictícia',pix_tipo:'email',pix_chave:'pix@example.invalid'}]};
+        if(name==='campus_redes_ativas')return {data:[{plataforma:'instagram',rotulo:null,url:'https://www.instagram.com/conta_ficticia/'}]};
+        if(name==='cadastro_pendencias_resumo')return {data:[{campus:'bahia',nome:'Gênesis Bahia',obrigatorias:1,complementares:1,itens:[
+          {codigo:'instagram',nivel:'obrigatorio',titulo:'Instagram institucional',destino:'redes'},
+          {codigo:'contribuicoes',nivel:'complementar',titulo:'Formas de contribuição',destino:'contribuicoes'}]}]};
+        if(name==='alertas_meus')return {data:window.alertaLido?[]:[{id:'al1',campus:'Gênesis Bahia',tipo:'contribuicao_alterada',titulo:'Dados de contribuição alterados · Dízimos fictícios',criado_em:'2026-12-05T12:00:00Z',lido:false}]};
+        if(name==='alerta_marcar_lido'){window.alertaLido=true;testRequests.push([name,args]);return {data:true};}
+        if(name==='cadastro_base')return {data:{permissoes:{admin:true,redes:true,financeiro:true},
+          pendencias:[{codigo:'instagram',nivel:'obrigatorio',titulo:'Instagram institucional',destino:'redes'},
+            {codigo:'contribuicoes',nivel:'complementar',titulo:'Formas de contribuição',destino:'contribuicoes'}],
+          dados:{endereco:'Rua Fictícia, 100',bairro:null,cidade:'Feira de Santana',cep:null,versao:2},
+          responsaveis:[{pessoa:'pp',nome:'Pastor fictício',funcao:'pastor_responsavel'}],cultos:2,espacos:1,
+          redes:[{id:'r1',plataforma:'youtube',rotulo:null,url:'https://www.youtube.com/@ficticio',ativo:false,versao:1}],
+          canais:[{id:'k1',nome:'Secretaria fictícia',finalidade:'secretaria',telefone:'5575999990000',ativo:true,versao:1}],
+          contribuicoes:[{contribuicao_id:'p1',modalidade:'pix',finalidade:'Dízimos fictícios',titular:'Igreja Fictícia',pix_tipo:'email',
+            pix_chave:'pix@example.invalid',banco:null,agencia:null,conta:null,tipo_conta:null,divulgar:true,ativo:true,versao:3}]}};
+        if(name==='cadastro_contribuicoes_historico')return {data:[{contribuicao:'p1',acao:'alteracao',em:'2026-12-05T12:00:00Z',ator:'Tesouraria fictícia',
+          antes:{modalidade:'pix',finalidade:'Dízimos fictícios',titular:'Igreja Fictícia',pix_tipo:'cpf',pix_chave:'000.000.000-00',divulgar:true,ativo:true},
+          depois:{modalidade:'pix',finalidade:'Dízimos fictícios',titular:'Igreja Fictícia',pix_tipo:'email',pix_chave:'pix@example.invalid',divulgar:true,ativo:true}}]};
         if(name==='comunicacao_contexto')return {data:['bahia']};
         if(name==='comunicacao_painel')return {data:{gestao:true,lider:true,eixos:[],equipe:[],hoje:'2027-01-22',demandas:[{
           id:'dem1',titulo:'Projeção de teste',situacao:'nova',tipo:'Projeção',solicitante_nome:'Pessoa fictícia',descricao:'Descrição fictícia',
@@ -177,13 +243,18 @@ window.supabase={
   ws.addEventListener('message',e=>{
     const packet=JSON.parse(e.data);
     if(packet.id){const p=pending.get(packet.id);pending.delete(packet.id);if(packet.error)p?.reject(packet.error);else p?.resolve(packet.result);}
-    if(packet.method==='Fetch.requestPaused')call('Fetch.fulfillRequest',{
+    // CDX-02: nenhuma chamada sai para um Supabase real; a configuração de cadastro do Auth também é simulada.
+    if(packet.method==='Fetch.requestPaused')call('Fetch.fulfillRequest',packet.params.request.url.includes('/auth/v1/settings')?{
+      requestId:packet.params.requestId,responseCode:200,
+      responseHeaders:[{name:'Content-Type',value:'application/json'},{name:'Access-Control-Allow-Origin',value:'*'}],
+      body:Buffer.from(JSON.stringify({disable_signup:false})).toString('base64')
+    }:{
       requestId:packet.params.requestId,responseCode:200,
       responseHeaders:[{name:'Content-Type',value:'application/javascript'}],
       body:Buffer.from(stub).toString('base64')
     }).catch(console.error);
   });
-  await call('Fetch.enable',{patterns:[{urlPattern:'*/vendor/supabase-js-*'}]});
+  await call('Fetch.enable',{patterns:[{urlPattern:'*/vendor/supabase-js-*'},{urlPattern:'*/auth/v1/settings'}]});
   await call('Page.enable');
   async function evaluate(expression){
     const r=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});
@@ -192,7 +263,7 @@ window.supabase={
   }
   async function until(expression){
     for(let i=0;i<80;i++){try{if(await evaluate(expression))return;}catch{} await sleep(75);}
-    throw Error('Timed out: '+expression);
+    throw Error('Timed out: '+expression+' | '+await evaluate("location.href+' :: '+(document.body?.innerText||'').slice(0,300)").catch(()=>''));
   }
   const open=path=>call('Page.navigate',{url:origin+path});
   const setViewport=(width,height)=>call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});
@@ -249,6 +320,17 @@ window.supabase={
   await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");
   await evaluate("document.getElementById('email').value='admin@example.invalid';document.getElementById('password').value='teste123';document.getElementById('togglePassword').click()");
   assert.equal(await evaluate("document.getElementById('password').type"),'text');
+  // A15-C01-R007 · olho dentro do campo, traço quando visível, sem enviar nem limpar, acessível e sem zoom no iPhone (≥16 px).
+  assert.equal(await evaluate("document.getElementById('password').value"),'teste123');
+  assert.equal(await evaluate("document.getElementById('togglePassword').getAttribute('aria-pressed')"),'true');
+  assert.equal(await evaluate("document.getElementById('togglePassword').getAttribute('aria-label')"),'Ocultar senha');
+  assert.notEqual(await evaluate("getComputedStyle(document.querySelector('#togglePassword .gl-slash')).display"),'none');
+  assert.equal(await evaluate("(()=>{const b=document.getElementById('togglePassword').getBoundingClientRect(),i=document.getElementById('password').getBoundingClientRect();return b.left>=i.left&&b.right<=i.right&&b.top>=i.top&&b.bottom<=i.bottom})()"),true,'olho dentro do campo');
+  assert.equal(await evaluate("parseFloat(getComputedStyle(document.getElementById('password')).fontSize)>=16&&parseFloat(getComputedStyle(document.getElementById('email')).fontSize)>=16"),true);
+  assert.equal(await evaluate("!document.getElementById('home').hidden"),false,'olho não envia o formulário');
+  await evaluate("document.getElementById('togglePassword').click()");
+  assert.equal(await evaluate("document.getElementById('password').type+'|'+document.getElementById('password').value+'|'+getComputedStyle(document.querySelector('#togglePassword .gl-slash')).display"),'password|teste123|none');
+  await evaluate("document.getElementById('togglePassword').click()");
   await evaluate("window.failContextOnce=true;document.getElementById('loginForm').requestSubmit()");
   await until("!document.getElementById('retryContext').hidden");
   assert.match(await evaluate("document.getElementById('access').textContent"),/permissões/);
@@ -469,6 +551,140 @@ window.supabase={
   await evaluate("(()=>{const form=document.querySelector('[name=resposta]').form;form.elements.resposta.value='conectado';form.requestSubmit()})()");
   await until("testRequests.some(([name,args])=>name==='connect_gc_responder'&&args.resposta==='conectado')");
   console.log('A15-07 e A15-08: contador, encaminhamento, recebimento e devolutiva OK');
+  await evaluate("location.hash='#connect'");
+  await until("document.querySelector('.gn-connect-title')");
+  await evaluate(connect('Painel')+".click()");
+  await until("document.querySelector('.gn-connect-body').textContent.includes('Encerramentos aguardando')");
+  await until("document.querySelector('.gn-connect-body').textContent.includes('Primeiro contato em atraso (24 h)')");
+  assert.equal(await evaluate("document.querySelector('.gn-connect-body').textContent.includes('Encerramentos aguardando ciência da liderança')&&document.querySelector('.gn-connect-body').textContent.includes('Mudou-se (fictício)')"),true);
+  await evaluate("[...document.querySelectorAll('.gn-connect-line')].find(x=>x.textContent.includes('Encerrado fictício')).querySelector('button').click()");
+  await until("[...document.querySelectorAll('button')].some(b=>b.textContent==='Registrar ciência da liderança')");
+  await evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent==='Registrar ciência da liderança').click()");
+  await until("testRequests.some(([name,args])=>name==='connect_acompanhar'&&args.acao==='ciencia'&&args.alvo==='c2')");
+  await evaluate(connect('Formulário e QR Code')+".click()");
+  await until("document.querySelectorAll('.gn-connect-qr svg').length===4");
+  assert.equal(await evaluate("!!document.querySelector('.gn-connect-body [name=instagram]')"),false,'Instagram mantido no Cadastro Base');
+  assert.equal(await evaluate("[...document.querySelectorAll('.gn-connect-url')].every(x=>x.textContent.startsWith(location.origin+'/conhecer/?campus=bahia&origem='))"),true);
+  assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true);
+  await evaluate(connect('Biblioteca')+".click()");
+  await until("document.querySelector('.gn-connect-body').textContent.includes('Orientação United fictícia')");
+  assert.equal(await evaluate("[...document.querySelectorAll('.gn-connect-lib article')].find(x=>x.textContent.includes('United fictícia')).querySelector('button')"),null);
+  assert.equal(await evaluate("[...document.querySelectorAll('.gn-connect-lib a')].some(a=>a.href==='https://wa.me/5575988880000'&&a.textContent.includes('Connect fictício'))"),true,'canal Connect do Cadastro Base');
+  await evaluate(connect('Indicadores')+".click()");
+  await until("[...document.querySelectorAll('button')].some(b=>b.textContent==='Exportar lista nominal (CSV)')");
+  await evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent==='Exportar lista nominal (CSV)').click()");
+  await until("testRequests.some(([name])=>name==='connect_exportar')");
+  await evaluate(connect('Contatos')+".click()");
+  await until("document.querySelector('.gn-connect-line button')");
+  await evaluate("document.querySelector('.gn-connect-line button').click()");
+  await until("document.querySelector('.gn-connect-wa')");
+  await evaluate("(()=>{const s=document.querySelector('.gn-connect-wa-box select');s.value='m1';s.dispatchEvent(new Event('change'))})()");
+  assert.equal(await evaluate("document.querySelector('.gn-connect-wa').href"),'https://wa.me/5575999999999?text=Ol%C3%A1%2C%20Pessoa!');
+  assert.equal(await evaluate("testRequests.filter(([name,args])=>name==='connect_acompanhar'&&args.acao==='contato').length"),0);
+  console.log('A15 Etapa 02 · alertas, ciência, QR Codes, biblioteca United/local, indicadores, exportação e WhatsApp manual: OK');
+  // Etapa 03: encaminhamento confidencial a partir do Connect, sem exibir o conteúdo no Connect.
+  await evaluate("(()=>{const f=document.querySelector('textarea[name=motivo]').form;f.elements.motivo.value='Pedido de oração fictício';f.requestSubmit()})()");
+  await until("testRequests.some(([name,args])=>name==='pastoral_cuidado_solicitar'&&args.contato==='c1'&&args.motivo==='Pedido de oração fictício')");
+  await evaluate("location.hash='#pastoral'");
+  await until("document.querySelector('.gn-connect-title h1')?.textContent==='Equipe Pastoral'");
+  await until("document.querySelector('.gn-connect-body').textContent.includes('Acolhido por Pastor fictício')");
+  await evaluate("[...document.querySelectorAll('.gn-connect-body input[type=checkbox]')][0].click()");
+  await evaluate("(()=>{const f=document.querySelector('[name=cafe]').form;f.elements.cafe.value='cf1';f.requestSubmit()})()");
+  await until("testRequests.some(([name,args])=>name==='pastoral_convidar'&&args.cafe==='cf1'&&args.contatos[0]==='c1')");
+  await evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent==='Encaminhar à Trilha').click()");
+  await until("testRequests.some(([name,args])=>name==='pastoral_trilha'&&args.contato==='c1')");
+  await evaluate(connect('Sala Pastoral')+".click()");
+  await until("document.querySelector('.gn-connect-body [name=canal]')");
+  assert.equal(await evaluate("document.querySelector('.gn-connect-body [name=canal]').value"),'sala_pastoral');
+  await evaluate(connect('Café de Recepção')+".click()");
+  await until("document.querySelector('.gn-connect-body').textContent.includes('Café fictício')");
+  assert.equal(await evaluate("[...document.querySelectorAll('.gn-connect-body select[aria-label^=Situação] option')].some(o=>o.value==='presente')"),false,'presença só após o início');
+  await evaluate("(()=>{const f=document.querySelector('[name=inicio]').form;f.elements.inicio.value='2027-02-01T09:00';f.elements.fim.value='2027-02-01T11:00';f.requestSubmit()})()");
+  await until("testRequests.some(([name,args])=>name==='pastoral_cafe_criar'&&args.dados.inicio==='2027-02-01T09:00')");
+  await evaluate(connect('Cuidado pastoral')+".click()");
+  await until("document.querySelector('.gn-connect-body').textContent.includes('Motivo fictício confidencial')");
+  await evaluate("(()=>{const f=document.querySelector('[name=pessoa]').form;f.elements.pessoa.value='pp';f.requestSubmit()})()");
+  await until("testRequests.some(([name,args])=>name==='pastoral_cuidado_atualizar'&&args.acao==='atribuir'&&args.dados.pessoa==='pp'&&args.versao===1)");
+  assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true);
+  console.log('A15 Etapa 03 · cuidado pelo Connect, fila, convite ao Café, Trilha, Sala Pastoral, Café na Agenda e cuidado restrito: OK');
+
+  // A15-12/13/14 · Cursos: catálogo, nova turma com sugestão, aulas, atuações, inscrição pela liderança, presença e QR.
+  await evaluate("location.hash='#cursos'");
+  await until("document.querySelector('.gn-nav').textContent.includes('Cursos')");
+  await until("document.querySelector('.gn-connect-title h1')?.textContent==='Cursos'&&document.querySelector('.gn-connect-body').textContent.includes('Trilha fictícia')");
+  await evaluate("(()=>{const f=document.querySelector('.gn-connect-body [name=titulo]').form;f.elements.titulo.value='Curso fictício novo';f.elements.permite_reposicao.value='true';f.requestSubmit()})()");
+  await until("testRequests.some(([name,args])=>name==='curso_salvar'&&args.dados.titulo==='Curso fictício novo'&&args.dados.permite_reposicao===true&&args.dados.componente_id==='trilha'&&args.campus==='bahia')");
+  await evaluate("[...document.querySelectorAll('.gn-connect-body button')].find(b=>b.textContent==='Nova turma').click()");
+  await until("document.querySelector('.gn-connect-body [name=identificacao]')?.value==='Turma 2'");
+  await evaluate("(()=>{const f=document.querySelector('.gn-connect-body [name=identificacao]').form;f.elements.limite.value='25';f.elements.importar_de.value='ed1';f.requestSubmit()})()");
+  await until("testRequests.some(([name,args])=>name==='curso_edicao_salvar'&&args.dados.curso_id==='cu1'&&args.dados.identificacao==='Turma 2'&&args.dados.limite==='25'&&args.dados.importar_de==='ed1'&&!('inscricao_inicio' in args.dados))");
+  await until("document.querySelector('.gn-connect-title h1')?.textContent==='Trilha fictícia · Turma 1'");
+  assert.equal(await evaluate("!!document.querySelector('.gn-connect-qr svg')"),true,'QR da turma');
+  assert.match(await evaluate("document.querySelector('.gn-connect-url').textContent"),/\/\?turma=abc123#meuscursos$/);
+  assert.match(await evaluate("document.querySelector('.gn-connect-body').textContent"),/Inscrito fictício.*Inscrição própria.*75999990000/);
+  await evaluate("[...document.querySelectorAll('.gn-connect-body button')].find(b=>b.textContent==='Confirmar atuação').click()");
+  await until("testRequests.some(([name,args])=>name==='curso_atuacao_efetivar'&&args.atuacao==='at1')");
+  await evaluate("document.querySelector('input[aria-label^=\"Presença de Inscrito fictício\"]').click()");
+  await until("testRequests.some(([name,args])=>name==='curso_presenca_registrar'&&args.aula==='au1'&&args.inscricao==='in1'&&args.presente===true)");
+  assert.equal(await evaluate("!!document.querySelector('input[aria-label*=\"Aula fictícia 2\"]')"),false,'presença só em aula iniciada');
+  await evaluate("[...document.querySelectorAll('.gn-connect-body button')].find(b=>b.textContent==='Nova aula').click()");
+  await evaluate("(()=>{const f=document.querySelector('.gn-connect-body [name=visibilidade]').form;f.elements.titulo.value='Aula fictícia 3';f.elements.inicio.value='2027-01-20T19:00';f.requestSubmit()})()");
+  await until("document.querySelector('.gn-notice')?.textContent.includes('Informe início e término')");
+  await evaluate("(()=>{const f=document.querySelector('.gn-connect-body [name=visibilidade]').form;f.elements.fim.value='2027-01-20T21:00';f.requestSubmit()})()");
+  await until("testRequests.some(([name,args])=>name==='curso_aula_salvar'&&args.dados.edicao_id==='ed1'&&args.dados.titulo==='Aula fictícia 3'&&args.dados.ordem===3&&args.dados.inicio==='2027-01-20T19:00'&&args.dados.visibilidade==='campus')");
+  await evaluate("[...document.querySelectorAll('.gn-connect-body button')].find(b=>b.textContent==='Inscrever pessoa').click()");
+  await evaluate("(()=>{const q=document.querySelector('input[aria-label=\"Buscar pessoa\"]');q.value='cand';q.dispatchEvent(new Event('input'))})()");
+  await until("document.querySelector('.gn-connect-body').textContent.includes('Candidato fictício')");
+  await evaluate("[...document.querySelectorAll('.gn-connect-body button')].find(b=>b.textContent==='Inscrever').click()");
+  await until("testRequests.some(([name,args])=>name==='curso_inscrever'&&args.dados.edicao_id==='ed1'&&args.dados.pessoa_id==='p9'&&args.dados.telefone===null)");
+  await evaluate("[...document.querySelectorAll('.gn-connect-body button')].find(b=>b.textContent==='Fechar inscrições').click()");
+  await until("testRequests.some(([name,args])=>name==='curso_edicao_salvar'&&args.dados.edicao_id==='ed1'&&args.dados.versao===4&&args.dados.situacao==='fechada')");
+  for(const width of [320,390]){await setViewport(width,900);assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true,'sem rolagem horizontal em '+width);}
+  await evaluate("[...document.querySelectorAll('.gn-actions button')].find(b=>b.textContent==='Voltar às turmas').click()");
+  await until("document.querySelector('.gn-connect-body').textContent.includes('Novo curso')");
+  await evaluate("[...document.querySelectorAll('.gn-module-tabs button')].find(b=>b.textContent==='Lideranças ministeriais').click()");
+  await until("document.querySelector('.gn-connect-body').textContent.includes('Líder fictício')");
+  await evaluate("[...document.querySelectorAll('.gn-connect-body button')].find(b=>b.textContent==='Encerrar').click()");
+  await until("testRequests.some(([name,args])=>name==='ministerio_lideranca_definir'&&args.componente==='trilha'&&args.pessoa==='pp'&&args.ativo===false)");
+  console.log('A15-12/13/14 · Cursos: catálogo, turma sugerida e importada, QR, aulas, atuação efetiva, presença, inscrição e lideranças: OK');
+
+  // A15-C01-R001 a R006 · Cadastro Base: pendências clicáveis, redes, canais, contribuições sem 2FA, histórico e alertas.
+  await evaluate("location.hash='#inicio'");
+  await until("document.querySelector('.gn-pendencias')?.textContent.includes('Instagram institucional')");
+  assert.match(await evaluate("document.querySelector('.gn-pendencias').textContent"),/1 obrigatória\(s\) · 1 complementar\(es\)/);
+  await evaluate("[...document.querySelectorAll('.gn-pendencias .gn-pendencia-item')].find(x=>x.textContent.includes('Instagram')).querySelector('button').click()");
+  await until("document.querySelector('.gn-connect-title h1')?.textContent==='Cadastro Base'&&document.querySelector('.gn-module-tabs [aria-current=page]')?.textContent==='Redes sociais'");
+  await until("document.querySelector('.gn-connect-body').textContent.includes('youtube.com/@ficticio')");
+  await evaluate("[...document.querySelectorAll('.gn-connect-body button')].find(b=>b.textContent==='Nova rede').click()");
+  await evaluate("(()=>{const f=document.querySelector('.gn-connect-body [name=url]').form;f.elements.url.value='https://www.instagram.com/conta_ficticia/';f.requestSubmit()})()");
+  await until("testRequests.some(([name,args])=>name==='cadastro_rede_salvar'&&args.rede===null&&args.dados.plataforma==='instagram'&&args.dados.url==='https://www.instagram.com/conta_ficticia/'&&args.campus==='bahia')");
+  await evaluate("[...document.querySelectorAll('.gn-connect-body button')].find(b=>b.textContent==='Reativar').click()");
+  await until("testRequests.some(([name,args])=>name==='cadastro_rede_salvar'&&args.rede==='r1'&&args.versao===1&&args.dados.ativo===true)");
+  await evaluate("[...document.querySelectorAll('.gn-module-tabs button')].find(b=>b.textContent==='Canais de atendimento').click()");
+  await until("document.querySelector('.gn-connect-body').textContent.includes('Secretaria fictícia')");
+  await evaluate("[...document.querySelectorAll('.gn-connect-body button')].find(b=>b.textContent==='Novo canal').click()");
+  await evaluate("(()=>{const f=document.querySelector('.gn-connect-body [name=telefone]').form;f.elements.nome.value='Connect fictício';f.elements.finalidade.value='connect';f.elements.telefone.value='+55 75 98888-0000';f.requestSubmit()})()");
+  await until("testRequests.some(([name,args])=>name==='cadastro_canal_salvar'&&args.canal===null&&args.dados.finalidade==='connect'&&args.dados.telefone==='+55 75 98888-0000')");
+  await evaluate("[...document.querySelectorAll('.gn-module-tabs button')].find(b=>b.textContent==='Contribuições').click()");
+  await until("document.querySelector('.gn-connect-body').textContent.includes('pix@example.invalid')");
+  const mfaBefore=await evaluate("testRequests.filter(([name])=>name==='mfa-verify').length");
+  await evaluate("[...document.querySelectorAll('.gn-connect-body button')].find(b=>b.textContent==='Nova forma de contribuição').click()");
+  await evaluate("(()=>{const s=document.querySelector('.gn-connect-body [name=modalidade]');s.value='conta';s.dispatchEvent(new Event('change'))})()");
+  assert.equal(await evaluate("document.querySelector('.gn-connect-body [name=pix_chave]').closest('div').hidden"),true,'campos Pix ocultos para conta');
+  await evaluate("(()=>{const f=document.querySelector('.gn-connect-body [name=banco]').form;f.elements.finalidade.value='Missões fictícias';f.elements.titular.value='Igreja Fictícia';f.requestSubmit()})()");
+  await until("document.querySelector('.gn-main>.gn-notice')?.textContent.includes('banco, agência e conta')");
+  assert.equal(await evaluate("testRequests.some(([name,args])=>name==='cadastro_contribuicao_salvar'&&args.contribuicao===null)"),false,'conta incompleta não enviada');
+  await evaluate("(()=>{const f=document.querySelector('.gn-connect-body [name=banco]').form;f.elements.banco.value='Banco Fictício';f.elements.agencia.value='0001';f.elements.conta.value='12345-6';f.elements.divulgar.value='false';f.requestSubmit()})()");
+  await until("testRequests.some(([name,args])=>name==='cadastro_contribuicao_salvar'&&args.contribuicao===null&&args.dados.modalidade==='conta'&&args.dados.banco==='Banco Fictício'&&args.dados.divulgar===false)");
+  assert.equal(await evaluate("testRequests.filter(([name])=>name==='mfa-verify').length"),mfaBefore,'contribuição sem 2FA');
+  await evaluate("[...document.querySelectorAll('.gn-module-tabs button')].find(b=>b.textContent==='Histórico financeiro').click()");
+  await until("document.querySelector('.gn-connect-body').textContent.includes('Chave Pix: 000.000.000-00 → pix@example.invalid')");
+  await evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent==='Marcar como lido').click()");
+  await until("testRequests.some(([name,args])=>name==='alerta_marcar_lido'&&args.alerta==='al1')");
+  await evaluate("[...document.querySelectorAll('.gn-module-tabs button')].find(b=>b.textContent==='Horários de culto').click()");
+  await until("document.querySelector('.gn-connect-body').textContent.includes('2 tipo(s) de culto')");
+  assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true);
+  console.log('A15-C01 · pendências clicáveis, redes, canais, contribuições sem 2FA, histórico antes/depois e alertas: OK');
 
   await open('/#comunicacao');
   await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");
@@ -486,17 +702,28 @@ window.supabase={
   await until("document.querySelector('.gn-content').textContent.includes('Referência técnica de teste')");
   assert.equal(await evaluate("!!document.querySelector('.gn-com-card')"),false);
   console.log('Comunicação · abas, necessidades, detalhes de demanda e biblioteca: OK');
-  await open('/agenda-publica/');
-  await until("document.querySelector('#agenda article h2')?.textContent==='Culto público de teste'");
+  await open('/agenda-publica/?mes=2027-01');
+  await until("[...document.querySelectorAll('#calendar .ap-day')].find(d=>d.querySelector('strong').textContent==='22'&&!d.classList.contains('ap-out'))?.querySelector('.ap-dots')");
+  assert.equal(await evaluate("document.querySelectorAll('#calendar .ap-weekday').length"),7,'calendário mensal de 7 colunas');
+  assert.equal(await evaluate("getComputedStyle(document.querySelector('.ap-calendar')).gridTemplateColumns.split(' ').length"),7);
+  await evaluate("[...document.querySelectorAll('#calendar .ap-day')].find(d=>d.querySelector('strong').textContent==='22'&&!d.classList.contains('ap-out')).click()");
+  await until("document.querySelector('#events .ap-event h3')?.textContent==='Culto público de teste'");
+  await evaluate("document.querySelector('#views [data-view=lista]').click()");
+  await until("document.querySelector('#calendar .ap-event h3')?.textContent==='Culto público de teste'");
+  assert.equal(await evaluate("document.getElementById('redes').hidden"),true,'sem campus, nenhuma rede presumida');
   assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true);
   console.log('Continuidade da Agenda · reserva múltipla e programação pública em tela móvel: OK');
   await open('/');
   await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");
+  // A15-C01-R008 · carregamento com etapas reais e encerramento ao abrir o ambiente.
+  await evaluate("window.loadingSeen=[];new MutationObserver(()=>{const s=document.getElementById('loadingScreen');if(!s.hidden)loadingSeen.push(document.getElementById('loadingStep').textContent+'|'+document.querySelector('#loadingScreen [role=progressbar]').getAttribute('aria-valuenow'))}).observe(document.getElementById('loadingScreen'),{subtree:true,childList:true,attributes:true,characterData:true})");
   await evaluate("document.getElementById('email').value='admin@example.invalid';document.getElementById('password').value='teste123';document.getElementById('loginForm').requestSubmit()");
+  await until("document.querySelector('.gn-shell')&&document.getElementById('loadingScreen').hidden");
+  assert.equal(await evaluate("loadingSeen.some(x=>x==='Carregando permissões|67')&&loadingSeen.some(x=>x==='Preparando seu ambiente|100')"),true,'progresso real por etapa');
   const option=label=>"[...document.querySelectorAll('.gn-user-popover button')].find(x=>x.textContent==="+JSON.stringify(label)+")";
   await until(option('Ativar Modo Genesiano'));
   await evaluate("document.querySelector('.gn-user').open=true;"+option('Ativar Modo Genesiano')+".click()");
-  await until("location.hash==='#meu'&&document.querySelector('.gn-content h1')?.textContent==='Meu cadastro'");
+  await until("location.hash==='#genesiano'&&document.querySelector('.gn-gen-hero')");
   assert.equal(await evaluate("document.querySelector('.gn-head select').options.length"),0);
   assert.doesNotMatch(await evaluate("document.querySelector('.gn-nav').textContent"),/Relação de Genesianos/);
   await evaluate("document.querySelector('.gn-user').open=true;"+option('Retornar ao Modo Gestão')+".click()");
@@ -527,7 +754,25 @@ window.supabase={
   await open('/');
   await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");
   await evaluate("window.modoRestrito=true;window.campusVinculo='bahia';document.getElementById('email').value='admin@example.invalid';document.getElementById('password').value='teste123';document.getElementById('loginForm').requestSubmit()");
-  await until("document.querySelector('.gn-content h1')?.textContent==='Meu cadastro'");
+  await until("document.querySelector('.gn-gen-hero h1')");
+  // A15-C01-R008/R009 · após o login abre o início Genesiano (não o Meu cadastro); Contribuições é um ícone como os demais.
+  assert.notEqual(await evaluate("document.querySelector('.gn-content h1').textContent"),'Meu cadastro');
+  assert.match(await evaluate("document.querySelector('.gn-gen-eyebrow').textContent"),/Modo Genesiano · Gênesis Bahia/);
+  await until("[...document.querySelectorAll('.gn-gen-tile')].some(t=>t.textContent==='Contribuições')");
+  assert.equal(await evaluate("[...document.querySelectorAll('.gn-gen-tile')].filter(t=>t.textContent==='Contribuições').length"),1);
+  assert.equal(await evaluate("new Set([...document.querySelectorAll('.gn-gen-tile')].map(t=>t.getBoundingClientRect().height)).size"),1,'ícones de mesmo tamanho');
+  assert.equal(await evaluate("[...document.querySelectorAll('.gn-gen-tile')].some(t=>['Store','Documentos','Aniversariantes','Kids'].includes(t.textContent))"),false,'somente destinos reais');
+  assert.equal(await evaluate("document.querySelector('.gn-gen-networks a')?.href"),'https://www.instagram.com/conta_ficticia/');
+  await setViewport(1440,900);
+  assert.equal(await evaluate("getComputedStyle(document.querySelector('.gn-bottom-nav')).display"),'none','sem barra inferior em 1440 px');
+  await setViewport(390,844);
+  assert.equal(await evaluate("getComputedStyle(document.querySelector('.gn-bottom-nav')).display"),'flex','barra inferior em 390 px');
+  assert.equal(await evaluate("[...document.querySelectorAll('.gn-bottom-nav button')].map(b=>b.textContent).join(',')"),'Início,Agenda,Contribuições,Meu cadastro,Sair');
+  assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true);
+  await evaluate("[...document.querySelectorAll('.gn-gen-tile')].find(t=>t.textContent==='Contribuições').click()");
+  await until("document.querySelector('.gn-content').textContent.includes('pix@example.invalid')");
+  await evaluate("location.hash='#genesiano'");
+  await until("document.querySelector('.gn-gen-hero')");
   assert.doesNotMatch(await evaluate("document.querySelector('.gn-nav').textContent"),/Relação de Genesianos/);
   const managementAccess="document.querySelector('.gn-management-access button')";
   await until(managementAccess);
@@ -537,22 +782,41 @@ window.supabase={
     assert.equal(await evaluate(`${managementAccess}.getBoundingClientRect().right<=innerWidth`),true);
     assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true);
   }
+  await until("document.getElementById('loadingScreen').hidden");
+  await sleep(100);
   await evaluate(managementAccess+".click()");
   await until("location.hash==='#inicio'&&document.querySelector('.gn-nav').textContent.includes('Relação de Genesianos')");
   assert.equal(await evaluate("!!"+managementAccess),false);
   assert.equal(await evaluate("document.querySelector('.gn-head select').value"),'bahia');
   assert.deepEqual(await evaluate("[...document.querySelector('.gn-head select').options].map(o=>o.value)"),['united','bahia','rio']);
+  // A troca de modo ignora cliques até concluir o carregamento anterior (login.js · changingMode).
+  await until("document.getElementById('loadingScreen').hidden");
+  await sleep(100);
   await evaluate(option('Ativar Modo Genesiano')+".click()");
   await until(managementAccess);
   console.log('Acesso ao Modo Gestão · visível sem abrir menu em 320, 390 e 1440 px · alternância: OK');
 
   await evaluate("location.hash='#meugc'");
   await until("document.querySelector('.gn-content').textContent.includes('GC RJ fictício')");
+  // A15-13 · Meus cursos pelo link/QR da turma: celular exigido quando o cadastro não tem, inscrição própria sem identificador no navegador.
+  await evaluate("history.replaceState(null,'','/?turma=abc123#meuscursos');dispatchEvent(new PopStateEvent('popstate'))");
+  await until("document.querySelector('.gn-connect-title h1')?.textContent==='Meus cursos'&&document.querySelector('.gn-connect-body').textContent.includes('Turma do link')");
+  assert.match(await evaluate("document.querySelector('.gn-connect-body').textContent"),/Monitor · Trilha fictícia · Turma 0 · Aula fictícia 1 · Atuação confirmada/);
+  await evaluate("document.querySelector('.gn-connect-body form button').click()");
+  assert.equal(await evaluate("testRequests.some(([name])=>name==='curso_inscrever_proprio')"),false,'celular obrigatório no navegador');
+  await evaluate("(()=>{const f=document.querySelector('.gn-connect-body form');f.elements.telefone.value='(75) 99999-1234';f.requestSubmit()})()");
+  await until("testRequests.some(([name,args])=>name==='curso_inscrever_proprio'&&args.campus==='bahia'&&args.edicao==='ed1'&&args.telefone==='(75) 99999-1234'&&!('pessoa_id' in args))");
+  await until("document.querySelector('.gn-connect-body').textContent.includes('Presença em 0 de 0')&&!location.search");
+  assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true);
+  console.log('A15-13 · Meus cursos: link da turma, celular obrigatório, inscrição própria e histórico de atuação: OK');
   console.log('Histórico pessoal de visitas · visualização em modo restrito: OK');
   await open('/');
   await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");
   await evaluate("window.modoRestrito=true;window.semAtribuicao=true;document.getElementById('email').value='pessoa@example.invalid';document.getElementById('password').value='teste123';document.getElementById('loginForm').requestSubmit()");
-  await until("document.querySelector('.gn-content h1')?.textContent==='Meu cadastro'");
+  await until("document.querySelector('.gn-gen-hero')");
+  await setViewport(390,844);
+  assert.equal(await evaluate("getComputedStyle(document.querySelector('.gn-bottom-nav')).display"),'flex','barra inferior em tela pequena');
+  assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true);
   assert.equal(await evaluate("!!"+managementAccess),false);
   assert.equal(await evaluate("!!"+option('Retornar ao Modo Gestão')),false);
   console.log('Conta comum · sem atalho de gestão e sem alternância no menu: OK');

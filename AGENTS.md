@@ -13,10 +13,14 @@ A documentação oficial está na branch [main](https://github.com/genesischurch
 
 | Responsável | Competência |
 | --- | --- |
-| Responsável pelo projeto | Aprova decisões institucionais e funcionais e delimita autorizações. |
-| ChatGPT | Arquitetura, requisitos, planejamento e consolidação das especificações. |
-| Work e Codex | Implementação, testes, homologação e publicação dentro das autorizações vigentes. |
-| Claude | Implementação, testes, homologação e auditoria independente, dentro das autorizações vigentes. Publicação em produção somente com aceite expresso do responsável. |
+| Clayton Dias Machado · Diretor do Projeto | Decisões institucionais, prioridades, validações e autorizações. |
+| ChatGPT · Arquitetura de Sistemas | Arquitetura funcional, regras de negócio, Prompt Mestre, adendos executivos, protótipos HTML e matrizes de aceite. |
+| Claude Code · Engenharia de Software (engenheiro principal) | Implementação, integração, Supabase e migrações, segurança, testes, homologação, documentação técnica e continuidade. Publicação em produção somente com aceite expresso do diretor. |
+| ChatGPT Work · Engenharia e Homologação | Desenvolvimento complementar, homologação funcional e visual e continuidade quando necessário. |
+| Codex · Revisão Técnica de Software | Revisão de código, segurança, banco, migrações e testes técnicos; desenvolvimento quando autorizado pelo diretor. |
+| Sol · Auditoria de Sistemas | Fiscalização independente e permanente, com rotina diária às 7h. |
+
+Cada adendo novo traz três entregáveis com numeração consistente: adendo executivo, protótipo HTML navegável e matriz de aceite. A situação de cada requisito usa 🟢 implementado, integrado e testado; 🟡 parcial; 🔴 não implementado; ⚪ não verificado. Teste simulado não equivale a teste integrado. Há uma única lista oficial de aceite por adendo, incorporando seus complementos (DEC-012).
 
 ## Implementação e publicação
 
@@ -78,4 +82,8 @@ Consulte o [Adendo 14](docs/adendos/14-revisao-visual.md) e seu [protótipo](doc
 
 ## Adendo 15
 
-Leia o [Adendo 15](docs/adendos/15-connect-cursos-jornada.md), a [matriz de aceite](docs/adendos/15-matriz-aceite.csv) e o [protótipo](docs/prototipos/13-adendo-15.html). Audite o esquema antes de criar tabela, coluna ou RPC e reutilize pessoas, cadastro, vínculos, catálogo, Agenda, Escalas e auditoria. O formulário público segue o A01 §30 antes da liberação. Os pontos do §11 não habilitam regras dependentes até validação.
+Leia o [Adendo 15](docs/adendos/15-connect-cursos-jornada.md), a [matriz de aceite](docs/adendos/15-matriz-aceite.xlsx) e o [protótipo](docs/prototipos/13-adendo-15.html). Audite o esquema antes de criar tabela, coluna ou RPC e reutilize pessoas, cadastro, vínculos, catálogo, Agenda, Escalas e auditoria. O formulário público segue o A01 §30 antes da liberação. Os pontos do §11 não habilitam regras dependentes até validação.
+
+## Adendo 15 · Complemento 01
+
+Leia o [Complemento 01](docs/adendos/15-complemento-01.md) e a [lista oficial de aceite do A15](docs/adendos/15-matriz-aceite.xlsx), que incorpora os testes do complemento (DEC-012). Use [Login](docs/prototipos/14-a15c01-login.html), [Início Genesiano](docs/prototipos/15-a15c01-inicio-genesiano.html) e [Agenda Pública](docs/prototipos/16-a15c01-agenda-publica.html) como referências aprovadas. O [Cadastro Base](docs/prototipos/17-a15c01-cadastro-base.html) é proposta visual. Reaproveite cadastros existentes e não fixe URLs, chaves ou contas no código. Contribuições dispensam 2FA apenas nas suas alterações; registre antes/depois e alerte pastor responsável e Tesouraria.

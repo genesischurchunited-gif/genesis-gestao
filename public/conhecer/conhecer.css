@@ -1,0 +1,29 @@
+:root{--kc-ink:#161616;--kc-orange:#E98236;--kc-line:#d9d9d9;--kc-muted:#5c5c5c;--kc-bg:#f4f4f4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--kc-bg);color:var(--kc-ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
+.kc-head{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--kc-ink);color:#fff;padding:14px 18px;border-bottom:3px solid var(--kc-orange)}
+.kc-brand{font-weight:800;letter-spacing:-.5px;font-size:20px}.kc-brand b{font-weight:600;font-size:13px;margin-left:6px}
+#kc-campus{font-size:14px;opacity:.85;text-align:right;overflow-wrap:anywhere}
+.kc-wrap{width:min(100%,560px);margin:0 auto;padding:18px 16px 32px}
+.kc-hero{background:var(--kc-ink);color:#fff;border-radius:14px;padding:20px;margin-bottom:14px}
+.kc-hero h1{margin:0 0 6px;font-size:26px;letter-spacing:-.6px}.kc-hero p{margin:0;opacity:.9}
+.kc-status{margin:0 0 12px;color:var(--kc-muted)}
+.kc-form{background:#fff;border:1px solid var(--kc-line);border-radius:14px;padding:18px;display:grid;gap:4px}
+.kc-form label{font-weight:600;margin-top:10px}
+.kc-form input,.kc-form select{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid var(--kc-line);border-radius:8px;background:#fff;color:var(--kc-ink)}
+.kc-form fieldset{border:1px solid var(--kc-line);border-radius:10px;margin:12px 0 0;padding:10px 12px}
+.kc-form legend{font-weight:600;padding:0 4px}
+.kc-choice{display:flex;align-items:flex-start;gap:10px;margin:8px 0;font-weight:400!important}
+.kc-choice input{width:22px;height:22px;flex:0 0 22px;margin:1px 0 0}
+.kc-aviso{max-height:220px;overflow:auto;background:var(--kc-bg);border-left:4px solid var(--kc-orange);padding:10px 12px;border-radius:6px;white-space:pre-wrap;font-size:14px;margin-top:12px}
+.kc-hp{position:absolute!important;left:-10000px;width:1px;height:1px;overflow:hidden}
+.kc-form button{margin-top:16px;font:inherit;font-weight:700;border:0;border-radius:8px;background:var(--kc-ink);color:#fff;padding:14px;cursor:pointer}
+.kc-form button:disabled{opacity:.5;cursor:wait}
+.kc-form :focus-visible{outline:3px solid var(--kc-orange);outline-offset:2px}
+.kc-done{background:#fff;border:1px solid var(--kc-line);border-left:5px solid var(--kc-orange);border-radius:14px;padding:20px}
+.kc-done h2{margin-top:0}
+.kc-foot{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;padding:0 16px 28px;font-size:14px}
+.kc-foot a{color:var(--kc-ink)}
+.kc-hint{font-size:13px;color:var(--kc-muted);margin:2px 0 0}
+.kc-done button{margin-top:8px;font:inherit;font-weight:700;border:1px solid var(--kc-line);border-radius:8px;background:#fff;color:var(--kc-ink);padding:12px 14px;cursor:pointer}
+.kc-form h2{font-size:18px;margin:16px 0 0}

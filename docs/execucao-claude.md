@@ -1,0 +1,108 @@
+# Execução técnica do Claude · ponto de continuidade
+
+Documento vivo. Uma nova sessão retoma a partir daqui sem depender do histórico da conversa.
+
+## Referência
+
+| Item | Valor |
+| --- | --- |
+| Ordem | Ordem de execução de 04/12/2026 (implementação integral dos requisitos aprovados, Etapas 01–08) |
+| Branch de trabalho | `claude/genesis-gestao-execucao-r5z48m`, a partir de `integracao/adendo-15` (`8a2946f`, PR nº 7) |
+| Produção | 0.5.6 · Supabase `qhofpjdqbirwbpdiffnk` · 15 migrações (última `20261203232117`). **Não alterar sem aceite expresso.** |
+| Homologação | Supabase `parpcubvauslnoxszdis` · 34 migrações na abertura (última `20261204213239`) · prévia Cloudflare `homologacao-adendo-15` em 0.5.8-rc.2 |
+
+## Etapa 01 · Estabilização (verificação de 04/12/2026)
+
+| Verificação | Resultado |
+| --- | --- |
+| Reconciliação do Work (PR nº 7) | `integracao/adendo-15` contém Claude `660f80a` + Codex `73d4511` + auditoria. Um único pacote A15 no índice. Os 4 SQLs do Connect no repositório coincidem com os nomes/versões aplicados na homologação. |
+| Migrações do A14 com dois arquivos | Não são duplicidade: `20261203223208/224322/224425/224812` registram a aplicação na homologação e `20261203223353/232112/232115/232117` a aplicação (revisada) na produção. Mantidos por rastreabilidade. |
+| Migrações de homologação anteriores a `20261203194657` | Versionadas na branch `homologacao-0-5` (histórico divergente), promovidas por migrações consolidadas (`promocao_rc5`, `promocao_0_5_0`). Sem pendência de versionamento. |
+| Isolamento de ambientes | **Corrigido.** Antes, cada branch de homologação editava `config.js` e as CSPs (risco de promover configuração errada). Agora `config.js` escolhe o projeto pelo hostname: `*.genesis-gestao.pages.dev` → homologação; domínio oficial → produção. As CSPs autorizam somente os dois projetos. |
+| Advisors de segurança (homologação) | Apenas os padrões intencionais (RLS sem políticas + RPCs `security definer`). Proteção de senha vazada exige plano pago: fora do teto R$ 0. |
+| Suítes de navegador | `navegador-estabilizacao`, `browser-voluntario`, `meu-cadastro-053`: OK. `estabilizacao-052` é legada e falha no seletor `.gn-map-axis`, removido na revisão do Mapa (A14); cobertura migrada para `navegador-estabilizacao`. |
+
+## Etapas
+
+| Etapa | Situação | Detalhe |
+| --- | --- | --- |
+| 01 Estabilização | Concluída nesta branch | Tabela acima |
+| 02 Connect | Concluída em homologação (código), ~85% | Pendentes: papéis de escala e registro pelo pastor (A15-06), PDF e visão United (A15-09), publicação Cloudflare verificada e iPhone real |
+| 03 Acolhimento e cuidado pastoral | Concluída em homologação (código), ~85% | 0.5.8-rc.4. Pendentes: validação das regras de designação e leitura do cuidado, iPhone real |
+| A15-C01 Complemento 01 | Concluído em homologação (código) | 0.5.8-rc.5. Pendentes: Safari iOS real, preenchimento automático, aviso de privacidade e regra de menores (institucional) |
+| 04 Motor de Cursos | Concluída em homologação (código), 🟡 | 0.5.8-rc.6. Regras integradas por SQL; interface com API simulada; falta ponta a ponta contra o banco e concorrência paralela. [Relatório](homologacao-adendo-15-rc6.md) |
+| OE-02 Correções Codex | Entregue em homologação | 0.5.8-rc.7. CDX-01 a CDX-08 corrigidos; `004455` e `131013` aplicadas; 6 testes SQL integrados aprovados. Aguarda a contrarrevisão do Codex. [Relatório](homologacao-adendo-15-rc7.md) |
+| 05 Trilha e Gabinete | Pendente | |
+| 06 Escola do Batismo | Pendente | |
+| 07 Jornada do Genesiano | Pendente | |
+| 08 Demais adendos | Pendente | |
+
+## Etapa 02 · Connect (0.5.8-rc.3)
+
+| Migração (homologação) | Conteúdo | Conferência |
+| --- | --- | --- |
+| `20261204231851_adendo15_connect_publico_biblioteca` | Formulário público, aviso versionado, limites, ciência, biblioteca, painel com alertas, indicadores, exportação com 2FA | MD5 dos statements = arquivo |
+| `20261204234348_adendo15_connect_publico_janela` | Correção: variável `janela` ambígua (erro 42702 detectado pelo teste) | MD5 = arquivo |
+| `20261204234855_adendo15_connect_origem` | Origem do acolhimento = canal da primeira chegada (retornos no histórico) | MD5 = arquivo |
+
+Teste `supabase/tests/adendo15_connect_publico.sql` (transação + ROLLBACK, dados fictícios): 1ª execução revelou o defeito 42702; 2ª revelou a regra de origem; 3ª execução aprovada. Regressão `adendo15_connect_fluxos.sql` aprovada. Resíduo: 0 linhas.
+
+| Commit | Conteúdo |
+| --- | --- |
+| `448de38`, `1c1806e` | Migrações e teste SQL |
+| `e6ea724` | UI: `/conhecer/`, `qr.js`, Connect (alertas, ciência, QR, biblioteca, indicadores, exportação, WhatsApp manual), testes de navegador |
+
+Evidências e reversão: [homologacao-adendo-15-rc3.md](homologacao-adendo-15-rc3.md).
+
+Conferência de MD5: `select md5(array_to_string(statements,E'\n')) from supabase_migrations.schema_migrations where name=...` comparado com `head -c -1 arquivo | md5sum`.
+
+## Etapa 03 · Equipe Pastoral (0.5.8-rc.4)
+
+| Migração (homologação) | Conteúdo | Conferência |
+| --- | --- | --- |
+| `20261205002705_adendo15_equipe_pastoral_cafe` | Equipe pastoral, fila, Café na Agenda, Trilha, cuidado confidencial, `connect_acolher` para pastores | MD5 = arquivo |
+| `20261205002916_adendo15_pastoral_nulos` | Correção de NULL nas autorizações do cuidado (detectada pelo teste) | MD5 = arquivo |
+
+Commits: `f28353b` (migrações e teste SQL), `1afd674` (UI e testes de navegador). Evidências e reversão: [homologacao-adendo-15-rc4.md](homologacao-adendo-15-rc4.md).
+
+## Complemento 01 do A15 (0.5.8-rc.5)
+
+| Migração (homologação) | Conteúdo | MD5 |
+| --- | --- | --- |
+| `20261205004456_a15c01_cadastro_base` | Cadastro Base, redes, canais, contribuições, histórico, alertas, pendências | `d24c5c2f…` |
+| `20261205004942_a15c01_redes_url` | Correção da verificação de URL (regex > 255) | `7897dea5…` |
+| `20261205005222_a15c01_alerta_titulo` | Correção de precedência no título do alerta | `9cc18e2e…` |
+| `20261205005839_a15c01_connect_canais` | Connect lê Instagram e canais do Cadastro Base | `2ee09d23…` |
+| `20261205010605_a15c01_redes_campus` | `campus_redes_ativas` para o início Genesiano | `34661a7f…` |
+
+Commits: `95b721c` (banco e teste), `c6b7d52` (Cadastro Base UI), `2de76ca` (login, carregamento, início, Agenda Pública). Na promoção, consolidar `004456`+`004942` (ver relatório). Evidências e reversão: [homologacao-adendo-15-rc5.md](homologacao-adendo-15-rc5.md).
+
+## Etapa 04 · Motor de Cursos (0.5.8-rc.6)
+
+| Migração (homologação) | Conteúdo | MD5 |
+| --- | --- | --- |
+| `20261205012900_adendo15_cursos` | Liderança ministerial, catálogo, turmas, aulas na Agenda, atuações, inscrições, presenças, histórico | `e1805520…` |
+| `20261205122246_adendo15_cursos_variaveis` | Correção 42P01 (variáveis locais) | `65dc8750…` |
+| `20261205122804_adendo15_cursos_inscricao_propria` | Inscrição própria pela sessão | `8c28f15c…` |
+
+Testes: `supabase/tests/adendo15_cursos.sql` (integrado, ROLLBACK, resíduo 0) e `tests/navegador-estabilizacao.mjs` (API simulada, 4/4). Detalhes, limitações e reversão em [homologacao-adendo-15-rc6.md](homologacao-adendo-15-rc6.md).
+
+## Pendências: decisões do diretor × pendências técnicas
+
+| Tipo | Item | Efeito atual |
+| --- | --- | --- |
+| Decisão do diretor | Aviso de privacidade do cadastro público (A01 §30) | Cadastro público e link público de inscrição em cursos não ativados em produção |
+| Decisão do diretor | Regra de cadastro de menores | Idem |
+| Decisão do diretor | Designações pastorais (quem designa e quem lê o cuidado confidencial) | Implementado por proposta técnica; validar |
+| Decisão do diretor | Acesso aos registros confidenciais de cuidado | Restrito a responsáveis e atendente designado; validar |
+| Decisão do diretor | Medalhas e pontuação de cursos | Não implementadas |
+| Decisão do diretor | Equivalência curricular entre cursos; escopo de edição do catálogo; regra de designação da liderança ministerial | Implementação provisória descrita no relatório rc.6 |
+| Técnica | Teste ponta a ponta da interface contra o banco de homologação | Pendente (A15-C01 e Cursos) |
+| Técnica | Concorrência paralela de inscrições | Pendente |
+| Técnica | Safari iOS real e preenchimento automático (A15-C01-R007) | Sem WebKit nem aparelho no contêiner |
+| Técnica | Prévia Cloudflare | Inacessível a partir do contêiner |
+| Técnica | Consolidar `004456`+`004942` e `012900`+`122246` na promoção | Registrado nos relatórios rc.5 e rc.6 |
+
+## Próximo passo exato
+
+Acompanhar a contrarrevisão do Codex sobre a rc.7 (CLAUDE.txt da Central Operacional). Em seguida: Etapa 05 · Trilha e Gabinete: auditar `docs/adendos/15-connect-cursos-jornada.md` (Trilha e Gabinete) e reutilizar o motor de Cursos (curso da Trilha com reposição, acompanhamento das três aulas pela `chave` curricular, encaminhamento a partir da Equipe Pastoral `pastoral_trilha`) antes de criar tabelas. Depois: fila do Gabinete, Etapa 06 Batismo, Etapa 07 Jornada, elegibilidade. Pendências da Etapa 02: papéis de escala do Connect (A15-06), PDF e visão United (A15-09).
