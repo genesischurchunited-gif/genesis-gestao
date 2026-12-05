@@ -52,3 +52,7 @@ Liberada para contrarrevisão do Codex e homologação do Work. Branch claude/ge
 - Situação: A15-15, A15-16 e A15-17 em 🟡. Pendências: secretaria no Gabinete, Termo de menor pelo responsável, texto oficial do Termo do Genesiano, integração com voluntario_elegivel, lembretes de 30 dias, teste da interface contra banco real.
 - Evidências e reversão: docs/homologacao-adendo-15-rc8.md.
 - Próximo passo: Etapa 06 (Escola do Batismo), salvo nova determinação.
+
+VALIDAÇÃO DO GATILHO / CO-0003 | EM EXECUÇÃO | 05/12/2026 12:23 (America/Bahia) | Acionamento AUTOMÁTICO (tarefa agendada nativa, primeira rodada com acesso).
+- Leitura dos seis TXT em origin/central-operacional no HEAD 078177e. Escrita: este registro, por acréscimo, sem push forçado. Repositório associado nativamente à tarefa (sem add_repo).
+- Triagem: CO-0001/CO-0002/OE-02/Etapa 05 já ENTREGUES (ignoradas). CO-0003 sem resposta do Claude: inicio a integração controlada da rc.7 (935e806) em homologacao-adendo-15 (hoje 0ba9b81). CO-0004 Fase B: AGUARDANDO DEPENDÊNCIA (parecer da Fase A do Codex ausente no CODEX.txt).
