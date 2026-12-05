@@ -22,4 +22,6 @@ Os textos aqui preservados são fontes de requisitos. O estado da implementaçã
 | [15 · Connect, Acolhimento e Integração, Cursos, Trilha, Escola do Batismo e Jornada](15-connect-cursos-jornada.md) | Consolidação de 04/12/2026 enviada pelo responsável para implementação. [Matriz de aceite](15-matriz-aceite.xlsx) · [Orientações do pacote](15-leia-me.md). |
 | [15 · Complemento 01 · Cadastro Base, contribuições, login, início Genesiano e Agenda Pública](15-complemento-01.md) | Recebido em 05/12/2026. Requisitos A15-C01-R001 a R011. [Lista oficial de aceite do A15](15-matriz-aceite.xlsx). |
 
+| [16 · Zeladoria](16-zeladoria.md) | Modelagem aprovada em 05/12/2026; [matriz de aceite](16-matriz-aceite.xlsx) e [protótipo V04](../prototipos/18-zeladoria.html). Implementação aguarda autorização expressa. |
+
 O texto **Execução prioritária — evolução funcional e preparação do Adendo 06** é um antecedente. Nas divergências, aplique a regra posterior expressamente aprovada do Adendo 06.
