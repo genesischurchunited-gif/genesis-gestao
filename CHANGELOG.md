@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 0.5.8-rc.3 · homologação A15 · Etapa 02
+
+- Connect: formulário público "Queremos te conhecer" com QR Code local por origem, aviso de privacidade com ciência, alertas no servidor, ciência da liderança, biblioteca United/local, indicadores, exportações (nominal com 2FA) e WhatsApp manual. [Evidências e reversão](docs/homologacao-adendo-15-rc3.md).
+
 ## 05/12/2026 · Arquitetura de Sistemas
 
 - Registra as decisões complementares ARQ-01 a ARQ-08 (Cadastro Base, canais e contribuições, pendências, login, início do Modo Genesiano, acesso rápido e preservação da Agenda Pública) antes do código.

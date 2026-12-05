@@ -27,7 +27,7 @@ Documento vivo. Uma nova sessão retoma a partir daqui sem depender do históric
 | Etapa | Situação | Detalhe |
 | --- | --- | --- |
 | 01 Estabilização | Concluída nesta branch | Tabela acima |
-| 02 Connect | Em andamento | Ver seção própria |
+| 02 Connect | Concluída em homologação (código), ~85% | Pendentes: papéis de escala e registro pelo pastor (A15-06), PDF e visão United (A15-09), publicação Cloudflare verificada e iPhone real |
 | 03 Acolhimento e cuidado pastoral | Pendente | |
 | 04 Motor de Cursos | Pendente | |
 | 05 Trilha e Gabinete | Pendente | |
@@ -35,7 +35,7 @@ Documento vivo. Uma nova sessão retoma a partir daqui sem depender do históric
 | 07 Jornada do Genesiano | Pendente | |
 | 08 Demais adendos | Pendente | |
 
-## Etapa 02 · Connect (andamento)
+## Etapa 02 · Connect (0.5.8-rc.3)
 
 | Migração (homologação) | Conteúdo | Conferência |
 | --- | --- | --- |
@@ -43,10 +43,17 @@ Documento vivo. Uma nova sessão retoma a partir daqui sem depender do históric
 | `20261204234348_adendo15_connect_publico_janela` | Correção: variável `janela` ambígua (erro 42702 detectado pelo teste) | MD5 = arquivo |
 | `20261204234855_adendo15_connect_origem` | Origem do acolhimento = canal da primeira chegada (retornos no histórico) | MD5 = arquivo |
 
-Teste `supabase/tests/adendo15_connect_publico.sql` (transação + ROLLBACK, dados fictícios): 1ª execução revelou o defeito 42702; 2ª revelou a regra de origem; 3ª execução aguardando confirmação do servidor Supabase.
+Teste `supabase/tests/adendo15_connect_publico.sql` (transação + ROLLBACK, dados fictícios): 1ª execução revelou o defeito 42702; 2ª revelou a regra de origem; 3ª execução aprovada. Regressão `adendo15_connect_fluxos.sql` aprovada. Resíduo: 0 linhas.
+
+| Commit | Conteúdo |
+| --- | --- |
+| `448de38`, `1c1806e` | Migrações e teste SQL |
+| `e6ea724` | UI: `/conhecer/`, `qr.js`, Connect (alertas, ciência, QR, biblioteca, indicadores, exportação, WhatsApp manual), testes de navegador |
+
+Evidências e reversão: [homologacao-adendo-15-rc3.md](homologacao-adendo-15-rc3.md).
 
 Conferência de MD5: `select md5(array_to_string(statements,E'\n')) from supabase_migrations.schema_migrations where name=...` comparado com `head -c -1 arquivo | md5sum`.
 
 ## Próximo passo exato
 
-Reexecutar `supabase/tests/adendo15_connect_publico.sql` e `adendo15_connect_fluxos.sql` (regressão) em homologação. Depois, interface: formulário público "Queremos te conhecer" (A15-03/04/05) com RPC anônima limitada, QR Code por campus e fila para Equipe Pastoral e Connect.
+Etapa 03: auditar o esquema (pessoas, agenda, escalas, connect) e implementar Equipe Pastoral, Sala Pastoral, Café de Recepção ligado à Agenda e encaminhamento confidencial de cuidado pastoral, reutilizando as entidades existentes. Em paralelo, verificar a prévia do Cloudflare da branch (o contêiner não alcança `*.pages.dev`).
