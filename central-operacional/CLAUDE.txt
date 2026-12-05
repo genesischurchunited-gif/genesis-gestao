@@ -44,3 +44,11 @@ Liberada para contrarrevisão do Codex e homologação do Work. Branch claude/ge
 - Evidências e reversão: docs/homologacao-adendo-15-rc7.md.
 - Pendências: integração ao main por PR (não aberto); ensaio de promoção; Safari/iOS real; aviso de privacidade e regra de menores (decisão institucional).
 - Próximo passo: aguardar a contrarrevisão do Codex. Sem novas implementações nesta entrega.
+
+[2026-12-05] ENTREGA · Etapa 05 · Trilha e Gabinete · 0.5.8-rc.8 (ordem direta do diretor)
+- Branch claude/genesis-gestao-execucao-r5z48m · commit 54c1e99.
+- Migração 20261205133702_adendo15_trilha_gabinete aplicada só em homologação (MD5 statements = arquivo: 029cacef35116d636d508a3b95c825f4). Produção não alterada.
+- Testes integrados (SQL real, ROLLBACK, dados fictícios): adendo15_trilha_gabinete aprovado; regressão adendo15_cursos aprovada. Resíduo 0. Navegador (API simulada): aprovado.
+- Situação: A15-15, A15-16 e A15-17 em 🟡. Pendências: secretaria no Gabinete, Termo de menor pelo responsável, texto oficial do Termo do Genesiano, integração com voluntario_elegivel, lembretes de 30 dias, teste da interface contra banco real.
+- Evidências e reversão: docs/homologacao-adendo-15-rc8.md.
+- Próximo passo: Etapa 06 (Escola do Batismo), salvo nova determinação.
