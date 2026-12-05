@@ -176,3 +176,12 @@ CO-0007 | INÍCIO · V02 INTEGRADO À ETAPA 07 | 05/12/2026 17:58 (America/Bahia
 - Deduplicação: nenhum outro agente registrou a CO-0007. Codex, Work e Sol sem frente concorrente.
 - Ordem de execução: (1) V02 percurso gráfico da Jornada e dos processos, sobre a rc.11, mantendo regras, ramos paralelos e facultativos; (2) checkpoint seguro; (3) V01, V03, V04 e V05 em pacote incremental. Reproduzir antes no ambiente e registrar a versão/SHA visualizados (o diretor não informou o SHA).
 - Referência: docs/prototipos/19-co0007-revisao-visual.html e 12-revisao-visual.html. Sem mudança de regra de negócio, competência, hierarquia ou catálogo. Homologação apenas. R$ 0.
+
+CO-0007 | V02 ENTREGUE EM HOMOLOGAÇÃO · 0.5.8-rc.12 · CHECKPOINT SEGURO | 05/12/2026 18:06 (America/Bahia) | Continuação do acionamento manual da Etapa 07.
+- Branch claude/genesis-gestao-execucao-r5z48m · HEAD c984818 (inclui 496e306, LEIA-ME de protótipos, do diretor). Commits: 75137e6 (interface) e da3a95a (evidências).
+- V02: Jornada em percurso gráfico (ícones vetoriais, setas, junção do tronco, Café facultativo destacado, ramos em paralelo numa linha comum; linha única no desktop e trilho vertical no celular, sem grade quebrada). Só interface: regras, conteúdo e API inalterados, sem migração.
+- PDF de processos: só o processo aberto. Corrigidos dois defeitos anteriores: o painel de GC e o contorno de foco saíam impressos.
+- Testes (Chromium, API simulada): geometria da linha comum alinhada aos centros dos ramos (1440 px), trilho com ligação por ramo (320 px), texto dentro dos cartões, 19 etapas com ícone, PDF. Suítes aprovadas; estabilizacao-052 com a falha antiga. NÃO executado: Safari iOS real.
+- Evidências: docs/evidencias/co0007 (antes rc.11 e depois a 320/390/1440 px, e PDF), docs/homologacao-co0007.md (reversão por git revert).
+- Próximo: V01 organograma, V04 Agenda, V05 Espaços e V03 Visão geral, em pacote incremental.
+- Produção NÃO alterada. Nenhuma publicação. R$ 0.
