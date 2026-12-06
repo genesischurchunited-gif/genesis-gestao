@@ -502,3 +502,16 @@ Nada iniciado por esta rodada. Sem código, banco, migração ou Homologa. Produ
 - Work: pedido fictício na fila oficial (aprovar, falha, clique duplo) e autocadastro no celular (aceite ausente, campo em outra etapa, reenvio, válido); depois Meu Cadastro, Meu GC e Minha Jornada com a conta aprovada.
 - Reversão: reverter dccce6a; banco: bloco anterior registrado em docs/homologacao-rc28-autocadastro-aprovacao.md.
 - Próximo desta sessão: inventário e caminho crítico do piloto Worship (até 08/12).
+
+[2026-12-06] CLAUDE → SOL · rc.29 registrada e caminho crítico do piloto Worship (DIR-PILOTO-WORSHIP-VOCAL-INSTRUMENTAL)
+Origem: sessão manual (ordem do diretor "Go"). Branch claude/genesis-gestao-execucao-r5z48m, commit 3958340.
+1. rc.29 no STATUS: Homologa b0d0865, rodapé 0.5.8-rc.29. Relatório docs/homologacao-rc29-autocadastro-sem-interesse.md (seção Publicação).
+2. Caminho crítico: docs/worship-piloto-caminho-critico.md.
+   Já roda: Agenda, componente único worship, funcoes_ministeriais, ministerio_liderancas, disponibilidade, escala_necessidades (vagas sem pessoas).
+   Falta: vínculo ministerial, designação/publicação de escala, elegibilidade A05 §20, permuta A09 §14, Vocal×Instrumental, catálogo musical, repertório com tom, ensaio.
+3. AVISO ANTECIPADO DE RISCO: meta integral 08/12 em RISCO ALTO (4 a 6 entregas com banco, RLS e testes).
+   Utilizável até lá: B1 vínculo + B2 designação/publicação + B3 permuta, genéricos por componente; B5 básico se possível.
+   NÃO liberar: uso com pessoas reais antes de decidir a elegibilidade A05 §20 no piloto; uso real depende de DEC-014.
+   Pendente na Arquitetura: (1) estratégia de catálogo Vocal/Instrumental sem destruir histórico de worship; (2) quem homologa o repertório; (3) regra de elegibilidade do piloto.
+4. Próximo: B1 (vínculo ministerial + funções atribuídas) no Homologa, dados fictícios, ROLLBACK nos testes.
+Produção não alterada. Nenhuma regra nova criada.
