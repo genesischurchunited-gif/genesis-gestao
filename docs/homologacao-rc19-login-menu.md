@@ -19,3 +19,5 @@ Fonte: `docs/adendos/complemento-menu-gc-autocadastro-v1.md` (Menu e login) e ma
 ## Reversão
 
 Reverter o commit desta entrega. Valores já guardados ficam inertes; para limpar: `localStorage.removeItem('genesis.lembrarEmail')` no dispositivo.
+
+Homologa oficial: 0.5.8-rc.19 = `16b62c0`. Rodapé e SHA-256 de index.html, login.js e app.css conferidos na URL oficial.
