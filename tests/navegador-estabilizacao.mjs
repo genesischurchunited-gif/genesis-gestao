@@ -1120,6 +1120,28 @@ window.supabase={
   const gcAction=label=>"[...document.querySelectorAll('.gn-content button')].find(x=>x.textContent==="+JSON.stringify(label)+")";
   await evaluate("location.hash='#gcpainel'");
   await until(gcAction('Detalhar GC fictício A'));
+  // Pacote Menu/GC/Autocadastro · GC01–GC05: indicadores antes dos filtros, filtros recolhidos, relação em painel próprio.
+  {
+    const ordem=await evaluate("[...document.querySelectorAll('.gn-content h2')].map(x=>x.textContent).join('|')");
+    assert.match(ordem,/Acompanhamento semanal\|Relação de GCs\|Organização de GCs/,'ordem dos painéis');
+    assert.equal(await evaluate("(()=>{const f=document.getElementById('gc-filtros'),k=document.querySelector('.gn-gc-period-row');return !!f&&!!k&&!!(k.compareDocumentPosition(f)&Node.DOCUMENT_POSITION_FOLLOWING)})()"),true,'período e filtros depois dos indicadores');
+    assert.equal(await evaluate("getComputedStyle(document.getElementById('gc-filtros')).display"),'none','filtros recolhidos por padrão');
+    assert.equal(await evaluate("document.querySelector('.gn-gc-toggle').getAttribute('aria-expanded')"),'false');
+    await evaluate("document.querySelector('.gn-gc-toggle').click()");
+    await until("document.querySelector('.gn-gc-toggle').getAttribute('aria-expanded')==='true'&&getComputedStyle(document.getElementById('gc-filtros')).display!=='none'");
+    assert.equal(await evaluate("document.querySelector('.gn-gc-toggle').getAttribute('aria-controls')"),'gc-filtros');
+    assert.ok(await evaluate("!!"+gcAction('Aplicar filtros')+"&&!!"+gcAction('Limpar')),'Aplicar e Limpar');
+    assert.ok((await evaluate("document.querySelector('.gn-gc-summary').textContent")).length>0,'resumo do recorte');
+    assert.match(await evaluate("document.querySelector('.gn-content').textContent"),/Visitantes não entram na contagem/);
+    assert.equal(await evaluate("Math.min(...[...document.querySelectorAll('.gn-gc-toggle,.gn-gc-filter-actions button')].map(b=>b.getBoundingClientRect().height))>=44"),true,'alvos de 44 px');
+    assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true);
+    await evaluate("document.querySelector('.gn-gc-toggle').click()");
+    await until("getComputedStyle(document.getElementById('gc-filtros')).display==='none'");
+    const codigo=await readFile('public/app.js','utf8');
+    assert.doesNotMatch(codigo,/Registro de concordância/,'inclusão sem campo de concordância');
+    assert.match(codigo,/rpc\('gc_vincular',\{[^}]*concordancia:null/,'inclusão envia concordância nula');
+    console.log('GCs · pacote GC01–GC05: indicadores, filtros recolhidos com aria-expanded, relação e inclusão sem concordância: OK');
+  }
   await evaluate(gcAction('Detalhar GC fictício A')+".click()");
   await until(gcAction('Não realizado'));
   await evaluate(gcAction('Não realizado')+".click()");

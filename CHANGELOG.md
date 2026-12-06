@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 0.5.8-rc.18 · homologação · painel do GC e inclusão sem concordância
+
+- Pacote Menu/GC/Autocadastro, Parte A (GC01–GC05): indicadores antes dos filtros, filtros recolhidos, relação de GCs em painel próprio e inclusão inicial sem campo de concordância (migração `20261206105907` em homologação). Detalhes em `docs/homologacao-rc18-pacote-gc.md`.
+
 ## 0.5.8-rc.17 · homologação · filtros dos indicadores do Connect
 
 - A15-09: filtros por categoria e por celebração nos indicadores, na visão United e no PDF (migração `20261206103756` em homologação). Integração, GC, Café e Trilha aguardam definição da Arquitetura.

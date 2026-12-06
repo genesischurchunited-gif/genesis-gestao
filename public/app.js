@@ -1190,10 +1190,10 @@ const batismoStates=new Map();
            await participantes(x);
          })))])),encerrar,
        x.ativo&&confiaveis.length?form([
-         sel('Genesiano','pessoa',confiaveis.map(z=>[z.pessoa_id,z.nome])),
-         field('Registro de concordância','concordancia','text','',{required:'',maxlength:500})
+         sel('Genesiano','pessoa',confiaveis.map(z=>[z.pessoa_id,z.nome]))
        ],'Vincular participante',async v=>{
-         await rpc('gc_vincular',{op:op(),campus_alvo:c,grupo:x.gc_id,pessoa:v.pessoa,principal:true,concordancia:v.concordancia});
+         // DIR-GC-SEM-CAMPO-CONCORDANCIA-20261206: inclusão inicial sem campo textual; nenhum aceite é fabricado.
+         await rpc('gc_vincular',{op:op(),campus_alvo:c,grupo:x.gc_id,pessoa:v.pessoa,principal:true,concordancia:null});
          await participantes(x);
        }):null
      ]));

@@ -48,7 +48,9 @@ window.genesisPainelGC = async function ({target, campus, el, panel, button, rpc
   const edit=el('div');
   const detail=el('div');
   const counts=el('div');
-  const filters=el('div',{class:'gn-form'},[
+  const relation=el('div');
+  // DIR-ARQ-LAYOUT-PAINEL-GC-20261206: indicadores primeiro, período compacto, filtros recolhidos com resumo; mesmas consultas.
+  const filters=el('div',{class:'gn-form',id:'gc-filtros',hidden:''},[
     field('De','de','date',{value:dia(-30)}),field('Até','ate','date',{value:dia(7)}),
     select('Supervisão','supervisao',[['','Todas'],...supervisoes.map(x=>[x.id,x.nome])]),
     select('Coordenação','coordenacao',[['','Todas'],...coordenacoes.map(x=>[x.id,x.nome])]),
@@ -56,6 +58,26 @@ window.genesisPainelGC = async function ({target, campus, el, panel, button, rpc
     select('Liderança','lider',[['','Todas'],...new Map(grupos.flatMap(g=>g.lideres.map(l=>[l.id,l.nome])))])
   ]);
   const get=n=>filters.querySelector('[name='+n+']').value;
+  const period=el('span',{class:'gn-gc-period'});
+  const summary=el('p',{class:'muted gn-gc-summary'});
+  const toggle=el('button',{type:'button',class:'small gn-gc-toggle','aria-expanded':'false','aria-controls':'gc-filtros',text:'Filtros'});
+  toggle.onclick=()=>{const open=filters.hidden;filters.hidden=!open;toggle.setAttribute('aria-expanded',String(open));};
+  const labelOf=n=>{const s=filters.querySelector('[name='+n+']');return s.options?s.options[s.selectedIndex]?.text:s.value;};
+  const describe=()=>{
+    period.textContent=d(get('de'))+' a '+d(get('ate'));
+    const active=[['supervisao','Supervisão'],['coordenacao','Coordenação'],['grupo','GC'],['lider','Liderança']].filter(([n])=>get(n)).map(([n,t])=>t+': '+labelOf(n));
+    summary.textContent=active.length?active.join(' · '):'Todos os grupos autorizados · sem filtros';
+  };
+  const apply=button('Aplicar filtros',()=>{
+    if(!get('de')||!get('ate')||get('ate')<get('de')){notify('Informe um período válido: a data final não pode ser anterior à inicial.');return;}
+    void render();
+  });
+  const clear=button('Limpar',()=>{
+    for(const s of filters.querySelectorAll('select'))s.value='';
+    filters.querySelector('[name=de]').value=dia(-30);filters.querySelector('[name=ate]').value=dia(7);void render();
+  });
+  clear.classList.add('gn-secondary');
+  filters.append(el('div',{class:'gn-actions gn-gc-filter-actions'},[apply,clear]));
   let seq=0;
   const render=()=>guard(async()=>{
     const token=++seq;
@@ -70,14 +92,16 @@ window.genesisPainelGC = async function ({target, campus, el, panel, button, rpc
     const totals=[['GCs ativos',selection.filter(g=>g.ativo).length],['Vínculos',selection.reduce((a,g)=>a+g.vinculados,0)],
       ['Acima da referência',selection.filter(g=>g.capacidade_contagem>g.capacidade).length],['Previstos',sum('previstos')],
       ['Realizados',sum('realizados')],['Não realizados',sum('nao_realizados')],['Sem registro',sum('sem_registro')],['Pendências após 24 h',sum('pendentes')],['Visitantes',sum('visitantes')]];
+    describe();
     counts.replaceChildren(el('div',{class:'gn-stats'},totals.map(([label,n])=>el('div',{class:'gn-stat'},[
-      el('strong',{text:String(n)}),el('span',{text:label})]))),
-      table(['GC','Coordenação','Lideranças','Capacidade','Pendências','Ação'],selection.map(g=>{
+      el('strong',{text:String(n)}),el('span',{text:label})]))));
+    relation.replaceChildren(selection.length?
+      table(['GC','Coordenação','Liderança','Capacidade','Pendências','Ação'],selection.map(g=>{
         const x=rows.find(r=>r.id===g.id);
         return [g.nome,coordenacoes.find(c=>c.id===g.coordenacao)?.nome||'—',x?.lideres||'—',
           g.capacidade_contagem+'/'+g.capacidade,x?.prolongado?(x.pendentes+' · 30 dias sem realização'):String(x?.pendentes??0),
           button('Detalhar '+g.nome,()=>guard(()=>openGroup(g)))];
-      })));
+      })):el('p',{class:'muted',text:'Nenhum GC corresponde aos filtros.'}));
   });
 
   function adminForm(kind){
@@ -190,11 +214,13 @@ window.genesisPainelGC = async function ({target, campus, el, panel, button, rpc
       ])),editor
     ]));
   }
-  target.append(panel('Acompanhamento semanal',[filters,counts]),admin?panel('Organização de GCs',[
+  target.append(panel('Acompanhamento semanal',[counts,el('div',{class:'gn-gc-period-row'},[period,toggle]),filters,summary]),
+    panel('Relação de GCs',[el('p',{class:'muted',text:'Capacidade: vínculos ativos de pessoas com 12 anos ou mais sobre a referência do GC (padrão 16). Visitantes não entram na contagem. Passar da referência não bloqueia.'}),relation]),
+    admin?panel('Organização de GCs',[
     button('Cadastro e relação de GCs',()=>go('gcs')),
     button('Nova supervisão',()=>adminForm('supervisao')),button('Nova coordenação',()=>adminForm('coordenacao')),
     button('Vincular GC à coordenação',()=>adminForm('grupo')),button('Adicionar liderança',()=>adminForm('lider')),edit
   ]):'',detail);
-  filters.onchange=()=>void render();
+  describe();
   void render();
 };
