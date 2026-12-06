@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 0.5.8-rc.31 · homologação · Worship B1: equipes ministeriais
+
+- Vínculo ministerial e funções atribuídas por ministério (A05 §§21–24, A01 §15). Quem vincula é o líder principal ou a liderança competente, com alinhamento pastoral e concordância registrados. O batismo reconhecido é obrigatório. Uma pessoa pode ter várias funções e servir no Vocal e no Instrumental. O histórico é preservado.
+- A tela "Equipes ministeriais" fica dentro do grupo Ministérios. Migração `20261206154143_worship_b1_vinculos_funcoes` (homologação). Detalhes em `docs/homologacao-rc31-worship-b1-equipes.md`.
+
 ## 0.5.8-rc.30 · homologação · Worship B4: catálogo Vocal e Instrumental
 
 - A10 Complemento Worship integrado v1.0 §1: os ministérios Worship Vocal e Worship Instrumental têm IDs estáveis no eixo Adoração & Presença. O legado "Genesis Worship" foi preservado e saiu das novas operações (coluna `ativo`). O mapa mostra 25 componentes. A mesma pessoa pode liderar os dois ministérios.

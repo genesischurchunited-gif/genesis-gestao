@@ -737,3 +737,21 @@ body.dashboard:not(.dark) {
 /* Fila de autocadastros: retorno após aprovação confirmada e falha com a ficha aberta. */
 .gn-fila-retorno { margin:8px 0; padding:10px 12px; border-left:4px solid #1f7a3d; background:#eef8f1; color:#14532d; font-weight:650; }
 .gn-fila-falha { margin:8px 0; padding:10px 12px; border-left:4px solid #b00020; background:#fdecee; color:#7f0016; font-weight:650; }
+/* Worship B1 · Equipes ministeriais */
+.gn-equipe-lista{display:grid;gap:12px}
+.gn-equipe-item{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--gn-borda,#e5e5e5)}
+.gn-equipe-item:first-child{border-top:0}
+.gn-equipe-item>.gn-connect-grow{flex:1 1 220px;min-width:0}
+.gn-equipe-item strong{overflow-wrap:anywhere}
+.gn-equipe-slot{flex-basis:100%}
+.gn-equipe-slot:empty{display:none}
+.gn-equipe-funcoes{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.gn-equipe-funcoes li{display:inline-flex;align-items:center;gap:6px;padding:2px 4px 2px 10px;border:1px solid var(--gn-borda,#d9d9d9);border-radius:999px;overflow-wrap:anywhere}
+.gn-equipe-funcoes button{min-height:44px}
+.gn-equipe-sem{color:#8a4b00;margin:6px 0 0}
+.gn-equipe-check{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+.gn-equipe-check input{width:22px;height:22px;flex:none}
+.gn-equipe-req{margin:4px 0;padding-left:18px}
+.gn-equipe-req li[data-estado=pendente] span{color:#b00020}
+.gn-equipe-hist{margin:0;padding-left:18px;overflow-wrap:anywhere}
+.gn-equipe button,.gn-equipe select,.gn-equipe input:not([type=checkbox]){min-height:44px}

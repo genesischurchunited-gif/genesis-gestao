@@ -1169,6 +1169,8 @@ window.supabase={
     assert.equal(await sub('Grupos de Crescimento'),'Painel de GCs=#gcpainel|Organograma de GCs=#gcorganograma|Cadastro e relação de GCs=#gcs|Buscar GCs=#gcdiretorio');
     assert.equal(await sub('Acolhimento e Integração'),'Visão geral=#eixo/acol|Batismo=#batismo|Connect=#connect|Trilha=#trilha','eixo com entradas autorizadas, sem GC duplicado');
     assert.equal(await sub('Adoração & Presença'),'Visão geral=#eixo/axis','componente sem rota não aparece na Gestão');
+    // Worship B1: Equipes ministeriais dentro de Ministérios (sem novo item no primeiro nível).
+    assert.equal(await evaluate("(()=>{const d=document.querySelector('.gn-nav-ministerios > details');return [...d.querySelectorAll(':scope > .gn-nav-sub > a')].map(x=>x.textContent.trim()+'='+x.getAttribute('href')).join('|')})()"),'Equipes ministeriais=#equipes');
     // Navegar pelo submenu usa a mesma rota e guarda.
     await evaluate("[...document.querySelectorAll('.gn-nav-ministerios a')].find(x=>x.getAttribute('href')==='#batismo').click()");
     await until("location.hash==='#batismo'&&document.querySelector('.gn-nav-ministerios details[open]')");
