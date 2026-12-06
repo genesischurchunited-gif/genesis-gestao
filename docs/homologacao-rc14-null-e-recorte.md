@@ -47,6 +47,15 @@ Fora do recorte: Jornada, organograma, gráficos, ferramentas da Agenda, calend�
 3. Work verifica na prévia: Espaços em linha a 320, 390 e 1440 px; painel do dia com e sem atividade, no celular (iPhone/Safari quando possível); Connect; regressão da rc.7.
 4. Com o aceite, avançar `homologacao-adendo-15` para `2f2d851` (avanço direto, sem reescrever histórico). Reversão: voltar a branch para `ad6354f`.
 
-## 3. Publicação
+## 3. Integração ao Homologa oficial (06/12/2026)
+
+Diretriz do diretor nesta sessão: "Integra sempre ao homologa sem requisito do work ou Codex". A integração ao Homologa oficial deixou de aguardar os pareceres do Codex e do Work; as verificações continuam, depois da integração. Produção segue a DEC-014.
+
+- `homologacao-adendo-15` avançada de `ad6354f` para `53307c5` (avanço direto, sem reescrever histórico).
+- Cloudflare Pages: "success". Endereço oficial https://homologacao-adendo-15.genesis-gestao.pages.dev; endereço fixo https://20923fe8.genesis-gestao.pages.dev.
+- Mesmo SHA da prévia verificada (35 arquivos idênticos ao Git, banco de testes). O endereço oficial não foi aberto a partir do contêiner (rede restrita à prévia).
+- Reversão: voltar `homologacao-adendo-15` para `ad6354f` (push do SHA anterior; não há migração).
+
+## 4. Publicação
 
 Nenhuma. Produção intacta. A promoção segue a DEC-014.
