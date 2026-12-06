@@ -181,10 +181,12 @@ window.GenesisPessoas = (() => {
         field('Data do batismo (se souber)', 'data_batismo', 'date'),
         element('p', 'O reconhecimento do batismo é registrado pela liderança.')
       ]],
-      ['Aptidões e interesses', [
+      // DIR-WORSHIP-ESCALA-INTEGRADA-APTIDOES-20261206: o autocadastro não pede interesse ministerial (sem candidatura).
+      // O cadastro administrativo e os registros já existentes ficam como estão.
+      [administrative ? 'Aptidões e interesses' : 'Aptidões', [
         field('Aptidões que deseja declarar', 'aptidoes', 'text', { maxlength: 500 }),
-        field('Ministérios de interesse', 'interesses', 'text', { maxlength: 500 })
-      ]],
+        administrative ? field('Ministérios de interesse', 'interesses', 'text', { maxlength: 500 }) : null
+      ].filter(Boolean)],
       [terms ? 'Termos e revisão' : 'Autorização e revisão', [review, ...accept]]
     ];
     const progress = element('p', '', { 'aria-live': 'polite' });

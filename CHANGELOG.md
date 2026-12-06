@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 0.5.8-rc.29 · homologação · autocadastro sem interesse ministerial
+
+- DIR-WORSHIP-ESCALA-INTEGRADA-APTIDOES-20261206: o autocadastro público não pede mais "Ministérios de interesse" (sem candidatura). Seleção de aptidões por catálogo aguarda o catálogo, que não existe hoje. Sem banco. Detalhes em `docs/homologacao-rc29-autocadastro-sem-interesse.md`.
+
 ## 0.5.8-rc.28 · homologação · autocadastro e fila da Secretaria
 
 - Aceite de privacidade em bloco visível junto ao envio; erros em texto e vermelho no campo, abrindo a etapa certa sem apagar dados; falha de envio com próximo passo verdadeiro.
