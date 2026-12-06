@@ -30,6 +30,10 @@ Fontes: A05 §§21–24, A01 §§12, 15 e 16, A10 Complemento Worship integrado 
 | `tests/equipes-ministeriais.mjs` (iPhone 13, 320, 390 e 1440 px) | Simulado | OK |
 | `navegador-estabilizacao` (inclui o item no grupo Ministérios) e as outras 11 suítes | Simulado | OK |
 
+## Publicação
+
+Homologa oficial `homologacao-adendo-15` em `5579301`, deploy do Cloudflare concluído com sucesso e rodapé 0.5.8-rc.31. Os hashes de `/`, `app.js`, `equipes.js` e `app.css` na URL oficial são iguais aos do commit. O fluxo autenticado não foi verificado a partir do contêiner, que não tem acesso ao Supabase.
+
 ## Reversão
 
 Cliente: reverter os commits desta entrega. Banco (homologação), em transação:

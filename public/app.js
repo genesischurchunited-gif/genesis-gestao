@@ -33,7 +33,7 @@ const trilhaSites=()=>[...new Map([...mapSites,...campusList].map(site=>[site.ca
    .filter(site=>cursosCampuses.has(site.campus_id));
  const communicationSites=()=>[...new Map([...mapSites,...campusList].map(site=>[site.campus_id,site])).values()]
    .filter(site=>communicationCampuses.has(site.campus_id));
- const availableCampuses=()=>page==='voluntario'?serviceSites():page==='legacykids'?campusList:page==='connect'?connectSites():page==='pastoral'?pastoralSites():page==='cadastrobase'?cadastroSites():page==='comunicacao'?communicationSites():(page==='cursos'||page==='equipes')?cursosSites():page==='trilha'?trilhaSites():page==='batismo'?batismoSites():(page==='atribuicoescomunicacao'||page==='meuscursos'||page==='minhajornada')?[]:(['disponibilidade','gcpainel','gcorganograma','gcdiretorio','gclembretes'].includes(page))?mapSites:(page==='agenda'||page==='minhaagenda'||page==='mapa')?(global?[united,...mapSites]:mapSites):options;
+ const availableCampuses=()=>page==='voluntario'?serviceSites():page==='legacykids'?campusList:page==='connect'?connectSites():page==='pastoral'?pastoralSites():page==='cadastrobase'?cadastroSites():page==='comunicacao'?communicationSites():(page==='cursos'||page==='equipes'||page==='escalaculto')?cursosSites():page==='trilha'?trilhaSites():page==='batismo'?batismoSites():(page==='atribuicoescomunicacao'||page==='meuscursos'||page==='minhajornada'||page==='minhaescala')?[]:(['disponibilidade','gcpainel','gcorganograma','gcdiretorio','gclembretes'].includes(page))?mapSites:(page==='agenda'||page==='minhaagenda'||page==='mapa')?(global?[united,...mapSites]:mapSites):options;
  const initialCampus=[...options,...mapSites].find(site=>site.campus_id===ctx.ficha?.campus_vinculo);
  const fallbackCampus=options[0]||mapSites[0]||{campus_id:'proprio',nome:'Minha igreja'};
  let current=initialCampus||fallbackCampus, page=defaultPage, axisId=null, serial=0, gcAbrir=null, filaRetorno=null;
@@ -44,6 +44,7 @@ const trilhaSites=()=>[...new Map([...mapSites,...campusList].map(site=>[site.ca
  const pastoralStates=new Map();
  const cursosStates=new Map();
  const equipesStates=new Map();
+ const escalaStates=new Map();
 const trilhaStates=new Map();
 const batismoStates=new Map();
  const cadastroStates=new Map();
@@ -97,7 +98,7 @@ const batismoStates=new Map();
      affiliation,lembretesGC,communicationAlerts,
      ctx.modoSessao?.alternavel?button(ctx.modoSessao.genesiano?'Retornar ao Modo Gestão':'Ativar Modo Genesiano',
        ()=>ctx.alternarModo(!ctx.modoSessao.genesiano)):null,
-     mapSites.length?button('Minha disponibilidade',()=>go('disponibilidade')):null,button('Meu GC',()=>go('meugc')),button('Meus cursos',()=>go('meuscursos')),button('Minha jornada',()=>go('minhajornada')),mapSites.length?button('Minha Agenda',()=>go('minhaagenda')):null,button('Meu cadastro',()=>go('meu')),button('Configurações',()=>go('configuracoes')),
+     mapSites.length?button('Minha disponibilidade',()=>go('disponibilidade')):null,button('Meu GC',()=>go('meugc')),button('Meus cursos',()=>go('meuscursos')),button('Minha jornada',()=>go('minhajornada')),button('Minha escala',()=>go('minhaescala')),mapSites.length?button('Minha Agenda',()=>go('minhaagenda')):null,button('Meu cadastro',()=>go('meu')),button('Configurações',()=>go('configuracoes')),
      button('Sair',()=>document.getElementById('logout')?.click())
    ]));
  const modeControl=el('div',{class:'gn-modes',role:'group','aria-label':'Modalidade de navegação'},[
@@ -260,8 +261,8 @@ const batismoStates=new Map();
  const getCultos=(c)=>rpc('listar_cultos',{campus_alvo:c});
  const op=()=>crypto.randomUUID();
  function allowedPage(id){
-   if(id==='meu'||id==='configuracoes'||id==='meugc'||id==='genesiano'||id==='contribuicoes'||id==='meuscursos'||id==='minhajornada')return true;
-   if(id==='cursos'||id==='equipes')return !ctx.modoSessao?.genesiano&&cursosSites().length>0;
+   if(id==='meu'||id==='configuracoes'||id==='meugc'||id==='genesiano'||id==='contribuicoes'||id==='meuscursos'||id==='minhajornada'||id==='minhaescala')return true;
+   if(id==='cursos'||id==='equipes'||id==='escalaculto')return !ctx.modoSessao?.genesiano&&cursosSites().length>0;
    if(id==='trilha')return !ctx.modoSessao?.genesiano&&trilhaSites().length>0;
    if(id==='batismo')return !ctx.modoSessao?.genesiano&&batismoSites().length>0;
    if(id==='voluntario')return !ctx.modoSessao?.genesiano&&serviceSites().length>0;
@@ -366,7 +367,7 @@ const batismoStates=new Map();
      if(allowedPage('cursos'))nav.append(primaryNav('Cursos','cursos','agenda'));
      if(allowedPage('trilha'))nav.append(primaryNav('Trilha e Gabinete','trilha','pessoas'));
      if(allowedPage('batismo'))nav.append(primaryNav('Escola do Batismo','batismo','pessoas'));
-     nav.append(navItem('Meus cursos','meuscursos'),navItem('Minha jornada','minhajornada'));
+     nav.append(navItem('Meus cursos','meuscursos'),navItem('Minha jornada','minhajornada'),navItem('Minha escala','minhaescala'));
      if(allowedPage('cadastrobase'))nav.append(primaryNav('Cadastro Base','cadastrobase','estrutura'));
      if(allowedPage('comunicacao'))nav.append(navItem('Comunicação · Demandas','comunicacao'));
      if(allowedPage('gcpainel'))nav.append(navItem('Painel de GCs','gcpainel'));
@@ -403,10 +404,10 @@ const batismoStates=new Map();
            [navItem('Visão geral','eixo',axis.eixo_id),...entries.map(([entry,destination])=>navItem(componentName(entry),destination[0]))],
            axisId===axis.eixo_id||entries.some(([,destination])=>destination[0]===page));
        });
-       // Worship B1: Equipes ministeriais dentro de Ministérios, sem novo item no primeiro nível (ML01–ML03).
-       const equipes=allowedPage('equipes')?[navItem('Equipes ministeriais','equipes')]:[];
+       // Worship B1/B2: Equipes ministeriais e Escala do culto dentro de Ministérios, sem novo item no primeiro nível (ML01–ML03).
+       const equipes=allowedPage('equipes')?[navItem('Equipes ministeriais','equipes'),navItem('Escala do culto','escalaculto')]:[];
        if(axisGroups.length||equipes.length)ministries.replaceChildren(navGroup('ministerios','Ministérios','missao',[...equipes,...axisGroups],
-         page==='eixo'||page==='equipes'||axisGroups.some(g=>g.classList.contains('active'))));
+         page==='eixo'||page==='equipes'||page==='escalaculto'||axisGroups.some(g=>g.classList.contains('active'))));
      }).catch(()=>{});
      return;
    }
@@ -604,6 +605,22 @@ const batismoStates=new Map();
      ui:{el,button,panel,field,sel,form,moduleTabs,metrics},service:{rpc,notify,op,reload:render,getPeople}});
    return;
  }
+ if(page==='escalaculto'||page==='minhaescala'){
+   // Worship B2: escala por ministério e Minha escala; autorização no servidor (escala_culto, minha_escala).
+   if(!document.getElementById('connect-css')){
+     document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.16'}));
+   }
+   if(!window.genesisEscala)await import('/escala.js?v=0.5.8-rc.32');
+   if(token!==serial)return;
+   content.replaceChildren();
+   const isCurrent=()=>token===serial&&shell.isConnected;
+   const ui={el,button,panel,field,sel,form,moduleTabs,metrics};
+   const service={rpc,notify,op,reload:render,getPeople};
+   if(page==='minhaescala'){await window.genesisMinhaEscala({target:content,ui,service,isCurrent});return;}
+   if(!escalaStates.has(c))escalaStates.set(c,{});
+   await window.genesisEscala({target:content,campus:c,local,state:escalaStates.get(c),ui,service,isCurrent});
+   return;
+ }
  if(page==='trilha'){
    if(!document.getElementById('connect-css')){
      document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.16'}));
@@ -705,6 +722,7 @@ const batismoStates=new Map();
      shortcut('Meu GC','meugc','pessoas'),
      shortcut('Meus cursos','meuscursos','agenda'),
      shortcut('Minha jornada','minhajornada','pessoas'),
+     shortcut('Minha escala','minhaescala','agenda'),
      shortcut('Buscar GCs','gcdiretorio','comunidade'),
      shortcut('Minha Agenda','minhaagenda','agenda'),
      shortcut('Disponibilidade','disponibilidade','agenda'),
