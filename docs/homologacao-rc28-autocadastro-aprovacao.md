@@ -41,3 +41,5 @@ Não feito: iPhone físico; aprovação real no link oficial (o contêiner não 
 
 1. Interface: reverter o commit desta entrega.
 2. Banco: recriar `revisar_autocadastro` com o bloco anterior acima.
+
+Homologa oficial: 0.5.8-rc.28 = `c1688da`. Rodapé e SHA-256 de index.html, autocadastro/index.html, app.js, app.css, pessoas.js e pessoas.css conferidos. O formulário servido pela URL oficial foi exercido (iPhone 13 emulado e desktop) com dados fictícios e envio simulado: aceite ausente mostra o texto aprovado em vermelho com foco na caixa; marcado, envia; sem overflow. Aprovação real na fila oficial: para a vistoria do Work com pedido fictício.

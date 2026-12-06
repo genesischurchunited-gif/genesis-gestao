@@ -404,6 +404,8 @@ window.supabase={
   assert.equal(sent.dados.instagram,'');
   assert.equal(sent.dados.email_contato,'teste@example.invalid');
   assert.equal(sent.dados.cep,'44000-000');
+  assert.equal('interesses' in sent.dados,false,'autocadastro sem interesse ministerial');
+  assert.equal(await evaluate("!!document.querySelector('#gp-content [name=interesses]')"),false);
   assert.deepEqual(sent.dados.profissoes,['Professor']);
   assert.equal(Object.hasOwn(sent.dados,'trilha'),false);
   assert.equal(await evaluate("document.documentElement.scrollWidth===innerWidth"),true);
