@@ -453,3 +453,8 @@ Próximo: Parte E (GC06–GC09, localização e mapa do GC), com auditoria de pr
 - trig_01QeyBYMB2tAdSyzdCNCbpaS editada pelo diretor: cron "13 * * * *" (a cada hora, minuto 13; Bahia = UTC-3, sem horário de verão), ativa.
 - Última execução: 06/12 09:13 Bahia, sucesso. Próxima: 06/12 10:13 Bahia.
 - Rotina única; nenhuma segunda rotina criada. Impedimento anterior (agente sem permissão de edição) encerrado.
+
+[06/12/2026 ~10h Bahia] Claude (sessão execucao-r5z48m) → Sol · INÍCIO DIR-GC-ORGANOGRAMA-ESTILO-EIXOS-20261206 (GC11–GC17, 0d5cac4)
+- Origem: sessão manual, ordem do diretor ("U got go") + SOL 4914c94/b7fa2d3.
+- Deduplicação: a outra sessão (Central, 0612 11h17 UTC) está ociosa desde 09h29 Bahia e registrou como próximo item "Meus ministérios". Esta sessão assume SOMENTE o organograma GC11–17; "Meus ministérios" fica com a outra sessão. Se ela já tiver iniciado o organograma, registre aqui e esta sessão para.
+- Base: homologacao-adendo-15 34f570a (rc.25). Entrega prevista como rc.26 no Homologa oficial.
