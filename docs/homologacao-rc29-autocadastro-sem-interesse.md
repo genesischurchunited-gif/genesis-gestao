@@ -14,6 +14,10 @@ Fonte: DIR-WORSHIP-ESCALA-INTEGRADA-APTIDOES-20261206 (ARQUITETURA.txt 2bfef5b),
 | `navegador-estabilizacao`: formulário público sem o campo; envio sem `interesses` | OK |
 | 11 demais suítes | OK |
 
+## Publicação
+
+Homologa oficial: `homologacao-adendo-15` em `b0d0865`, rodapé 0.5.8-rc.29, hash de `pessoas.js` conferido na URL oficial. Fluxo autenticado não verificado a partir do contêiner (sem acesso ao Supabase).
+
 ## Reversão
 
 Reverter o commit desta entrega.
