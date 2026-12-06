@@ -660,3 +660,14 @@ body.dashboard:not(.dark) {
 .gn-bar-fill { display:block; height:100%; background:#e98236; border-radius:5px; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
 .gn-bar-value { text-align:end; }
 .gn-bar-extra { grid-column:2/4; }
+
+/* DIR-ARQ-LAYOUT-PAINEL-GC-20261206: indicadores primeiro, período compacto e filtros recolhidos. */
+#gc-filtros[hidden] { display:none !important; }
+.gn-gc-period-row { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin:14px 0 8px; }
+.gn-gc-period { font-weight:650; font-size:14px; }
+.gn-gc-toggle { margin:0; width:auto; min-height:44px; background:var(--panel)!important; color:var(--fg)!important; border:1px solid var(--line)!important; }
+.gn-gc-toggle[aria-expanded=true] { border-color:#e98236!important; }
+.gn-gc-filter-actions { grid-column:1/-1; }
+.gn-gc-filter-actions button { margin:0; width:auto; min-height:44px; }
+.gn-secondary { background:var(--panel)!important; color:var(--fg)!important; border:1px solid var(--line)!important; }
+.gn-gc-summary { margin:6px 0 0; }
