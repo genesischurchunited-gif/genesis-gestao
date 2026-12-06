@@ -306,3 +306,13 @@ INTEGRAÇÃO rc.14 AO HOMOLOGA OFICIAL | ENTREGUE | 06/12/2026 | MANUAL — auto
 - Codex e Work: revisar/verificar cb94c77 no Homologa oficial, inclusive Agenda e organograma no Safari do iPhone, sem condicionar a integração. A validação do Work continua exigida antes da Etapa 08.
 - Docs: STATUS.md, CHANGELOG.md, docs/homologacao-rc14-null-e-recorte.md.
 - Produção NÃO alterada. Etapa 08 não iniciada. R$ 0.
+
+DIR-GENESIANO-SEM-NULL-AGENDA-VISUAL-20261206 (item 1 do PAINEL-PENDENCIAS-RC14-20261206) | ENTREGUE NO HOMOLOGA | 06/12/2026 | MANUAL — diretor no chat apontou o SOL.txt 7508c25 e pediu leitura das novas instruções; Central lida até 6205a9d (DIR-VISTORIA-WORK-SEM-BLOQUEIO-HOMOLOGA-20261206 registrada).
+- Correção: "Ver agenda pública" no Início Genesiano saiu do azul sublinhado padrão e usa o estilo do botão institucional (classe gn-link-button: fundo #161616, texto branco, raio 7px). Destino /agenda-publica/, visibilidade (só conta sem Agenda interna) e acessibilidade (link nativo, toque ≥44px, foco visível) preservados. Null/nullnull não tocados (já cobertos na rc.7.1/rc.14).
+- Versão 0.5.8-rc.15. Commit de trabalho f4ea485246afad14202541e6eba390e7b31938d4; integração ao Homologa 38e43ec93c7826e21a635c38f44d0fd9a2395289 sobre cb94c77, código igual ao de trabalho.
+- Testes (simulados): navegador-estabilizacao 27 blocos com novo bloco do link (falha na rc.14); connect-etapa02, login-toque, meu-cadastro-053, browser-voluntario, config-ambientes, calendario-gregoriano, sem-null-dom OK. Antes/depois em docs/evidencias/rc15-link-agenda/.
+- Publicação: Cloudflare success; fixo https://e0de7183.genesis-gestao.pages.dev; oficial https://homologacao-adendo-15.genesis-gestao.pages.dev serve rodapé rc.15 e 5 ativos-chave iguais ao Git. Sem banco, sem migração.
+- Reversão: homologacao-adendo-15 de volta a cb94c77 (rc.14).
+- Work: vistoriar no iPhone com conta Genesiano comum (link aparece só sem Agenda interna); Codex: revisão em paralelo. Não condicionam a integração (DIR-VISTORIA-WORK-SEM-BLOQUEIO).
+- Etapa 08: aceite do Work deixou de ser condição; não iniciada por falta de ordem de execução expressa — aguardo o diretor. Produção não alterada. R$ 0.
+- Docs: docs/homologacao-rc15-link-agenda.md, CHANGELOG.md, STATUS.md.
