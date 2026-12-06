@@ -733,3 +733,7 @@ body.dashboard:not(.dark) {
 .gn-atualizacao { position:fixed; left:12px; right:12px; bottom:max(12px, env(safe-area-inset-bottom)); z-index:1000; display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap;
   padding:10px 12px; border-radius:12px; background:#171717; color:#fff; border-top:3px solid #e98236; box-shadow:0 6px 24px rgba(0,0,0,.25); }
 .gn-atualizacao button { min-height:44px; background:#e98236; color:#151515; border:0; }
+
+/* Fila de autocadastros: retorno após aprovação confirmada e falha com a ficha aberta. */
+.gn-fila-retorno { margin:8px 0; padding:10px 12px; border-left:4px solid #1f7a3d; background:#eef8f1; color:#14532d; font-weight:650; }
+.gn-fila-falha { margin:8px 0; padding:10px 12px; border-left:4px solid #b00020; background:#fdecee; color:#7f0016; font-weight:650; }

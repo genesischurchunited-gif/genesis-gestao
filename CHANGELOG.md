@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 0.5.8-rc.28 · homologação · autocadastro e fila da Secretaria
+
+- Aceite de privacidade em bloco visível junto ao envio; erros em texto e vermelho no campo, abrindo a etapa certa sem apagar dados; falha de envio com próximo passo verdadeiro.
+- Fila de autocadastros: aprovação só anunciada após confirmação, volta à mesma fila com busca e aviso; falha mantém a ficha aberta; sem clique duplo.
+- Migração `20261206134806_autocadastro_conta_sem_ficha` (homologação): conta existente sem ficha é reaproveitada na aprovação; duplicidade real continua recusada. Detalhes em `docs/homologacao-rc28-autocadastro-aprovacao.md`.
+
 ## 0.5.8-rc.27 · homologação · atalho do iPhone em versão antiga
 
 - DIR-ENG-ENTREGA-EFETIVA-HOMOLOGA-20261206: o app instalado na Tela de Início retomava a página antiga (rc.19). Agora, ao voltar ao app, o sistema compara a versão publicada: na tela de login recarrega sozinho; com sessão aberta oferece "Atualizar agora". Documento inicial com `Cache-Control: no-store`; CSP `connect-src` com `'self'`. Sem banco. Detalhes em `docs/homologacao-rc27-atalho-iphone.md`.

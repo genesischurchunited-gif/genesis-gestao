@@ -36,7 +36,7 @@ const trilhaSites=()=>[...new Map([...mapSites,...campusList].map(site=>[site.ca
  const availableCampuses=()=>page==='voluntario'?serviceSites():page==='legacykids'?campusList:page==='connect'?connectSites():page==='pastoral'?pastoralSites():page==='cadastrobase'?cadastroSites():page==='comunicacao'?communicationSites():page==='cursos'?cursosSites():page==='trilha'?trilhaSites():page==='batismo'?batismoSites():(page==='atribuicoescomunicacao'||page==='meuscursos'||page==='minhajornada')?[]:(['disponibilidade','gcpainel','gcorganograma','gcdiretorio','gclembretes'].includes(page))?mapSites:(page==='agenda'||page==='minhaagenda'||page==='mapa')?(global?[united,...mapSites]:mapSites):options;
  const initialCampus=[...options,...mapSites].find(site=>site.campus_id===ctx.ficha?.campus_vinculo);
  const fallbackCampus=options[0]||mapSites[0]||{campus_id:'proprio',nome:'Minha igreja'};
- let current=initialCampus||fallbackCampus, page=defaultPage, axisId=null, serial=0, gcAbrir=null;
+ let current=initialCampus||fallbackCampus, page=defaultPage, axisId=null, serial=0, gcAbrir=null, filaRetorno=null;
  let mode='gestao', navSerial=0, catalogRequest, sidebarOpen=!window.matchMedia('(max-width: 850px)').matches;
  const agendaState={};
  const communicationState={};
@@ -1143,6 +1143,10 @@ const batismoStates=new Map();
    const search=el('input',{type:'search',placeholder:'Pesquisar por nome…','aria-label':'Pesquisar autocadastros por nome'});
    const records=el('div',{class:'gn-request-list','aria-live':'polite'});
    const note=el('p',{class:'muted',text:'A lista mostra as solicitações em aprovação.'});
+   // DIR-AUTOCADASTRO-RETORNO-APROVACAO-20261206: após confirmação real, a fila volta com campus e busca preservados e o aviso visível.
+   const retorno=el('p',{class:'gn-fila-retorno',role:'status','aria-live':'polite',hidden:''});
+   if(filaRetorno&&filaRetorno.campus===c){search.value=filaRetorno.busca||'';retorno.textContent=filaRetorno.texto;retorno.hidden=false;}
+   filaRetorno=null;
    if(capped)note.textContent+=' Exibindo até 100 solicitações por campus.';
    function draw(){
      const term=search.value.trim().toLocaleLowerCase('pt-BR');
@@ -1157,21 +1161,37 @@ const batismoStates=new Map();
          ]),
          table(['Campo','Informação'],entries(d))
        ]);
+       const falha=el('p',{class:'gn-fila-falha',role:'alert',hidden:''});
        const actions=[true,false].map(approve=>{
          const operation=op();
-         return button(approve?'Aprovar cadastro':'Recusar solicitação',async()=>{
+         const action=button(approve?'Aprovar cadastro':'Recusar solicitação',async()=>{
+           if(action.disabled)return;
            if(!approve&&!confirm('Recusar esta solicitação e remover os dados enviados?'))return;
            const controls=[...details.querySelectorAll('button')];
-           controls.forEach(control=>control.disabled=true);notify('');
+           const label=action.textContent;
+           controls.forEach(control=>control.disabled=true);notify('');falha.hidden=true;
+           action.textContent=approve?'Aprovando…':'Recusando…';
            try{
+             // A mesma operação é reaproveitada em nova tentativa: o servidor não repete a gravação.
              await rpc('revisar_autocadastro',{op:operation,solicitacao:submission.solicitacao_id,
                campus_alvo:submission.site.campus_id,aprovar:approve});
-             if(token===serial){await render();notify(approve?'Cadastro aprovado.':'Solicitação recusada.');}
-           }catch(error){if(details.isConnected)notify(error.message);}
-           finally{controls.forEach(control=>control.disabled=false);}
+             if(token!==serial)return;
+             filaRetorno={campus:c,busca:search.value,texto:(approve?'Cadastro aprovado: ':'Solicitação recusada: ')+d.nome+'.'};
+             details.open=false;
+             await render();
+             notify(filaRetorno?.texto||(approve?'Cadastro aprovado.':'Solicitação recusada.'));
+           }catch(error){
+             if(!details.isConnected)return;
+             const incerto=!error.code&&/fetch|network|rede|Failed/i.test(error.message||'');
+             falha.textContent=incerto
+               ?'Não foi possível confirmar a resposta. Atualize a fila antes de tentar de novo; uma nova tentativa não duplica a operação.'
+               :(error.message||'Não foi possível concluir.')+' A ficha continua aberta, sem alterações.';
+             falha.hidden=false;details.open=true;notify(falha.textContent);
+           }finally{action.textContent=label;controls.forEach(control=>control.disabled=false);}
          });
+         return action;
        });
-       details.append(el('div',{class:'gn-actions'},actions));
+       details.append(falha,el('div',{class:'gn-actions'},actions));
        return details;
      }));
      if(!found.length)records.append(el('p',{class:'gn-empty',text:term?'Nenhum cadastro corresponde à busca.':'Nenhuma solicitação pendente.'}));
@@ -1179,7 +1199,7 @@ const batismoStates=new Map();
    search.oninput=draw;
    content.append(el('section',{class:'gn-section'},[
      el('div',{class:'gn-section-header'},[el('h2',{text:'Cadastros recebidos'}),button('+ Novo',()=>go('cadastro'))]),
-     search, note, records
+     retorno, search, note, records
    ]));
    draw();return;
  }
