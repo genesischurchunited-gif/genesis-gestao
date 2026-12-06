@@ -527,6 +527,11 @@ body.dashboard:not(.dark) {
   border:1px solid var(--line); border-radius:9px; background:var(--panel)!important; color:var(--fg)!important; font-size:12px; font-weight:550; overflow-wrap:anywhere; text-align:center; }
 .gn-gen-tile:hover { border-color:#e98236; }
 .gn-gen-networks { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
+/* DIR-GENESIANO-SEM-NULL-AGENDA-VISUAL-20261206: "Ver agenda pública" no estilo do botão institucional, sem azul sublinhado padrão */
+.gn-link-button { display:inline-block; margin-top:14px; padding:13px 17px; border-radius:7px; background:#161616; color:#fff; font-weight:650; text-decoration:none; text-align:center; }
+.gn-link-button:visited { color:#fff; }
+.gn-link-button:hover { background:#2a2a2a; }
+.gn-link-button:focus-visible { outline:3px solid #e98236; outline-offset:2px; }
 .gn-gen-networks a { display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border:1px solid var(--line); border-radius:999px; color:var(--fg); text-decoration:none; font-size:12px; }
 .gn-gift { padding:10px 0; border-top:1px solid var(--line); overflow-wrap:anywhere; }
 .gn-gift p { margin:4px 0; }

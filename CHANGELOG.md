@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 0.5.8-rc.15 · homologação · "Ver agenda pública" no estilo institucional
+
+- DIR-GENESIANO-SEM-NULL-AGENDA-VISUAL-20261206: o link "Ver agenda pública" do Início Genesiano deixa o azul sublinhado padrão e usa o estilo do botão institucional. Destino, visibilidade e acessibilidade preservados. Sem banco. Detalhes em `docs/homologacao-rc15-link-agenda.md`.
+
 ## 0.5.8-rc.14 · homologação · "null" na Agenda e no Connect
 
 - Integrada ao Homologa oficial em 06/12/2026 (`homologacao-adendo-15` = `cb94c77`), por autorização do diretor.

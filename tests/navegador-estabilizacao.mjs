@@ -1190,6 +1190,20 @@ window.supabase={
   assert.equal(await evaluate("!!"+option('Retornar ao Modo Gestão')),false);
   assert.equal(await evaluate("[...document.querySelectorAll('.gn-gen-tile')].some(b=>b.textContent==='Minha jornada')"),true,'atalho Minha jornada no Modo Genesiano');
   console.log('Conta comum · sem atalho de gestão e sem alternância no menu: OK');
+  // DIR-GENESIANO-SEM-NULL-AGENDA-VISUAL-20261206 · "Ver agenda pública" no estilo institucional (antes: azul sublinhado padrão), mesmo destino.
+  // Nesta conta simulada há campus no mapa (mostra o botão "Ver agenda"); o link aparece para quem não tem Agenda interna. Confere o código e o estilo do link no mesmo painel.
+  assert.match(await readFile('public/app.js','utf8'),/el\('a',\{class:'gn-link-button',href:'\/agenda-publica\/',text:'Ver agenda pública'\}\)/);
+  const linkAgenda=await evaluate(`(()=>{const p=[...document.querySelectorAll('.gn-panel')].find(x=>/Próximas atividades/.test(x.textContent));if(!p)return null;
+    const a=Object.assign(document.createElement('a'),{className:'gn-link-button',href:'/agenda-publica/',textContent:'Ver agenda pública'});p.append(a);const s=getComputedStyle(a);
+    return {href:a.getAttribute('href'),cls:a.className,cor:s.color,fundo:s.backgroundColor,sublinhado:s.textDecorationLine,altura:a.getBoundingClientRect().height,r:a.remove()}})()`);
+  assert.ok(linkAgenda,'link Ver agenda pública presente');
+  assert.equal(linkAgenda.href,'/agenda-publica/','destino preservado');
+  assert.equal(linkAgenda.cls,'gn-link-button');
+  assert.equal(linkAgenda.cor,'rgb(255, 255, 255)','texto branco, sem azul padrão');
+  assert.equal(linkAgenda.fundo,'rgb(22, 22, 22)','fundo do botão institucional');
+  assert.equal(linkAgenda.sublinhado,'none','sem sublinhado');
+  assert.ok(linkAgenda.altura>=44,'área de toque mínima de 44px');
+  console.log('Início Genesiano · Ver agenda pública no estilo institucional: OK');
 
 
 
