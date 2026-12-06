@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## 0.5.8-rc.16 · homologação · Etapa 08 do A15 (primeira entrega)
+
+- A15-09: visão United consolidada e agregada dos indicadores do Connect (migração `20261206101339` em homologação) e exportação em PDF dos indicadores agregados.
+- A15-06: motor de Escalas comprovado para as funções do Connect; cadastro pela gestão United.
+- A15-13: bloqueio da turma verificado; teste paralelo real pendente.
+- Detalhes em `docs/homologacao-adendo-15-rc16-etapa08.md`.
+
 ## 0.5.8-rc.15 · homologação · "Ver agenda pública" no estilo institucional
 
 - DIR-GENESIANO-SEM-NULL-AGENDA-VISUAL-20261206: o link "Ver agenda pública" do Início Genesiano deixa o azul sublinhado padrão e usa o estilo do botão institucional. Destino, visibilidade e acessibilidade preservados. Sem banco. Detalhes em `docs/homologacao-rc15-link-agenda.md`.

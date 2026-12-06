@@ -157,7 +157,7 @@ Migração `20261206042756_comunicacao_gestao_sem_pessoa` aplicada em homologaç
 
 ## Próximo passo exato
 
-1. Aguardar a revisão do Codex e a homologação do Work da candidata rc.11 a rc.13 pela Central Operacional, inclusive iPhone/Safari para o V04. Corrigir os achados.
-2. Etapa 08 do A15 (demais pendências).
+1. Corrigir os achados da vistoria do Work e da revisão do Codex quando chegarem (não condicionam a Engenharia: DIR-VISTORIA-WORK-SEM-BLOQUEIO-HOMOLOGA-20261206).
+2. Etapa 08 do A15, em andamento (rc.16: visão United, PDF, funções de escala do Connect). Próximo: filtros dos indicadores do Connect por celebração, categoria, integração, GC, Café e Trilha (A15-09).
 
 Acompanhar o Codex (rc.7 a rc.13) e o Work pela Central Operacional. Na promoção da rc.11/rc.12, verificar se há minuta pendente da `jornada-acolhimento` em produção.
