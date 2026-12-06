@@ -37,3 +37,7 @@ A [página inicial](index.html) reúne os sete protótipos aprovados. O pacote c
 ### CO-0007 — Revisão visual
 
 [19 · Revisão visual CO-0007](19-co0007-revisao-visual.html) — aprovada pelo diretor em 05/12/2026. Referência obrigatória para V01–V05 da ordem CO-0007 na Central Operacional. Abrange visão geral, mapa institucional, processos, Agenda e Espaços. Dados, calendário e interações ilustrativos; não copiar dados nem alterar regras de negócio. Preservar motor de Agenda, exportações, permissões, catálogo e PDF aprovados. Homologação independente ainda exigida.
+
+### Central de Alertas e complemento 06/12/2026
+
+[20 · Central de Alertas](20-central-alertas.html) · [matriz v0.1](../adendos/central-alertas-matriz-v0.1.md). [21 · Menu e Login](21-menu-login.html) · [22 · Painel e Mapa GC](22-gc-painel-mapa.html) · [23 · Autocadastro](23-autocadastro-confirmacao.html). [Especificação](../adendos/complemento-menu-gc-autocadastro-v1.md) · [Matriz de aceite](../adendos/complemento-menu-gc-autocadastro-matriz-v1.md). Sete deliberações aprovadas; HTMLs são reconstruções demonstrativas, não produto. Alertas preserva revisão independente já aberta.
