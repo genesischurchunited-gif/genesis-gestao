@@ -1182,6 +1182,35 @@ window.supabase={
     console.log('GCs · GC10: mesma ficha como Pastor responsável e Supervisor enviada ao servidor e exibida nos dois papéis: OK');
     console.log('GCs · pacote GC01–GC05: indicadores, filtros recolhidos com aria-expanded, relação e inclusão sem concordância: OK');
   }
+  // DIR-GC-ENTREGA-FUNCIONAL-20261206 · painel GC no celular (320/390 px) e entrada no menu Gestão.
+  {
+    const larguraAnterior=await evaluate('innerWidth'),alturaAnterior=await evaluate('innerHeight');
+    for(const [w,h] of [[320,640],[390,844]]){
+      await setViewport(w,h);
+      await until('innerWidth==='+w+'&&document.querySelectorAll(".gn-stat").length>=9');
+      const m=await evaluate(`(()=>{const row=document.querySelector('.gn-gc-period-row'),stats=[...row.closest('.gn-panel').querySelectorAll('.gn-stat')],
+        first=stats[0].getBoundingClientRect(),period=row.getBoundingClientRect();
+        return {n:stats.length,labels:stats.map(x=>x.querySelector('span').textContent).join('|'),antes:first.top<period.top,
+          cortado:stats.some(x=>x.scrollWidth>x.clientWidth+1),filtros:getComputedStyle(document.getElementById('gc-filtros')).display,
+          scroll:document.documentElement.scrollWidth===document.documentElement.clientWidth}})()`);
+      assert.equal(m.n,9,w+' px: nove indicadores');
+      assert.equal(m.labels,'GCs ativos|Vínculos|Acima da referência|Previstos|Realizados|Não realizados|Sem registro|Pendências após 24 h|Visitantes');
+      assert.equal(m.antes,true,w+' px: indicadores antes do período');
+      assert.equal(m.filtros,'none',w+' px: filtros recolhidos');
+      assert.equal(m.cortado,false,w+' px: rótulos sem corte');
+      assert.equal(m.scroll,true,w+' px: sem rolagem horizontal');
+    }
+    const modo=await evaluate("[...document.querySelectorAll('.gn-modes button')].find(b=>b.getAttribute('aria-pressed')==='true')?.textContent");
+    await evaluate("[...document.querySelectorAll('.gn-modes button')].find(b=>b.textContent==='Gestão').click()");
+    await until("[...document.querySelectorAll('.gn-nav summary')].some(x=>x.textContent==='Grupos de Crescimento')");
+    const itens=await evaluate("[...[...document.querySelectorAll('.gn-nav details')].find(d=>d.querySelector('summary').textContent==='Grupos de Crescimento').querySelectorAll('a')].map(a=>a.textContent+'='+a.getAttribute('href')).join('|')");
+    assert.equal(itens,'Painel de GCs=#gcpainel|Cadastro e relação de GCs=#gcs|Buscar GCs=#gcdiretorio','menu Gestão: Grupos de Crescimento');
+    assert.equal(await evaluate("[...document.querySelectorAll('.gn-nav details')].find(d=>d.querySelector('summary').textContent==='Grupos de Crescimento').open"),true,'grupo aberto na página do painel');
+    if(modo&&modo!=='Gestão')await evaluate("[...document.querySelectorAll('.gn-modes button')].find(b=>b.textContent==="+JSON.stringify(modo)+").click()");
+    await setViewport(larguraAnterior,alturaAnterior);
+    await until('innerWidth==='+larguraAnterior);
+    console.log('GCs · painel a 320 e 390 px (nove indicadores antes do período, filtros recolhidos, sem corte) e entrada no menu Gestão: OK');
+  }
   await evaluate(gcAction('Detalhar GC fictício A')+".click()");
   await until(gcAction('Não realizado'));
   await evaluate(gcAction('Não realizado')+".click()");
