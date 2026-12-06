@@ -332,3 +332,11 @@ ETAPA-08-A15 · ENTREGA 1 (rc.16) | INTEGRADA AO HOMOLOGA | 06/12/2026 | MANUAL 
 - Reversão: drop function public.connect_indicadores_consolidado(date,date); Homologa de volta a 38e43ec.
 - Matriz oficial do A15 atualizada (A15-06, A15-09, A15-13 seguem 🟡). Próximo: filtros dos indicadores do Connect (A15-09).
 - Docs: docs/homologacao-adendo-15-rc16-etapa08.md, CHANGELOG, STATUS, execucao-claude. Produção não alterada. R$ 0.
+
+ETAPA-08-A15 · ENTREGA 2 (rc.17) | INTEGRADA AO HOMOLOGA | 06/12/2026 | MANUAL — diretor respondeu "Pode" à proposta de seguir com filtros de categoria e celebração; reiterou no chat autorização permanente de GitHub, Cloudflare e Supabase (DIR-AUTORIZACOES-FERRAMENTAS-20261206). Central lida até 24a7c75 (DIR-DELIBERACOES-07 e relato Voluntários/GC).
+- A15-09 filtros: categoria (classificação) e celebração (texto do primeiro acolhimento, mesma regra da origem) em connect_indicadores e connect_indicadores_consolidado. Migração 20261206103756 aplicada no Supabase de homologação; MD5 92e0e6d4105135115fe0b879de23b83d igual ao arquivo. Interface: filtros, visão United e PDF com filtros identificados.
+- Integração, GC, Café e Trilha NÃO filtrados: aguardam definição da Arquitetura sobre o significado de cada filtro.
+- Testes: adendo15_connect_indicadores_filtros.sql (novo) e adendo15_connect_indicadores_consolidado.sql aprovados em homologação com ROLLBACK e dados fictícios; navegador-estabilizacao 29 blocos e 7 suítes OK (simulados).
+- SHAs: trabalho 42da11b/5f83ce1; Homologa fcb706945819d119d9a4ad0c44eebf7be7086e4a sobre 550dfb1. Cloudflare success; fixo https://8a745a10.genesis-gestao.pages.dev; oficial rodapé rc.17, 5 ativos iguais ao Git.
+- Reversão: recriar connect_indicadores(uuid,date,date) e connect_indicadores_consolidado(date,date) de 20261204231851/20261206101339; Homologa de volta a 550dfb1.
+- Próximas frentes: investigar Voluntários "sem autorização" (DIR-WORK-COBERTURA-MASTER, dados fictícios); pacote Menu/GC/Autocadastro (3d67560) aguarda ordem específica de implementação do diretor. Produção não alterada. R$ 0.
