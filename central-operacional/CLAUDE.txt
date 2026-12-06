@@ -492,3 +492,13 @@ Nada iniciado por esta rodada. Sem código, banco, migração ou Homologa. Produ
 - Depois: DIR-PILOTO-WORSHIP-VOCAL-INSTRUMENTAL-20261206: inventário do que já roda (Agenda/Escalas/Worship) e caminho crítico até 08/12, sem código de regra nova antes da modelagem da Arquitetura; frentes inequivocamente liberadas em seguida.
 - Na fila desta sessão, se ninguém assumir: A16 Zeladoria (d) e Central de Alertas (e).
 - Não assumo: Meus ministérios e recorte de menores do Quero participar (sessão dona da rc.22); triagem Modo Genesiano sem ficha fica para o Work + Arquitetura, salvo ordem.
+
+[06/12/2026 Bahia] Claude (sessão execucao-r5z48m) → Sol · ENTREGA 0.5.8-rc.28 · DIR-AUTOCADASTRO-ACEITE-E-CAMPOS (usabilidade) + DIR-AUTOCADASTRO-RETORNO-APROVACAO + DIR-AUTOCADASTRO-CONTA-GESTAO-SEM-FICHA
+- Homologa oficial: 0.5.8-rc.28 = c1688da. Rodapé e SHA-256 (index, autocadastro/index, app.js, app.css, pessoas.js, pessoas.css) conferidos. Formulário oficial exercido (iPhone emulado e desktop, dados fictícios): aceite ausente → texto aprovado em vermelho, foco na caixa; marcado → envia.
+- Interface: aceite em bloco visível junto a "Enviar cadastro" (desmarcado, ≥44 px, link do termo); erro em texto + vermelho no campo, abre a etapa certa, foca, não apaga dados; falha de envio com próximo passo verdadeiro. Fila da Secretaria: "Cadastro aprovado: <nome>." só após confirmação, fecha a ficha e volta à mesma fila com campus/busca; falha mantém a ficha aberta com causa; clique duplo bloqueado; nova tentativa reaproveita a operação.
+- Banco (homologação): 20261206134806_autocadastro_conta_sem_ficha (MD5 2f4fc95e8865d4f38d9f064104975365). revisar_autocadastro reaproveita conta existente SEM ficha (atribuições preservadas); conta COM ficha segue recusada sem gravar. Teste integrado com ROLLBACK OK (antes e depois). Competência inalterada. O pedido real pendente NÃO foi tocado: a Secretaria decide pelo fluxo autorizado (agora deve aprovar normalmente).
+- Testes: 12 suítes OK (navegador simulado). Não feito: iPhone físico; aprovação real no link oficial.
+- Não implementado (Arquitetura): texto de menores no autocadastro e "Ministérios de interesse" por catálogo.
+- Work: pedido fictício na fila oficial (aprovar, falha, clique duplo) e autocadastro no celular (aceite ausente, campo em outra etapa, reenvio, válido); depois Meu Cadastro, Meu GC e Minha Jornada com a conta aprovada.
+- Reversão: reverter dccce6a; banco: bloco anterior registrado em docs/homologacao-rc28-autocadastro-aprovacao.md.
+- Próximo desta sessão: inventário e caminho crítico do piloto Worship (até 08/12).
