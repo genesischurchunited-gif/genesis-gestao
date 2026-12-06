@@ -1,4 +1,4 @@
-// Worship B2 · Escala do culto e Minha escala (módulo isolado, RPCs simulados, dados fictícios, sem rede).
+// Worship B2/B3 · Escala do culto, Minha escala e permutas (módulo isolado, RPCs simulados, dados fictícios, sem rede).
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
@@ -41,10 +41,17 @@ const minha=[{designacao_id:'m1',campus_id:'b',campus:'Campus fictício',ocorren
   ministerio:'Worship Vocal fictício',funcao:'Voz fictícia',resposta:null,prazo:futuro,iniciada:false},
   {designacao_id:'m2',campus_id:'b',campus:'Campus fictício',ocorrencia_id:'o1',dia:amanha,titulo:'Culto fictício de domingo',inicio_local:amanha+'T19:00:00',
   ministerio:'Worship Instrumental fictício',funcao:'Teclado fictício',resposta:'confirmada',prazo:futuro,iniciada:false}];
+const pv={titulo:'Culto fictício de quarta',dia:amanha,inicio_local:amanha+'T20:00:00',ministerio:'Worship Vocal fictício',funcao:'Voz fictícia'};
+const pm={titulo:'Culto fictício de domingo',dia:amanha,inicio_local:amanha+'T19:00:00',ministerio:'Worship Vocal fictício',funcao:'Voz fictícia'};
+const permutas=[{permuta_id:'pr',estado:'pendente',recebida:true,outro:'Colega que propõe',minha:pm,outra:pv},
+  {permuta_id:'pe',estado:'pendente',recebida:false,outro:'Colega convidado',minha:pm,outra:pv},
+  {permuta_id:'px',estado:'invalidada',recebida:false,outro:'Colega antigo',motivo:'Designação trocada em outra permuta',minha:pm,outra:pv}];
 const rpc=async(nome,args)=>{window.chamadas.push([nome,args]);
   if(nome==='agenda_consultar')return perfil==='vazio'?{ocorrencias:[]}:agenda;
   if(nome==='escala_culto')return culto;
   if(nome==='minha_escala')return perfil==='vazio'?[]:minha;
+  if(nome==='minhas_permutas')return perfil==='vazio'?[]:permutas;
+  if(nome==='escala_permuta_opcoes')return perfil==='semtroca'?[]:[{designacao_id:'o9',nome:'Colega fictício',titulo:'Culto fictício de quarta',dia:amanha,inicio_local:amanha+'T20:00:00',ministerio:'Worship Vocal fictício',funcao:'Voz fictícia'}];
   if(nome==='escala_publicar'&&perfil==='bloqueio')throw Error('Revise antes de publicar; temporariamente não elegível: Integrante fictício em rascunho');
   return 'ok';};
 window.monta=()=>{const alvo=document.getElementById('alvo');const service={rpc,notify,op:()=>'op-'+window.chamadas.length,reload:()=>window.monta()};
@@ -130,13 +137,33 @@ for(const [nome,opts] of cenarios){
     await page.waitForSelector('.gn-escala-estado');
     const mt=await page.textContent('#alvo');
     assert.match(mt,/Aguardando sua confirmação até/);assert.match(mt,/Confirmada/);
-    assert.equal(await page.$$eval('.gn-equipe-item:first-child button',b=>b.map(x=>x.textContent).join('|')),'Confirmar|Recusar|Ver escala do culto');
-    assert.equal(await page.$$eval('.gn-equipe-item:nth-child(2) button',b=>b.map(x=>x.textContent).join('|')),'Recusar|Ver escala do culto');
-    await page.click('.gn-equipe-item:first-child >> text=Confirmar');
+    assert.equal(await page.$$eval('.gn-equipe-item[data-resposta=pendente] button',b=>b.map(x=>x.textContent).join('|')),'Confirmar|Recusar|Propor permuta|Ver escala do culto');
+    assert.equal(await page.$$eval('.gn-equipe-item[data-resposta=confirmada] button',b=>b.map(x=>x.textContent).join('|')),'Recusar|Propor permuta|Ver escala do culto');
+    await page.click('.gn-equipe-item[data-resposta=pendente] >> text=Confirmar');
     await page.waitForFunction(()=>window.chamadas.some(c=>c[0]==='escala_responder'&&c[1].designacao==='m1'&&c[1].resposta==='confirmada'));
-    await page.click('.gn-equipe-item:first-child >> text=Ver escala do culto');
+    await page.click('.gn-equipe-item[data-resposta=pendente] >> text=Ver escala do culto');
     await page.waitForFunction(()=>document.getElementById('alvo').textContent.includes('Tecladista fictício · Teclado fictício'));
+    // Permutas (A09 §14): recebidas com aceitar/recusar; enviadas com cancelar; proposta só com opções já validadas.
+    assert.match(mt,/Colega que propõe propõe trocar/);assert.match(mt,/Você assume: Culto fictício de quarta/);
+    assert.match(mt,/Proposta a Colega antigo: .*Sem efeito · Designação trocada em outra permuta/);
+    await page.click('text=Aceitar permuta');
+    await page.waitForFunction(()=>window.chamadas.some(c=>c[0]==='escala_permuta_responder'&&c[1].permuta==='pr'&&c[1].aceitar===true));
+    await page.click('text=Recusar permuta');
+    await page.waitForFunction(()=>window.chamadas.some(c=>c[0]==='escala_permuta_responder'&&c[1].permuta==='pr'&&c[1].aceitar===false));
+    await page.click('text=Cancelar proposta');
+    await page.waitForFunction(()=>window.chamadas.some(c=>c[0]==='escala_permuta_cancelar'&&c[1].permuta==='pe'));
+    await page.click('.gn-equipe-item[data-resposta=pendente] >> text=Propor permuta');
+    await page.waitForSelector('select[name=outra]');
+    await page.click('form button[type=submit]:text-is("Enviar proposta")');
+    assert.match(await page.textContent('#aviso'),/Selecione com quem trocar/);
+    await page.selectOption('select[name=outra]','o9');
+    await page.click('form button[type=submit]:text-is("Enviar proposta")');
+    await page.waitForFunction(()=>window.chamadas.some(c=>c[0]==='escala_permuta_solicitar'&&c[1].designacao==='m1'&&c[1].outra==='o9'));
     await layout('minha escala');
+    await page.goto(origin+'/teste.html?modo=minha&perfil=semtroca');
+    await page.waitForSelector('.gn-escala-estado');
+    await page.click('.gn-equipe-item[data-resposta=pendente] >> text=Propor permuta');
+    await page.waitForFunction(()=>document.getElementById('alvo').textContent.includes('Nenhuma troca possível agora'));
     await page.goto(origin+'/teste.html?modo=minha&perfil=vazio');
     await page.waitForFunction(()=>document.getElementById('alvo').textContent.includes('Nenhuma escala publicada para você'));
     assert.deepEqual(externos,[],'sem chamadas externas');
@@ -146,4 +173,4 @@ for(const [nome,opts] of cenarios){
 }
 await browser.close();server.close();
 if(failures.length){console.error(failures.join('\n'));process.exit(1);}
-console.log('Escala do culto e Minha escala · Worship B2: OK');
+console.log('Escala do culto, Minha escala e permutas · Worship B2/B3: OK');

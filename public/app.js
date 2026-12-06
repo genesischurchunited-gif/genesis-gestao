@@ -610,7 +610,7 @@ const batismoStates=new Map();
    if(!document.getElementById('connect-css')){
      document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.16'}));
    }
-   if(!window.genesisEscala)await import('/escala.js?v=0.5.8-rc.32');
+   if(!window.genesisEscala)await import('/escala.js?v=0.5.8-rc.33');
    if(token!==serial)return;
    content.replaceChildren();
    const isCurrent=()=>token===serial&&shell.isConnected;

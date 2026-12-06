@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 0.5.8-rc.33 · homologação · Worship B3: permutas
+
+- Permuta entre Genesianos (A09 §14, W11) em "Minha escala", também no Modo Genesiano. A pessoa propõe a troca a partir de opções já validadas nos dois sentidos, e a outra aceita ou recusa. Na aceitação, o servidor confere de novo requisitos, funções, horários e indisponibilidade, e troca as duas designações numa só transação, sem aprovação da liderança. A original vale até a efetivação, o histórico é preservado e as pendentes concorrentes ficam sem efeito.
+- Migração `20261206161904_worship_b3_permutas` (homologação). Detalhes em `docs/homologacao-rc33-worship-b3-permutas.md`.
+
 ## 0.5.8-rc.32 · homologação · Worship B2: escala por ministério
 
 - Escala do culto por ministério, a partir da Agenda (A05 §§13–18, 20, 26, 33, 45–46, 50–57). Cada liderança designa só integrantes aptos com função atribuída e publica a própria parte, com estado e versão independentes (deliberação 4). No Worship, Vocal e Instrumental formam uma escala integrada: a parte publicada do outro ministério aparece só para leitura (deliberação 5). A mesma pessoa pode servir nos dois ministérios no mesmo culto (deliberação 7). O servidor bloqueia conflito de horário, indisponibilidade e requisitos pendentes, e revalida tudo na publicação.
