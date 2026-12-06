@@ -340,3 +340,7 @@ ETAPA-08-A15 · ENTREGA 2 (rc.17) | INTEGRADA AO HOMOLOGA | 06/12/2026 | MANUAL 
 - SHAs: trabalho 42da11b/5f83ce1; Homologa fcb706945819d119d9a4ad0c44eebf7be7086e4a sobre 550dfb1. Cloudflare success; fixo https://8a745a10.genesis-gestao.pages.dev; oficial rodapé rc.17, 5 ativos iguais ao Git.
 - Reversão: recriar connect_indicadores(uuid,date,date) e connect_indicadores_consolidado(date,date) de 20261204231851/20261206101339; Homologa de volta a 550dfb1.
 - Próximas frentes: investigar Voluntários "sem autorização" (DIR-WORK-COBERTURA-MASTER, dados fictícios); pacote Menu/GC/Autocadastro (3d67560) aguarda ordem específica de implementação do diretor. Produção não alterada. R$ 0.
+
+PACOTE-MENU-GC-AUTOCADASTRO (DIR-DELIBERACOES-07, commit 3d67560) | INÍCIO | 06/12/2026 | MANUAL — ordem específica do diretor no chat: "Implementar o pacote". IDs: DIR-ARQ-MENU-GESTAO-E-LOGIN, DIR-ARQ-LAYOUT-PAINEL-GC, DIR-GC-SEM-CAMPO-CONCORDANCIA, REQ-GC-ESCOLHER-NO-MAPA, REQ-AUTOCADASTRO-ORIENTAR-CONFIRMACAO (todos 20261206). Base rc.17 (Homologa fcb7069).
+- Plano em partes, cada uma integrada e verificada no Homologa oficial: A painel GC + inclusão sem concordância (GC01–05); B login lembrar e-mail + botão do menu móvel (ML04–06); C estrutura do menu Gestão (ML01–03); D autocadastro orientação/reenvio (AC01–05); E mapa do GC (GC06–09, provedor externo só se política/privacidade satisfeitas).
+- Etapa 08 preservada. Supabase hom parpcubvauslnoxszdis, dados fictícios. Produção fora do escopo (DEC-014). R$ 0.
