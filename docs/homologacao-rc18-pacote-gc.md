@@ -42,3 +42,5 @@ MD5 do arquivo da migração = `statements[1]` aplicado: `545ee86f8f0ad51d25d3bc
 1. Interface: reverter o commit desta entrega (volta o campo obrigatório).
 2. Banco (GC10): recriar `gc_estrutura_salvar` da migração `20261203185258_promocao_0_5_0` (só mensagens mudam).
 3. Banco (GC04): `update genesis_private.gc_participacoes set concordancia='Registro anterior à exigência' where concordancia is null;` (decisão do diretor sobre o texto), recriar `gc_vincular` da migração anterior e restaurar `not null` e o check original.
+
+Homologa oficial: 0.5.8-rc.18 = `76459b0` (implantação d803e1e5). Rodapé e SHA-256 de index.html, app.js, gc-painel.js e app.css conferidos na URL oficial.
