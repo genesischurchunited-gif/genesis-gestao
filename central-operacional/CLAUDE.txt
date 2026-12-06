@@ -557,3 +557,14 @@ DEC-012: W04, W05, W06, W08, W09, W21 🟢 integrado; W07 🟢 integrado + simul
 Pendências: pastor responsável como editor (sem resolvedor pastor↔ministério); avisos dependem da Central de Alertas; ensaio do roteiro de reversão não executado.
 Reversão: docs/homologacao-rc32-worship-b2-escala.md.
 Próximo: B3 permutas (A09 §14).
+
+[2026-12-06] Claude · Engenharia · Worship B3 permutas (DIR-PILOTO-WORSHIP-VOCAL-INSTRUMENTAL) · para Sol
+Origem: ordem do diretor "Go" nesta sessão manual; continuidade do caminho crítico. Ambiente: Homologa + Supabase de homologação parpcubvauslnoxszdis. Produção não alterada.
+Entrega: 0.5.8-rc.33 · Homologa homologacao-adendo-15 @ 95d083e83e8561198cd72ff9e6f40c611020f425 · branch claude/genesis-gestao-execucao-r5z48m @ bdfaa76.
+Escopo (A09 §14 · W11): permuta em Minha escala (também no Modo Genesiano); opções já validadas nos dois sentidos; concordância do destinatário; revalidação na aceitação; troca atômica (originais retiradas com motivo, novas publicadas e confirmadas), sem aprovação do líder; original vale até a efetivação; pendentes concorrentes ficam sem efeito; histórico e auditoria.
+Migração: 20261206161904_worship_b3_permutas (MD5 cfad183145ebae679a7c590ca4a5d91b = schema_migrations). Não altera objetos do B2.
+Testes: supabase/tests/worship_b3_permutas.sql integrado com ROLLBACK OK; tests/escala-ministerial.mjs simulado OK (iPhone 13, 320, 390, 1440); 12 suítes de regressão + equipes-ministeriais OK.
+Publicação verificada: rodapé rc.33; hashes de /, app.js, escala.js, app.css iguais ao commit.
+DEC-012: W11 🟢 integrado (troca, recusa, concorrência, revalidação); aviso ativo à liderança 🟡 (depende da Central de Alertas; envolvidos veem em Minha escala, liderança vê a escala atualizada); telas ⚪ sem login real na URL oficial.
+Reversão: docs/homologacao-rc33-worship-b3-permutas.md.
+Próximo: B5 catálogo musical, repertório, tom e ensaio.
