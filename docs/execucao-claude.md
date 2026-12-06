@@ -124,6 +124,10 @@ Testes: `supabase/tests/adendo15_jornada.sql` (integrado, ROLLBACK), regressão 
 
 V02 (percurso gráfico da Jornada) entregue em 0.5.8-rc.12. V01 (organograma), V03 (gráficos da visão geral), V04 (ferramentas da Agenda e calendário gregoriano) e V05 (Espaços em lista) entregues em 0.5.8-rc.13. Só interface, sem migração. Testes de navegador com API simulada e capturas antes/depois em `docs/evidencias/co0007/`. Relatório: [homologacao-co0007.md](homologacao-co0007.md).
 
+## Correção da Comunicação (06/12/2026)
+
+Migração `20261206042756_comunicacao_gestao_sem_pessoa` aplicada em homologação: a Gestão sem pessoa vinculada abre o painel. Testes integrados aprovados. [Relatório](homologacao-comunicacao-gestao.md). Conta Master fictícia bloqueada: há cadastros reais no Homologa e não há outro projeto gratuito.
+
 ## Pendências: decisões do diretor × pendências técnicas
 
 | Tipo | Item | Efeito atual |

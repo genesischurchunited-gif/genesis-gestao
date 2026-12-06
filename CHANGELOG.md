@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## Banco de homologação · 06/12/2026 · Comunicação para a Gestão sem pessoa vinculada
+
+- O painel de Comunicação e as necessidades da Agenda passam a abrir para a Gestão sem pessoa vinculada. Antes, o menu mostrava a Comunicação e a abertura falhava com "Painel indisponível".
+- Mantidos sessão, modo, campus e autorização; indicadores e abertura de demanda inalterados. Sem mudança de tela.
+- Migração `20261206042756` aplicada em homologação. Teste integrado e regressão do A14 aprovados com ROLLBACK. Produção não alterada. [Evidências e reversão](docs/homologacao-comunicacao-gestao.md).
+
 ## 0.5.8-rc.13 · homologação · CO-0007 V01, V03, V04 e V05
 
 - **Organograma (V01).** Linhas por relação pai-filho em todos os eixos e no PDF: irmãos numa única linha, linha comum do centro do primeiro ao centro do último filho, rolagem horizontal com aviso quando falta espaço.
