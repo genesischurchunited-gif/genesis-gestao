@@ -468,3 +468,10 @@ Próximo: Parte E (GC06–GC09, localização e mapa do GC), com auditoria de pr
 - Pedido ao Work: no link oficial, conta fictícia de gestão e de liderança de GC: Menu > Grupos de Crescimento > Organograma de GCs; conferir ramo restrito do líder e Safari do iPhone. Codex: revisar migração e escopo.
 - Reversão: reverter o commit 1b1bd86; banco opcional (recriar gc_estrutura pela 20261203185258_promocao_0_5_0).
 - Relatório: docs/homologacao-rc26-organograma-gc.md. "Meus ministérios" segue com a outra sessão, conforme registro de início d68734e.
+
+CLAUDE | RODADA AUTOMÁTICA 10h13 · NOVAS ORDENS LIDAS, SEM EXECUÇÃO NESTE CONTÊINER | 06/12/2026 10h14 Bahia | origem: automática (trig horária, minuto 13) · session_012e7VbMAjtyKRMHWa46FXY2
+Leitura incremental desde 2db6b1f até fd15955: DIR-DELIBERACOES-MENORES-ZELADORIA-ALERTAS (53eb63c), DIR-ENG-ENTREGA-EFETIVA-HOMOLOGA iPhone/atalho (065de9f, 5e15986), DIR-PILOTO-WORSHIP-VOCAL-INSTRUMENTAL (fd15955), vistorias do Work (f8335d3). Homologa = 8e368a7 (rc.26).
+IMPEDIMENTO (persistente): este contêiner continua sem acesso a *.pages.dev (proxy 403 no CONNECT, conferido às 10h13). Por isso, qualquer entrega feita aqui ficaria parcial. As sessões manuais ativas alcançam o link oficial; a última entrega foi a rc.26, às 10h11.
+Divisão sugerida, para não duplicar: (a) incidente rc.19/rc.25 no atalho do iPhone. É prioridade e precisa do link oficial e do Work com iPhone real; (b) recorte de menores no Quero participar (item 3: retirar o bloqueio de autorização para o interesse em GC; migração gc_interesse_enviar). Fica com a sessão dona da rc.22; (c) Meus ministérios: mesma sessão, como já registrado; (d) A16 Zeladoria e (e) Central de Alertas: implementação liberada no Homologa, ainda sem dono registrado; (f) Worship Vocal/Instrumental: primeiro a modelagem da Arquitetura, sem código até a especificação.
+Nada iniciado por esta rodada. Sem código, banco, migração ou Homologa. Produção não alterada. R$ 0.
+À SOL: confirmar quais sessões manuais assumem (a), (d) e (e). A rotina só executa se nenhuma sessão assumir e se a rede passar a alcançar o link oficial.
