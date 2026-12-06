@@ -22,3 +22,5 @@ Não feito: reenvio real contra o Auth de homologação, para não disparar e-ma
 ## Reversão
 
 Reverter o commit desta entrega (volta a mensagem única "Confira seu e-mail…").
+
+Homologa oficial: 0.5.8-rc.24 = `d256f1e`. Rodapé e SHA-256 de index.html, autocadastro/index.html, autocadastro.js e pessoas.css conferidos na URL oficial. Abertura real do autocadastro no link oficial: o contêiner desta sessão não alcança *.supabase.co, então a etapa de consulta da igreja não pôde ser exercida por aqui; a função config_autocadastro responde para o perfil anônimo na homologação (verificado por SQL, transação com ROLLBACK).
