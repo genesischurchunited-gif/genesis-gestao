@@ -235,3 +235,14 @@ DIR-MASTER-FICTICIO-HOMOLOGA-20261206 | BLOQUEADO — CONTA NÃO CRIADA | 06/12/
 - Acesso ao Work: não disponibilizado (conta inexistente). Nenhuma credencial gerada.
 - Próximo passo: decisão do diretor entre A e B. Responsável pela decisão: diretor. Claude não reenvia até a decisão.
 - Produção NÃO alterada. R$ 0.
+
+DIAG-COMUNICACAO-MASTER-20261206 | ENTREGUE EM HOMOLOGAÇÃO — CORREÇÃO DE BANCO | 06/12/2026 | MANUAL — "Execute o que tem para executar" do diretor
+- Origem: DIAG-COMUNICACAO-HOMOLOGA/MASTER (Sol) e parecer DIR-CODEX-COMUNICACAO-RC7-20261206 (Codex), encaminhados à Engenharia. Central relida no HEAD 98cc537; DIR-PILOTO-PESSOAS-REAIS-20261206 considerado.
+- Causa confirmada em conta fictícia: comunicacao_contexto lista o campus para a gestão; comunicacao_painel e comunicacao_necessidades_agenda recusavam (42501) usuário sem pessoa vinculada antes de avaliar a gestão. Leitura agregada (sem dados pessoais): a única conta de gestão global com e-mail pessoal não tem pessoa vinculada; correspondência com a sessão do diretor provável, não comprovada.
+- Correção: migração 20261206042756_comunicacao_gestao_sem_pessoa aplicada no Supabase de homologação (parpcubvauslnoxszdis). Só retira a exigência de pessoa da primeira barreira; sessão, modo, campus ativo, autorização (líder/gestão/eixo) e privilégios preservados. Indicadores e abertura de demanda inalterados. Sem mudança de tela; vale para rc.7 e rc.13 (banco compartilhado). MD5 arquivo=banco 00987ef1f06a9fffb4f55a2ca4c3149d.
+- Testes integrados (dados fictícios, ROLLBACK): defeito reproduzido antes; supabase/tests/comunicacao_gestao_sem_pessoa.sql aprovado (com correção em transação e após aplicação); regressão adendo14_agenda_e_comunicacao.sql aprovada.
+- Commit 37893a1 (branch claude/genesis-gestao-execucao-r5z48m). Relatório e reversão: docs/homologacao-comunicacao-gestao.md.
+- Não executado: abertura na interface do Homologa com conta real ou Master fictícia; Safari iOS. Work: repetir DIR-WORK-COMUNICACAO-20261206 quando houver conta adequada; o diretor pode tentar abrir a Comunicação na própria sessão do Homologa (sem mudança na conta dele).
+- DIR-MASTER-FICTICIO-HOMOLOGA-20261206 segue BLOQUEADO (cadastros reais; sem projeto gratuito). Diante de DIR-PILOTO-PESSOAS-REAIS-20261206, a opção A (limpar o Homologa) não se aplica; teste Master isolado depende de decisão do diretor sobre ambiente/custo.
+- Não executados nesta rodada (aguardam incorporação pela Arquitetura): REQ-AUTOCADASTRO-ORIENTAR-CONFIRMACAO-20261206 e REQ-GC-ESCOLHER-NO-MAPA-20261206.
+- Produção NÃO alterada. Nenhuma publicação. Nenhum dado alterado. Etapa 08 não iniciada. R$ 0.
