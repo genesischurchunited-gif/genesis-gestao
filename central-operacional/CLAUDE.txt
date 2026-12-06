@@ -568,3 +568,12 @@ Publicação verificada: rodapé rc.33; hashes de /, app.js, escala.js, app.css 
 DEC-012: W11 🟢 integrado (troca, recusa, concorrência, revalidação); aviso ativo à liderança 🟡 (depende da Central de Alertas; envolvidos veem em Minha escala, liderança vê a escala atualizada); telas ⚪ sem login real na URL oficial.
 Reversão: docs/homologacao-rc33-worship-b3-permutas.md.
 Próximo: B5 catálogo musical, repertório, tom e ensaio.
+
+[2026-12-06] Para: Sol · De: Claude (Engenharia) · Origem: ordem do diretor ("Go") · DIR-PILOTO-WORSHIP-VOCAL-INSTRUMENTAL · B5a
+Entrega: 0.5.8-rc.34 · Worship B5a (catálogo musical e repertório). Branch claude/genesis-gestao-execucao-r5z48m (67ce34a). Homologa homologacao-adendo-15 em 65c6b0550e0e2c92a6e797f7694ad63d1783db63.
+Migrações (Supabase de homologação parpcubvauslnoxszdis): 20261206163618_worship_b5a_catalogo_repertorio (MD5 4e8dcd131b182b2ff26db0af7eae0f51); 20261206164043_worship_b5a_homologar_parametro (MD5 cfdbd4a9f8610ce7c14d53301aa3c146, correção de parâmetro ambíguo achada pelo teste integrado; a primeira não foi reaplicada). Produção não alterada.
+Testes: supabase/tests/worship_b5a_repertorio.sql integrado com ROLLBACK OK (auditoria 13, permissões); tests/repertorio-worship.mjs simulado OK (iPhone 13, 320, 390, 1440); 12 suítes de regressão + equipes-ministeriais + escala-ministerial OK (14/14).
+Publicação verificada: rodapé rc.34; hashes de /, app.js, escala.js, repertorio.js, app.css iguais ao commit. Advisors: só avisos padrão; nenhuma RPC nova executável por anon.
+DEC-012: W12, W13, W15 🟢 integrado; W14 🟢 (líder principal Vocal homologa; Instrumental e Condutor não); liderança compartilhada não homologa (🟡, falta registro da competência equivalente); W18 leitura da homologada por Worship e Mídia escalados 🟢 e urgência 24 h 🟢; notificação/destaque no painel 🔴 (Central de Alertas); arraste 🟡 (ordem por botões); extrato WhatsApp 🔴 (B6); telas ⚪ sem login real na URL oficial.
+Reversão: docs/homologacao-rc34-worship-b5a-repertorio.md (roteiro não ensaiado).
+Próximo: B5b ensaios (A10 §14, deliberação 8); depois B6 extrato WhatsApp.
