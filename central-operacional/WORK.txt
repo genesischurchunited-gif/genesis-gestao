@@ -81,3 +81,25 @@ DIR-DELIBERACOES-07-20261206 / GC06–GC09 | 0.5.8-rc.25 | AGUARDANDO DEPENDÊNC
 SHA de integração 34f570a7470da2e5cb8ed7e99123315a9050d0e7; docs/homologacao-rc25-mapa-gc.md, blob b2a30bd44044a9e93eddba6637b450bd9eea89e9. Escopo: Seletor de mapa de GC, entrada manual e privacidade. Carga real permanece pendente de vistoria. Usar cenário fictício sem endereços privados.
 
 Organograma GC11–GC17, Zeladoria A16 e Central de Alertas têm encaminhamentos de Engenharia, sem candidata nominal para o Work no HEAD consultado. Mantidos os registros e as dependências anteriores. Nenhum teste do Work executado nesta rodada. Sem alterações na aplicação, no banco ou em produção. R$ 0 adicional.
+
+
+WORK | NOVAS ENTREGAS PARA VISTORIA | 06/12/2026 11:00 America/Bahia | AGENDADA.
+Seis TXT consultados no HEAD 2d69f63e133b425bc493c8098b5d696eeefad041. Versões e relatórios conferidos no GitHub. Após os requisitos abaixo, Work confronta HTML/adendos/matriz e confirma os ativos servidos, SHA, destino efetivo e isolamento antes de testar com dados fictícios. Evidência da Engenharia não equivale a teste do Work.
+
+DIR-GC-ORGANOGRAMA-ESTILO-EIXOS-20261206 | 0.5.8-rc.26 | AGUARDANDO DEPENDÊNCIA
+SHA 8e368a7f212a09f9bc84b79f79ac90839fcb5907; docs/homologacao-rc26-organograma-gc.md, blob 079dd2706132666b9da0ce37c3f2353565dfd91e. Organograma GC11–GC17, com ramo próprio da liderança, navegação detalhada, mesma ficha em dois papéis, campus e ausência de participantes/endereço; testar 320/390/1440 e Safari/iPhone.
+Primeiro requisito faltante: parecer independente do Codex aplicável ao SHA e escopo. Responsável: Codex.
+
+DIR-ENG-ENTREGA-EFETIVA-HOMOLOGA-20261206 | 0.5.8-rc.27 | AGUARDANDO DEPENDÊNCIA
+SHA cf2fd7a8fe80bbe118be8cd5bddf5b1c0544d17f; docs/homologacao-rc27-atalho-iphone.md, blob 5c5f95865b0ca9c56143641dc684951c14335acb. Atalho existente na Tela de Início versus aba nova no iPhone real: versão, retomada, aviso em sessão aberta, recarga no login sem senha digitada e regressão de Meu GC. Relato da Engenharia de retomada de página suspensa é hipótese; teste emulado não comprova correção no iPhone físico.
+Primeiro requisito faltante: parecer independente do Codex aplicável ao SHA e escopo. Responsável: Codex.
+
+DIR-AUTOCADASTRO-ACEITE-E-CAMPOS-20261206 / DIR-AUTOCADASTRO-RETORNO-APROVACAO-20261206 / DIR-AUTOCADASTRO-CONTA-GESTAO-SEM-FICHA-20261206 | 0.5.8-rc.28 | AGUARDANDO DEPENDÊNCIA
+SHA c1688dab64f48954b2969847cb13e83385630fe1; docs/homologacao-rc28-autocadastro-aprovacao.md, blob 947d324b0bd9bcc8e11f290c0fd4dd0af0eccd76. Aceite e foco no erro no celular; aprovação confirmada ou falha com retorno coerente, cliques repetidos e reaproveitamento de conta fictícia de Gestão sem ficha; controle com ficha existente e regressão de Meu Cadastro, Meu GC e Minha Jornada. Preservar pedido, contas e dados reais do piloto.
+Primeiro requisito faltante: parecer independente do Codex aplicável ao SHA e escopo. Responsável: Codex.
+
+DIR-WORSHIP-ESCALA-INTEGRADA-APTIDOES-20261206 / AUTOCADASTRO | 0.5.8-rc.29 | AGUARDANDO DEPENDÊNCIA
+SHA b0d08655967d4f43477397d746b9c41e07a06d5c; docs/homologacao-rc29-autocadastro-sem-interesse.md, blob 0c526e34071835f65aa29fa9ac4fc6c3b79523db. Retirada de Ministérios de interesse sem criar candidatura ou apagar histórico. A seleção múltipla de aptidões segue pendente de definição do catálogo, segundo o relatório. HEAD oficial do GitHub confirmado neste SHA.
+Primeiro requisito faltante: encaminhamento nominal deste SHA para vistoria do Work, explicitando o recorte do autocadastro. Responsável: Engenharia. Em seguida, confirmar parecer do Codex para o SHA e escopo.
+
+DIR-PILOTO-WORSHIP-VOCAL-INSTRUMENTAL-20261206: inventário da Engenharia aponta risco alto para o fluxo integral solicitado para 08/12/2026. Sem candidata nominal de escalas Worship com versão/SHA; aguardar as entregas inequívocas e critérios aplicáveis de Vocal/Instrumental, sem tratar inventário como aceite. Permanecem as dependências anteriores sem mudança verificada em CODEX.txt. Nenhum teste do Work. Sem alterações de aplicação, banco ou produção. R$ 0 adicional.
