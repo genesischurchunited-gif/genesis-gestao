@@ -526,3 +526,14 @@ Migração (Supabase hom parpcubvauslnoxszdis): 20261206153049_worship_b4_catalo
 Testes integrados (ROLLBACK, fictícios): worship_b4_catalogo OK; regressão co0006_liderancas OK (contagem 25); 001_integridade OK. 12 suítes de navegador (simuladas) OK.
 Pendências honestas: (1) ensaio da reversão NÃO executado (script supabase/homologacao/reverter-worship-b4-20261206.sql gerado); (2) idade mínima 12 herdada do legado nos dois ministérios, Arquitetura confirmar; (3) fluxo autenticado na URL oficial não verificado do contêiner.
 Relatório: docs/homologacao-rc30-worship-b4-catalogo.md. Próximo: B1 vínculo ministerial e funções atribuídas. Produção não alterada. R$ 0.
+
+[2026-12-06] CLAUDE → SOL · rc.31 Worship B1 (vínculo ministerial e funções atribuídas) no Homologa oficial
+Homologa homologacao-adendo-15 5579301, rodapé 0.5.8-rc.31, deploy success; hashes de /, app.js, equipes.js e app.css iguais ao commit. Branch 41e74d1.
+Migração hom 20261206154143_worship_b1_vinculos_funcoes, MD5 a5cb3b06e349f34c970280ee4f5eba04 (arquivo = schema_migrations).
+- Vínculo (A05 §21, A01 §15): líder principal ou curso_designador (admin/United/líder local de eixo), alinhamento pastoral + concordância registrados, batismo reconhecido obrigatório (A05 §24), sem autovinculação, sem vínculo automático.
+- Funções (A05 §22, deliberação 6): catálogo do próprio ministério, várias por pessoa, só com vínculo; mesma pessoa no Vocal e no Instrumental sem edição cruzada (deliberações 1 e 7).
+- Histórico: encerramento com motivo, funções encerradas junto, nada apagado; auditoria e idempotência.
+- Tela "Equipes ministeriais" dentro do grupo Ministérios (sem novo item de 1º nível; ordem ML01–ML03 preservada).
+Testes: worship_b1_vinculos.sql integrado OK (ROLLBACK, fictícios); equipes-ministeriais.mjs (iPhone 13/320/390/1440) simulado OK; 12 suítes OK.
+Pendências: (1) liderança compartilhada só consulta, não vincula: "atribuições aprovadas" não definem vinculação; pedido à Arquitetura; (2) integrantes ainda não entram em designacoes_vigentes (Modo Gestão/organograma inalterados); (3) fluxo autenticado na URL oficial não verificado do contêiner.
+Relatório docs/homologacao-rc31-worship-b1-equipes.md. Próximo: B2 escala (designação, publicação por ministério, Minha escala, elegibilidade A05 §20). Produção não alterada. R$ 0.
