@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 0.5.8-rc.27 · homologação · atalho do iPhone em versão antiga
+
+- DIR-ENG-ENTREGA-EFETIVA-HOMOLOGA-20261206: o app instalado na Tela de Início retomava a página antiga (rc.19). Agora, ao voltar ao app, o sistema compara a versão publicada: na tela de login recarrega sozinho; com sessão aberta oferece "Atualizar agora". Documento inicial com `Cache-Control: no-store`; CSP `connect-src` com `'self'`. Sem banco. Detalhes em `docs/homologacao-rc27-atalho-iphone.md`.
+
 ## 0.5.8-rc.26 · homologação · organograma de GC
 
 - DIR-GC-ORGANOGRAMA-ESTILO-EIXOS-20261206 (GC11–GC17): organograma navegável Pastor responsável → Supervisões → Coordenações → GCs, no padrão CO-0007 V01, com a mesma fonte e campus do Painel. Raízes pelo ID pastoral, GC10 com dois papéis sobre uma ficha, entidades sem pai fora da árvore, lista no celular e diagrama no desktop. Migração `20261206130608_gc_organograma_ids_papel` em homologação (IDs de papel em `gc_estrutura`). Detalhes em `docs/homologacao-rc26-organograma-gc.md`.

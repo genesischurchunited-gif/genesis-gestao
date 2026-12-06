@@ -728,3 +728,8 @@ body.dashboard:not(.dark) {
 .gn-ogc-detalhe { margin-top:14px; padding:12px 14px; border-left:3px solid #e98236; background:var(--panel,#fff); }
 .gn-ogc-vazio { padding:16px; text-align:center; color:var(--muted,#737373); }
 @media (max-width:700px) { .gn-ogc-card { width:150px; } .gn-ogc-no { min-width:150px; } .gn-ogc-filhos { gap:14px; } }
+
+/* Aviso de nova versão (app instalado na Tela de Início retoma página antiga). */
+.gn-atualizacao { position:fixed; left:12px; right:12px; bottom:max(12px, env(safe-area-inset-bottom)); z-index:1000; display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap;
+  padding:10px 12px; border-radius:12px; background:#171717; color:#fff; border-top:3px solid #e98236; box-shadow:0 6px 24px rgba(0,0,0,.25); }
+.gn-atualizacao button { min-height:44px; background:#e98236; color:#151515; border:0; }

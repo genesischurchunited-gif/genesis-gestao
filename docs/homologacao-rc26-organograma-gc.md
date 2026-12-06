@@ -35,3 +35,5 @@ Reversão do banco: recriar `public.gc_estrutura(uuid)` pela definição da migr
 
 1. Reverter o commit de interface desta entrega (remove rota, menu, botão e módulo).
 2. Opcional: reverter a função conforme acima (a interface anterior ignora os campos novos).
+
+Homologa oficial: 0.5.8-rc.26 = `8e368a7`. Rodapé e SHA-256 de index.html, app.js, app.css, gc-painel.js e gc-organograma.js conferidos na URL oficial. O módulo servido pela URL oficial foi executado em navegador (iPhone 13 emulado e desktop) com dados fictícios: raiz, GC10, cartões de 44 px, lista no celular, sem overflow. O fluxo autenticado completo no link oficial não foi exercido daqui (o contêiner não alcança *.supabase.co); fica para a vistoria do Work com conta fictícia de gestão e de liderança.
