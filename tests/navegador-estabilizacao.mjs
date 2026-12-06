@@ -125,6 +125,10 @@ window.supabase={
         if(name==='connect_indicadores')return {data:{total:2,em_acompanhamento:1,sem_responsavel:1,atrasados:1,gc_encaminhados:1,gc_conectados:1,vinculados_cadastro:0,
           por_categoria:{visitante:1,nao_enturmado:1},por_intencao:{integrar:1,indeciso:1},por_origem:{sala_pastoral:1},por_motivo:{outro:1},
           por_responsavel:[{nome:'Integrante fictício',contatos:1,abertos:0,pendencias:0}]}};
+        if(name==='connect_indicadores_consolidado'){testRequests.push([name,args]);return {data:{campi:[
+          {campus_id:'b',campus:'Campus fictício A',total:2,em_acompanhamento:1,atrasados:1,gc_encaminhados:1,gc_conectados:1},
+          {campus_id:'r',campus:'Campus fictício B',total:3,em_acompanhamento:2,atrasados:0,gc_encaminhados:2,gc_conectados:1}],
+          total:{total:5,em_acompanhamento:3,atrasados:1,gc_encaminhados:3,gc_conectados:2}}};}
         if(name==='connect_exportar'){testRequests.push([name,args]);return {data:[{nome:'Encerrado fictício',recebido:'2026-11-01',classificacao:'nao_enturmado',intencao:'indeciso',bairro:'Centro',responsavel:'Integrante fictício',situacao:'encerrado',motivo:'outro'}]};}
         if(name==='connect_gc_opcoes')return {data:{grupos:[{id:'gc-test',nome:'GC fictício',bairro:'Centro',horario:'19:00'}],historico:[]}};
         if(name==='connect_gc_recebidos')return {data:[{id:'env-test',nome:'Pessoa fictícia',gc:'GC fictício',recebido_em:window.recebido?'2026-12-04T13:00:00Z':null,resultado:window.resultado||null}]};
@@ -871,6 +875,26 @@ window.supabase={
   await until("[...document.querySelectorAll('button')].some(b=>b.textContent==='Exportar lista nominal (CSV)')");
   await evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent==='Exportar lista nominal (CSV)').click()");
   await until("testRequests.some(([name])=>name==='connect_exportar')");
+  // Etapa 08 · A15-09: visão United consolidada (agregada) e PDF sem a lista por integrante.
+  const united=await evaluate(`(()=>{const p=[...document.querySelectorAll('.gn-panel')].find(x=>x.querySelector('h2')?.textContent==='Visão United · campus autorizados');
+    if(!p)return null;return {linhas:[...p.querySelectorAll('tbody tr')].map(t=>[...t.cells].map(c=>c.textContent)),noRelatorio:!!p.closest('.gn-connect-print')}})()`);
+  assert.deepEqual(united?.linhas,[['Campus fictício A','2','1','1','1','1'],['Campus fictício B','3','2','0','2','1'],['Total','5','3','1','3','2']],'visão United com total');
+  assert.equal(united.noRelatorio,true,'visão United entra no PDF');
+  assert.equal(await evaluate("[...document.querySelectorAll('.gn-panel')].find(x=>x.querySelector('h2')?.textContent==='Por integrante').closest('.gn-connect-print')"),null,'lista por integrante fora do PDF');
+  assert.equal(await evaluate("/null|undefined/.test(document.querySelector('.gn-connect-body').textContent)"),false);
+  await evaluate("window.__printed=[];window.print=()=>window.__printed.push(document.body.classList.contains('gn-print-indicadores'))");
+  await evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent==='Exportar indicadores (PDF)').click()");
+  assert.deepEqual(await evaluate("window.__printed"),[true],'PDF abre a impressão no modo dos indicadores');
+  await evaluate("window.dispatchEvent(new Event('afterprint'))");
+  assert.equal(await evaluate("document.body.classList.contains('gn-print-indicadores')"),false,'modo de impressão removido');
+  // Impressão: só o relatório fica visível; o QR Code não depende mais de esconder a página toda.
+  await call('Emulation.setEmulatedMedia',{media:'print'});
+  await evaluate("document.body.classList.add('gn-print-indicadores')");
+  assert.equal(await evaluate("getComputedStyle(document.querySelector('.gn-connect-print h2')).visibility"),'visible');
+  assert.equal(await evaluate("getComputedStyle([...document.querySelectorAll('.gn-panel')].find(x=>x.querySelector('h2')?.textContent==='Por integrante')).visibility"),'hidden');
+  await evaluate("document.body.classList.remove('gn-print-indicadores')");
+  await call('Emulation.setEmulatedMedia',{media:''});
+  console.log('Etapa 08 · A15-09 visão United e PDF dos indicadores: OK');
   await evaluate(connect('Contatos')+".click()");
   await until("document.querySelector('.gn-connect-line button')");
   await evaluate("document.querySelector('.gn-connect-line button').click()");
