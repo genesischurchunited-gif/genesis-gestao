@@ -1,6 +1,6 @@
 'use strict';
 
-window.genesisPainelGC = async function ({target, campus, el, panel, button, rpc, notify, isCurrent, go, reload, directory}) {
+window.genesisPainelGC = async function ({target, campus, el, panel, button, rpc, notify, isCurrent, go, reload, directory, semVinculo=false}) {
   const d=x=>x?new Date(x+'T12:00:00Z').toLocaleDateString('pt-BR-u-ca-gregory-nu-latn',{timeZone:'UTC'}):'—';
   const dia=x=>new Date(Date.now()+x*86400000).toISOString().slice(0,10);
   const dias=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
@@ -31,14 +31,37 @@ window.genesisPainelGC = async function ({target, campus, el, panel, button, rpc
     if(!isCurrent())return;
     const query=el('input',{type:'search','aria-label':'Buscar grupos',placeholder:'Nome, bairro, dia ou horário'});
     const out=el('div');
+    const confirm=el('div');
+    // Quero participar v1.0 · somente GC: interesse privado à liderança vigente; sem vínculo, fila, acompanhamento ou retirada.
+    const enviados=new Set();
+    const ask=g=>{
+      const ok=button('Confirmar envio',()=>guard(async()=>{
+        ok.disabled=true;
+        try{await rpc('gc_interesse_enviar',{op:crypto.randomUUID(),grupo:g.id});}finally{ok.disabled=false;}
+        if(!isCurrent())return;
+        enviados.add(g.id);confirm.replaceChildren();draw();
+        notify('Interesse recebido. A liderança do '+g.nome+' poderá entrar em contato.');
+      }));
+      const cancel=button('Cancelar',()=>{confirm.replaceChildren();});
+      cancel.classList.add('gn-secondary');
+      confirm.replaceChildren(panel('Quero participar · '+g.nome,[
+        el('p',{text:'Enviar à liderança deste GC um pedido privado de contato? Isso não cria vínculo, visita nem inscrição.'}),
+        el('div',{class:'gn-actions'},[ok,cancel])]));
+      confirm.scrollIntoView?.({block:'nearest'});
+    };
+    const action=g=>enviados.has(g.id)?el('span',{class:'muted',text:'Interesse enviado'}):
+      g.lider_habilitado?button('Quero participar',()=>ask(g)):el('span',{class:'muted',text:'Sem liderança para receber interesse'});
     const draw=()=>{
       const term=query.value.trim().toLocaleLowerCase('pt-BR');
-      const rows=list.filter(g=>[g.nome,g.bairro,dias[g.dia],g.horario].join(' ').toLocaleLowerCase('pt-BR').includes(term))
-        .map(g=>[g.nome,g.bairro,g.endereco||'Endereço a confirmar com a liderança',dias[g.dia],g.horario.slice(0,5)]);
-      out.replaceChildren(rows.length?table(['GC','Bairro / região','Endereço','Dia','Horário'],rows):
+      const rows=list.filter(g=>[g.nome,g.bairro,dias[g.dia],g.horario,g.perfil||''].join(' ').toLocaleLowerCase('pt-BR').includes(term))
+        .map(g=>[g.nome,g.bairro,g.endereco||'Endereço a confirmar com a liderança',dias[g.dia],g.horario.slice(0,5),...(semVinculo?[action(g)]:[])]);
+      out.replaceChildren(rows.length?table(['GC','Bairro / região','Endereço','Dia','Horário',...(semVinculo?['Participar']:[])],rows):
         el('p',{text:'Nenhum GC encontrado neste campus.'}));
     };
-    query.oninput=draw;draw();target.append(panel('Diretório de GCs',[query,out]));return;
+    query.oninput=draw;draw();
+    target.append(panel('Diretório de GCs',[
+      el('p',{class:'muted',text:semVinculo?'Escolha um GC e peça contato da liderança. Você pode visitar um GC sem vínculo.':
+        'Você já tem um GC. Para conhecer outro, faça uma visita; mudanças seguem a transferência.'}),query,out]),confirm);return;
   }
 
   const data=await rpc('gc_estrutura',scope);

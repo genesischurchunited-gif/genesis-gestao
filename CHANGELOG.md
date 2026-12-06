@@ -1,8 +1,15 @@
 # Histórico de versões
 
-## 0.5.8-rc.22 · homologação · estrutura do menu Gestão
+## 0.5.8-rc.23 · homologação · estrutura do menu Gestão
 
-- Pacote Menu/GC/Autocadastro, Parte C (ML01–ML03): menu Gestão agrupado em Genesianos, Área Pastoral, Estrutura Institucional, Grupos de Crescimento e Ministérios por eixo, com as mesmas rotas e guardas. Trilha e Batismo abrem suas rotas no contexto do eixo. Sem banco. Detalhes em `docs/homologacao-rc22-menu-gestao.md`.
+- Pacote Menu/GC/Autocadastro, Parte C (ML01–ML03): menu Gestão agrupado em Genesianos, Área Pastoral, Estrutura Institucional, Grupos de Crescimento e Ministérios por eixo, com as mesmas rotas e guardas. Trilha e Batismo abrem suas rotas no contexto do eixo. Sem banco. Detalhes em `docs/homologacao-rc23-menu-gestao.md`.
+
+## 0.5.8-rc.22 · homologação · Quero participar (GC) e Meu GC sem vínculo
+
+- DIR-GC-ENTREGA-FUNCIONAL-20261206, item 2, e Quero participar v1.0 (281c36c), somente GC. No diretório, o Genesiano sem vínculo formal vê "Quero participar" apenas nos GCs com liderança habilitada e confirma antes de enviar. O interesse privado vai só ao líder vigente do GC. Não cria vínculo, fila, prazo, e-mail ou push, e o Genesiano não tem acompanhamento nem retirada.
+- A liderança vê "Interesses de participação recebidos" em Pendências de GC, no Modo Gestão, e registra ciência ou encerra. Envio por menor de 18 anos e sem data de nascimento é recusado com orientação, pois não há modelo de representação legal.
+- "Meu GC" passa a constar do menu do Modo Genesiano. A tela traz estados para quem está sem vínculo e para quem não tem campus de Genesiano.
+- Migração `20261206122523_gc_quero_participar` em homologação: tabela privada, três RPCs e campos novos em `gc_diretorio`. Ministérios ficam sem interesse ou candidatura. Detalhes em `docs/homologacao-rc22-quero-participar.md`.
 
 ## 0.5.8-rc.21 · homologação · entrada dos GCs no menu Gestão
 

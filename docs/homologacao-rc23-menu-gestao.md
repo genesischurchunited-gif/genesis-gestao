@@ -1,4 +1,4 @@
-# 0.5.8-rc.22 · Pacote Menu/GC/Autocadastro · Parte C (estrutura do menu Gestão)
+# 0.5.8-rc.23 · Pacote Menu/GC/Autocadastro · Parte C (estrutura do menu Gestão)
 
 Fonte: `docs/adendos/complemento-menu-gc-autocadastro-v1.md` (Menu e login), protótipo `docs/prototipos/21-menu-login.html` e matriz v1.1 (ML01–ML03). Sem banco, sem migração. Produção não alterada.
 
@@ -34,4 +34,4 @@ Fonte: `docs/adendos/complemento-menu-gc-autocadastro-v1.md` (Menu e login), pro
 
 ## Reversão
 
-Reverter o commit desta entrega (menu volta ao formato da rc.21).
+Reverter o commit desta entrega (menu volta ao formato da rc.22 (sessão paralela)).
