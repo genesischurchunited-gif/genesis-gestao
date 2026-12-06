@@ -783,6 +783,15 @@ window.supabase={
     assert.equal(await evaluate("document.querySelector('.gn-agenda-controls [aria-pressed=true]').textContent"),name);
     assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true);
   }
+  // REQ-AGENDA-CELEBRACAO-SEM-NULL: dia com atividade no calendário (celular) não mostra "null" abaixo do cartão.
+  await evaluate("[...document.querySelectorAll('.gn-agenda-controls button')].find(b=>b.textContent==='Mês').click()");
+  await until("document.querySelector('.gn-calendar-cell .gn-calendar-pill')");
+  await evaluate("document.querySelector('.gn-calendar-pill').closest('.gn-calendar-cell').click()");
+  await until("document.querySelector('.gn-agenda-day .gn-agenda-event, .gn-agenda-event')");
+  {const dia=await evaluate("(()=>{const d=document.querySelector('.gn-agenda-event').parentElement;return {texto:d.innerText,nos:[...d.childNodes].filter(n=>n.nodeType===3&&n.textContent.trim()).map(n=>n.textContent)}})()");
+  assert.match(dia.texto,/Formação fictícia/);
+  assert.doesNotMatch(dia.texto,/\bnull\b/,'sem "null" no painel do dia');
+  assert.deepEqual(dia.nos,[],'sem nó de texto solto no painel do dia');}
   await open('/#pessoas');
   await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");
   await evaluate("document.getElementById('email').value='admin@example.invalid';document.getElementById('password').value='teste123';document.getElementById('loginForm').requestSubmit()");

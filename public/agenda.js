@@ -313,7 +313,7 @@ window.genesisAgenda = function ({target, campuses, campus, el, panel, button, r
     return el('details',{class:'gn-agenda-event'},[
       el('summary',{},[el('time',{text:time}),el('strong',{text:row.titulo})]),
       el('p',{class:'muted',text:[row.tipo,states[row.estado],modes[row.modalidade],row.campus,
-        row.fonte==='igrejas'?'Horário de Igrejas':null].filter(Boolean).join(' · ')}),
+        row.fonte==='igrejas'?'Horário de Igrejas':null].filter(Boolean).join(' · ')||'Sem informações adicionais para este culto'}),
       row.descricao?el('p',{text:row.descricao}):null,
       row.publico?el('p',{text:'Público total: '+row.publico.total+' · Visitantes: '+row.publico.visitantes+' · Crianças: '+row.publico.criancas}):null,
       row.fonte==='agenda'&&(compromissos.has(row.id)||['planejada','confirmada'].includes(row.estado))
@@ -374,7 +374,8 @@ window.genesisAgenda = function ({target, campuses, campus, el, panel, button, r
         const add=create.querySelector('button');
         dayDetails.replaceChildren(el('div',{class:'gn-agenda-period'},[heading,
           add?el('button',{type:'button',text:'+',onclick:()=>add.click(),'aria-label':'Adicionar atividade neste dia'}):null]),
-          ...events.map(eventTile),events.length?null:el('p',{class:'muted',text:'Nenhuma atividade para este dia.'}));
+          // REQ-AGENDA-CELEBRACAO-SEM-NULL: replaceChildren(null) escreve o texto "null" abaixo do último cartão.
+          ...events.map(eventTile),...(events.length?[]:[el('p',{class:'muted',text:'Nenhuma atividade para este dia.'})]));
         fieldDate.value=state.date;
       };
       for(let date=start;date<=end;date=move(date,1)){
