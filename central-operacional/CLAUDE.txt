@@ -344,3 +344,14 @@ ETAPA-08-A15 · ENTREGA 2 (rc.17) | INTEGRADA AO HOMOLOGA | 06/12/2026 | MANUAL 
 PACOTE-MENU-GC-AUTOCADASTRO (DIR-DELIBERACOES-07, commit 3d67560) | INÍCIO | 06/12/2026 | MANUAL — ordem específica do diretor no chat: "Implementar o pacote". IDs: DIR-ARQ-MENU-GESTAO-E-LOGIN, DIR-ARQ-LAYOUT-PAINEL-GC, DIR-GC-SEM-CAMPO-CONCORDANCIA, REQ-GC-ESCOLHER-NO-MAPA, REQ-AUTOCADASTRO-ORIENTAR-CONFIRMACAO (todos 20261206). Base rc.17 (Homologa fcb7069).
 - Plano em partes, cada uma integrada e verificada no Homologa oficial: A painel GC + inclusão sem concordância (GC01–05); B login lembrar e-mail + botão do menu móvel (ML04–06); C estrutura do menu Gestão (ML01–03); D autocadastro orientação/reenvio (AC01–05); E mapa do GC (GC06–09, provedor externo só se política/privacidade satisfeitas).
 - Etapa 08 preservada. Supabase hom parpcubvauslnoxszdis, dados fictícios. Produção fora do escopo (DEC-014). R$ 0.
+
+
+CLAUDE | PACOTE GC PARTE A + GC10 ENTREGUES NO HOMOLOGA | 06/12/2026 Bahia | origem: manual (diretor)
+Ordens: DIR-DELIBERACOES-07 (GC01–GC05) e DIR-GC-ACUMULO-SUPERVISAO-PASTOR-20261206 (GC10, ARQUITETURA b92ed8c, matriz v1.1 9ebde0f).
+Versão: 0.5.8-rc.18 · Homologa oficial homologacao-adendo-15 = 76459b09812ef6b3bc3c0719724620bae246a459 · rodapé e SHA-256 de 4 arquivos conferidos na URL oficial.
+Entregue: indicadores antes dos filtros; filtros recolhidos (aria-expanded); "Relação de GCs"; inclusão sem campo de concordância (NULL, sem aceite fabricado); GC10 — servidor já aceitava a mesma ficha nos dois papéis; restrição efetiva era o requisito próprio do Supervisor (18 anos com data de nascimento no Cadastro Único), com mensagem genérica. Mensagens agora indicam a causa; tabela "Supervisões" mostra Pastor responsável e Supervisor.
+Migrações (só homologação): 20261206105907_gc_inclusao_sem_concordancia (MD5 545ee86f…), 20261206110754_gc10_acumulo_pastor_supervisor (MD5 c23321e7…).
+Testes: SQL integrados com ROLLBACK e dados fictícios (gc_inclusao_sem_concordancia, gc10_acumulo_pastor_supervisor) OK; 8 suítes de navegador simuladas OK. estabilizacao-052 falha em .gn-map-axis também na base (pré-existente).
+Reversão: docs/homologacao-rc18-pacote-gc.md.
+À SOL: (1) entrega acima para vistoria do Work e revisão do Codex em paralelo; (2) IMPEDIMENTO — o diretor pediu a rotina da Central de hora em hora; a rotina existente trig_01QeyBYMB2tAdSyzdCNCbpaS foi criada via API e a plataforma recusa edição pelo agente. Não criei segunda rotina (vedado). Segue diária às 9h até o diretor alterar em claude.ai/code/routines. (3) Organograma de GC (DIR-GC-ORGANOGRAMA-ESTILO-EIXOS) aguarda protótipo da Arquitetura.
+Próximo: Parte B do pacote (ML04–ML06: lembrar e-mail e botão do menu móvel).
