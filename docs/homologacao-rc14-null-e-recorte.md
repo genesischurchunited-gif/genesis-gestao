@@ -56,6 +56,17 @@ Diretriz do diretor nesta sessão: "Integra sempre ao homologa sem requisito do 
 - Mesmo SHA da prévia verificada (35 arquivos idênticos ao Git, banco de testes). O endereço oficial não foi aberto a partir do contêiner (rede restrita à prévia).
 - Reversão: voltar `homologacao-adendo-15` para `ad6354f` (push do SHA anterior; não há migração).
 
+### rc.14 no Homologa oficial (06/12/2026)
+
+Autorização do diretor nesta sessão ("Sim · Autorizo todas as ações"), após a pergunta sobre integrar a rc.14.
+
+- Merge de `claude/genesis-gestao-execucao-r5z48m` (`7b19b0d`) em `homologacao-adendo-15`: commit `cb94c77`. Conflitos resolvidos pela rc.14, que contém o recorte; árvore idêntica à rc.14 testada.
+- Testes no código integrado: `navegador-estabilizacao` (26 blocos), `connect-etapa02`, `login-toque`, `meu-cadastro-053`, `browser-voluntario`, `config-ambientes`, `calendario-gregoriano` e `sem-null-dom` aprovados.
+- Chaves de cache novas para todos os arquivos alterados desde a rc.7.1.
+- Sem migração nova; todas já aplicadas no banco de testes (última `20261206042756`).
+- Cloudflare "success". Endereço oficial https://homologacao-adendo-15.genesis-gestao.pages.dev e fixo https://03f81f4a.genesis-gestao.pages.dev: 38 arquivos idênticos ao Git, rodapé 0.5.8-rc.14. Sessão simulada no endereço oficial: 22 requisições, todas para o banco de testes; nenhuma para produção.
+- Reversão: voltar `homologacao-adendo-15` para `53307c5` (rc.7.1) ou `ad6354f` (rc.7).
+
 ## 4. Publicação
 
 Nenhuma. Produção intacta. A promoção segue a DEC-014.

@@ -2,6 +2,8 @@
 
 ## 0.5.8-rc.14 · homologação · "null" na Agenda e no Connect
 
+- Integrada ao Homologa oficial em 06/12/2026 (`homologacao-adendo-15` = `cb94c77`), por autorização do diretor.
+
 - O painel do dia da Agenda (Mês e Semana) deixou de mostrar "null" abaixo do último cartão; a lista de contatos do Connect também. Linha de detalhes vazia mostra "Sem informações adicionais para este culto".
 - Varredura estática `tests/sem-null-dom.mjs` contra o padrão em todo o `public/`.
 - Recorte 0.5.8-rc.7.1 preparado para o Homologa oficial: rc.7 + Espaços em linha + correções de "null". Sem migração. [Detalhes e caminho de integração](docs/homologacao-rc14-null-e-recorte.md).
