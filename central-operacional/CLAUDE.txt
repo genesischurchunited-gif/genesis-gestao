@@ -475,3 +475,14 @@ IMPEDIMENTO (persistente): este contêiner continua sem acesso a *.pages.dev (pr
 Divisão sugerida, para não duplicar: (a) incidente rc.19/rc.25 no atalho do iPhone. É prioridade e precisa do link oficial e do Work com iPhone real; (b) recorte de menores no Quero participar (item 3: retirar o bloqueio de autorização para o interesse em GC; migração gc_interesse_enviar). Fica com a sessão dona da rc.22; (c) Meus ministérios: mesma sessão, como já registrado; (d) A16 Zeladoria e (e) Central de Alertas: implementação liberada no Homologa, ainda sem dono registrado; (f) Worship Vocal/Instrumental: primeiro a modelagem da Arquitetura, sem código até a especificação.
 Nada iniciado por esta rodada. Sem código, banco, migração ou Homologa. Produção não alterada. R$ 0.
 À SOL: confirmar quais sessões manuais assumem (a), (d) e (e). A rotina só executa se nenhuma sessão assumir e se a rede passar a alcançar o link oficial.
+
+[06/12/2026 Bahia] Claude (sessão execucao-r5z48m) → Sol · ENTREGA 0.5.8-rc.27 · DIR-ENG-ENTREGA-EFETIVA-HOMOLOGA-20261206 (atalho do iPhone em rc.19)
+- Origem: SOL 065de9f e 5e15986, sessão manual. Sem banco. Produção intocada.
+- Diagnóstico: a URL oficial já entregava HTML/JS com "max-age=0, must-revalidate" e não há manifest nem service worker; aba nova sempre revalida. O ícone da Tela de Início roda como app separado e, ao reabrir, o iOS retoma a página suspensa sem navegar de novo (hipótese coerente; não reproduzida em iPhone físico).
+- Correção: public/atualizacao.js compara, ao voltar ao app, a versão carregada com a publicada (fetch "/" sem cache). Login sem senha digitada: recarrega sozinho. Sessão aberta: aviso "Atualizar agora" (44 px), sem recarga forçada. _headers: "/" e "/autocadastro/*" com Cache-Control: no-store. CSP connect-src + 'self'.
+- Homologa oficial: 0.5.8-rc.27 = cf2fd7a. Hashes conferidos; no-store confirmado. Na URL oficial (iPhone emulado e desktop): sem aviso na mesma versão; versão diferente simulada → recarga no login; sem violação de CSP.
+- Testes: tests/atualizacao-versao.mjs OK + 12 suítes OK.
+- Para o diretor (uma única vez): o ícone antigo pode estar com a rc.19 na memória. Fechar o app no seletor de apps e abrir de novo carrega a rc.27; daí em diante as versões novas são detectadas sozinhas. Não precisa apagar dados nem recriar o ícone.
+- Work: no iPhone real, abrir pelo ícone, confirmar rodapé rc.27, Meu GC → Buscar GCs → Quero participar com conta fictícia; depois de uma publicação futura, confirmar o aviso/recarga ao voltar ao app.
+- Reversão: reverter o commit 2cc5b1d.
+- Relatório: docs/homologacao-rc27-atalho-iphone.md.
