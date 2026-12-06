@@ -1131,11 +1131,23 @@ window.supabase={
     assert.ok(b.label,'rótulo acessível');
     await evaluate("document.querySelector('.gn-head .gn-icon-control').click()");
     await until("document.querySelector('.gn-head .gn-icon-control').getAttribute('aria-expanded')==='true'");
+    // rc.20 · botão de fechar dentro da lateral clara: fundo preto, ícone X branco, 44 px, foco de volta ao botão de abrir.
+    await evaluate('document.querySelector(".gn-sidebar").scrollTop=0');
+    const f=await evaluate("(()=>{const x=document.querySelector('.gn-sidebar .gn-close-menu'),r=x.getBoundingClientRect(),c=getComputedStyle(x),sv=x.querySelector('svg');return {bg:c.backgroundColor,w:r.width,h:r.height,stroke:getComputedStyle(sv).stroke,d:sv.querySelector('path').getAttribute('d'),side:getComputedStyle(document.querySelector('.gn-sidebar')).backgroundColor,visivel:r.top>=0&&r.left>=0&&r.right<=innerWidth}})()");
+    assert.equal(f.bg,'rgb(0, 0, 0)','fechar: fundo preto sobre a lateral '+f.side);
+    assert.ok(f.w>=44&&f.h>=44,'fechar: alvo de 44 px: '+f.w+'x'+f.h);
+    assert.equal(f.stroke,'rgb(255, 255, 255)','fechar: ícone branco');
+    assert.equal(f.d,'M6 6l12 12M18 6L6 18','fechar: ícone X');
+    assert.equal(f.visivel,true,'fechar: dentro da tela');
+    await evaluate("document.querySelector('.gn-sidebar .gn-close-menu').click()");
+    await until("document.querySelector('.gn-head .gn-icon-control').getAttribute('aria-expanded')==='false'&&document.activeElement===document.querySelector('.gn-head .gn-icon-control')");
+    await evaluate("document.querySelector('.gn-head .gn-icon-control').click()");
+    await until("document.querySelector('.gn-head .gn-icon-control').getAttribute('aria-expanded')==='true'");
     await evaluate("[...document.querySelectorAll('.gn-nav a, .gn-nav button')].find(x=>x.offsetParent&&x.textContent.includes('Agenda'))?.click()");
     await until("document.querySelector('.gn-head .gn-icon-control').getAttribute('aria-expanded')==='false'");
     await setViewport(larguraAnterior,alturaAnterior);
     await until('innerWidth==='+larguraAnterior);
-    console.log('Menu móvel · botão preto com ícone visível, 44 px, aria-expanded e fecha ao navegar (390 px): OK');
+    console.log('Menu móvel · abrir e fechar (X) pretos com ícone visível, 44 px, aria-expanded, foco e fecha ao navegar (390 px): OK');
   }
   const gcAction=label=>"[...document.querySelectorAll('.gn-content button')].find(x=>x.textContent==="+JSON.stringify(label)+")";
   await evaluate("location.hash='#gcpainel'");
