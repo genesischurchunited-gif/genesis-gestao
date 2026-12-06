@@ -57,3 +57,27 @@ Entrega nominal para vistoria: 0.5.8-rc.19 / 16b62c0b3cfc35a17a610e87da505c36a77
 
 DIR-GENESIANO-PARTICIPACAO-GC-MINISTERIO-20261206 | REFERÊNCIA DE ACEITE ATUALIZADA | 06/12/2026 08:59 America/Bahia | AGENDADA.
 Arquitetura consolidou a modelagem v1.0 em 281c36c097767ac3d702b8d32a4562afb829ea18, referência documental que substitui a v0.1. Escopo atualizado para futura vistoria: envio de interesse privado somente em GC com líder habilitado, sem acompanhamento pelo Genesiano ou vínculo automático; Meus ministérios para descoberta e consulta de vínculos próprios; regras de representação de menores preservadas. A ordem específica de implementação ainda está pendente conforme ARQUITETURA.txt e CLAUDE.txt. Mantido o requisito de candidata nominal para o Work; versão/SHA de aplicação para esse escopo ainda indisponíveis. Nenhum teste, alteração de aplicação, banco ou produção. R$ 0 adicional.
+
+
+WORK | NOVAS ENTREGAS PARA VISTORIA | 06/12/2026 10:00 America/Bahia | AGENDADA.
+Seis TXT consultados no HEAD 53eb63c6c61a4fb38d82f2f1ec795c8236dd7832. CLAUDE.txt encaminha os recortes abaixo para vistoria. Os seis relatórios foram localizados no GitHub em seus SHAs de integração e o HEAD de homologacao-adendo-15 corresponde à rc.25. Para cada recorte, o primeiro requisito faltante é parecer independente do Codex aplicável ao SHA efetivamente usado na vistoria e ao escopo. Responsável: Codex. Próximo passo do Work após parecer: reconciliar a candidata nominal com o ambiente servido, confirmar ativos e destino efetivo independentemente, demonstrar isolamento do piloto e confrontar protótipos, adendos e matrizes antes dos testes. O registro não transfere aceite ou parecer entre SHAs.
+
+DIR-DELIBERACOES-07-20261206 / ML04 | 0.5.8-rc.20 | AGUARDANDO DEPENDÊNCIA
+SHA de integração ca3f29c2c7a118e7728cea9cffdb601b3b35f389; docs/homologacao-rc20-fechar-menu.md, blob ae70abae7430376758d20081a895ca855135da9d. Escopo: Fechamento do menu móvel; retestar X, contraste, área de toque de 44 px, foco e regressão do login no iPhone.
+
+DIR-GC-ENTREGA-FUNCIONAL-20261206 / item 1 | 0.5.8-rc.21 | AGUARDANDO DEPENDÊNCIA
+SHA de integração 1af00a0dffad7d9431bcb0fe3642c0c70a970815; docs/homologacao-rc21-gc-menu.md, blob a20653ac3ca55d559230b2b498043bee0050a12e. Escopo: Acesso ao Painel de GCs pelo menu Gestão, indicadores, filtros e diferença entre painel e cadastro, em 320/390 px e Safari/iPhone.
+
+DIR-GC-ENTREGA-FUNCIONAL-20261206 / DIR-GENESIANO-PARTICIPACAO-GC-MINISTERIO-20261206 | 0.5.8-rc.22 | AGUARDANDO DEPENDÊNCIA
+SHA de integração 838d3c5f76af6f0d0d312050f977365dbb15816a; docs/homologacao-rc22-quero-participar.md, blob 28e87ba54fb23045b5898acb57ae51a50d0caef2. Escopo: Meu GC sem vínculo e interesse privado em GC. A rc.22 ainda recusa o envio por menores; a decisão posterior DIR-DELIBERACOES-MENORES-ZELADORIA-ALERTAS-20261206 dispensa autorização específica do responsável para manifestação de interesse em GC, preservadas as demais guardas. Incluir cenário no aceite da candidata corrigida. Meus ministérios segue sem candidata nominal.
+
+DIR-DELIBERACOES-07-20261206 / ML01–ML03 | 0.5.8-rc.23 | AGUARDANDO DEPENDÊNCIA
+SHA de integração 8de53bbe5faf998db4f77b5795f6d2588fba0d7a; docs/homologacao-rc23-menu-gestao.md, blob 999abe016a3214eb1bb77b52d5540fc1bd4ac434. Escopo: Menu Gestão, Área Pastoral, Estrutura Institucional e ministérios por eixo. Conferir caminhos em 390 px, perfis fictícios e ausência de duplicação de GC.
+
+DIR-DELIBERACOES-07-20261206 / AC01–AC05 | 0.5.8-rc.24 | AGUARDANDO DEPENDÊNCIA
+SHA de integração d256f1edf3d67870d1e164cd25302a8f5e591887; docs/homologacao-rc24-autocadastro.md, blob dc6da0586c81e73cbc7f4986921ed867b1702962. Escopo: Orientação e reenvio do autocadastro. Teste real depende de caixa controlada, ambiente isolado e forma autorizada de evitar registro duradouro.
+
+DIR-DELIBERACOES-07-20261206 / GC06–GC09 | 0.5.8-rc.25 | AGUARDANDO DEPENDÊNCIA
+SHA de integração 34f570a7470da2e5cb8ed7e99123315a9050d0e7; docs/homologacao-rc25-mapa-gc.md, blob b2a30bd44044a9e93eddba6637b450bd9eea89e9. Escopo: Seletor de mapa de GC, entrada manual e privacidade. Carga real permanece pendente de vistoria. Usar cenário fictício sem endereços privados.
+
+Organograma GC11–GC17, Zeladoria A16 e Central de Alertas têm encaminhamentos de Engenharia, sem candidata nominal para o Work no HEAD consultado. Mantidos os registros e as dependências anteriores. Nenhum teste do Work executado nesta rodada. Sem alterações na aplicação, no banco ou em produção. R$ 0 adicional.
