@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 0.5.8-rc.23 · homologação · estrutura do menu Gestão
+
+- Pacote Menu/GC/Autocadastro, Parte C (ML01–ML03): menu Gestão agrupado em Genesianos, Área Pastoral, Estrutura Institucional, Grupos de Crescimento e Ministérios por eixo, com as mesmas rotas e guardas. Trilha e Batismo abrem suas rotas no contexto do eixo. Sem banco. Detalhes em `docs/homologacao-rc23-menu-gestao.md`.
+
 ## 0.5.8-rc.22 · homologação · Quero participar (GC) e Meu GC sem vínculo
 
 - DIR-GC-ENTREGA-FUNCIONAL-20261206, item 2, e Quero participar v1.0 (281c36c), somente GC. No diretório, o Genesiano sem vínculo formal vê "Quero participar" apenas nos GCs com liderança habilitada e confirma antes de enviar. O interesse privado vai só ao líder vigente do GC. Não cria vínculo, fila, prazo, e-mail ou push, e o Genesiano não tem acompanhamento nem retirada.

@@ -73,7 +73,10 @@ window.supabase={
         getUser:async()=>({data:{user:{email:'teste@example.invalid',email_confirmed_at:'2026-12-01'}}}),
         signInWithPassword:async()=>({data:{session:true}}),onAuthStateChange:()=>{},signOut:async()=>({}),
         resetPasswordForEmail:async(mail,opts)=>{testRequests.push(['recovery',mail,opts]);return {};}},
-      from(name){return {select:()=>({order:async()=>({data:name==='eixos'?
+      from(name){return {select:()=>({order:async()=>({data:localStorage.getItem('teste-ministerios')?(name==='eixos'?
+        [{eixo_id:'axis',codigo:'adoracao',nome:'Adoração & Presença'},{eixo_id:'acol',codigo:'acolhimento',nome:'Acolhimento e Integração'}]:
+        [{eixo_id:'axis',codigo:'worship',nome:'Genesis Worship'},{eixo_id:'acol',codigo:'batismo',nome:'Batismo'},{eixo_id:'acol',codigo:'connect',nome:'Connect'},
+         {eixo_id:'acol',codigo:'gc',nome:'GC (Grupo de Crescimento)'},{eixo_id:'acol',codigo:'trilha',nome:'Trilha'}]):name==='eixos'?
         [{eixo_id:'axis',codigo:'adoracao',nome:'Adoração & Presença'}]:[{eixo_id:'axis',codigo:'worship',nome:'Genesis Worship'}]})})};},
       rpc:async function(name,args){
         if(name==='contexto_sessao_aplicacao'){
@@ -1123,6 +1126,31 @@ window.supabase={
   await until("location.hash==='#inicio'&&document.querySelector('.gn-nav').textContent.includes('Relação de Genesianos')");
   console.log('Modo Genesiano · alternância e restauração da navegação em 390 px: OK');
 
+  // ML01–ML03 · menu Gestão agrupado: mesmas rotas, só itens autorizados, Ministérios por eixo sem duplicar GC.
+  {
+    await evaluate("localStorage.setItem('teste-ministerios','1');location.hash='#inicio'");
+    const modo=label=>"[...document.querySelectorAll('.gn-modes button')].find(x=>x.textContent.trim()==="+JSON.stringify(label)+")";
+    await until(modo('Eixos'));
+    await evaluate(modo('Eixos')+".click()");
+    await until("document.querySelector('.gn-nav').textContent.includes('Acolhimento e Integração')");
+    // Modo Eixos preservado; Trilha e Batismo agora abrem as rotas existentes no contexto do eixo.
+    assert.match(await evaluate("[...document.querySelectorAll('.gn-nav a')].map(x=>x.getAttribute('href')).join(' ')"),/#batismo.*#connect.*#gcpainel.*#trilha/);
+    await evaluate(modo('Gestão')+".click()");
+    await until("document.querySelector('.gn-nav-ministerios details')");
+    const topo=await evaluate("[...document.querySelectorAll('.gn-nav > details > summary, .gn-nav > a, .gn-nav-ministerios > details > summary')].map(x=>x.textContent.trim()).join('|')");
+    assert.equal(topo,'Visão geral|Agenda|Genesianos|Área Pastoral|Estrutura Institucional|Grupos de Crescimento|Ministérios|Cursos|Cadastro Base|Configurações','ordem do menu Gestão');
+    const sub=label=>evaluate("(()=>{const d=[...document.querySelectorAll('.gn-nav details')].find(x=>x.querySelector(':scope > summary').textContent.trim()==="+JSON.stringify(label)+");return d?[...d.querySelectorAll(':scope > .gn-nav-sub > a')].map(x=>x.textContent.trim()+'='+x.getAttribute('href')).join('|'):null})()");
+    assert.equal(await sub('Estrutura Institucional'),'Campus=#estrutura|Espaços=#espacos|Catálogo e histórico de cultos=#cultos|Mapa institucional=#mapa|Processos institucionais=#processos|Funções ministeriais=#funcoes');
+    assert.equal(await sub('Área Pastoral'),'Equipe Pastoral=#pastoral|Trilha e Gabinete=#trilha');
+    assert.equal(await sub('Grupos de Crescimento'),'Painel de GCs=#gcpainel|Cadastro e relação de GCs=#gcs|Buscar GCs=#gcdiretorio');
+    assert.equal(await sub('Acolhimento e Integração'),'Visão geral=#eixo/acol|Batismo=#batismo|Connect=#connect|Trilha=#trilha','eixo com entradas autorizadas, sem GC duplicado');
+    assert.equal(await sub('Adoração & Presença'),'Visão geral=#eixo/axis','componente sem rota não aparece na Gestão');
+    // Navegar pelo submenu usa a mesma rota e guarda.
+    await evaluate("[...document.querySelectorAll('.gn-nav-ministerios a')].find(x=>x.getAttribute('href')==='#batismo').click()");
+    await until("location.hash==='#batismo'&&document.querySelector('.gn-nav-ministerios details[open]')");
+    await evaluate("localStorage.removeItem('teste-ministerios');location.hash='#inicio'");
+    console.log('Menu Gestão · ML01–ML03: grupos, Estrutura Institucional, Área Pastoral, GC direto, Ministérios por eixo e Eixos preservado: OK');
+  }
   // ML04 · botão do menu em 390 px: fundo preto, ícone branco visível, alvo de 44 px, aria-expanded e fecha ao navegar.
   {
     const larguraAnterior=await evaluate('innerWidth'),alturaAnterior=await evaluate('innerHeight');
