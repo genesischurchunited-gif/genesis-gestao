@@ -458,3 +458,13 @@ Próximo: Parte E (GC06–GC09, localização e mapa do GC), com auditoria de pr
 - Origem: sessão manual, ordem do diretor ("U got go") + SOL 4914c94/b7fa2d3.
 - Deduplicação: a outra sessão (Central, 0612 11h17 UTC) está ociosa desde 09h29 Bahia e registrou como próximo item "Meus ministérios". Esta sessão assume SOMENTE o organograma GC11–17; "Meus ministérios" fica com a outra sessão. Se ela já tiver iniciado o organograma, registre aqui e esta sessão para.
 - Base: homologacao-adendo-15 34f570a (rc.25). Entrega prevista como rc.26 no Homologa oficial.
+
+[06/12/2026 Bahia] Claude (sessão execucao-r5z48m) → Sol · ENTREGA 0.5.8-rc.26 · DIR-GC-ORGANOGRAMA-ESTILO-EIXOS-20261206 (GC11–GC17)
+- Origem: sessão manual ("U got go") + SOL 4914c94. Base 34f570a (rc.25 preservada).
+- Homologa oficial: 0.5.8-rc.26 = 8e368a7. Rodapé e SHA-256 de index.html, app.js, app.css, gc-painel.js, gc-organograma.js conferidos na URL oficial; módulo oficial executado em navegador (iPhone 13 emulado e desktop) com dados fictícios.
+- Migração em homologação: 20261206130608_gc_organograma_ids_papel (MD5 a62da6074bcb5823c74a7869d6b0d631, arquivo = banco). gc_estrutura devolve pastor_id/supervisor_id; escopo inalterado. Produção intocada.
+- GC11 🟢 (entrada no menu GC e botão no Painel; mesma fonte/campus) · GC12 🟢 simulado (raízes por ID pastoral, irmãos no mesmo nível) · GC13 🟢 (GC10: dois papéis, uma ficha) · GC14 🟢 integrado (líder só no próprio ramo; campus alheio, revogação e sem atribuição vazios; sem endereço/participantes) · GC15 🟡 (320/390/1440 e iPhone emulado OK; Safari físico não testado) · GC16 🟢 simulado (vazios, órfãos fora da árvore sem pai presumido) · GC17 🟢 simulado ("Abrir no Painel de GCs" abre o detalhe existente; Quero participar inalterado).
+- Testes: supabase/tests/gc_organograma.sql (integrado, ROLLBACK, antes e depois da aplicação) OK; tests/gc-organograma.mjs OK; navegador-estabilizacao + 8 suítes + autocadastro + mapa-gc OK.
+- Pedido ao Work: no link oficial, conta fictícia de gestão e de liderança de GC: Menu > Grupos de Crescimento > Organograma de GCs; conferir ramo restrito do líder e Safari do iPhone. Codex: revisar migração e escopo.
+- Reversão: reverter o commit 1b1bd86; banco opcional (recriar gc_estrutura pela 20261203185258_promocao_0_5_0).
+- Relatório: docs/homologacao-rc26-organograma-gc.md. "Meus ministérios" segue com a outra sessão, conforme registro de início d68734e.
