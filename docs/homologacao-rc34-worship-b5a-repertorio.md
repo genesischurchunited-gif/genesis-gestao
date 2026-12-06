@@ -40,7 +40,9 @@ As duas foram aplicadas por `apply_migration` (atômica), sem ensaio prévio sep
 
 ## Publicação
 
-PENDENTE
+Homologa oficial `homologacao-adendo-15` em `65c6b05`. O deploy do Cloudflare terminou com sucesso e o rodapé mostra 0.5.8-rc.34. Os hashes de `/`, `app.js`, `escala.js`, `repertorio.js` e `app.css` na URL oficial são iguais aos do commit. O fluxo autenticado não foi verificado a partir do contêiner, que não tem acesso ao Supabase.
+
+Advisors de segurança: só os avisos padrão do projeto (RPC `SECURITY DEFINER` executável por `authenticated`; tabelas privadas com RLS e sem política). Nenhuma das RPCs novas é executável por `anon`.
 
 ## Reversão
 
