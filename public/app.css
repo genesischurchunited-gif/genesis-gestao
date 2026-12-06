@@ -755,3 +755,13 @@ body.dashboard:not(.dark) {
 .gn-equipe-req li[data-estado=pendente] span{color:#b00020}
 .gn-equipe-hist{margin:0;padding-left:18px;overflow-wrap:anywhere}
 .gn-equipe button,.gn-equipe select,.gn-equipe input:not([type=checkbox]){min-height:44px}
+/* Worship B2 · Escala do culto e Minha escala */
+.gn-escala-estado{display:inline-block;margin:4px 0;padding:2px 10px;border-radius:999px;border:1px solid var(--gn-borda,#d9d9d9);font-weight:600}
+.gn-escala-estado[data-estado=publicada],.gn-escala-estado[data-estado=confirmada]{color:#1b5e20;border-color:#1b5e20}
+.gn-escala-estado[data-estado=rascunho],.gn-escala-estado[data-estado=publicada_com_alteracoes],.gn-escala-estado[data-estado=pendente]{color:#8a4b00;border-color:#8a4b00}
+.gn-escala-estado[data-estado=recusada]{color:#b00020;border-color:#b00020}
+.gn-escala-vagas{margin:4px 0 8px;padding-left:18px}
+.gn-escala-pendentes{margin:8px 0}
+.gn-escala-pendentes summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+.gn-escala-pendentes li{overflow-wrap:anywhere}
+.gn-escala .gn-field select{max-width:100%}

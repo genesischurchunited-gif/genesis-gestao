@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 0.5.8-rc.32 · homologação · Worship B2: escala por ministério
+
+- Escala do culto por ministério, a partir da Agenda (A05 §§13–18, 20, 26, 33, 45–46, 50–57). Cada liderança designa só integrantes aptos com função atribuída e publica a própria parte, com estado e versão independentes (deliberação 4). No Worship, Vocal e Instrumental formam uma escala integrada: a parte publicada do outro ministério aparece só para leitura (deliberação 5). A mesma pessoa pode servir nos dois ministérios no mesmo culto (deliberação 7). O servidor bloqueia conflito de horário, indisponibilidade e requisitos pendentes, e revalida tudo na publicação.
+- "Minha escala": a pessoa escalada confirma ou recusa antes do início, também no Modo Genesiano. Migrações `20261206155612_worship_b2_escala_ministerial` e `20261206160129_worship_b2_escala_modo_genesiano` (homologação). Detalhes em `docs/homologacao-rc32-worship-b2-escala.md`.
+
 ## 0.5.8-rc.31 · homologação · Worship B1: equipes ministeriais
 
 - Vínculo ministerial e funções atribuídas por ministério (A05 §§21–24, A01 §15). Quem vincula é o líder principal ou a liderança competente, com alinhamento pastoral e concordância registrados. O batismo reconhecido é obrigatório. Uma pessoa pode ter várias funções e servir no Vocal e no Instrumental. O histórico é preservado.
