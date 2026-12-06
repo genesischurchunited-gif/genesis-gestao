@@ -31,7 +31,7 @@ MD5 do arquivo da migração GC10 = `statements[1]` aplicado: `c23321e7981971f8f
 | --- | --- | --- |
 | `supabase/tests/gc_inclusao_sem_concordancia.sql` | Integrado (homologação, transação com ROLLBACK, dados fictícios) | OK |
 | `supabase/tests/gc10_acumulo_pastor_supervisor.sql`: mesmo ID salvo, repetido sem duplicação, reaberto com os dois papéis, pessoas distintas, sem data, menor, outro campus, perfil sem gestão, auditoria única | Integrado (homologação, ROLLBACK, dados fictícios) | OK |
-| `tests/navegador-estabilizacao.mjs` blocos GC01–GC05 e GC10 (390 px) | Navegador com API simulada | OK |
+| `tests/navegador-estabilizacao.mjs` blocos GC01–GC05 e GC10 (navegador em 1440 px; a verificação em iPhone fica com a vistoria do Work) | Navegador com API simulada | OK |
 | 8 suítes de navegador padrão | Navegador com API simulada | OK |
 | `tests/estabilizacao-052.mjs` | Navegador | Falha em `.gn-map-axis`, igual na base sem as mudanças (pré-existente) |
 
