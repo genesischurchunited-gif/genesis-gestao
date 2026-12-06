@@ -170,10 +170,12 @@ const batismoStates=new Map();
  userMenu.addEventListener('toggle',async()=>{
    if(!userMenu.open||!allowedPage('gclembretes'))return;
    try{
-     const [lembretes,visitas,ausencias]=await Promise.all([rpc('gc_meus_lembretes'),rpc('gc_avisos_visitas'),rpc('gc_alertas_ausencias')]);
+     const [lembretes,visitas,ausencias,interesses]=await Promise.all([rpc('gc_meus_lembretes'),rpc('gc_avisos_visitas'),rpc('gc_alertas_ausencias'),
+       rpc('gc_interesses_recebidos').catch(()=>[])]);
      if(!userMenu.isConnected)return;
-     lembretesGC.hidden=!lembretes.length&&!visitas.length&&!ausencias.length;
-     lembretesGC.textContent='Pendências de GC ('+lembretes.length+')'+(visitas.length?' · Visitas ('+visitas.length+')':'')+(ausencias.length?' · Acompanhamento ('+ausencias.length+')':'');
+     const novos=interesses.filter(x=>x.estado==='aberto').length;
+     lembretesGC.hidden=!lembretes.length&&!visitas.length&&!ausencias.length&&!interesses.length;
+     lembretesGC.textContent='Pendências de GC ('+lembretes.length+')'+(visitas.length?' · Visitas ('+visitas.length+')':'')+(ausencias.length?' · Acompanhamento ('+ausencias.length+')':'')+(novos?' · Interesses ('+novos+')':'');
    }catch{lembretesGC.hidden=true;}
  });
  function title(name,description){
@@ -352,7 +354,7 @@ const batismoStates=new Map();
    const token=++navSerial;
    [...modeControl.children].forEach((control,index)=>control.setAttribute('aria-pressed',String(index===(mode==='eixos'?1:0))));
    if(ctx.modoSessao?.genesiano||(!campusList.length&&mode==='gestao')){
-     nav.replaceChildren(primaryNav('Início','genesiano','inicio'),navItem('Meu cadastro','meu'));
+     nav.replaceChildren(primaryNav('Início','genesiano','inicio'),navItem('Meu cadastro','meu'),navItem('Meu GC','meugc'));
      if(allowedPage('agenda'))nav.append(primaryNav('Agenda','agenda','agenda'));
      if(allowedPage('voluntario'))nav.append(navItem('Serviço Voluntário','voluntario'));
      if(allowedPage('connect'))nav.append(primaryNav('Connect','connect','missao'));
@@ -715,9 +717,11 @@ const batismoStates=new Map();
    if(token!==serial)return;
    content.replaceChildren();title('Meu GC','Grupos de Crescimento vinculados ao seu cadastro');
    const linhas=grupos.map(g=>[g.nome,g.campus,days[g.dia]+' · '+timeLabel(g.horario)]);
+   const semVinculo=!grupos.some(g=>g.principal);
    content.append(panel('Vínculo ativo',linhas.length?[table(['GC','Campus','Encontro'],linhas)]:
-     [el('p',{text:'Você ainda não tem um vínculo ativo com um GC.'})]));
-   if(allowedPage('gcdiretorio'))content.append(button('Buscar GCs no campus',()=>go('gcdiretorio')));
+     allowedPage('gcdiretorio')?[el('p',{text:'Você ainda não tem um vínculo ativo com um GC. Conheça os GCs do seu campus e peça contato da liderança.'})]:
+     [el('p',{text:'Seu cadastro ainda não está vinculado como Genesiano a um campus. Procure a Secretaria do campus para regularizar; depois você poderá buscar GCs.'})]));
+   if(allowedPage('gcdiretorio'))content.append(button(semVinculo?'Buscar GCs e pedir contato':'Buscar GCs no campus',()=>go('gcdiretorio')));
    if(avisos.length)content.append(panel('Avisos de transferência',avisos.map(a=>el('div',{},[
      el('p',{text:'Seu vínculo mudou de '+a.origem+' para '+a.destino+' por uma multiplicação aprovada.'}),
      button('Marcar como lido',async()=>{try{await rpc('gc_marcar_aviso',{plano:a.id});await render();}catch(err){notify(err.message);}})
@@ -865,10 +869,22 @@ const batismoStates=new Map();
    return;
  }
  if(page==='gclembretes'){
-   const [dados,visitas,ausencias]=await Promise.all([rpc('gc_meus_lembretes'),rpc('gc_avisos_visitas'),rpc('gc_alertas_ausencias')]);
+   const [dados,visitas,ausencias,interesses]=await Promise.all([rpc('gc_meus_lembretes'),rpc('gc_avisos_visitas'),rpc('gc_alertas_ausencias'),rpc('gc_interesses_recebidos')]);
    if(token!==serial)return;
    content.replaceChildren();
    title('Pendências de GC',local);
+   // Quero participar v1.0: interesse privado de contato, só para a liderança vigente do GC. Não é vínculo, visita nem aprovação.
+   const recebidos=interesses.filter(x=>x.campus_id===c);
+   if(recebidos.length){
+     const tratar=(x,acao)=>button(acao==='ciente'?'Registrar ciência':'Encerrar',async()=>{
+       try{await rpc('gc_interesse_tratar',{op:op(),interesse:x.id,acao});if(token===serial)await render();}catch(err){notify(err.message);}
+     });
+     content.append(panel('Interesses de participação recebidos',[
+       el('p',{class:'muted',text:'Genesianos sem GC que pediram contato da liderança. O interesse não cria vínculo nem visita; a inclusão segue o fluxo do líder.'}),
+       table(['Genesiano','GC','Recebido em','Situação','Ações'],recebidos.map(x=>[x.pessoa,x.gc,dateLabel(String(x.criado_em).slice(0,10)),
+         x.estado==='aberto'?'Novo':'Ciência registrada',el('div',{class:'gn-actions'},[x.estado==='aberto'?tratar(x,'ciente'):null,tratar(x,'encerrar')])]))
+     ]));
+   }
    const pendentes=dados.filter(x=>x.campus_id===c);
    content.append(panel('Encontros aguardando lançamento',pendentes.length?[
      table(['GC','Encontro previsto','Última cobrança'],pendentes.map(x=>[
@@ -889,8 +905,10 @@ const batismoStates=new Map();
  if(page==='gcpainel'||page==='gcdiretorio'){
    content.replaceChildren();
    title(page==='gcdiretorio'?'Buscar GCs':'Painel de Grupos de Crescimento',local);
+   const semVinculo=page==='gcdiretorio'?!(await rpc('meus_gcs')).some(g=>g.principal):false;
+   if(token!==serial)return;
    await window.genesisPainelGC({target:content,campus:c,el,panel,button,rpc,notify,go,reload:render,
-     isCurrent:()=>token===serial&&shell.isConnected,directory:page==='gcdiretorio'});
+     isCurrent:()=>token===serial&&shell.isConnected,directory:page==='gcdiretorio',semVinculo});
    if(page==='gcpainel'&&token===serial&&shell.isConnected){
      try{
        if(!window.genesisConnectRecebidos)await import('/connect.js?v=0.5.8-rc.17');
