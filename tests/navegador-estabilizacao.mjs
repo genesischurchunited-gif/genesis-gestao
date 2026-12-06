@@ -308,6 +308,12 @@ window.supabase={
           });
           return {data:item.impacto_id};
         }
+        if(window.filaTeste&&name==='listar_autocadastros')return {data:window.filaTeste.lista.filter(x=>x.site_campus===args.campus_alvo)};
+        if(window.filaTeste&&name==='revisar_autocadastro'){
+          window.filaTeste.chamadas.push(args);
+          if(window.filaTeste.falhar)return {error:{message:'A conta já possui cadastro. Conferência administrativa necessária.'}};
+          window.filaTeste.lista=window.filaTeste.lista.filter(x=>x.solicitacao_id!==args.solicitacao);return {data:args.solicitacao};
+        }
         return {data:({
           impactos_processos: window.impactos,
           config_autocadastro:{pais:'BR',termos:{sistema:{termo_id:'privacidade',versao:'teste',conteudo:'Aviso fictício'}}},
@@ -374,7 +380,22 @@ window.supabase={
   assert.match(await evaluate("document.getElementById('gp-bapt-note').textContent"),/igreja evangélica/);
   await evaluate("form.elements.como_conheceu.value='Convite de amigo';form.elements.batismo_declarado.value='Não';next();next();form.requestSubmit()");
   assert.equal(await evaluate("testRequests.some(([name])=>name==='enviar_autocadastro')"),false);
-  await evaluate("form.elements.sistema.checked=true;form.requestSubmit()");
+  // DIR-AUTOCADASTRO-ACEITE-E-CAMPOS: aceite em bloco visível, desmarcado; erro em texto + vermelho e foco no aceite.
+  assert.equal(await evaluate("!!form.querySelector('.gp-aceite:not([hidden]) details')&&form.elements.sistema.checked===false"),true);
+  assert.equal(await evaluate("form.querySelector('#gp-erro-sistema')?.textContent"),'Atenção: Para enviar o cadastro, leia e marque o aceite do termo de privacidade.');
+  assert.equal(await evaluate("document.activeElement===form.elements.sistema&&form.elements.sistema.getAttribute('aria-invalid')"),'true');
+  assert.equal(await evaluate("getComputedStyle(form.querySelector('.gp-erro')).color"),'rgb(176, 0, 32)');
+  assert.ok(await evaluate("form.querySelector('.gp-aceite .gp-check').getBoundingClientRect().height>=44"));
+  // Campo vazio em outra etapa: abre a etapa certa, aponta o campo e não apaga o resto.
+  await evaluate("form.elements.sistema.checked=true;form.elements.nome.value='';form.requestSubmit()");
+  assert.match(await evaluate("form.querySelector('.gp-step:not([hidden]) legend').textContent"),/Identificação/);
+  assert.equal(await evaluate("document.activeElement===form.elements.nome&&!!form.querySelector('#gp-erro-nome')"),true);
+  assert.match(await evaluate("form.querySelector(':scope > p[role=status]').textContent"),/Corrija o campo destacado: Nome completo/);
+  assert.deepEqual(await evaluate("[form.elements.cep.value,form.elements.escolaridade.value,form.elements.sistema.checked]"),['44000-000','Superior completo',true]);
+  assert.equal(await evaluate("testRequests.some(([name])=>name==='enviar_autocadastro')"),false);
+  await evaluate("form.elements.nome.value='Cadastro Fictício';form.elements.nome.dispatchEvent(new Event('input',{bubbles:true}))");
+  assert.equal(await evaluate("!!form.querySelector('.gp-erro')"),false,'erro some ao corrigir');
+  await evaluate("form.elements.sistema.checked=true;for(let i=0;i<7;i++){const b=[...form.querySelectorAll('button')].find(b=>!b.hidden&&b.textContent==='Continuar');if(b)b.click();}form.requestSubmit()");
   await until("document.getElementById('gp-status').textContent.includes('enviada para análise')");
   const sent=await evaluate("testRequests.find(([name])=>name==='enviar_autocadastro')[1]");
   assert.equal(sent.codigo_campus,'bahia');
@@ -1167,6 +1188,29 @@ window.supabase={
     assert.equal(await evaluate("[...document.querySelectorAll('.gn-mapa-blocos img')].every(i=>/\\/3\\/\\d+\\/\\d+\\.png$/.test(i.src))"),true,'só blocos do zoom inicial');
     assert.equal(await evaluate("document.querySelector('.gn-content input[name=lat]').value"),'-12.971234','abrir o mapa não altera o formulário');
     console.log('Mapa do GC · formulário: carregamento sob pedido, região pública, coordenada salva preservada: OK');
+  }
+  // DIR-AUTOCADASTRO-RETORNO-APROVACAO: falha mantém a ficha aberta; confirmação real fecha, volta à fila com busca e aviso; sem clique duplo.
+  {
+    await evaluate(`window.filaTeste={chamadas:[],falhar:true,lista:[
+      {solicitacao_id:'s-1',site_campus:'bahia',enviado_em:'2026-12-06T10:00:00-03:00',dados:{nome:'Pessoa Fictícia Fila'}},
+      {solicitacao_id:'s-2',site_campus:'bahia',enviado_em:'2026-12-06T09:00:00-03:00',dados:{nome:'Outra Fictícia Fila'}}]};location.hash='#solicitacoes'`);
+    await until("document.querySelectorAll('.gn-request').length===2");
+    await evaluate("{const q=document.querySelector('input[aria-label=\"Pesquisar autocadastros por nome\"]');q.value='Pessoa';q.dispatchEvent(new Event('input'))}");
+    await until("document.querySelectorAll('.gn-request').length===1");
+    await evaluate("{const d=document.querySelector('.gn-request');d.open=true;[...d.querySelectorAll('button')].find(b=>b.textContent==='Aprovar cadastro').click()}");
+    await until("!document.querySelector('.gn-fila-falha').hidden");
+    assert.match(await evaluate("document.querySelector('.gn-fila-falha').textContent"),/já possui cadastro.*A ficha continua aberta/);
+    assert.equal(await evaluate("document.querySelector('.gn-request').open&&!document.querySelector('.gn-fila-retorno:not([hidden])')"),true,'falha: ficha aberta e sem aviso de aprovação');
+    await evaluate("{window.filaTeste.falhar=false;const b=[...document.querySelector('.gn-request').querySelectorAll('button')].find(b=>b.textContent==='Aprovar cadastro');b.click();b.click()}");
+    await until("!document.querySelector('.gn-fila-retorno')?.hidden&&document.querySelector('.gn-fila-retorno')?.textContent==='Cadastro aprovado: Pessoa Fictícia Fila.'");
+    const ch=await evaluate("window.filaTeste.chamadas");
+    assert.equal(ch.length,2,'clique duplo não repete a operação');
+    assert.equal(ch[0].op,ch[1].op,'nova tentativa reaproveita a mesma operação');
+    assert.equal(await evaluate("document.querySelector('input[aria-label=\"Pesquisar autocadastros por nome\"]').value"),'Pessoa','busca preservada');
+    assert.equal(await evaluate("[...document.querySelectorAll('.gn-request strong')].map(x=>x.textContent).join('|')"),'','aprovado sai da lista de pendentes');
+    assert.equal(await evaluate("location.hash"),'#solicitacoes');
+    await evaluate("window.filaTeste=null;location.hash='#inicio'");
+    console.log('Fila de autocadastros: falha com ficha aberta, aprovação confirmada volta à fila com aviso e busca, sem clique duplo: OK');
   }
   // GC11–GC17 · organograma no app: rota própria, mesma fonte do Painel, módulo sob pedido e retorno ao detalhe existente.
   {

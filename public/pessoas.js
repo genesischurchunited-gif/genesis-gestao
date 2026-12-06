@@ -130,10 +130,13 @@ window.GenesisPessoas = (() => {
       [['','Selecione'], ...people.map(p => [p.pessoa_id, p.nome])]) : element('p',
       'Para menor de idade, o envio deve ser feito pela conta de um responsável com cadastro aprovado neste campus.');
     const review = element('dl');
-    const accept = terms ? Object.entries({ sistema: 'Privacidade e consentimento' }).flatMap(([key, title]) => {
+    // DIR-AUTOCADASTRO-ACEITE-E-CAMPOS-20261206: aceite em bloco visível junto ao envio, desmarcado, com acesso ao texto.
+    const accept = terms ? Object.entries({ sistema: 'Privacidade e consentimento' }).map(([key, title]) => {
+      const block = element('div', '', { class: 'gp-aceite' });
       const disclosure = element('details');
-      disclosure.append(element('summary', title + ' · ' + terms[key].versao), element('p', terms[key].conteudo, { class: 'gp-term' }));
-      return [disclosure, check('Li e aceito: ' + title, key)];
+      disclosure.append(element('summary', 'Ler o termo: ' + title + ' · ' + terms[key].versao), element('p', terms[key].conteudo, { class: 'gp-term' }));
+      block.append(element('strong', 'Aceite necessário para enviar'), disclosure, check('Li e aceito o termo de ' + title.toLowerCase() + '.', key));
+      return block;
     }) : [check('Confirmei a autorização para este cadastro administrativo, inclusive a do responsável legal quando aplicável.', 'autorizado')];
     const {box:professionsBox, chosen}=professionPicker();
 
@@ -243,7 +246,7 @@ window.GenesisPessoas = (() => {
       }
     }
 
-    function valid(index) {
+    function valid(index, report = true) {
       const controls = [...steps[index].querySelectorAll('input,select')];
       const phone = form.elements.whatsapp;
       phone.setCustomValidity(phone.value && !/^\d{8,15}$/.test(phone.value.replace(/\D/g, '')) ? 'Informe um número com 8 a 15 dígitos.' : '');
@@ -255,12 +258,43 @@ window.GenesisPessoas = (() => {
         : '');
       const documentNumber = form.elements.documento;
       documentNumber.setCustomValidity(Boolean(documentNumber.value) !== Boolean(form.elements.tipo_documento.value) ? 'Informe o tipo e o número do documento juntos.' : '');
-      const invalid = controls.find(control => !control.closest('[hidden]') && !control.checkValidity());
+      const invalid = controls.find(control => {
+        const hidden = control.closest('[hidden]');
+        return !(hidden && hidden !== steps[index]) && !control.checkValidity();
+      });
       if (!invalid) return true;
-      invalid.reportValidity();
-      note.textContent = 'Confira os campos desta etapa para continuar.';
+      if (report) {
+        const text = invalid.name === 'sistema' ? 'Para enviar o cadastro, leia e marque o aceite do termo de privacidade.'
+          : invalid.name === 'autorizado' ? 'Para salvar, confirme a autorização deste cadastro.'
+          : invalid.validationMessage || 'Preencha este campo.';
+        markError(invalid, text);
+      }
       return false;
     }
+
+    // Erro em texto e em vermelho junto ao campo, com foco nele; não depende só da cor e não apaga o preenchido.
+    function markError(control, text) {
+      clearErrors();
+      const holder = control.closest('label') || control.parentElement;
+      const message = element('span', 'Atenção: ' + text, { class: 'gp-erro', id: 'gp-erro-' + control.name });
+      holder.classList.add('gp-invalido');
+      holder.append(message);
+      control.setAttribute('aria-invalid', 'true');
+      control.setAttribute('aria-describedby', message.id);
+      const name = (holder.firstChild?.nodeType === 3 ? holder.firstChild.textContent : '').trim();
+      note.textContent = name ? 'Corrija o campo destacado: ' + name + '.' : text;
+      note.classList.add('gp-falha');
+      control.scrollIntoView?.({ block: 'center' });
+      control.focus();
+    }
+    function clearErrors() {
+      for (const old of form.querySelectorAll('.gp-erro')) old.remove();
+      for (const old of form.querySelectorAll('.gp-invalido')) old.classList.remove('gp-invalido');
+      for (const old of form.querySelectorAll('[aria-invalid]')) { old.removeAttribute('aria-invalid'); old.removeAttribute('aria-describedby'); }
+      note.classList.remove('gp-falha');
+    }
+    form.addEventListener('input', event => { if (event.target.getAttribute('aria-invalid')) clearErrors(); });
+    form.addEventListener('change', event => { if (event.target.getAttribute('aria-invalid')) clearErrors(); });
 
     function values() {
       const entries = new FormData(form);
@@ -289,6 +323,7 @@ window.GenesisPessoas = (() => {
       steps.forEach((section, i) => { section.hidden = i !== index; });
       progress.textContent = 'Etapa ' + (index + 1) + ' de ' + steps.length;
       note.textContent = '';
+      clearErrors();
       back.hidden = index === 0;
       next.hidden = index === steps.length - 1;
       send.hidden = !next.hidden;
@@ -318,7 +353,9 @@ window.GenesisPessoas = (() => {
       event.preventDefault();
       if (send.disabled) return;
       if (step < steps.length - 1) { advance(); return; }
-      if (!valid(step)) return;
+      // Leva à etapa e ao primeiro campo que impede o envio, sem apagar nada.
+      const pending = steps.findIndex((_, i) => !valid(i, false));
+      if (pending >= 0) { if (pending !== step) showStep(pending, false); valid(pending); return; }
       const data = values();
       const responsible = administrative ? form.elements.responsavel.value || null : null;
       const fingerprint = JSON.stringify([data, responsible]);
@@ -326,7 +363,11 @@ window.GenesisPessoas = (() => {
       send.disabled = back.disabled = true;
       note.textContent = 'Enviando…';
       try { await submit(data, responsible, attempt.uuid); }
-      catch (error) { note.textContent = error.message || 'Não foi possível salvar. Tente de novo.'; }
+      catch (error) {
+        // Falha de envio, não de campo: próximo passo verdadeiro, sem anunciar envio nem inventar campo inválido.
+        note.textContent = (error.message || 'Não foi possível enviar agora.') + ' Seus dados continuam preenchidos; confira a conexão e tente enviar de novo.';
+        note.classList.add('gp-falha');
+      }
       finally { send.disabled = back.disabled = false; }
     });
     showStep(0, false);

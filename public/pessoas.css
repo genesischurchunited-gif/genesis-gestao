@@ -43,3 +43,13 @@
 /* AC01–AC03 · orientação de confirmação do autocadastro. */
 .gp-confirmacao-bloco { max-width: 760px; margin: 0 auto; display: grid; gap: 12px; }
 .gp-confirmacao-bloco button { min-height: 44px; }
+
+/* Aceite visível e erros em texto + vermelho (DIR-AUTOCADASTRO-ACEITE-E-CAMPOS-20261206). */
+.gp-form .gp-aceite { display:grid; gap:.5rem; margin-block:1rem; padding:.9rem 1rem; border:2px solid #161616; border-radius:10px; background:#fff7f0; }
+.gp-form .gp-aceite .gp-check { min-height:44px; align-items:center; padding:.4rem .2rem; font-weight:650; cursor:pointer; }
+.gp-form .gp-aceite .gp-check input { width:1.4rem; height:1.4rem; margin:0; }
+.gp-form .gp-aceite summary { min-height:44px; display:flex; align-items:center; color:#8b3000; }
+.gp-form .gp-invalido input:not([type=checkbox]), .gp-form .gp-invalido select { border-color:#b00020; outline:2px solid #b00020; }
+.gp-form .gp-invalido.gp-check, .gp-form .gp-aceite:has(.gp-invalido) { border-color:#b00020; }
+.gp-form .gp-erro { display:block; margin-top:.3rem; color:#b00020; font-weight:650; }
+.gp-form .gp-falha { color:#b00020; font-weight:650; }
