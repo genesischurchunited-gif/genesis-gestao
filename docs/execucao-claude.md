@@ -32,8 +32,8 @@ Documento vivo. Uma nova sessão retoma a partir daqui sem depender do históric
 | A15-C01 Complemento 01 | Concluído em homologação (código) | 0.5.8-rc.5. Pendentes: Safari iOS real, preenchimento automático, aviso de privacidade e regra de menores (institucional) |
 | 04 Motor de Cursos | Concluída em homologação (código), 🟡 | 0.5.8-rc.6. Regras integradas por SQL; interface com API simulada; falta ponta a ponta contra o banco e concorrência paralela. [Relatório](homologacao-adendo-15-rc6.md) |
 | OE-02 Correções Codex | Entregue em homologação | 0.5.8-rc.7. CDX-01 a CDX-08 corrigidos; `004455` e `131013` aplicadas; 6 testes SQL integrados aprovados. Aguarda a contrarrevisão do Codex. [Relatório](homologacao-adendo-15-rc7.md) |
-| 05 Trilha e Gabinete | Pendente | |
-| 06 Escola do Batismo | Pendente | |
+| 05 Trilha e Gabinete | Concluída em homologação (código), 🟡 | 0.5.8-rc.8. [Relatório](homologacao-adendo-15-rc8.md) |
+| 06 Escola do Batismo | Concluída em homologação (código), 🟡 | 0.5.8-rc.9. [Relatório](homologacao-adendo-15-rc9.md) |
 | 07 Jornada do Genesiano | Pendente | |
 | 08 Demais adendos | Pendente | |
 
@@ -87,6 +87,51 @@ Commits: `95b721c` (banco e teste), `c6b7d52` (Cadastro Base UI), `2de76ca` (log
 
 Testes: `supabase/tests/adendo15_cursos.sql` (integrado, ROLLBACK, resíduo 0) e `tests/navegador-estabilizacao.mjs` (API simulada, 4/4). Detalhes, limitações e reversão em [homologacao-adendo-15-rc6.md](homologacao-adendo-15-rc6.md).
 
+## Etapa 05 · Trilha e Gabinete (0.5.8-rc.8)
+
+| Migração (homologação) | Conteúdo | MD5 |
+| --- | --- | --- |
+| `20261205133702_adendo15_trilha_gabinete` | Currículo, pastores, pendências, histórico e parecer do Gabinete, exceções, gatilho de presença, 15 RPCs | `029cacef…` |
+
+Testes: `supabase/tests/adendo15_trilha_gabinete.sql` (integrado, ROLLBACK, resíduo 0), regressão `adendo15_cursos.sql` e `tests/navegador-estabilizacao.mjs` (API simulada). A15-15/16/17 em 🟡. Detalhes, interpretações a validar e reversão em [homologacao-adendo-15-rc8.md](homologacao-adendo-15-rc8.md).
+
+## Etapa 06 · Escola do Batismo (0.5.8-rc.9)
+
+| Migração (homologação) | Conteúdo | MD5 |
+| --- | --- | --- |
+| `20261205160001_adendo15_batismo` | Currículos versionados, equivalências, declarações, celebrações e pastores, candidaturas, menores, histórico, gatilho de transporte ao cadastro, 16 RPCs | `c98c61db…` |
+
+Testes: `supabase/tests/adendo15_batismo.sql` e `adendo15_batismo_vinculacao.sql` (integrados, ROLLBACK, resíduo 0) e `tests/navegador-estabilizacao.mjs` (API simulada). A15-18/19/20 em 🟡. Detalhes, interpretações a validar e reversão em [homologacao-adendo-15-rc9.md](homologacao-adendo-15-rc9.md).
+
+## CO-0006 · Designações institucionais (0.5.8-rc.10)
+
+| Migração (homologação) | Conteúdo | MD5 |
+| --- | --- | --- |
+| `20261205202136_co0006_liderancas` | Classe principal/compartilhada, índice de um principal vigente, resolvedor comum, designação com classe, Agenda, organograma, contexto de Cursos | `55edba7f…` |
+| `20261205202556_co0006_modo_lideranca_ministerial` | Liderança ministerial elegível ao Modo Gestão | `4765e10a…` |
+
+Testes: `supabase/tests/co0006_liderancas.sql` (integrado, ROLLBACK), regressões `adendo15_cursos.sql` e `adendo14_agenda_e_comunicacao.sql`, e `tests/navegador-estabilizacao.mjs` (API simulada, inclui a corrida do retorno Gestão/Genesiano). Documentos: [dicionário](dicionario-institucional.md), [matriz](matriz-competencias.md), [relatório](homologacao-adendo-15-rc10.md).
+
+## Etapa 07 · Jornada (0.5.8-rc.11)
+
+| Migração (homologação) | Conteúdo | MD5 |
+| --- | --- | --- |
+| `20261205204736_adendo15_jornada` | Editor com tipo e componentes por caminho; versão de referência com 10 caminhos; alerta de revisão; `jornada_minha` | `ea2d7eaa…` |
+
+Testes: `supabase/tests/adendo15_jornada.sql` (integrado, ROLLBACK), regressão `co0006_liderancas.sql` e `tests/navegador-estabilizacao.mjs` (API simulada, 320/390/1440 px). A15-21 em 🟡. Detalhes e reversão em [homologacao-adendo-15-rc11.md](homologacao-adendo-15-rc11.md).
+
+## CO-0007 · Adequações visuais (entregue em homologação)
+
+V02 (percurso gráfico da Jornada) entregue em 0.5.8-rc.12. V01 (organograma), V03 (gráficos da visão geral), V04 (ferramentas da Agenda e calendário gregoriano) e V05 (Espaços em lista) entregues em 0.5.8-rc.13. Só interface, sem migração. Testes de navegador com API simulada e capturas antes/depois em `docs/evidencias/co0007/`. Relatório: [homologacao-co0007.md](homologacao-co0007.md).
+
+## Correção da Comunicação (06/12/2026)
+
+Migração `20261206042756_comunicacao_gestao_sem_pessoa` aplicada em homologação: a Gestão sem pessoa vinculada abre o painel. Testes integrados aprovados. [Relatório](homologacao-comunicacao-gestao.md). Conta Master fictícia bloqueada: há cadastros reais no Homologa e não há outro projeto gratuito.
+
+## rc.14 e recorte rc.7.1 (06/12/2026)
+
+"null" no painel do dia da Agenda e no Connect corrigido na rc.14 (`3686bbd`). Recorte 0.5.8-rc.7.1 (rc.7 + V05 + "null") pronto em commit local `2f2d851`; envio da branch aguarda autorização. [Relatório](homologacao-rc14-null-e-recorte.md).
+
 ## Pendências: decisões do diretor × pendências técnicas
 
 | Tipo | Item | Efeito atual |
@@ -97,7 +142,14 @@ Testes: `supabase/tests/adendo15_cursos.sql` (integrado, ROLLBACK, resíduo 0) e
 | Decisão do diretor | Acesso aos registros confidenciais de cuidado | Restrito a responsáveis e atendente designado; validar |
 | Decisão do diretor | Medalhas e pontuação de cursos | Não implementadas |
 | Decisão do diretor | Equivalência curricular entre cursos; escopo de edição do catálogo; regra de designação da liderança ministerial | Implementação provisória descrita no relatório rc.6 |
-| Técnica | Teste ponta a ponta da interface contra o banco de homologação | Pendente (A15-C01 e Cursos) |
+| Decisão do diretor | Secretaria no Gabinete (A15-16); Termo de menor pelo responsável; texto oficial do Termo do Genesiano | Não implementados; nenhum texto criado |
+| Decisão do diretor | Quem designa pastores do Gabinete; leitura do parecer; papel "Master" (A01 §17); integração com `voluntario_elegivel`; lembretes de 30 dias | Implementação provisória no relatório rc.8 |
+| Decisão do diretor | Regra de menores no batismo: validação do responsável pela Secretaria e vários responsáveis (A01 §20); menor sem cadastro; currículo por curso e versão preservada; admin só leitura | Implementação provisória no relatório rc.9 |
+| Decisão do diretor | CO-0006: um único líder principal por componente e campus (A01 §24); classe das lideranças legadas, do Connect e da Comunicação; `tipo` de 18 componentes | Índice aplicado em homologação; legado preservado sem classe |
+| Decisão do diretor | Jornada: visão do histórico individual pela liderança; vinculação a documentos; revisão dos 3 caminhos do A01 pela Gestão United | Só a própria pessoa vê; caminhos do A01 como complementares, com alerta |
+| Decisão do diretor | CO-0007 V05: capacidade dos espaços (o protótipo mostra, o cadastro não tem o campo) | Não exibida; nenhum campo criado |
+| Técnica | Teste ponta a ponta da interface contra o banco de homologação | Pendente (A15-C01, Cursos, Trilha, Batismo e Jornada) |
+| Técnica | Busca de contatos do Connect para a liderança do Batismo | Não criada (acesso a dados pessoais depende de decisão); inscrição por identificador |
 | Técnica | Concorrência paralela de inscrições | Pendente |
 | Técnica | Safari iOS real e preenchimento automático (A15-C01-R007) | Sem WebKit nem aparelho no contêiner |
 | Técnica | Prévia Cloudflare | Inacessível a partir do contêiner |
@@ -105,4 +157,7 @@ Testes: `supabase/tests/adendo15_cursos.sql` (integrado, ROLLBACK, resíduo 0) e
 
 ## Próximo passo exato
 
-Acompanhar a contrarrevisão do Codex sobre a rc.7 (CLAUDE.txt da Central Operacional). Em seguida: Etapa 05 · Trilha e Gabinete: auditar `docs/adendos/15-connect-cursos-jornada.md` (Trilha e Gabinete) e reutilizar o motor de Cursos (curso da Trilha com reposição, acompanhamento das três aulas pela `chave` curricular, encaminhamento a partir da Equipe Pastoral `pastoral_trilha`) antes de criar tabelas. Depois: fila do Gabinete, Etapa 06 Batismo, Etapa 07 Jornada, elegibilidade. Pendências da Etapa 02: papéis de escala do Connect (A15-06), PDF e visão United (A15-09).
+1. Aguardar a revisão do Codex e a homologação do Work da candidata rc.11 a rc.13 pela Central Operacional, inclusive iPhone/Safari para o V04. Corrigir os achados.
+2. Etapa 08 do A15 (demais pendências).
+
+Acompanhar o Codex (rc.7 a rc.13) e o Work pela Central Operacional. Na promoção da rc.11/rc.12, verificar se há minuta pendente da `jornada-acolhimento` em produção.

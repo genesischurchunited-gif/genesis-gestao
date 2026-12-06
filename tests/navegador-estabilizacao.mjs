@@ -146,7 +146,7 @@ window.supabase={
           atendentes:[{pessoa:'pp',nome:'Pastor fictício'}]}};
         // A15-12/13/14 · Cursos (dados fictícios).
         if(name==='cursos_contexto')return {data:args.campus==='bahia'&&!window.modoRestrito?{componentes:[{componente_id:'trilha',nome:'Trilha',eixo:'Integração',lidera:true,designa:true,
-          liderancas:[{pessoa_id:'pp',nome:'Líder fictício',desde:'2026-12-01T12:00:00Z'}]}],
+          liderancas:[{pessoa_id:'pp',nome:'Líder fictício',desde:'2026-12-01T12:00:00Z',classe:'principal'}]}],
           cursos:[{curso_id:'cu1',componente_id:'trilha',titulo:'Trilha fictícia',descricao:'Três aulas fictícias',permite_reposicao:true,ativo:true,versao:1,
             edicoes:[{edicao_id:'ed1',identificacao:'Turma 1',numero:1,situacao:'aberta',limite:30,publico:'genesianos',inscritos:1}]}],atuacoes:[]}:{}};
         if(name==='curso_edicao_sugestao')return {data:{numero:2,identificacao:'Turma 2'}};
@@ -166,9 +166,42 @@ window.supabase={
           atuacoes:[{curso:'Trilha fictícia',identificacao:'Turma 0',funcao:'monitor',aula:'Aula fictícia 1',designado_em:'2026-10-01T12:00:00Z',efetiva:true}]}};
         if(name==='curso_turma_por_codigo')return {data:args.codigo==='abc123'?{edicao_id:'ed1',campus_id:'bahia',curso:'Trilha fictícia',identificacao:'Turma 1',situacao:'aberta',inscrito:!!window.inscritoCurso}:null};
         if(name==='curso_inscrever_proprio'){testRequests.push([name,args]);window.inscritoCurso=true;return {data:'in9'};}
+        // A15-15/16/17 · Trilha e Gabinete (dados fictícios).
+        if(name==='trilha_contexto')return {data:args.campus==='bahia'&&!window.modoRestrito?{papel:'lider',lider:true,pastor:false,admin:true,pessoa:'pp',
+          cursos:[{curso_id:'cu1',titulo:'Trilha fictícia',curriculo:[],turmas:[{edicao_id:'ed1',identificacao:'Turma 1',situacao:'aberta',
+            aulas:[{aula_id:'au1',ordem:1,titulo:'Aula fictícia 1',numero:null},{aula_id:'au2',ordem:2,titulo:'Aula fictícia 2',numero:null},{aula_id:'au3',ordem:3,titulo:'Aula fictícia 3',numero:null}]}]}],
+          pastores:[{pessoa_id:'pg',nome:'Pastor fictício do Gabinete'}]}:{}};
+        if(name==='trilha_painel')return {data:{pastor_atual:false,pessoa:'pp',resumo:{aguarda_gabinete:1,uma:1},pessoas:[
+          {pessoa_id:'g1',contato_id:null,nome:'Aluno fictício',telefone:'75999990005',cadastro:true,aulas:[1,2,3],termo:false,fase:'aguarda_gabinete',
+            gabinete:{id:'ga1',situacao:'aberto',versao:1,pastor:null,pastor_id:null,inicio:null},excecao_trilha:false,dispensa_gabinete:false,concluida:false},
+          {pessoa_id:null,contato_id:'c7',nome:'Contato fictício da Trilha',telefone:'75988880001',cadastro:false,aulas:[2],termo:false,fase:'uma',
+            gabinete:null,excecao_trilha:false,dispensa_gabinete:false,concluida:false}]}};
+        if(name==='trilha_curriculo_definir'||name==='gabinete_agendar'||name==='trilha_termo_assinar'){testRequests.push([name,args]);if(name==='trilha_termo_assinar')window.termoAssinado=true;return {data:'ok'};}
+        if(name==='trilha_minha')return {data:{aulas:[1,2,3],termo:!!window.termoAssinado,fase:'aguarda_gabinete',gabinete:{id:'ga1',situacao:'aberto',versao:1},
+          excecao_trilha:false,concluida:false,pode_assinar:!window.termoAssinado,termo_publicado:true,
+          termo_texto:window.termoAssinado?null:{id:'tg1',versao:'teste',conteudo:'Texto fictício do Termo do Genesiano.'}}};
+        // A15-18/19/20 · Escola do Batismo (dados fictícios).
+        if(name==='batismo_contexto')return {data:args.campus==='bahia'&&!window.modoRestrito?{papel:'lider',lider:true,admin:true,pessoa:'pp',
+          cursos:[{curso_id:'cb1',titulo:'Escola fictícia do Batismo',curriculos:[{curriculo_id:'cv1',versao:1,aulas:2,chaves:['k1','k2'],definido_em:'2026-11-01T12:00:00Z'}],
+            turmas:[{edicao_id:'eb1',identificacao:'Turma B1',situacao:'aberta',aulas:[{aula_id:'ab1',ordem:1,titulo:'Aula B1',chave:'k1'},
+              {aula_id:'ab2',ordem:2,titulo:'Aula B2',chave:'k2'},{aula_id:'ab3',ordem:3,titulo:'Encontro extra fictício',chave:'k9'}]}]}],
+          celebracoes:[{celebracao_id:'ce1',inicio:'2026-01-10T09:00:00',fim:'2026-01-10T11:00:00',local:'Templo fictício',situacao:'agendada',versao:1,candidatos:1,
+            pastores:[{pessoa_id:'pb',nome:'Pastor fictício do Batismo'}]}],pastores:[{pessoa_id:'pb',nome:'Pastor fictício do Batismo'}]}:{}};
+        if(name==='batismo_painel')return {data:{lider:true,resumo:{agendado:1,interessado:1,nao_batizado:1},pessoas:[
+          {candidato_id:'bc1',pessoa_id:'bp1',contato_id:null,cadastro:true,curso_id:'cb1',fase:'agendado',versao:3,nome:'Candidato fictício',telefone:'75999990011',
+            situacao_batismo:'nao_informado',progresso:{curriculo:true,curriculo_versao:1,exigidas:2,concluidas:2,pendentes:0,completo:true},idade:30,menor:false,
+            nascimento_registrado:true,menor_apto:null,menor_autorizado:false,celebracao:{id:'ce1',inicio:'2026-01-10T09:00:00',local:'Templo fictício',situacao:'agendada'}},
+          {candidato_id:'bc2',pessoa_id:null,contato_id:'bk1',cadastro:false,curso_id:'cb1',fase:'interessado',versao:1,nome:'Contato fictício do Batismo',telefone:'75988880011',
+            situacao_batismo:'nao_informado',progresso:{curriculo:true,curriculo_versao:1,exigidas:2,concluidas:0,pendentes:2,completo:false},idade:25,menor:false,
+            nascimento_registrado:true,menor_apto:null,menor_autorizado:false,celebracao:null},
+          {candidato_id:null,pessoa_id:'bn1',contato_id:null,cadastro:true,fase:'nao_batizado',nome:'Não batizado fictício',situacao_batismo:'nao_batizado'}]}};
+        if(['batismo_confirmar','batismo_candidato_definir','batismo_celebracao_salvar','batismo_equivalencia_definir','batismo_menor_autorizar'].includes(name)){
+          testRequests.push([name,args]);if(name==='batismo_menor_autorizar')window.batismoAutorizado=args.autorizar;return {data:'ok'};}
+        if(name==='batismo_minha')return {data:{situacao:'nao_batizado',fase:'preparacao',progresso:{curriculo:true,curriculo_versao:1,exigidas:2,concluidas:1,pendentes:1,completo:false},celebracao:null,realizado_em:null}};
+        if(name==='batismo_minhas_autorizacoes')return {data:[{candidato_id:'bc3',nome:'Filho fictício',campus:'Gênesis Bahia',celebracao:null,autorizado:!!window.batismoAutorizado}]};
         if(name==='cadastro_base_contexto')return {data:window.modoRestrito?[]:['bahia']};
-        if(name==='contribuicoes_campus')return {data:[{finalidade:'Dízimos fictícios',modalidade:'pix',titular:'Igreja Fictícia',pix_tipo:'email',pix_chave:'pix@example.invalid'}]};
-        if(name==='campus_redes_ativas')return {data:[{plataforma:'instagram',rotulo:null,url:'https://www.instagram.com/conta_ficticia/'}]};
+        if(name==='contribuicoes_campus')return {data:window.semAtribuicao?[]:[{finalidade:'Dízimos fictícios',modalidade:'pix',titular:'Igreja Fictícia',pix_tipo:'email',pix_chave:'pix@example.invalid'}]};
+        if(name==='campus_redes_ativas')return {data:window.semAtribuicao?[]:[{plataforma:'instagram',rotulo:null,url:'https://www.instagram.com/conta_ficticia/'}]};
         if(name==='cadastro_pendencias_resumo')return {data:[{campus:'bahia',nome:'Gênesis Bahia',obrigatorias:1,complementares:1,itens:[
           {codigo:'instagram',nivel:'obrigatorio',titulo:'Instagram institucional',destino:'redes'},
           {codigo:'contribuicoes',nivel:'complementar',titulo:'Formas de contribuição',destino:'contribuicoes'}]}]};
@@ -206,11 +239,24 @@ window.supabase={
             eixo_id:i===2?'axis':'eixo'+i,nome:axis.nome,liderancas:[],
             componentes:axis.componentes.map((name,j)=>({
               componente_id:'c'+i+j,
-              codigo:({'GC (Grupo de Crescimento)':'gc','Legacy Kids':'kids','Mídia':'midia','Voluntários':'voluntarios','Secretaria':'secretaria'})[name]||'c'+i+j,
-              nome:name,idade_minima_servico:name.startsWith('GC (')?18:null
+              codigo:({'Connect':'connect','Trilha':'trilha','Batismo':'batismo','GC (Grupo de Crescimento)':'gc','Legacy Kids':'kids','Mídia':'midia','Voluntários':'voluntarios','Secretaria':'secretaria'})[name]||'c'+i+j,
+              nome:name,idade_minima_servico:name.startsWith('GC (')?18:null,
+              liderancas:name==='Trilha'?[{nome:'Líder fictício CO6',classe:'principal'},{nome:'Líder legado CO6',classe:null}]:[]
             }))
           })),
-          processos:[{processo_id:'jornada',eixo_id:'axis',nome:'Jornada Oficial de Acolhimento',estado:'referencia',
+          processos:[localStorage.getItem('teste-jornada')?{processo_id:'jornada',codigo:'jornada-acolhimento',eixo_id:'axis',nome:'Jornada Oficial de Acolhimento',
+            estado:'referencia',versao:2,edicao:1,revisao_pendente:true,conteudo:{descricao:'Acolhimento institucional (A15-21)',
+              orientacoes:['Orientação fictícia 1','Orientação fictícia 2'],caminhos:[
+                {nome:'Acolhimento',tipo:'principal',componentes:['connect'],etapas:['Decisão por Jesus, quando aplicável','Sala Pastoral','Registro inicial no Connect']},
+                {nome:'Entrada pelo QR geral',tipo:'alternativo',componentes:['connect'],etapas:['QR geral, sem passar pela Sala Pastoral','Registro inicial no Connect']},
+                {nome:'Acompanhamento',tipo:'paralelo',componentes:['connect'],etapas:['Acompanhamento do Connect','Acompanhamento da Equipe Pastoral, em paralelo']},
+                {nome:'Café',tipo:'facultativo',componentes:[],etapas:['Convite ao Café','Participação facultativa']},
+                {nome:'Trilha',tipo:'paralelo',componentes:['trilha'],etapas:['Três aulas, em qualquer ordem','Cadastro Único e Termo, conforme regras vigentes','Gabinete Pastoral','Conclusão integral']},
+                {nome:'Escola do Batismo',tipo:'paralelo',componentes:['batismo'],etapas:['Interesse e preparação','Celebração agendada, que pode preceder a conclusão do curso','Confirmação condicionada às aulas']},
+                {nome:'GC',tipo:'paralelo',componentes:['gc'],etapas:['Participação em GC, sem obrigatoriedade de aguardar Café ou Trilha']},
+                {nome:'Cadastro antes da Trilha',tipo:'complementar',etapas:['Cadastrar']},
+                {nome:'Trilha antes do cadastro',tipo:'complementar',etapas:['Participar']},{nome:'Menores',tipo:'complementar',etapas:['Responsável']}]}}:
+            {processo_id:'jornada',eixo_id:'axis',nome:'Jornada Oficial de Acolhimento',estado:'referencia',
             versao:1,edicao:1,conteudo:{descricao:'Acolhimento institucional',orientacoes:['Batismo'],
               caminhos:[{nome:'Cadastro antes da Trilha',etapas:['Cadastrar']},
                 {nome:'Trilha antes do cadastro',etapas:['Participar']},{nome:'Menores',etapas:['Responsável']}]}}],
@@ -218,6 +264,26 @@ window.supabase={
         }};
         if(name==='campus_mapa_institucional')return {data:campus};
         if(name==='edicao_processo_institucional')return {data:null};
+        // CO-0007 V03 · dados simulados da Visão geral (somente quando o teste pede).
+        if(name==='listar_pessoas_campus'&&localStorage.getItem('teste-visao'))return {data:[
+          ...Array.from({length:6},(_,i)=>({pessoa_id:'v'+i,nome:'Pessoa fictícia V'+i,situacao:'genesiano_membro'})),
+          ...Array.from({length:3},(_,i)=>({pessoa_id:'w'+i,nome:'Pessoa fictícia W'+i,situacao:'genesiano'})),
+          {pessoa_id:'x0',nome:'Pessoa fictícia X0',situacao:'desligado'}]};
+        if(name==='listar_cultos'&&localStorage.getItem('teste-visao'))return {data:[
+          {tipo_nome:'Culto fictício de domingo',data_culto:'2026-11-29',total_pessoas:200,visitantes:12,total_criancas:30},
+          {tipo_nome:'Culto fictício de quarta',data_culto:'2026-11-25',total_pessoas:100,visitantes:4,total_criancas:8},
+          {tipo_nome:'Culto fictício de domingo',data_culto:'2026-11-22',total_pessoas:150,visitantes:9,total_criancas:21},
+          {tipo_nome:'Culto fictício de quarta',data_culto:'2026-11-18',total_pessoas:50,visitantes:2,total_criancas:5},
+          {tipo_nome:'Culto fictício de domingo',data_culto:'2026-11-15',total_pessoas:0,visitantes:0,total_criancas:0},
+          {tipo_nome:'Culto fictício antigo',data_culto:'2026-11-08',total_pessoas:999,visitantes:1,total_criancas:1}]};
+        // A15-21 · histórico individual fictício (somente a própria pessoa).
+        if(name==='jornada_minha')return {data:{processo:'jornada-acolhimento',ramos:[
+          {nome:'Acolhimento',etapas:[{etapa:'Registro inicial no Connect',situacao:'realizada'}]},
+          {nome:'Café',etapas:[{etapa:'Participação facultativa',situacao:'facultativa'}]},
+          {nome:'Trilha',etapas:[{etapa:'Três aulas, em qualquer ordem',detalhe:'2 de 3',situacao:'em_andamento'},{etapa:'Cadastro Único',situacao:'realizada'},
+            {etapa:'Termo do Genesiano',situacao:'pendente'},{etapa:'Gabinete Pastoral',situacao:'pendente'},{etapa:'Conclusão integral',situacao:'pendente'}]},
+          {nome:'Escola do Batismo',etapas:[{etapa:'Interesse e preparação',situacao:'nao_iniciada'}]},
+          {nome:'GC',etapas:[{etapa:'Participação em GC',situacao:'realizada'}]}]}};
         testRequests.push([name,args]);
         if(name==='registrar_revisao_processo'){
           const item=window.impactos[0];
@@ -425,6 +491,221 @@ window.supabase={
   await until("document.querySelector('.gn-notice').textContent.includes('dois autenticadores verificados')");
   assert.equal(await evaluate("testRequests.filter(([name])=>name==='mfa-enroll').length"),1);
   console.log('TOTP · fator existente, código incorreto, enrollment de reserva e proteção contra repetição: OK');
+  await setViewport(390,740);
+  await open('/#mapa');
+  await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");
+  await evaluate("document.getElementById('email').value='admin@example.invalid';document.getElementById('password').value='teste123';document.getElementById('loginForm').requestSubmit()");
+  await until("document.querySelectorAll('.gn-org-axis-scroll > .gn-org-branches button').length===6");
+  assert.equal(await evaluate("new Set([...document.querySelectorAll('.gn-org-node')].map(node=>node.offsetTop)).size"),1);
+  assert.equal(await evaluate("document.querySelector('.gn-org-axis-scroll').scrollWidth>document.querySelector('.gn-org-axis-scroll').clientWidth"),true);
+  assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true);
+  await evaluate("document.querySelector('.gn-head select').value='bahia';document.querySelector('.gn-head select').dispatchEvent(new Event('change'))");
+  await until("document.querySelector('.gn-org-root')?.textContent.includes('Gênesis Bahia')");
+  await evaluate("[...document.querySelectorAll('.gn-org-axis-scroll > .gn-org-branches button')].find(b=>b.textContent.includes('Conexão')).click()");
+  await until("document.querySelector('.gn-org-ministry')");
+  await evaluate("[...document.querySelectorAll('.gn-org-ministry')].find(b=>b.textContent.includes('Crescimento')).click()");
+  await until("document.querySelector('.gn-map-detail h2')?.textContent==='Grupos de Crescimento'");
+  await evaluate("document.querySelector('.gn-map-detail > button').click()");
+  await evaluate("window.print=()=>{};[...document.querySelectorAll('.gn-a14-toolbar button')].find(b=>b.textContent==='Exportar PDF').click()");
+  await call('Emulation.setEmulatedMedia',{media:'print'});
+  assert.equal(await evaluate("document.querySelectorAll('.gn-org-print-branch').length"),6);
+  assert.equal(await evaluate("document.querySelectorAll('.gn-org-print-component').length"),24);
+  // CO-0006: organograma/PDF com liderança ministerial e classe explícita; designação sem classe não é rotulada.
+  assert.equal(await evaluate("[...document.querySelectorAll('.gn-org-print-component')].find(n=>n.querySelector('strong').textContent==='Trilha').textContent"),
+    'TrilhaLíder fictício CO6 · Líder principalLíder legado CO6');
+  const pdf=await call('Page.printToPDF',{preferCSSPageSize:true,printBackground:true});
+  if(process.env.GENESIS_PDF_FILE)await writeFile(process.env.GENESIS_PDF_FILE,Buffer.from(pdf.data,'base64'));
+  await call('Emulation.setEmulatedMedia',{media:''});
+  await evaluate("window.dispatchEvent(new Event('afterprint'))");
+
+  assert.equal(await evaluate("document.querySelector('select[aria-label=\"Selecionar campus\"]').value"),'bahia');
+  const search="document.querySelector('input[aria-label=\"Buscar no Mapa Institucional\"]')";
+  await evaluate(search+".value='CRESCIMENTO';"+search+".dispatchEvent(new Event('input'))");
+  await evaluate("document.querySelector('.gn-map-results button').click()");
+  await until("document.querySelector('.gn-map-detail h2').textContent==='Grupos de Crescimento'");
+  assert.match(await evaluate("document.querySelector('.gn-map-detail').innerText"),/18 anos/);
+  await evaluate("document.querySelector('.gn-map-detail > button').click();"+search+".value='acolhimento';"+search+".dispatchEvent(new Event('input'))");
+  await evaluate("document.querySelector('.gn-map-results button').click()");
+  assert.equal(await evaluate("document.querySelectorAll('.gn-process-path').length"),3);
+  await evaluate("window.print=()=>window.printed=[...document.querySelectorAll('.gn-process-path')].every(x=>x.open);document.querySelector('.gn-map-controls button').click()");
+  assert.equal(await evaluate("window.printed"),true);
+  await evaluate("[...document.querySelectorAll('.gn-map-controls button')].find(b=>b.textContent==='Abrir editor').click()");
+  await until("document.querySelector('.gn-map-editor textarea')");
+  await evaluate("[...document.querySelectorAll('.gn-map-controls button')].find(b=>b.textContent==='Visualizar fluxo').click()");
+  assert.equal(await evaluate("document.querySelectorAll('.gn-process-path[open]').length"),3);
+  assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true);
+  console.log('Mapa Institucional · seletor, busca, componente, três fluxos, impressão e editor a 390 px: OK');
+  // A15-21 · Jornada tipada: fluxo vertical, ramos em paralelo, etapa clicável, PDF com logo, editor com tipo e componentes, Minha jornada.
+  await evaluate("localStorage.setItem('teste-jornada','1')");
+  for(const [width,height] of [[320,700],[390,844],[1440,900]]){
+    await setViewport(width,height);
+    await open('/?largura='+width+'#mapa');
+    await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");
+    await evaluate("document.getElementById('email').value='admin@example.invalid';document.getElementById('password').value='teste123';document.getElementById('loginForm').requestSubmit()");
+    await until("document.querySelector('input[aria-label=\"Buscar no Mapa Institucional\"]')");
+    await evaluate(search+".value='acolhimento';"+search+".dispatchEvent(new Event('input'))");
+    await evaluate("document.querySelector('.gn-map-results button').click()");
+    await until("document.querySelector('.gn-jornada-flow')");
+    // CO-0007 · evidência visual opcional (capturas da página inteira).
+    if(process.env.GENESIS_SHOT_DIR){
+      const box=await evaluate("(()=>{const r=document.querySelector('.gn-map-detail .gn-panel').getBoundingClientRect();return [r.left+scrollX,r.top+scrollY,r.width,r.height]})()");
+      const shot=await call('Page.captureScreenshot',{captureBeyondViewport:true,clip:{x:box[0],y:box[1],width:box[2],height:box[3],scale:1}});
+      await writeFile(join(process.env.GENESIS_SHOT_DIR,'jornada-'+width+'.png'),Buffer.from(shot.data,'base64'));
+    }
+    assert.equal(await evaluate("[...document.querySelectorAll('.gn-jcols > .gn-jcol')].map(n=>n.dataset.tipo).join()"),'principal,alternativo');
+    // CO-0007 V02: tronco com junção; a etapa comum aparece uma vez, abaixo da junção.
+    assert.equal(await evaluate("document.querySelectorAll('.gn-jtrunk > .gn-jjunction').length"),1,'junção do tronco');
+    assert.equal(await evaluate("[...document.querySelectorAll('.gn-jtrunk .gn-jstep strong')].filter(n=>n.textContent==='Registro inicial no Connect').length"),1);
+    assert.equal(await evaluate("document.querySelector('.gn-jtrunk > .gn-jstep strong').textContent"),'Registro inicial no Connect');
+    assert.equal(await evaluate("(()=>{const [a,b]=[...document.querySelectorAll('.gn-jcol')].map(n=>n.getBoundingClientRect());return a.right<=b.left&&Math.abs(a.bottom-b.bottom)<1})()"),true,'colunas do tronco lado a lado, alinhadas na junção');
+    assert.equal(await evaluate("[...document.querySelectorAll('.gn-jbranches > .gn-jbranch')].map(n=>n.dataset.tipo+':'+n.querySelector('h4').textContent).join()"),
+      'paralelo:Acompanhamento,paralelo:Trilha,paralelo:Escola do Batismo,paralelo:GC');
+    assert.equal(await evaluate("document.querySelectorAll('.gn-joptional[data-tipo=facultativo] .gn-jstep').length"),2);
+    assert.match(await evaluate("document.querySelector('.gn-joptional').textContent"),/Café.*Facultativo · não é obrigatório/);
+    // Etapas "em paralelo" lado a lado, sem seta entre elas; Trilha em sequência com setas.
+    assert.equal(await evaluate("(()=>{const b=document.querySelector('.gn-jbranch');return b.querySelectorAll('.gn-jtogether > .gn-jstep').length+':'+b.querySelectorAll('.gn-jarrow').length})()"),'2:0');
+    assert.equal(await evaluate("[...document.querySelectorAll('.gn-jbranch')][1].querySelectorAll('.gn-jarrow').length"),3);
+    assert.equal(await evaluate("[...document.querySelectorAll('.gn-jbranch')][3].querySelector('svg.gn-jicon path').getAttribute('d').startsWith('M9 10')"),true,'ícone de pessoas no GC');
+    assert.equal(await evaluate("[...document.querySelectorAll('.gn-jornada-flow .gn-jtext strong')].every(n=>{const r=document.createRange();r.selectNodeContents(n);return [...r.getClientRects()].every(x=>x.right<=n.parentElement.parentElement.getBoundingClientRect().right+1)})"),true,'texto das etapas dentro do cartão '+width);
+    assert.equal(await evaluate("document.querySelectorAll('.gn-jornada-flow .gn-jstep').length===19&&document.querySelectorAll('.gn-jornada-flow .gn-jstep svg.gn-jicon').length===19"),true,'ícones vetoriais');
+    assert.equal(await evaluate("document.querySelectorAll('.gn-jextras .gn-jbranch[data-tipo=complementar]').length"),3);
+    assert.match(await evaluate("document.querySelector('.gn-map-detail').textContent"),/atualização pendente/);
+    assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true,'sem rolagem horizontal '+width);
+    if(width>=1440){
+      assert.equal(await evaluate("new Set([...document.querySelectorAll('.gn-jbranches > .gn-jbranch')].map(n=>n.offsetTop)).size"),1,'ramos numa única linha no desktop');
+      // A linha comum começa no centro do primeiro ramo e termina no centro do último (sem falsa subordinação).
+      const geo=await evaluate(`(()=>{const g=document.querySelector('.gn-jbranches'),r=g.getBoundingClientRect(),cs=getComputedStyle(g,'::before');
+        const b=[...g.children].map(n=>{const x=n.getBoundingClientRect();return x.left+x.width/2-r.left});
+        return [parseFloat(cs.left),r.width-parseFloat(cs.right),b[0],b.at(-1)]})()`);
+      assert.ok(Math.abs(geo[0]-geo[2])<1.5&&Math.abs(geo[1]-geo[3])<1.5,'linha comum alinhada aos ramos '+geo);
+    }else if(width===320){
+      assert.equal(await evaluate("new Set([...document.querySelectorAll('.gn-jbranches > .gn-jbranch')].map(n=>n.offsetLeft)).size"),1,'trilho vertical no celular');
+      assert.equal(await evaluate("[...document.querySelectorAll('.gn-jbranches > .gn-jbranch')].every(n=>getComputedStyle(n,'::before').width==='15px')"),true,'cada ramo ligado ao trilho');
+    }
+    await evaluate("[...document.querySelectorAll('.gn-jstep')].find(b=>b.querySelector('strong').textContent==='Três aulas, em qualquer ordem').click()");
+    await until("document.querySelector('.gn-map-detail h2')?.textContent==='Três aulas, em qualquer ordem'");
+    const passo=await evaluate("document.querySelector('.gn-map-detail').innerText");
+    assert.match(passo,/Trilha · Etapa 1 de 4/);
+    assert.match(passo,/Ramo em paralelo/);
+    assert.match(passo,/Líder fictício CO6 · Líder principal/);
+    assert.match(passo,/Gabinete Pastoral/);
+    assert.match(passo,/Orientação fictícia 2/);
+    assert.match(passo,/revisão pela Gestão United/);
+    assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true,'detalhe sem rolagem horizontal '+width);
+    await evaluate("[...document.querySelectorAll('.gn-map-detail button')].find(b=>b.textContent==='Voltar ao fluxo').click()");
+    await until("document.querySelector('.gn-jornada-flow')");
+    await evaluate("[...document.querySelectorAll('.gn-jstep')].find(b=>b.querySelector('strong').textContent==='Convite ao Café').click()");
+    await until("document.querySelector('.gn-map-detail h2')?.textContent==='Convite ao Café'");
+    assert.match(await evaluate("document.querySelector('.gn-map-detail').innerText"),/não está associado a um componente/);
+    await evaluate("[...document.querySelectorAll('.gn-map-detail button')].find(b=>b.textContent==='Voltar ao fluxo').click()");
+    await until("document.querySelector('.gn-jornada-flow')");
+    if(width===1440){
+      await evaluate("window.print=()=>window.printed2=[...document.querySelectorAll('.gn-jornada-flow details')].every(x=>x.open);[...document.querySelectorAll('.gn-map-controls button')].find(b=>b.textContent==='Imprimir ou salvar em PDF').click()");
+      assert.equal(await evaluate("window.printed2"),true);
+      await evaluate("document.body.classList.add('gn-print-process');document.querySelector('.gn-map-detail .gn-panel,.gn-map-detail section')?.classList.add('gn-print-target')");
+      await call('Emulation.setEmulatedMedia',{media:'print'});
+      assert.equal(await evaluate("getComputedStyle(document.querySelector('.gn-map-detail .gn-print-logo')).display"),'block','logo no PDF');
+      assert.equal(await evaluate("getComputedStyle(document.querySelector('.gn-a14-toolbar')).display"),'none','PDF sem barra de ferramentas');
+      assert.equal(await evaluate("[...document.querySelectorAll('.gn-content > .gn-panel')].every(n=>getComputedStyle(n).display==='none')"),true,'PDF só com o processo aberto');
+      assert.equal(await evaluate("getComputedStyle(document.querySelector('.gn-map-detail')).outlineStyle"),'none','PDF sem contorno de foco');
+      assert.equal(await evaluate("/fictícia JOR|Pessoa fictícia/.test(document.querySelector('.gn-map-detail').innerText)"),false,'PDF sem dados individuais');
+      const pdfJornada=await call('Page.printToPDF',{printBackground:true});
+      if(process.env.GENESIS_JORNADA_PDF_FILE)await writeFile(process.env.GENESIS_JORNADA_PDF_FILE,Buffer.from(pdfJornada.data,'base64'));
+      await call('Emulation.setEmulatedMedia',{media:''});
+      await evaluate("window.dispatchEvent(new Event('afterprint'))");
+    }
+    if(width===390){
+      await evaluate("[...document.querySelectorAll('.gn-map-controls button')].find(b=>b.textContent==='Abrir editor').click()");
+      await until("document.querySelector('select[aria-label=\"Tipo do caminho 1\"]')");
+      assert.equal(await evaluate("document.querySelector('select[aria-label=\"Tipo do caminho 1\"]').value"),'principal');
+      assert.equal(await evaluate("document.querySelector('select[aria-label=\"Tipo do caminho 4\"]').value"),'facultativo');
+      assert.equal(await evaluate("document.querySelector('.gn-map-editor fieldset input[type=checkbox][value=connect]').checked"),true);
+      await evaluate("(()=>{const s=document.querySelector('select[aria-label=\"Tipo do caminho 4\"]');s.value='paralelo';s.dispatchEvent(new Event('change'));"+
+        "const b=document.querySelectorAll('.gn-map-editor fieldset')[3].querySelector('input[value=gc]');b.click();})()");
+      assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true,'editor sem rolagem horizontal');
+      await evaluate("[...document.querySelectorAll('.gn-map-controls button')].find(b=>b.textContent==='Salvar minuta').click()");
+      await until("testRequests.some(([name])=>name==='salvar_processo_institucional')");
+      const salvo=await evaluate("testRequests.find(([name])=>name==='salvar_processo_institucional')[1].conteudo_novo.caminhos");
+      assert.deepEqual([salvo[0].tipo,salvo[0].componentes,salvo[3].tipo,salvo[3].componentes,salvo[7].tipo],['principal',['connect'],'paralelo',['gc'],'complementar']);
+    }
+    await evaluate("location.hash='#minhajornada'");
+    await until("document.querySelector('.gn-connect-title h1')?.textContent==='Minha jornada'&&document.querySelectorAll('.gn-jornada-ramos > *').length===5");
+    const minha=await evaluate("[...document.querySelectorAll('.gn-jornada-etapa')].map(n=>n.dataset.situacao+':'+n.querySelector('.gn-status').textContent).join('|')");
+    assert.match(minha,/^realizada:Realizada\|facultativa:Facultativa · não é obrigatória\|em_andamento:Em andamento\|realizada:Realizada\|pendente:Pendente/);
+    assert.match(await evaluate("document.querySelector('.gn-jornada-ramos').textContent"),/2 de 3/);
+    assert.equal(await evaluate("/Sala Pastoral|dispensa|null|undefined/.test(document.querySelector('.gn-content').innerText)"),false,'sem dado pastoral confidencial');
+    assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true,'Minha jornada sem rolagem horizontal '+width);
+  }
+  await evaluate("localStorage.removeItem('teste-jornada')");
+  // CO-0007 V01 · organograma: irmãos numa única linha ligados ao mesmo eixo; nenhuma falsa subordinação.
+  const linhaComum=`(g=>{const r=g.getBoundingClientRect(),cs=getComputedStyle(g,'::before'),k=[...g.children].map(n=>{const x=n.getBoundingClientRect();return x.left+x.width/2-r.left});
+    return {esq:parseFloat(cs.left),dir:r.width-parseFloat(cs.right),primeiro:k[0],ultimo:k.at(-1),linhas:new Set([...g.children].map(n=>Math.round(n.getBoundingClientRect().top))).size}})`;
+  for(const [width,height] of [[320,700],[390,844],[768,1024],[1440,900]]){
+    await setViewport(width,height);
+    await open('/?organograma='+width+'#mapa');
+    await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");
+    await evaluate("document.getElementById('email').value='admin@example.invalid';document.getElementById('password').value='teste123';document.getElementById('loginForm').requestSubmit()");
+    await until("document.querySelectorAll('.gn-org-axis-scroll .gn-org-node').length===6");
+    const eixos=await evaluate(linhaComum+"(document.querySelector('.gn-org-axis-scroll .gn-org-branches'))");
+    assert.ok(eixos.linhas===1&&Math.abs(eixos.esq-eixos.primeiro)<1.5&&Math.abs(eixos.dir-eixos.ultimo)<1.5,'linha dos eixos '+width+' '+JSON.stringify(eixos));
+    for(let index=0;index<6;index++){
+      await evaluate("document.querySelectorAll('.gn-org-axis-scroll .gn-org-node')["+index+"].click()");
+      await until("document.querySelector('.gn-org-ministries')");
+      const info=await evaluate(`(()=>{const axis=document.querySelectorAll('.gn-org-axis-scroll .gn-org-node')[${index}],g=document.querySelector('.gn-org-ministries');
+        return {nome:axis.querySelector('strong').textContent,total:+axis.querySelector('small').textContent.split(' ')[0],filhos:g.children.length,
+          pais:[...new Set([...g.children].map(n=>n.dataset.parent))],eixo:axis.dataset.id,
+          haste:(()=>{const h=document.querySelector('.gn-org-tree > .gn-org-connector').getBoundingClientRect(),r=g.getBoundingClientRect();return h.left+h.width/2-r.left})(),
+          largura:g.getBoundingClientRect().width,pagina:document.documentElement.scrollWidth===document.documentElement.clientWidth}})()`);
+      const linha=await evaluate(linhaComum+"(document.querySelector('.gn-org-ministries'))");
+      assert.equal(info.filhos,info.total,'todos os componentes de '+info.nome);
+      assert.deepEqual(info.pais,[info.eixo],'componentes de '+info.nome+' ligados diretamente ao eixo');
+      assert.equal(linha.linhas,1,'irmãos de '+info.nome+' numa única linha a '+width);
+      assert.ok(Math.abs(linha.esq-linha.primeiro)<1.5&&Math.abs(linha.dir-linha.ultimo)<1.5,'linha comum de '+info.nome+' a '+width+' '+JSON.stringify(linha));
+      assert.ok(Math.abs(info.haste-info.largura/2)<1.5&&info.haste>=linha.esq&&info.haste<=linha.dir,'haste do eixo sobre a linha comum '+info.nome);
+      assert.equal(info.pagina,true,'sem rolagem horizontal da página '+width);
+      if(process.env.GENESIS_SHOT_DIR&&(index===3||index===5)&&(width===390||width===1440)){
+        const box=await evaluate("(()=>{const r=document.querySelector('.gn-org').getBoundingClientRect();return [r.left+scrollX,r.top+scrollY,r.width,r.height]})()");
+        const shot=await call('Page.captureScreenshot',{captureBeyondViewport:true,clip:{x:box[0],y:box[1],width:box[2],height:box[3],scale:1}});
+        await writeFile(join(process.env.GENESIS_SHOT_DIR,'organograma-eixo'+(index+1)+'-'+width+'.png'),Buffer.from(shot.data,'base64'));
+      }
+    }
+  }
+  // CO-0007 V03 · Visão geral: rosca com categorias oficiais e denominador; barras dos últimos 5 cultos; estado vazio.
+  for(const [width,height,dados] of [[390,844,false],[390,844,true],[1440,900,true]]){
+    await setViewport(width,height);
+    await evaluate(dados?"localStorage.setItem('teste-visao','1')":"localStorage.removeItem('teste-visao')");
+    await open('/?visao='+width+dados+'#inicio');
+    await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");
+    await evaluate("document.getElementById('email').value='admin@example.invalid';document.getElementById('password').value='teste123';document.getElementById('loginForm').requestSubmit()");
+    await until("document.querySelector('.gn-head select')");
+    await evaluate("(()=>{const cp=document.querySelector('.gn-head select');cp.value='bahia';cp.dispatchEvent(new Event('change'))})()");
+    await until("document.querySelector('.gn-chart-grid')");
+    const texto=await evaluate("document.querySelector('.gn-chart-grid').innerText");
+    if(!dados){
+      assert.match(texto,/Nenhum genesiano vinculado para exibir/);
+      assert.match(texto,/Nenhum culto registrado neste campus/);
+      assert.equal(await evaluate("document.querySelectorAll('.gn-donut,.gn-bar').length"),0,'estado vazio sem gráfico fictício');
+      continue;
+    }
+    assert.match(texto,/Total: 10 genesianos vinculados \(100%\)/);
+    assert.deepEqual(await evaluate("[...document.querySelectorAll('.gn-chart-legend li')].map(n=>n.innerText.replace(/\\n/g,' '))"),
+      ['Frequentador (legado) 0 · 0%','Genesiano 3 · 30%','Genesiano membro 6 · 60%','Desligado 1 · 10%']);
+    assert.equal(await evaluate("[...document.querySelectorAll('.gn-chart-legend li')].reduce((s,n)=>s+ +n.dataset.valor,0)"),10,'soma igual ao denominador');
+    assert.match(await evaluate("document.querySelector('.gn-donut').style.background"),/30%.*90%.*100%/,'rosca proporcional');
+    assert.deepEqual(await evaluate("[...document.querySelectorAll('.gn-bar')].map(n=>n.dataset.valor+'@'+n.querySelector('.gn-bar-label strong').textContent)"),
+      ['0@15/11','50@18/11','150@22/11','100@25/11','200@29/11'],'últimos 5 cultos em ordem cronológica');
+    assert.deepEqual(await evaluate("[...document.querySelectorAll('.gn-bar-fill')].map(n=>Math.round(n.getBoundingClientRect().width*100/n.parentElement.getBoundingClientRect().width))"),[0,25,75,50,100],'barras proporcionais');
+    assert.match(texto,/Últimos 5 cultos registrados · 15\/11\/2026 a 29\/11\/2026/);
+    assert.doesNotMatch(texto,/999/,'culto fora do recorte não entra');
+    assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true,'sem rolagem horizontal '+width);
+    if(process.env.GENESIS_SHOT_DIR){
+      const box=await evaluate("(()=>{const r=document.querySelector('.gn-chart-grid').getBoundingClientRect();return [r.left+scrollX,r.top+scrollY,r.width,r.height]})()");
+      const shot=await call('Page.captureScreenshot',{captureBeyondViewport:true,clip:{x:box[0],y:box[1],width:box[2],height:box[3],scale:1}});
+      await writeFile(join(process.env.GENESIS_SHOT_DIR,'visao-geral-'+width+'.png'),Buffer.from(shot.data,'base64'));
+    }
+  }
+  await evaluate("localStorage.removeItem('teste-visao')");
+  console.log('CO-0007 V03 · Visão geral: rosca com categorias oficiais e denominador, barras dos 5 últimos cultos e estado vazio a 390 e 1440 px: OK');
   // CO-0007 V05 · Espaços: um ambiente por linha, com uso, ocupação e situação; mesma ação de edição.
   for(const [width,height] of [[320,700],[390,844],[1440,900]]){
     await setViewport(width,height);
@@ -449,47 +730,8 @@ window.supabase={
   await until("document.querySelector('.gn-space-list ~ div form [name=nome]')?.value.startsWith('Sala multiuso')");
   assert.equal(await evaluate("document.querySelector('[name=ativo]').value"),'false');
   console.log('CO-0007 V05 · Espaços: um ambiente por linha com uso, ocupação, situação e edição a 320, 390 e 1440 px: OK');
-  await setViewport(390,740);
-  await open('/#mapa');
-  await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");
-  await evaluate("document.getElementById('email').value='admin@example.invalid';document.getElementById('password').value='teste123';document.getElementById('loginForm').requestSubmit()");
-  await until("document.querySelectorAll('.gn-org-axis-scroll > .gn-org-branches button').length===6");
-  assert.equal(await evaluate("new Set([...document.querySelectorAll('.gn-org-node')].map(node=>node.offsetTop)).size"),1);
-  assert.equal(await evaluate("document.querySelector('.gn-org-axis-scroll').scrollWidth>document.querySelector('.gn-org-axis-scroll').clientWidth"),true);
-  assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true);
-  await evaluate("document.querySelector('.gn-head select').value='bahia';document.querySelector('.gn-head select').dispatchEvent(new Event('change'))");
-  await until("document.querySelector('.gn-org-root')?.textContent.includes('Gênesis Bahia')");
-  await evaluate("[...document.querySelectorAll('.gn-org-axis-scroll > .gn-org-branches button')].find(b=>b.textContent.includes('Conexão')).click()");
-  await until("document.querySelector('.gn-org-ministry')");
-  await evaluate("[...document.querySelectorAll('.gn-org-ministry')].find(b=>b.textContent.includes('Crescimento')).click()");
-  await until("document.querySelector('.gn-map-detail h2')?.textContent==='Grupos de Crescimento'");
-  await evaluate("document.querySelector('.gn-map-detail > button').click()");
-  await evaluate("window.print=()=>{};[...document.querySelectorAll('.gn-a14-toolbar button')].find(b=>b.textContent==='Exportar PDF').click()");
-  await call('Emulation.setEmulatedMedia',{media:'print'});
-  assert.equal(await evaluate("document.querySelectorAll('.gn-org-print-branch').length"),6);
-  assert.equal(await evaluate("document.querySelectorAll('.gn-org-print-component').length"),24);
-  const pdf=await call('Page.printToPDF',{preferCSSPageSize:true,printBackground:true});
-  if(process.env.GENESIS_PDF_FILE)await writeFile(process.env.GENESIS_PDF_FILE,Buffer.from(pdf.data,'base64'));
-  await call('Emulation.setEmulatedMedia',{media:''});
-  await evaluate("window.dispatchEvent(new Event('afterprint'))");
-
-  assert.equal(await evaluate("document.querySelector('select[aria-label=\"Selecionar campus\"]').value"),'bahia');
-  const search="document.querySelector('input[aria-label=\"Buscar no Mapa Institucional\"]')";
-  await evaluate(search+".value='CRESCIMENTO';"+search+".dispatchEvent(new Event('input'))");
-  await evaluate("document.querySelector('.gn-map-results button').click()");
-  await until("document.querySelector('.gn-map-detail h2').textContent==='Grupos de Crescimento'");
-  assert.match(await evaluate("document.querySelector('.gn-map-detail').innerText"),/18 anos/);
-  await evaluate("document.querySelector('.gn-map-detail > button').click();"+search+".value='acolhimento';"+search+".dispatchEvent(new Event('input'))");
-  await evaluate("document.querySelector('.gn-map-results button').click()");
-  assert.equal(await evaluate("document.querySelectorAll('.gn-process-path').length"),3);
-  await evaluate("window.print=()=>window.printed=[...document.querySelectorAll('.gn-process-path')].every(x=>x.open);document.querySelector('.gn-map-controls button').click()");
-  assert.equal(await evaluate("window.printed"),true);
-  await evaluate("[...document.querySelectorAll('.gn-map-controls button')].find(b=>b.textContent==='Abrir editor').click()");
-  await until("document.querySelector('.gn-map-editor textarea')");
-  await evaluate("[...document.querySelectorAll('.gn-map-controls button')].find(b=>b.textContent==='Visualizar fluxo').click()");
-  assert.equal(await evaluate("document.querySelectorAll('.gn-process-path[open]').length"),3);
-  assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true);
-  console.log('Mapa Institucional · seletor, busca, componente, três fluxos, impressão e editor a 390 px: OK');
+  console.log('CO-0007 V01 · organograma: 6 eixos e 24 componentes ligados ao eixo, numa única linha, a 320, 390, 768 e 1440 px: OK');
+  console.log('A15-21 · Jornada vertical com ramos, etapa clicável, PDF com logo, editor tipado e Minha jornada a 320, 390 e 1440 px: OK');
   await setViewport(390,740);
   await open('/#agenda');
   await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");
@@ -509,10 +751,31 @@ window.supabase={
   await evaluate("document.querySelector('[name=titulo]').value='Atividade fictícia criada';document.querySelector('[name=titulo]').form.requestSubmit()");
   await until("testRequests.some(([name])=>name==='agenda_criar_atividade')");
   assert.equal(await evaluate("testRequests.find(([name])=>name==='agenda_criar_atividade')[1].campus_alvo"),'bahia');
-  await until(action('Exportar ICS'));
+  await until(action('Exportar calendário'));
   await evaluate(`const make=URL.createObjectURL;URL.createObjectURL=blob=>{window.ics=blob.text();return make.call(URL,blob);};`);
-  await evaluate(action('Exportar ICS')+".click()");
+  await evaluate(action('Exportar calendário')+".click()");
   assert.match(await evaluate("window.ics"),/BEGIN:VCALENDAR[\s\S]*DTSTART:[0-9TZ]+[\s\S]*SUMMARY:Formação fictícia/);
+  // CO-0007 V04: rótulo "Exportar calendário", .ics gregoriano em UTC, ferramentas com ícones e sem corte no celular.
+  assert.match(await evaluate("window.ics"),/CALSCALE:GREGORIAN/);
+  assert.doesNotMatch(await evaluate("window.ics"),/Kislev|Tishri|hebr/i);
+  assert.equal(await evaluate("[...document.querySelectorAll('.gn-agenda-actions button')].some(b=>b.textContent==='Exportar ICS')"),false);
+  assert.deepEqual(await evaluate("[...document.querySelectorAll('.gn-agenda-tool')].map(b=>b.textContent)"),
+    ['Ocupação dos espaços','Tipos de atividade','Modelos de celebração','Exportar calendário','Imprimir ou salvar em PDF']);
+  assert.equal(await evaluate("[...document.querySelectorAll('.gn-agenda-tool')].every(b=>b.querySelector('svg path')&&b.getBoundingClientRect().right<=document.documentElement.clientWidth&&b.scrollWidth<=b.clientWidth+1)"),true,'ferramentas visíveis e sem texto cortado');
+  assert.equal(await evaluate("/Kislev|5787|AM$/.test(document.querySelector('.gn-agenda').innerText)"),false,'sem calendário hebraico');
+  // PDF da Agenda preservado: impressão sem a barra de ferramentas, com a programação e sem calendário hebraico.
+  await evaluate("window.print=()=>{};[...document.querySelectorAll('.gn-agenda-tool')].find(b=>b.textContent==='Imprimir ou salvar em PDF').click()");
+  await call('Emulation.setEmulatedMedia',{media:'print'});
+  assert.equal(await evaluate("document.body.classList.contains('gn-print-agenda')&&getComputedStyle(document.querySelector('.gn-agenda-tools')).display==='none'&&getComputedStyle(document.querySelector('.gn-agenda-print')).display==='block'"),true,'PDF da Agenda');
+  assert.match(await evaluate("document.querySelector('.gn-agenda-print').innerText"),/Formação fictícia/);
+  assert.doesNotMatch(await evaluate("document.querySelector('.gn-agenda-print').innerText"),/Kislev|5787/);
+  await call('Emulation.setEmulatedMedia',{media:''});
+  await evaluate("window.dispatchEvent(new Event('afterprint'))");
+  if(process.env.GENESIS_SHOT_DIR){
+    const box=await evaluate("(()=>{const r=document.querySelector('.gn-a14-toolbar').getBoundingClientRect();return [r.left+scrollX,r.top+scrollY,r.width,r.height]})()");
+    const shot=await call('Page.captureScreenshot',{captureBeyondViewport:true,clip:{x:box[0],y:box[1],width:box[2],height:box[3],scale:1}});
+    await writeFile(join(process.env.GENESIS_SHOT_DIR,'agenda-ferramentas-390.png'),Buffer.from(shot.data,'base64'));
+  }
   for(const name of ['Mês','Semana','Dia','Lista']){
     await evaluate("[...document.querySelectorAll('.gn-agenda-controls button')].find(b=>b.textContent==="+JSON.stringify(name)+").click()");
     await until("document.querySelector('.gn-calendar-grid,.gn-agenda-event')");
@@ -524,7 +787,7 @@ window.supabase={
   await evaluate("[...document.querySelectorAll('.gn-agenda-controls button')].find(b=>b.textContent==='Mês').click()");
   await until("document.querySelector('.gn-calendar-cell .gn-calendar-pill')");
   await evaluate("document.querySelector('.gn-calendar-pill').closest('.gn-calendar-cell').click()");
-  await until("document.querySelector('.gn-agenda-event')");
+  await until("document.querySelector('.gn-agenda-day .gn-agenda-event, .gn-agenda-event')");
   {const dia=await evaluate("(()=>{const d=document.querySelector('.gn-agenda-event').parentElement;return {texto:d.innerText,nos:[...d.childNodes].filter(n=>n.nodeType===3&&n.textContent.trim()).map(n=>n.textContent)}})()");
   assert.match(dia.texto,/Formação fictícia/);
   assert.doesNotMatch(dia.texto,/\bnull\b/,'sem "null" no painel do dia');
@@ -678,9 +941,58 @@ window.supabase={
   await until("document.querySelector('.gn-connect-body').textContent.includes('Novo curso')");
   await evaluate("[...document.querySelectorAll('.gn-module-tabs button')].find(b=>b.textContent==='Lideranças ministeriais').click()");
   await until("document.querySelector('.gn-connect-body').textContent.includes('Líder fictício')");
+  // CO-0006: classe exibida, reclassificação e classe obrigatória na designação.
+  assert.match(await evaluate("document.querySelector('.gn-connect-body').textContent"),/Líder fictício.*Líder principal/s);
+  assert.equal(await evaluate("[...document.querySelectorAll('.gn-connect-body button')].some(b=>b.textContent==='Tornar principal')"),false);
+  await evaluate("[...document.querySelectorAll('.gn-connect-body button')].find(b=>b.textContent==='Tornar compartilhada').click()");
+  await until("testRequests.some(([name,args])=>name==='ministerio_lideranca_definir'&&args.pessoa==='pp'&&args.ativo===true&&args.classe==='compartilhada')");
+  await evaluate("[...document.querySelectorAll('.gn-connect-body button')].find(b=>b.textContent==='Designar liderança').click()");
+  await until("document.querySelector('.gn-connect-body select[name=classe]')");
+  assert.equal(await evaluate("[...document.querySelector('.gn-connect-body select[name=classe]').options].map(o=>o.value).join('|')"),'|principal|compartilhada');
   await evaluate("[...document.querySelectorAll('.gn-connect-body button')].find(b=>b.textContent==='Encerrar').click()");
   await until("testRequests.some(([name,args])=>name==='ministerio_lideranca_definir'&&args.componente==='trilha'&&args.pessoa==='pp'&&args.ativo===false)");
   console.log('A15-12/13/14 · Cursos: catálogo, turma sugerida e importada, QR, aulas, atuação efetiva, presença, inscrição e lideranças: OK');
+
+  // A15-15/16 · Trilha e Gabinete: navegação por trilha_contexto, painel por fase, currículo e agendamento do Gabinete.
+  await setViewport(1440,900);
+  await evaluate("window.confirm=()=>true;location.hash='#trilha'");
+  await until("document.querySelector('.gn-connect-title h1')?.textContent==='Trilha e Gabinete'&&document.querySelector('.gn-connect-body').textContent.includes('Aluno fictício')");
+  assert.match(await evaluate("document.querySelector('.gn-connect-body').textContent"),/Aguarda Gabinete.*Contato do Connect sem cadastro/s);
+  await evaluate("[...document.querySelectorAll('.gn-connect-body button')].find(b=>b.textContent==='Agendar').click()");
+  await until("document.querySelector('.gn-connect-body [name=pastor_id]')");
+  await evaluate("(()=>{const f=document.querySelector('.gn-connect-body [name=pastor_id]').form;f.elements.pastor_id.value='pg';f.elements.inicio.value='2027-02-01T09:00';f.elements.fim.value='2027-02-01T10:00';f.elements.local.value='Sala fictícia';f.requestSubmit()})()");
+  await until("testRequests.some(([name,args])=>name==='gabinete_agendar'&&args.campus==='bahia'&&args.atendimento==='ga1'&&args.versao===1&&args.dados.pastor_id==='pg'&&args.dados.inicio==='2027-02-01T09:00')");
+  await evaluate("[...document.querySelectorAll('.gn-module-tabs button')].find(b=>b.textContent==='Currículo').click()");
+  await until("document.querySelector('.gn-connect-body [name=edicao]')");
+  await evaluate("(()=>{const f=document.querySelector('.gn-connect-body [name=edicao]').form;f.elements.edicao.value='ed1';f.requestSubmit()})()");
+  await until("testRequests.some(([name,args])=>name==='trilha_curriculo_definir'&&args.curso==='cu1'&&args.edicao==='ed1'&&args.campus==='bahia')");
+  for(const width of [320,390]){await setViewport(width,900);assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true,'Trilha sem rolagem horizontal em '+width);}
+  await setViewport(1440,900);
+  console.log('A15-15/16 · Trilha e Gabinete: navegação, painel por fase, contato sem cadastro, agendamento e currículo: OK');
+
+  // A15-18/19/20 · Escola do Batismo: navegação por batismo_contexto, painel por fase, confirmação, inscrição, celebração e equivalência.
+  await evaluate("window.confirm=()=>true;location.hash='#batismo'");
+  await until("document.querySelector('.gn-connect-title h1')?.textContent==='Escola do Batismo'&&document.querySelector('.gn-connect-body').textContent.includes('Candidato fictício')");
+  assert.match(await evaluate("document.querySelector('.gn-connect-body').textContent"),/Celebração agendada.*2 de 2 aulas obrigatórias \(versão 1\).*Contato do Connect sem cadastro.*Informado não batizado/s);
+  await evaluate("[...document.querySelectorAll('.gn-connect-body button')].find(b=>b.textContent==='Confirmar batismo').click()");
+  await until("document.querySelector('.gn-connect-body [name=pastor]')");
+  await evaluate("(()=>{const f=document.querySelector('.gn-connect-body [name=pastor]').form;f.elements.pastor.value='pb';f.requestSubmit()})()");
+  await until("testRequests.some(([name,args])=>name==='batismo_confirmar'&&args.campus==='bahia'&&args.candidato==='bc1'&&args.versao===3&&args.pastor==='pb')");
+  await evaluate("[...document.querySelectorAll('.gn-connect-body button')].find(b=>b.textContent==='Inscrever').click()");
+  await until("document.querySelector('.gn-connect-body [data-batismo=bn1] form')");
+  await evaluate("document.querySelector('.gn-connect-body [data-batismo=bn1] form').requestSubmit()");
+  await until("testRequests.some(([name,args])=>name==='batismo_candidato_definir'&&args.dados.pessoa_id==='bn1'&&args.dados.curso_id==='cb1'&&args.dados.contato_id===null)");
+  await evaluate("[...document.querySelectorAll('.gn-module-tabs button')].find(b=>b.textContent==='Celebrações').click()");
+  await until("document.querySelector('.gn-connect-body [name=inicio]')");
+  await evaluate("(()=>{const f=document.querySelector('.gn-connect-body [name=inicio]').form;f.elements.inicio.value='2027-03-07T09:00';f.elements.fim.value='2027-03-07T11:00';f.elements.local.value='Rio fictício';f.querySelector('input[name=pastor]').checked=true;f.requestSubmit()})()");
+  await until("testRequests.some(([name,args])=>name==='batismo_celebracao_salvar'&&args.dados.inicio==='2027-03-07T09:00'&&args.dados.pastores.length===1&&args.dados.pastores[0]==='pb'&&args.dados.celebracao_id===null)");
+  await evaluate("[...document.querySelectorAll('.gn-module-tabs button')].find(b=>b.textContent==='Currículo').click()");
+  await until("document.querySelector('.gn-connect-body [name=exigida]')");
+  await evaluate("(()=>{const f=document.querySelector('.gn-connect-body [name=exigida]').form;f.elements.exigida.value='k1';f.requestSubmit()})()");
+  await until("testRequests.some(([name,args])=>name==='batismo_equivalencia_definir'&&args.curriculo==='cv1'&&args.chave_exigida==='k1'&&args.aula==='ab3')");
+  for(const width of [320,390]){await setViewport(width,900);assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true,'Batismo sem rolagem horizontal em '+width);}
+  await setViewport(1440,900);
+  console.log('A15-18/19/20 · Escola do Batismo: navegação, painel por fase, contato sem cadastro, confirmação, inscrição, celebração e equivalência: OK');
 
   // A15-C01-R001 a R006 · Cadastro Base: pendências clicáveis, redes, canais, contribuições sem 2FA, histórico e alertas.
   await evaluate("location.hash='#inicio'");
@@ -762,6 +1074,14 @@ window.supabase={
   assert.doesNotMatch(await evaluate("document.querySelector('.gn-nav').textContent"),/Relação de Genesianos/);
   await evaluate("document.querySelector('.gn-user').open=true;"+option('Retornar ao Modo Gestão')+".click()");
   await until("location.hash==='#inicio'&&document.querySelector('.gn-nav').textContent.includes('Relação de Genesianos')");
+  // CO-0006: toque em "Retornar ao Modo Gestão" enquanto a troca anterior ainda conclui não é descartado.
+  await evaluate("window.rafPendentes=[];window.rafOriginal=window.requestAnimationFrame;window.requestAnimationFrame=cb=>{rafPendentes.push(cb);return rafPendentes.length}");
+  await until(option('Ativar Modo Genesiano'));
+  await evaluate("document.querySelector('.gn-user').open=true;"+option('Ativar Modo Genesiano')+".click()");
+  await until("location.hash==='#genesiano'&&document.querySelector('.gn-gen-hero')&&rafPendentes.length>0");
+  await evaluate("document.querySelector('.gn-user').open=true;"+option('Retornar ao Modo Gestão')+".click()");
+  await evaluate("window.requestAnimationFrame=window.rafOriginal;rafPendentes.splice(0).forEach(cb=>cb(performance.now()))");
+  await until("location.hash==='#inicio'&&document.querySelector('.gn-nav').textContent.includes('Relação de Genesianos')");
   console.log('Modo Genesiano · alternância e restauração da navegação em 390 px: OK');
 
   const gcAction=label=>"[...document.querySelectorAll('.gn-content button')].find(x=>x.textContent==="+JSON.stringify(label)+")";
@@ -842,17 +1162,33 @@ window.supabase={
   await until("testRequests.some(([name,args])=>name==='curso_inscrever_proprio'&&args.campus==='bahia'&&args.edicao==='ed1'&&args.telefone==='(75) 99999-1234'&&!('pessoa_id' in args))");
   await until("document.querySelector('.gn-connect-body').textContent.includes('Presença em 0 de 0')&&!location.search");
   assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true);
-  console.log('A15-13 · Meus cursos: link da turma, celular obrigatório, inscrição própria e histórico de atuação: OK');
+  await until("document.querySelector('.gn-connect-body').textContent.includes('Minha Trilha')");
+  await evaluate("window.confirm=()=>true;[...document.querySelectorAll('.gn-connect-body button')].find(b=>b.textContent==='Li e aceito o Termo do Genesiano').click()");
+  await until("testRequests.some(([name,args])=>name==='trilha_termo_assinar'&&args.termo==='tg1'&&!('pessoa' in args))");
+  await until("document.querySelector('.gn-connect-body').textContent.includes('Termo do Genesiano assinado')");
+  await until("document.querySelector('.gn-connect-body').textContent.includes('Meu batismo')&&document.querySelector('.gn-connect-body').textContent.includes('1 de 2 aulas obrigatórias')");
+  await evaluate("window.confirm=()=>true;[...document.querySelectorAll('.gn-connect-body button')].find(b=>b.textContent==='Autorizar batismo').click()");
+  await until("testRequests.some(([name,args])=>name==='batismo_menor_autorizar'&&args.candidato==='bc3'&&args.autorizar===true&&!('pessoa' in args)&&!('campus' in args))");
+  await until("[...document.querySelectorAll('.gn-connect-body button')].some(b=>b.textContent==='Revogar autorização')");
+  console.log('A15-13 · Meus cursos: link da turma, celular obrigatório, inscrição própria e histórico de atuação, Minha Trilha e Termo do Genesiano: OK');
   console.log('Histórico pessoal de visitas · visualização em modo restrito: OK');
   await open('/');
   await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");
+  // CO-0006 · tela de login: "Cadastro de Pessoas" (não "Cadastro Único"), Agenda pública e mostrar/ocultar senha preservados.
+  assert.equal(await evaluate("[...document.querySelectorAll('.gl-links a')].map(a=>a.textContent+'='+a.getAttribute('href')).join('|')"),'Agenda pública=/agenda-publica/|Cadastro de Pessoas=/autocadastro/');
+  assert.equal(await evaluate("!!document.getElementById('togglePassword')"),true);
   await evaluate("window.modoRestrito=true;window.semAtribuicao=true;document.getElementById('email').value='pessoa@example.invalid';document.getElementById('password').value='teste123';document.getElementById('loginForm').requestSubmit()");
   await until("document.querySelector('.gn-gen-hero')");
   await setViewport(390,844);
   assert.equal(await evaluate("getComputedStyle(document.querySelector('.gn-bottom-nav')).display"),'flex','barra inferior em tela pequena');
+  // CO-0006 · sem redes, sem contribuições e sem Agenda de gestão: nenhum texto literal "null" (antes: "null" em Próximas atividades e "nullnull" na barra inferior).
+  assert.equal(await evaluate("/null/.test(document.querySelector('.gn-bottom-nav').textContent)"),false,'barra inferior sem null');
+  assert.equal(await evaluate("/\\bnull\\b/.test(document.body.innerText)"),false,'início sem null');
+  assert.equal(await evaluate("document.querySelector('.gn-gen-networks')"),null,'sem redes cadastradas, sem bloco de redes');
   assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true);
   assert.equal(await evaluate("!!"+managementAccess),false);
   assert.equal(await evaluate("!!"+option('Retornar ao Modo Gestão')),false);
+  assert.equal(await evaluate("[...document.querySelectorAll('.gn-gen-tile')].some(b=>b.textContent==='Minha jornada')"),true,'atalho Minha jornada no Modo Genesiano');
   console.log('Conta comum · sem atalho de gestão e sem alternância no menu: OK');
 
 

@@ -15,7 +15,7 @@ window.genesisPastoral=async function({target,campus,local,ui,service,isCurrent,
   const cafeStates=[['convidado','Convidado'],['confirmado','Confirmou'],['recusou','Não poderá'],['presente','Participou'],['ausente','Não participou']];
   const careStates={aberto:'Aberto',em_atendimento:'Em atendimento',encerrado:'Encerrado'};
   const label=(items,id)=>items.find(([code])=>code===id)?.[1]||'—';
-  const stamp=new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short',timeZone:data.fuso});
+  const stamp=new Intl.DateTimeFormat('pt-BR-u-ca-gregory-nu-latn',{dateStyle:'short',timeStyle:'short',timeZone:data.fuso});
   // Horários do Café são locais do campus (Agenda): exibidos sem conversão de fuso.
   const localTime=v=>{const [d,t]=String(v).split('T');const [y,m,dd]=d.split('-');return dd+'/'+m+'/'+y+' '+t.slice(0,5);};
   const tabs=[

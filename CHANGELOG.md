@@ -1,5 +1,77 @@
 # Histórico de versões
 
+## 0.5.8-rc.14 · homologação · "null" na Agenda e no Connect
+
+- O painel do dia da Agenda (Mês e Semana) deixou de mostrar "null" abaixo do último cartão; a lista de contatos do Connect também. Linha de detalhes vazia mostra "Sem informações adicionais para este culto".
+- Varredura estática `tests/sem-null-dom.mjs` contra o padrão em todo o `public/`.
+- Recorte 0.5.8-rc.7.1 preparado para o Homologa oficial: rc.7 + Espaços em linha + correções de "null". Sem migração. [Detalhes e caminho de integração](docs/homologacao-rc14-null-e-recorte.md).
+
+## Banco de homologação · 06/12/2026 · Comunicação para a Gestão sem pessoa vinculada
+
+- O painel de Comunicação e as necessidades da Agenda passam a abrir para a Gestão sem pessoa vinculada. Antes, o menu mostrava a Comunicação e a abertura falhava com "Painel indisponível".
+- Mantidos sessão, modo, campus e autorização; indicadores e abertura de demanda inalterados. Sem mudança de tela.
+- Migração `20261206042756` aplicada em homologação. Teste integrado e regressão do A14 aprovados com ROLLBACK. Produção não alterada. [Evidências e reversão](docs/homologacao-comunicacao-gestao.md).
+
+## 0.5.8-rc.13 · homologação · CO-0007 V01, V03, V04 e V05
+
+- **Organograma (V01).** Linhas por relação pai-filho em todos os eixos e no PDF: irmãos numa única linha, linha comum do centro do primeiro ao centro do último filho, rolagem horizontal com aviso quando falta espaço.
+- **Visão geral (V03).** Rosca da situação eclesiástica, com percentuais sobre o total de vinculados, e barras dos 5 últimos cultos. Estado vazio sem gráfico fictício.
+- **Agenda (V04).** Ferramentas com ícones; "Exportar calendário" no lugar de "Exportar ICS"; todas as datas formatadas no calendário gregoriano, para evitar a exibição no calendário hebraico ("21 de Kislev") em aparelhos com essa preferência.
+- **Espaços (V05).** Lista vertical, um ambiente por linha, com uso, ocupação de hoje e situação.
+- Só interface. Sem migração e sem mudança de regra. Testes de navegador a 320, 390, 768 e 1440 px. [Evidências, antes/depois e reversão](docs/homologacao-co0007.md).
+
+## 0.5.8-rc.12 · homologação · CO-0007 V02 · Percurso gráfico da Jornada
+
+- Jornada em percurso gráfico, conforme o protótipo da CO-0007:
+  - Etapas com ícones vetoriais e setas.
+  - Tronco com junção na etapa comum.
+  - Café destacado como facultativo.
+  - Ramos em paralelo ligados a uma linha comum: numa única linha no desktop e num trilho vertical no celular, sem grade quebrada.
+- Regras e conteúdo inalterados. Sem migração.
+- PDF de processos só com o processo aberto, sem o painel de GC e sem o contorno de foco (defeitos anteriores).
+- Testes de navegador com geometria das linhas a 320, 390 e 1440 px. [Evidências, antes/depois e reversão](docs/homologacao-co0007.md).
+
+## 0.5.8-rc.11 · homologação A15 · Etapa 07 · Jornada
+
+- Jornada (A15-21):
+  - Versão de referência com fluxo vertical: Acolhimento e entrada pelo QR geral, seguidos dos ramos em paralelo (Acompanhamento, Café facultativo, Trilha, Escola do Batismo e GC). Os 3 caminhos do A01 seguem como complementares, com alerta de revisão à Gestão United.
+  - Etapas clicáveis: tipo do caminho, responsáveis, próximas etapas, orientações e processos relacionados.
+  - PDF vertical com logo e sem dados individuais. A barra de ferramentas deixou de sair na impressão de processos.
+  - Editor com tipo e componentes por caminho, validados no servidor.
+  - "Minha jornada": histórico da própria pessoa, sem Sala Pastoral nem dispensa de Gabinete.
+- Migração `20261205204736` aplicada em homologação. Teste integrado e regressão do organograma aprovados com ROLLBACK. Interface testada com API simulada a 320, 390 e 1440 px. Produção não alterada. [Evidências e reversão](docs/homologacao-adendo-15-rc11.md).
+
+## 0.5.8-rc.10 · homologação A15 · CO-0006 · Designações institucionais
+
+- Dicionário institucional 1.0 e matriz de competências, com fontes normativas: 24 componentes, 6 eixos, 4 campus, United como escopo distinto e os aliases Batismo/Escola do Batismo e Mídia/Comunicação.
+- Resolvedor comum de designações no servidor:
+  - Liderança principal ou compartilhada explícita, com no máximo um principal vigente por componente e campus.
+  - Legado sem classe preservado.
+  - Auxiliar e integrante não contam como liderança.
+- Organograma e PDF com liderança ministerial e do Connect. A Agenda "Somente lideranças" reconhece lideranças vigentes com vínculo ativo, sem ampliar a integrantes, outros campus ou designações encerradas.
+- Correções do iPhone: "null" e "nullnull", título "Cadastro de Pessoas" e toque descartado no retorno Gestão/Genesiano.
+- Migrações `20261205202136` e `20261205202556` aplicadas em homologação. Teste integrado e regressões de Cursos e Agenda aprovados com ROLLBACK. Produção não alterada. [Evidências e reversão](docs/homologacao-adendo-15-rc10.md).
+
+## 0.5.8-rc.9 · homologação A15 · Etapa 06 · Escola do Batismo
+
+- Escola do Batismo (A15-18/19/20):
+  - Participação de contato do Connect sem cadastro e sem Trilha. "Não informado" é distinto de "não batizado". Batismo anterior registrado sem impor novo batismo.
+  - Currículo versionado sobre o motor de Cursos, com reposição em qualquer turma e equivalência explícita.
+  - Celebração na Agenda com pastores da Equipe Pastoral. Confirmação individual pela liderança após o início da celebração e com todas as aulas.
+  - Menores: avaliação restrita à liderança e autorização eletrônica revogável do responsável legal.
+  - Transporte ao Cadastro Único.
+  - "Meu batismo" em Meus cursos.
+- Migração `20261205160001` aplicada em homologação. Dois testes integrados aprovados com ROLLBACK. Interface testada com API simulada. Regra de menores e Secretaria pendentes. Produção não alterada. [Evidências e reversão](docs/homologacao-adendo-15-rc9.md).
+
+## 05/12/2026 · Governança de publicação (DEC-014)
+
+- Registra a determinação do diretor sobre autorização nominal de publicação em produção, inclusive transmitida pela Arquitetura no `ARQUITETURA.txt`, com os sete requisitos e publicações incrementais. Incorporada ao `AGENTS.md`, junto da consulta prévia obrigatória à Central Operacional. Nenhuma publicação realizada.
+
+## 0.5.8-rc.8 · homologação A15 · Etapa 05 · Trilha e Gabinete
+
+- Trilha (A15-15): currículo de três aulas sobre o motor de Cursos, contagem em qualquer ordem e turma sem dupla contagem, equivalência para turmas montadas do zero e painel por fase. Gabinete Pastoral (A15-16): pendência automática na terceira aula, pastores designados, agendamento na Agenda e no calendário do pastor, cancelamento sem conclusão, realização condicionada ao Termo do Genesiano e parecer confidencial. Requisitos para servir (A15-17) e autorizações excepcionais com 2FA. "Minha Trilha" com assinatura do Termo.
+- Migração `20261205133702` aplicada em homologação; teste integrado e regressão de Cursos aprovados com ROLLBACK. Secretaria, Termo de menores e texto oficial do Termo pendentes. Produção não alterada. [Evidências e reversão](docs/homologacao-adendo-15-rc8.md).
+
 ## 0.5.8-rc.7 · homologação A15 · Ordem de Execução nº 02
 
 - Correções da revisão Codex (CDX-01 a CDX-08). Somente o domínio oficial seleciona produção, e endereços desconhecidos não conectam. Autorização positiva em `connect_publico_definir` e `curso_inscricao_cancelar`. Preparo `004455` da sequência do Cadastro Base, já aplicado. Instagram com fonte única no Cadastro Base. Alerta de contribuição também ao autor. Matriz oficial única em Excel. Adendo 15 com a regra das três tentativas.

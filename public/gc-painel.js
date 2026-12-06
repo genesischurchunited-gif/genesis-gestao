@@ -1,7 +1,7 @@
 'use strict';
 
 window.genesisPainelGC = async function ({target, campus, el, panel, button, rpc, notify, isCurrent, go, reload, directory}) {
-  const d=x=>x?new Date(x+'T12:00:00Z').toLocaleDateString('pt-BR',{timeZone:'UTC'}):'—';
+  const d=x=>x?new Date(x+'T12:00:00Z').toLocaleDateString('pt-BR-u-ca-gregory-nu-latn',{timeZone:'UTC'}):'—';
   const dia=x=>new Date(Date.now()+x*86400000).toISOString().slice(0,10);
   const dias=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
   const guard=async fn=>{try{await fn();}catch(error){if(isCurrent())notify(error.message);}};
@@ -173,7 +173,7 @@ window.genesisPainelGC = async function ({target, campus, el, panel, button, rpc
       ])),
       cobrancas.length?panel('Histórico de cobranças',[
         table(['Encontro','Registro','Responsável','Mensagem'],cobrancas.map(x=>[d(x.dia),
-          new Date(x.data).toLocaleString('pt-BR'),x.autor,x.mensagem||'Lembrete de lançamento']))
+          new Date(x.data).toLocaleString('pt-BR-u-ca-gregory-nu-latn'),x.autor,x.mensagem||'Lembrete de lançamento']))
       ]):null,
       el('h3',{text:'Participantes'}),table(['Genesiano'],members.map(m=>[m.nome])),
       el('h3',{text:'Multiplicações'}),members.length&&destinations.length?button('Planejar distribuição',plan):null,
