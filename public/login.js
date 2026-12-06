@@ -16,6 +16,20 @@ $('togglePassword').addEventListener('click',()=>{
   setPasswordVisible(field.type==='password');
   if(focused){try{field.setSelectionRange(start,end);}catch{}}
 });
+// ML05 · "Lembrar meu e-mail neste dispositivo": desmarcado por padrão; guarda só o e-mail, após consentimento e login
+// bem-sucedido; desmarcar remove o valor. Nunca guarda senha nem token. Sem armazenamento disponível, o login segue normal.
+const rememberKey='genesis.lembrarEmail';
+const storage={
+  get(){try{return localStorage.getItem(rememberKey);}catch{return null;}},
+  set(value){try{localStorage.setItem(rememberKey,value);}catch{}},
+  clear(){try{localStorage.removeItem(rememberKey);}catch{}}
+};
+{
+  const saved=storage.get();
+  if(saved&&/^[^\s@]+@[^\s@]+$/.test(saved)){$('email').value=saved;$('rememberEmail').checked=true;}
+  else if(saved)storage.clear();
+}
+$('rememberEmail').addEventListener('change',()=>{if(!$('rememberEmail').checked)storage.clear();});
 // A15-C01-R008 · Carregamento com progresso real: cada etapa avança quando concluída.
 const loadingSteps=['Validando sua sessão','Carregando permissões','Preparando seu ambiente'];
 function loading(step){
@@ -96,6 +110,6 @@ $('retryContext').onclick=async()=>{
   try{await proceed();}finally{action.disabled=false;}
 };
 async function run(action){setBusy(true);msg('');try{await action()}catch(e){msg(e.message||'Não foi possível concluir a operação.')}finally{setBusy(false)}}
-$('loginForm').onsubmit=e=>{e.preventDefault();if(!client)return;run(async()=>{const email=$('email').value.trim(),password=$('password').value;$('password').value='';loading(0);let result;try{result=await client.auth.signInWithPassword({email,password});}finally{if(!result||result.error)loading(null);}if(result.error)throw Error('Não foi possível entrar. Confira seu e-mail, senha e ativação da conta.');await proceed()})};
+$('loginForm').onsubmit=e=>{e.preventDefault();if(!client)return;run(async()=>{const email=$('email').value.trim(),password=$('password').value;$('password').value='';loading(0);let result;try{result=await client.auth.signInWithPassword({email,password});}finally{if(!result||result.error)loading(null);}if(result.error)throw Error('Não foi possível entrar. Confira seu e-mail, senha e ativação da conta.');if($('rememberEmail').checked)storage.set(email);else storage.clear();await proceed()})};
 $('logout').onclick=()=>run(async()=>{const {error}=await client.auth.signOut({scope:'local'});clearPrivate();show('login');if(error)msg('Sessão local encerrada. Feche esta página.')});
 try{client=window.supabase.createClient(window.genesisConfig.endpoint,window.genesisConfig.key,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}});$('enter').disabled=false}catch(e){msg('Não foi possível carregar o serviço de autenticação. Recarregue a página.')}

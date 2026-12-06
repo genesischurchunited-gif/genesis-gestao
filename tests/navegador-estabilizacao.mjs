@@ -1118,6 +1118,25 @@ window.supabase={
   await until("location.hash==='#inicio'&&document.querySelector('.gn-nav').textContent.includes('Relação de Genesianos')");
   console.log('Modo Genesiano · alternância e restauração da navegação em 390 px: OK');
 
+  // ML04 · botão do menu em 390 px: fundo preto, ícone branco visível, alvo de 44 px, aria-expanded e fecha ao navegar.
+  {
+    const larguraAnterior=await evaluate('innerWidth'),alturaAnterior=await evaluate('innerHeight');
+    await setViewport(390,844);
+    await until("innerWidth===390&&document.querySelector('.gn-head .gn-icon-control').getAttribute('aria-expanded')==='false'");
+    const b=await evaluate("(()=>{const x=document.querySelector('.gn-head .gn-icon-control'),r=x.getBoundingClientRect(),c=getComputedStyle(x),sv=x.querySelector('svg'),sr=sv.getBoundingClientRect();return {bg:c.backgroundColor,w:r.width,h:r.height,stroke:getComputedStyle(sv).stroke,sw:sr.width,label:x.getAttribute('aria-label')}})()");
+    assert.equal(b.bg,'rgb(0, 0, 0)','fundo preto');
+    assert.ok(b.w>=44&&b.h>=44,'alvo de 44 px: '+b.w+'x'+b.h);
+    assert.equal(b.stroke,'rgb(255, 255, 255)','ícone branco');
+    assert.ok(b.sw>=16,'ícone com tamanho visível');
+    assert.ok(b.label,'rótulo acessível');
+    await evaluate("document.querySelector('.gn-head .gn-icon-control').click()");
+    await until("document.querySelector('.gn-head .gn-icon-control').getAttribute('aria-expanded')==='true'");
+    await evaluate("[...document.querySelectorAll('.gn-nav a, .gn-nav button')].find(x=>x.offsetParent&&x.textContent.includes('Agenda'))?.click()");
+    await until("document.querySelector('.gn-head .gn-icon-control').getAttribute('aria-expanded')==='false'");
+    await setViewport(larguraAnterior,alturaAnterior);
+    await until('innerWidth==='+larguraAnterior);
+    console.log('Menu móvel · botão preto com ícone visível, 44 px, aria-expanded e fecha ao navegar (390 px): OK');
+  }
   const gcAction=label=>"[...document.querySelectorAll('.gn-content button')].find(x=>x.textContent==="+JSON.stringify(label)+")";
   await evaluate("location.hash='#gcpainel'");
   await until(gcAction('Detalhar GC fictício A'));

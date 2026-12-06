@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 0.5.8-rc.19 · homologação · login e botão do menu móvel
+
+- Pacote Menu/GC/Autocadastro, Parte B (ML04–ML06): opção "Lembrar meu e-mail neste dispositivo" (desmarcada por padrão, só o e-mail, após login bem-sucedido; desmarcar remove) e botão do menu com fundo preto, ícone visível e alvo de 44 px. Sem banco. Detalhes em `docs/homologacao-rc19-login-menu.md`.
+
 ## 0.5.8-rc.18 · homologação · painel do GC e inclusão sem concordância
 
 - Pacote Menu/GC/Autocadastro, Parte A (GC01–GC05): indicadores antes dos filtros, filtros recolhidos, relação de GCs em painel próprio e inclusão inicial sem campo de concordância (migração `20261206105907` em homologação).
