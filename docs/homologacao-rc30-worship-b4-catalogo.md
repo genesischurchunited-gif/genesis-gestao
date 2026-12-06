@@ -34,6 +34,10 @@ Funções alteradas: `cadastrar_funcao_ministerial`, `ministerio_lideranca_defin
 
 Sem teste de navegador dedicado para a tela de liderança do legado. A regra é garantida no servidor.
 
+## Publicação
+
+Homologa oficial `homologacao-adendo-15` em `957c9e7`, deploy do Cloudflare concluído com sucesso e rodapé 0.5.8-rc.30. Os hashes de `/`, `app.js` e `cursos.js` na URL oficial são iguais aos do commit. O fluxo autenticado na URL oficial não foi verificado a partir do contêiner, que não tem acesso ao Supabase.
+
 ## Reversão
 
 Script: `supabase/homologacao/reverter-worship-b4-20261206.sql`. Ele restaura as funções sem a verificação, reativa o legado e apaga os dois componentes novos só se não houver referência. Por último, retira a coluna. Se houver referência, o script para antes de remover a coluna. No cliente, reverter os commits desta entrega.
