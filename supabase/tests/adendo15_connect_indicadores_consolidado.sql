@@ -9,8 +9,8 @@ begin
   select campus_id into strict b from public.campus where codigo='bahia';
   select campus_id into strict r from public.campus where codigo='rio';
   select count(*) into ativos from public.campus where ativo;
-  assert not has_function_privilege('anon','public.connect_indicadores_consolidado(date,date)','execute');
-  assert has_function_privilege('authenticated','public.connect_indicadores_consolidado(date,date)','execute');
+  assert not has_function_privilege('anon','public.connect_indicadores_consolidado(date,date,text,text)','execute');
+  assert has_function_privilege('authenticated','public.connect_indicadores_consolidado(date,date,text,text)','execute');
 
   -- 1 líder do Connect na Bahia; 2 gestão United (global); 3 integrante na Bahia; 4 líder no Rio; 5 visualizador sem Connect.
   for i in 1..5 loop
