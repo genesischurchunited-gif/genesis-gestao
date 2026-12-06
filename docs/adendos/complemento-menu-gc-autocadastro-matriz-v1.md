@@ -1,4 +1,4 @@
-# Matriz de aceite — complemento v1.1
+# Matriz de aceite — complemento v1.2
 Cada item é requisito de teste, não resultado executado. Base rc.16. Perfis autorizados e não autorizados, campus próprio/alheio, sessão expirada e revogação são controles transversais.
 
 | ID | Fonte | Teste | Resultado esperado |
@@ -19,6 +19,13 @@ Cada item é requisito de teste, não resultado executado. Base rc.16. Perfis au
 | GC08 | Deliberação 06/A06 §9 | Anfitrião autoriza/revoga, campus alheio, página pública, rede | Nenhuma exposição não autorizada de endereço/coordenada, sem envio de dado privado ao provedor |
 | GC09 | Política OSM/Nominatim | Inspecionar atribuição, cache, limite global, ausência de autocomplete e prefetch | R$0, provedor configurável, desabilitar se política/privacidade não satisfeita |
 | GC10 | DIR-GC-ACUMULO-SUPERVISAO-PASTOR-20261206 / A06 | Em supervisão autorizada selecionar o mesmo ID como Pastor responsável e Supervisor, salvar, reabrir e repetir; testar pessoas distintas e perfil/campus não autorizado; conferir organograma/relatório | Dois papéis distintos persistem com a mesma ficha, sem duplicação de atribuição idêntica ou autorreferência; pessoas distintas válidas; guardas, histórico e escopo preservados |
+| GC11 | DIR-GC-ORGANOGRAMA-ESTILO-EIXOS-20261206, A06 | Abrir Organograma no módulo GC | Mesma fonte e campus, não substitui áreas existentes |
+| GC12 | A06 §3, CO-0007 V01 | Múltiplos pastores, supervisões, coordenações, GCs | Relações reais, irmãos no mesmo nível, conectores pai/filho, sem falsa hierarquia |
+| GC13 | GC10 | Mesmo ID pastoral/supervisor, ramos distintos | Dois papéis, uma ficha, sem ciclo nem duplicação |
+| GC14 | A06 §§4,19 | Líder compartilhado, perfil restrito, revogação, campus alheio/API direta | Só escopo autorizado, sem participantes/endereço/parecer |
+| GC15 | CO-0007 V01 | 320/390/1440, Safari iPhone, expandir/recolher, teclado | Sem overflow de página, rolagem só no painel, lista alternativa, controles 44px, foco e aria-expanded |
+| GC16 | A06 | Sem estrutura, órfão, erro/carregamento, troca de campus | Estados claros, sem inventar vínculo, sem dados do campus anterior |
+| GC17 | A06, GC01–10 | Detalhar nó e regressão Painel/Participantes/Localização | Destinos existentes e guardas preservados; não alterar Quero participar v1.0 |
 | AC01 | Deliberação 07 | Criar conta com confirmação pendente | Orientação caixa de entrada/spam/lixo, link e Entrar, sem recriar conta |
 | AC02 | Deliberação 07 | Repetição limitada e falha genuína | Mensagem útil neutra, não declarar criação falsa, respeitar cooldown |
 | AC03 | Deliberação 07 | Reenviar para endereço existente/inexistente, abuso, disable_signup | Resposta neutra, limite servidor, sem enumeração, sem bypass |
