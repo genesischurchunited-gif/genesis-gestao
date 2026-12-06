@@ -18,8 +18,21 @@
 .gn-connect-lib h3 { margin:16px 0 4px; }
 .gn-connect-body textarea { width:100%; font:inherit; padding:10px; border:1px solid var(--line); border-radius:7px; }
 @media print {
-  body * { visibility:hidden; }
-  .gn-connect-qr-grid, .gn-connect-qr-grid * { visibility:visible; }
+  body:not(.gn-print-indicadores) * { visibility:hidden; }
+  body:not(.gn-print-indicadores) .gn-connect-qr-grid, body:not(.gn-print-indicadores) .gn-connect-qr-grid * { visibility:visible; }
   .gn-connect-qr-grid { position:absolute; left:0; top:0; width:100%; grid-template-columns:repeat(2,1fr); }
   .gn-connect-qr button { display:none; }
+}
+/* Etapa 08 · A15-09: PDF dos indicadores (agregados; sem lista por integrante nem dados pessoais). */
+.gn-connect-print-head { display:none; }
+.gn-connect-united td:first-child { font-weight:600; }
+.gn-connect-united tr.gn-total td { font-weight:750; border-top:2px solid var(--line); }
+@media print {
+  body.gn-print-indicadores * { visibility:hidden; }
+  body.gn-print-indicadores .gn-connect-print, body.gn-print-indicadores .gn-connect-print * { visibility:visible; }
+  body.gn-print-indicadores .gn-connect-print { position:absolute; left:0; top:0; width:100%; color:#000; background:#fff; }
+  body.gn-print-indicadores .gn-connect-print-head { display:block; margin:0 0 12px; }
+  body.gn-print-indicadores .gn-print-omit { display:none !important; }
+  body.gn-print-indicadores .gn-panel, body.gn-print-indicadores .gn-stat { break-inside:avoid; border-color:#999; }
+  body.gn-print-indicadores .gn-scroll { overflow:visible; }
 }

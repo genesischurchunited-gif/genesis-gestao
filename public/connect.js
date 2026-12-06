@@ -177,13 +177,35 @@ window.genesisConnect=async function({target,campus,local,ui,service,isCurrent,s
       ...rowsOf(categories,kpi.por_categoria).map(([n,v])=>['Categoria · '+n,v]),...rowsOf(intentions,kpi.por_intencao).map(([n,v])=>['Intenção · '+n,v]),
       ...rowsOf(origins,kpi.por_origem).map(([n,v])=>['Origem · '+n,v]),...rowsOf(reasons,kpi.por_motivo).map(([n,v])=>['Encerramento · '+n,v])];
     const tableOf=rows=>el('div',{class:'gn-scroll'},[el('table',{},[el('tbody',{},rows.map(r=>el('tr',{},r.map(v=>el('td',{text:String(v)})))))])]);
-    body.append(panel('Período',[filter]),metrics([
+    // Etapa 08 · A15-09: visão consolidada só dos campus em que o servidor já autoriza os indicadores; sem dados nominais.
+    let united=null;
+    try{united=await rpc('connect_indicadores_consolidado',{de:state.de,ate:state.ate});}catch(_){united=null;}
+    if(!isCurrent())return;
+    const unitedPanel=united&&united.campi.length>1?panel('Visão United · campus autorizados',[
+      el('p',{class:'muted',text:'Somente indicadores agregados dos campus em que você já tem acesso aos indicadores do Connect.'}),
+      el('div',{class:'gn-scroll'},[el('table',{class:'gn-connect-united'},[
+        el('thead',{},[el('tr',{},['Campus','Acolhidas','Em acompanhamento','Com alerta','Encaminhados a GC','Conectados a GC'].map(t=>el('th',{text:t})))]),
+        el('tbody',{},[...united.campi,{campus:'Total',...united.total,total_row:true}].map(x=>el('tr',x.total_row?{class:'gn-total'}:{},
+          [x.campus,x.total,x.em_acompanhamento,x.atrasados,x.gc_encaminhados,x.gc_conectados].map(v=>el('td',{text:String(v??0)})))))
+      ])])
+    ]):null;
+    const printPdf=()=>{
+      const close=()=>document.body.classList.remove('gn-print-indicadores');
+      document.body.classList.add('gn-print-indicadores');
+      window.addEventListener('afterprint',close,{once:true});
+      try{window.print();}catch(error){window.removeEventListener('afterprint',close);close();throw error;}
+    };
+    const report=el('div',{class:'gn-connect-print'},[
+      el('div',{class:'gn-connect-print-head'},[el('h2',{text:'Connect · Indicadores'}),el('p',{text:local+' · '+state.de+' a '+state.ate})]),
+      metrics([
       ['Pessoas acolhidas',kpi.total],['Em acompanhamento',kpi.em_acompanhamento],['Com alerta',kpi.atrasados],
       ['Encaminhados a GC',kpi.gc_encaminhados],['Conectados a GC',kpi.gc_conectados],['Vinculados ao Cadastro Único',kpi.vinculados_cadastro]
-    ]),panel('Distribuição',[tableOf(agg.slice(9))]),
+    ]),panel('Distribuição',[tableOf(agg.slice(9))]),unitedPanel]);
+    body.append(panel('Período',[filter]),report,
     kpi.por_responsavel.length?panel('Por integrante',[tableOf([['Integrante','Contatos','Em aberto','Pendências'],...kpi.por_responsavel.map(r=>[r.nome,r.contatos,r.abertos,r.pendencias])])]):el('span'),
     panel('Exportações',[
-      el('p',{class:'muted',text:'O CSV de indicadores não contém dados pessoais. A lista nominal é minimizada (sem telefone, nascimento ou observações), exige confirmação em duas etapas e fica registrada na auditoria.'}),
+      el('p',{class:'muted',text:'O PDF e o CSV de indicadores não contêm dados pessoais. A lista nominal é minimizada (sem telefone, nascimento ou observações), exige confirmação em duas etapas e fica registrada na auditoria.'}),
+      button('Exportar indicadores (PDF)',printPdf),
       button('Exportar indicadores (CSV)',()=>download('connect-indicadores-'+state.de+'-'+state.ate+'.csv',agg)),
       leadership?button('Exportar lista nominal (CSV)',async()=>{
         try{
