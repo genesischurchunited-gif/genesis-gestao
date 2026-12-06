@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 0.5.8-rc.30 · homologação · Worship B4: catálogo Vocal e Instrumental
+
+- A10 Complemento Worship integrado v1.0 §1: os ministérios Worship Vocal e Worship Instrumental têm IDs estáveis no eixo Adoração & Presença. O legado "Genesis Worship" foi preservado e saiu das novas operações (coluna `ativo`). O mapa mostra 25 componentes. A mesma pessoa pode liderar os dois ministérios.
+- Migração `20261206153049_worship_b4_catalogo_vocal_instrumental` (homologação). Detalhes em `docs/homologacao-rc30-worship-b4-catalogo.md`.
+
 ## 0.5.8-rc.29 · homologação · autocadastro sem interesse ministerial
 
 - DIR-WORSHIP-ESCALA-INTEGRADA-APTIDOES-20261206: o autocadastro público não pede mais "Ministérios de interesse" (sem candidatura). Seleção de aptidões por catálogo aguarda o catálogo, que não existe hoje. Sem banco. Detalhes em `docs/homologacao-rc29-autocadastro-sem-interesse.md`.

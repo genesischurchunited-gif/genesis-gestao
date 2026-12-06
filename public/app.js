@@ -326,10 +326,11 @@ const batismoStates=new Map();
    if(!catalogRequest||refresh){
      catalogRequest=Promise.all([
        client.from('eixos').select('eixo_id,codigo,nome,ordem').order('ordem'),
-       client.from('componentes_institucionais').select('componente_id,eixo_id,codigo,nome,tipo,idade_minima_servico').order('nome')
+       client.from('componentes_institucionais').select('componente_id,eixo_id,codigo,nome,tipo,idade_minima_servico,ativo').order('nome')
      ]).then(([axes,components])=>{
        if(axes.error||components.error)throw Error('Não foi possível consultar a estrutura institucional.');
-       return {axes:axes.data||[],components:components.data||[]};
+       // Worship B4: componente preservado só para histórico (ativo=false) não é oferecido em novas operações.
+       return {axes:axes.data||[],components:(components.data||[]).filter(c=>c.ativo!==false)};
      }).catch(error=>{catalogRequest=null;throw error;});
    }
    return catalogRequest;
@@ -567,7 +568,7 @@ const batismoStates=new Map();
    if(!document.getElementById('connect-css')){
      document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.16'}));
    }
-   if(!window.genesisCursos)await import('/cursos.js?v=0.5.8-rc.14');
+   if(!window.genesisCursos)await import('/cursos.js?v=0.5.8-rc.30');
    if(token!==serial)return;
    const service={rpc,notify,op,reload:render,getPeople};
    const isCurrent=()=>token===serial&&shell.isConnected;

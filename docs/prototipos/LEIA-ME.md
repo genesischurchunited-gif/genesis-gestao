@@ -49,3 +49,7 @@ A [página inicial](index.html) reúne os sete protótipos aprovados. O pacote c
 ### Organograma de GC
 
 [25 · Organograma GC](25-organograma-gc.html) · [especificação v1.2](../adendos/complemento-menu-gc-autocadastro-v1.md) · [matriz v1.2](../adendos/complemento-menu-gc-autocadastro-matriz-v1.md). GC11–GC17; CO-0007 V01; GC10 preservado. Dados fictícios.
+
+### Worship integrado — piloto prioritário
+
+[26 · Worship integrado](26-worship-integrado.html) · [A10 complemento v1.0](../adendos/10-complemento-worship-integrado.md) · [matriz](../adendos/10-worship-matriz-aceite.md). Complementa HTML 01/03, dados fictícios, sem homologação efetiva.

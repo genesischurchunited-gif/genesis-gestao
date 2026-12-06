@@ -47,14 +47,15 @@ window.genesisCursos=async function({target,campus,local,ui,service,isCurrent,st
 
   if(active==='liderancas'){
     for(const comp of componentes.filter(c=>c.designa)){
+      const historico=comp.ativo===false;
       const box=panel(comp.nome+' · '+comp.eixo,[
-        el('p',{class:'muted',text:'A liderança ministerial habilita a gestão de cursos e turmas deste ministério no campus.'}),
+        el('p',{class:'muted',text:historico?'Ministério preservado só para histórico. Encerre as lideranças vigentes; novas designações são feitas nos ministérios ativos.':'A liderança ministerial habilita a gestão de cursos e turmas deste ministério no campus.'}),
         ...(comp.liderancas?.length?comp.liderancas.map(l=>line(l.nome,[classes[l.classe]||'Não classificada','Desde '+new Date(l.desde).toLocaleDateString('pt-BR-u-ca-gregory-nu-latn')],[
-          ...['principal','compartilhada'].filter(c=>c!==l.classe).map(c=>act(c==='principal'?'Tornar principal':'Tornar compartilhada',
+          ...['principal','compartilhada'].filter(c=>!historico&&c!==l.classe).map(c=>act(c==='principal'?'Tornar principal':'Tornar compartilhada',
             ()=>mutate('ministerio_lideranca_definir',{componente:comp.componente_id,pessoa:l.pessoa_id,ativo:true,classe:c},'Liderança reclassificada.'))),
           act('Encerrar',()=>mutate('ministerio_lideranca_definir',{componente:comp.componente_id,pessoa:l.pessoa_id,ativo:false},'Liderança encerrada.'))])):
           [el('p',{class:'muted',text:'Nenhuma liderança ativa.'})])]);
-      box.append(act('Designar liderança',async()=>{
+      if(!historico)box.append(act('Designar liderança',async()=>{
         const people=await getPeople(campus);
         if(!isCurrent())return;
         box.querySelector('form')?.remove();
@@ -79,7 +80,7 @@ window.genesisCursos=async function({target,campus,local,ui,service,isCurrent,st
   body.append(metrics([['Cursos ativos',cursos.filter(c=>c.ativo).length],['Turmas com inscrições abertas',todas.filter(e=>e.situacao==='aberta').length],
     ['Inscrições ativas',todas.filter(e=>!['cancelada','concluida'].includes(e.situacao)).reduce((n,e)=>n+e.inscritos,0)]]));
   body.append(panel('Novo curso',[el('p',{class:'muted',text:'O catálogo é do ministério. Cada campus cria as próprias turmas.'}),form([
-    sel('Ministério','componente_id',lidera.map(c=>[c.componente_id,c.nome]),lidera[0]?.componente_id),
+    sel('Ministério','componente_id',lidera.filter(c=>c.ativo!==false).map(c=>[c.componente_id,c.nome]),lidera.find(c=>c.ativo!==false)?.componente_id),
     field('Título','titulo','text','',{required:'',minlength:3,maxlength:120}),
     field('Descrição (opcional)','descricao','text','',{maxlength:2000}),
     sel('Reposição de aula em outra turma','permite_reposicao',[['false','Não permitir'],['true','Permitir']],'false')
