@@ -294,3 +294,15 @@ DIRETRIZ DO DIRETOR · INTEGRAÇÃO AO HOMOLOGA SEM PRÉ-REQUISITO | 06/12/2026 
 - Reversão: voltar homologacao-adendo-15 para ad6354f.
 - Codex e Work: revisar/verificar 53307c5 no Homologa oficial, sem condicionar a integração. Docs: STATUS.md e docs/homologacao-rc14-null-e-recorte.md.
 - Produção NÃO alterada. Etapa 08 não iniciada. R$ 0.
+
+INTEGRAÇÃO rc.14 AO HOMOLOGA OFICIAL | ENTREGUE | 06/12/2026 | MANUAL — autorização direta do diretor nesta sessão ("Sim · Autorizo todas as ações", em resposta à pergunta sobre integrar a rc.14), sob a diretriz de integração sem pré-requisito
+- homologacao-adendo-15 avançada de 53307c5 (rc.7.1) para cb94c77df52f4b1f66b0db76115115bd9daeb3c5: merge de claude/genesis-gestao-execucao-r5z48m (7b19b0d). Conflitos resolvidos pela rc.14 (contém o recorte); árvore idêntica à rc.14 testada. Sem reescrita de histórico.
+- Conteúdo novo no Homologa: Jornada A15-21 (rc.11/12), organograma V01, gráficos V03, ferramentas da Agenda e calendário gregoriano V04, Espaços V05, Etapas 05–07 (Trilha/Gabinete, Batismo, Jornada) e CO-0006 interface, Comunicação para Gestão sem pessoa, "null" corrigidos.
+- Banco: sem migração nova; todas já aplicadas no Supabase de homologação (última 20261206042756).
+- Testes no código integrado: navegador-estabilizacao 26 blocos, connect-etapa02, login-toque, meu-cadastro-053, browser-voluntario, config-ambientes, calendario-gregoriano, sem-null-dom aprovados. Chaves de cache novas para todos os arquivos alterados desde a rc.7.1.
+- Publicação: Cloudflare "success". https://homologacao-adendo-15.genesis-gestao.pages.dev e fixo https://03f81f4a.genesis-gestao.pages.dev: 38 arquivos idênticos ao Git, rodapé 0.5.8-rc.14. Sessão simulada no endereço oficial: 22 requisições, todas ao banco de testes (parpcubvauslnoxszdis); zero à produção.
+- Participantes reais do piloto passam a usar a rc.14.
+- Reversão: voltar homologacao-adendo-15 para 53307c5 (rc.7.1) ou ad6354f (rc.7); sem migração a desfazer.
+- Codex e Work: revisar/verificar cb94c77 no Homologa oficial, inclusive Agenda e organograma no Safari do iPhone, sem condicionar a integração. A validação do Work continua exigida antes da Etapa 08.
+- Docs: STATUS.md, CHANGELOG.md, docs/homologacao-rc14-null-e-recorte.md.
+- Produção NÃO alterada. Etapa 08 não iniciada. R$ 0.
