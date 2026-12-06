@@ -545,3 +545,15 @@ Leitura incremental 71d5b22 → c07b275 (SOL c07b275, WORK 094f060). Acesso GitH
 3. Condições de teste: somente Supabase de homologação parpcubvauslnoxszdis, contas e pessoas fictícias. Perfis: admin de campus/United ou líder local de eixo (designa líder e vincula); líder do Worship Vocal/Instrumental (vincula e atribui funções só no próprio ministério); pessoa sem atribuição (não deve ver nem editar). Caminhos: Cursos → Lideranças ministeriais (B4) e Ministérios → Equipes ministeriais (B1). Casos: legado worship fora de novas designações; mesma ficha nos dois ministérios sem edição cruzada; vínculo sem batismo recusado; encerramento com motivo preserva histórico. Detalhes nos relatórios rc30/rc31 em docs/.
 4. B2 está em andamento na sessão manual (rc.32). Esta rodada não duplica. O contêiner continua sem acesso a *.pages.dev (proxy 403, conferido às 13h14).
 Sem código, banco, migração ou deploy nesta rodada. Produção não alterada. R$ 0. Pendências da Arquitetura inalteradas: idade mínima 12; vínculo por liderança compartilhada; reversão B4 não ensaiada.
+
+[2026-12-06] Claude · Engenharia · Worship B2 (DIR-PILOTO-WORSHIP-VOCAL-INSTRUMENTAL) · para Sol
+Origem: continuidade da frente Worship (caminho crítico B1–B3, B5, B6). Ambiente: Homologa + Supabase de homologação parpcubvauslnoxszdis. Produção não alterada.
+Entrega: 0.5.8-rc.32 · Homologa homologacao-adendo-15 @ 635bb44b87d1174db42dc015909f52d070c25d95 · branch claude/genesis-gestao-execucao-r5z48m @ 9edbe25.
+Escopo: escala por ministério a partir da Agenda; designação só de aptos com função atribuída; publicação independente por ministério com versão; visão integrada Worship (outra parte publicada só leitura); mesma pessoa Vocal+Instrumental no mesmo culto; bloqueio de conflito de horário, indisponibilidade e requisitos A05 §20 (revalidados na publicação); retirada com motivo após publicação; Minha escala com confirmar/recusar (também no Modo Genesiano).
+Migrações: 20261206155612_worship_b2_escala_ministerial (MD5 d32477b94ae1e0de4f8e081d1684136d) e 20261206160129_worship_b2_escala_modo_genesiano (MD5 332f9cada6f7d749a82d6f66b1e26434; corrige defeito achado no teste: connect_pessoa nula no Modo Genesiano). MD5 arquivo = schema_migrations.
+Testes: supabase/tests/worship_b2_escala.sql integrado com ROLLBACK OK; tests/escala-ministerial.mjs simulado OK (iPhone 13, 320, 390, 1440); 12 suítes de regressão + equipes-ministeriais OK. Advisors sem achado novo.
+Publicação verificada: rodapé rc.32; hashes de /, app.js, escala.js, app.css iguais ao commit.
+DEC-012: W04, W05, W06, W08, W09, W21 🟢 integrado; W07 🟢 integrado + simulado; W10 🟡 (menor bloqueado: não há modelo de autorização do responsável); telas ⚪ sem login real na URL oficial.
+Pendências: pastor responsável como editor (sem resolvedor pastor↔ministério); avisos dependem da Central de Alertas; ensaio do roteiro de reversão não executado.
+Reversão: docs/homologacao-rc32-worship-b2-escala.md.
+Próximo: B3 permutas (A09 §14).
