@@ -316,3 +316,8 @@ DIR-GENESIANO-SEM-NULL-AGENDA-VISUAL-20261206 (item 1 do PAINEL-PENDENCIAS-RC14-
 - Work: vistoriar no iPhone com conta Genesiano comum (link aparece só sem Agenda interna); Codex: revisão em paralelo. Não condicionam a integração (DIR-VISTORIA-WORK-SEM-BLOQUEIO).
 - Etapa 08: aceite do Work deixou de ser condição; não iniciada por falta de ordem de execução expressa — aguardo o diretor. Produção não alterada. R$ 0.
 - Docs: docs/homologacao-rc15-link-agenda.md, CHANGELOG.md, STATUS.md.
+
+ETAPA-08-A15 | INÍCIO | 06/12/2026 | MANUAL — diretor respondeu "Sim" no chat à pergunta "Quer que eu comece a Etapa 08 agora?", após DIR-VISTORIA-WORK-SEM-BLOQUEIO-HOMOLOGA-20261206 retirar o aceite prévio do Work. Base: rc.15 (Homologa 38e43ec).
+- Escopo (pendências do A15 sem decisão em aberto): (1) A15-09 PDF dos indicadores do Connect e visão consolidada United agregada; (2) A15-06 funções de escala Recepção e coleta de dados / Acompanhamento dos contatos no motor institucional, após auditar o catálogo; (3) teste de concorrência das inscrições (A15-13/A15-22).
+- Fora do escopo por dependência: menu/login, painel e mapa do GC, autocadastro, Alertas (Arquitetura); busca de contatos do Batismo (decisão sobre dados pessoais); regra de menores (A01 §20); teste ponta a ponta com contas reais (Homologa tem participantes reais).
+- Homologação com dados fictícios e ROLLBACK; produção fora do escopo (DEC-014). R$ 0.
