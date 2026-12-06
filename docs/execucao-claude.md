@@ -128,6 +128,10 @@ V02 (percurso gráfico da Jornada) entregue em 0.5.8-rc.12. V01 (organograma), V
 
 Migração `20261206042756_comunicacao_gestao_sem_pessoa` aplicada em homologação: a Gestão sem pessoa vinculada abre o painel. Testes integrados aprovados. [Relatório](homologacao-comunicacao-gestao.md). Conta Master fictícia bloqueada: há cadastros reais no Homologa e não há outro projeto gratuito.
 
+## rc.14 e recorte rc.7.1 (06/12/2026)
+
+"null" no painel do dia da Agenda e no Connect corrigido na rc.14 (`3686bbd`). Recorte 0.5.8-rc.7.1 (rc.7 + V05 + "null") pronto em commit local `2f2d851`; envio da branch aguarda autorização. [Relatório](homologacao-rc14-null-e-recorte.md).
+
 ## Pendências: decisões do diretor × pendências técnicas
 
 | Tipo | Item | Efeito atual |

@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 0.5.8-rc.14 · homologação · "null" na Agenda e no Connect
+
+- O painel do dia da Agenda (Mês e Semana) deixou de mostrar "null" abaixo do último cartão; a lista de contatos do Connect também. Linha de detalhes vazia mostra "Sem informações adicionais para este culto".
+- Varredura estática `tests/sem-null-dom.mjs` contra o padrão em todo o `public/`.
+- Recorte 0.5.8-rc.7.1 preparado para o Homologa oficial: rc.7 + Espaços em linha + correções de "null". Sem migração. [Detalhes e caminho de integração](docs/homologacao-rc14-null-e-recorte.md).
+
 ## Banco de homologação · 06/12/2026 · Comunicação para a Gestão sem pessoa vinculada
 
 - O painel de Comunicação e as necessidades da Agenda passam a abrir para a Gestão sem pessoa vinculada. Antes, o menu mostrava a Comunicação e a abertura falhava com "Painel indisponível".

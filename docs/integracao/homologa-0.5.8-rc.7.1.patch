@@ -1,0 +1,343 @@
+From 2f2d851f166a4ad3650c5bb397d06e735e58bea2 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 5 Dec 2026 21:15:10 +0000
+Subject: [PATCH] =?UTF-8?q?Recorte=20para=20o=20Homologa=20oficial:=20rc.7?=
+ =?UTF-8?q?=20+=20Espa=C3=A7os=20em=20linha=20(CO-0007=20V05)=20+=20corre?=
+ =?UTF-8?q?=C3=A7=C3=B5es=20de=20"null"=20=C2=B7=200.5.8-rc.7.1?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Base: homologacao-adendo-15 (ad6354f, rc.7). Inclui somente:
+- CO-0007 V05 (de 7a6abb4): lista vertical de espaços, CSS e teste.
+- REQ-AGENDA-CELEBRACAO-SEM-NULL-20261206 (de 3686bbd): painel do dia da Agenda e lista do Connect.
+- Correções de "null"/"nullnull" da CO-0006 (de 81077b0), só interface, sem migração.
+- tests/sem-null-dom.mjs.
+Sem migração. Banco de homologação inalterado por este recorte.
+
+(cherry picked from commit 7a6abb439bda40cead46fa5237db2c030bf607fd)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_012e7VbL59XEt2t2r4U6r8GD
+---
+ public/agenda-publica/index.html  |  2 +-
+ public/agenda.js                  |  7 +++---
+ public/app.css                    | 20 ++++++++++++++++
+ public/app.js                     | 33 ++++++++++++++++++++-------
+ public/autocadastro/index.html    |  2 +-
+ public/cadastro-base.js           |  2 +-
+ public/connect.js                 |  2 +-
+ public/gc-painel.js               |  2 +-
+ public/index.html                 |  4 ++--
+ tests/navegador-estabilizacao.mjs | 38 +++++++++++++++++++++++++++++--
+ tests/sem-null-dom.mjs            | 21 +++++++++++++++++
+ 11 files changed, 113 insertions(+), 20 deletions(-)
+ create mode 100644 tests/sem-null-dom.mjs
+
+diff --git a/public/agenda-publica/index.html b/public/agenda-publica/index.html
+index 48219d6..882a4c8 100644
+--- a/public/agenda-publica/index.html
++++ b/public/agenda-publica/index.html
+@@ -6,7 +6,7 @@
+ <title>Agenda pública · Gênesis</title>
+ <link rel="stylesheet" href="agenda-publica.css?v=0.5.8-rc.5">
+ <script src="/vendor/supabase-js-2.119.2.js" defer></script>
+-<script src="/config.js?v=0.5.8-rc.7" defer></script><script src="agenda-publica.js?v=0.5.8-rc.5" defer></script>
++<script src="/config.js?v=0.5.8-rc.7.1" defer></script><script src="agenda-publica.js?v=0.5.8-rc.5" defer></script>
+ </head><body>
+ <header class="ap-head"><a class="ap-brand" href="/">gênesis <span>| gestão</span></a><a class="ap-back" href="/">‹ Voltar</a></header>
+ <main class="ap-wrap">
+diff --git a/public/agenda.js b/public/agenda.js
+index 9bafb33..e602b45 100644
+--- a/public/agenda.js
++++ b/public/agenda.js
+@@ -296,7 +296,7 @@ window.genesisAgenda = function ({target, campuses, campus, el, panel, button, r
+     return el('details',{class:'gn-agenda-event'},[
+       el('summary',{},[el('time',{text:time}),el('strong',{text:row.titulo})]),
+       el('p',{class:'muted',text:[row.tipo,states[row.estado],modes[row.modalidade],row.campus,
+-        row.fonte==='igrejas'?'Horário de Igrejas':null].filter(Boolean).join(' · ')}),
++        row.fonte==='igrejas'?'Horário de Igrejas':null].filter(Boolean).join(' · ')||'Sem informações adicionais para este culto'}),
+       row.descricao?el('p',{text:row.descricao}):null,
+       row.publico?el('p',{text:'Público total: '+row.publico.total+' · Visitantes: '+row.publico.visitantes+' · Crianças: '+row.publico.criancas}):null,
+       row.fonte==='agenda'&&(compromissos.has(row.id)||['planejada','confirmada'].includes(row.estado))
+@@ -357,7 +357,8 @@ window.genesisAgenda = function ({target, campuses, campus, el, panel, button, r
+         const add=create.querySelector('button');
+         dayDetails.replaceChildren(el('div',{class:'gn-agenda-period'},[heading,
+           add?el('button',{type:'button',text:'+',onclick:()=>add.click(),'aria-label':'Adicionar atividade neste dia'}):null]),
+-          ...events.map(eventTile),events.length?null:el('p',{class:'muted',text:'Nenhuma atividade para este dia.'}));
++          // REQ-AGENDA-CELEBRACAO-SEM-NULL: replaceChildren(null) escreve o texto "null" abaixo do último cartão.
++          ...events.map(eventTile),...(events.length?[]:[el('p',{class:'muted',text:'Nenhuma atividade para este dia.'})]));
+         fieldDate.value=state.date;
+       };
+       for(let date=start;date<=end;date=move(date,1)){
+@@ -376,7 +377,7 @@ window.genesisAgenda = function ({target, campuses, campus, el, panel, button, r
+         calendar.append(cell);
+       }
+       display.replaceChildren(calendar,types.size?el('div',{class:'gn-calendar-legend'},[...types].map(type=>
+-        el('span',{'data-kind':color(type),text:'● '+type}))):null);
++        el('span',{'data-kind':color(type),text:'● '+type}))):'');
+       renderDay();
+       return;
+     }
+diff --git a/public/app.css b/public/app.css
+index 717118a..a1f67e4 100644
+--- a/public/app.css
++++ b/public/app.css
+@@ -526,3 +526,23 @@ body.dashboard:not(.dark) {
+   .gn-bottom-nav button[aria-current=page] span { color:#a84c16; }
+ }
+ @media(max-width:480px) { .gn-gen-quick { grid-template-columns:repeat(3,minmax(0,1fr)); } }
++
++/* CO-0007 V05 · Espaços: um ambiente por linha */
++.gn-space-head { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:6px; }
++.gn-space-head button { margin:0; }
++.gn-space-list { display:grid; }
++.gn-space-row { display:grid; grid-template-columns:42px minmax(0,1fr) 150px 80px auto; gap:12px; align-items:center; padding:14px 0; border-top:1px solid var(--line); }
++.gn-space-row:first-child { border-top:0; }
++.gn-space-symbol { display:grid; place-items:center; width:42px; height:42px; border-radius:10px; background:#f5f5f4; color:var(--gn-orange-ink); }
++.gn-space-name { min-width:0; overflow-wrap:anywhere; }
++.gn-space-name strong, .gn-space-name small { display:block; }
++.gn-space-name small, .gn-space-use { color:var(--muted); font-size:12px; }
++.gn-space-state { justify-self:start; font-size:11px; background:#eef6ee; color:#256029; border-radius:5px; padding:3px 7px; font-weight:600; }
++.gn-space-state.gn-space-off { background:#fff0e4; color:#894416; }
++.gn-space-row > button { margin:0; }
++@media(max-width:720px) {
++  .gn-space-row { grid-template-columns:36px minmax(0,1fr) auto; gap:4px 10px; }
++  .gn-space-symbol { width:36px; height:36px; grid-row:1/4; align-self:start; }
++  .gn-space-name, .gn-space-use, .gn-space-state { grid-column:2; }
++  .gn-space-row > button { grid-column:3; grid-row:1/4; align-self:center; font-size:12px; padding:7px 10px; }
++}
+diff --git a/public/app.js b/public/app.js
+index 2f20110..aa07db8 100644
+--- a/public/app.js
++++ b/public/app.js
+@@ -260,8 +260,8 @@ window.mountGenesis = function(client,ctx,root) {
+    if(!bottomNav)return;
+    const item=(labelText,id,symbol,fn)=>el('button',{type:'button','aria-current':page===id?'page':null,onclick:fn||(()=>go(id))},[icon(symbol),el('span',{text:labelText})]);
+    bottomNav.replaceChildren(item('Início','genesiano','inicio'),
+-     allowedPage('agenda')?item('Agenda','agenda','agenda'):null,
+-     hasGifts?item('Contribuições','contribuicoes','missao'):null,
++     allowedPage('agenda')?item('Agenda','agenda','agenda'):'',
++     hasGifts?item('Contribuições','contribuicoes','missao'):'',
+      item('Meu cadastro','meu','usuario'),
+      item('Sair','sair','sair',()=>document.getElementById('logout')?.click()));
+  }
+@@ -454,7 +454,7 @@ window.mountGenesis = function(client,ctx,root) {
+    if(!document.getElementById('connect-css')){
+      document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.5'}));
+    }
+-   if(!window.genesisConnect)await import('/connect.js?v=0.5.8-rc.7');
++   if(!window.genesisConnect)await import('/connect.js?v=0.5.8-rc.7.1');
+    if(token!==serial)return;
+    if(!connectStates.has(c))connectStates.set(c,{});
+    await window.genesisConnect({target:content,campus:c,local,state:connectStates.get(c),
+@@ -584,7 +584,7 @@ window.mountGenesis = function(client,ctx,root) {
+      networks.length?el('nav',{class:'gn-gen-networks','aria-label':'Redes sociais do campus'},networks.map(r=>{
+        const name=r.rotulo||({instagram:'Instagram',youtube:'YouTube',facebook:'Facebook',tiktok:'TikTok',x:'X',site:'Site'})[r.plataforma]||'Rede';
+        return el('a',{href:r.url,target:'_blank',rel:'noopener noreferrer','aria-label':name,title:name},[icon('rede'),el('span',{text:name})]);
+-     })):null);
++     })):'');
+    return;
+  }
+  if(page==='disponibilidade'){
+@@ -738,9 +738,26 @@ window.mountGenesis = function(client,ctx,root) {
+      }));
+      area.querySelector('input').focus();
+    }
+-   content.append(panel('Cadastro de espaços de Igrejas',[
+-     button('Novo espaço',()=>editar(null),false),
+-     ...dados.espacos.map(espaco=>button(espaco.nome+(espaco.ativo?'':' · inativo'),()=>editar(espaco))),area
++   // CO-0007 V05: um ambiente por linha, com ícone, uso, ocupação do dia e situação; mesmo cadastro e mesmas ações.
++   const ocupacoes=nome=>(dados.ocupacao||[]).filter(row=>row.espaco===nome).length;
++   const linha=espaco=>{
++     const n=ocupacoes(espaco.nome);
++     const predio=document.createElementNS('http://www.w3.org/2000/svg','svg');
++     predio.setAttribute('viewBox','0 0 24 24');predio.setAttribute('aria-hidden','true');
++     predio.innerHTML='<path d="M3 21h18M6 21V4l12-2v19M14 12h.01"/>';
++     const simbolo=el('span',{class:'gn-space-symbol'},[predio]);
++     return el('div',{class:'gn-space-row','data-ativo':String(espaco.ativo)},[simbolo,
++       el('div',{class:'gn-space-name'},[el('strong',{text:espaco.nome}),
++         el('small',{text:espaco.compartilhavel?'Compartilhamento autorizado':'Uso exclusivo'})]),
++       el('span',{class:'gn-space-use',text:n?n+(n===1?' ocupação hoje':' ocupações hoje'):'Sem ocupação hoje'}),
++       el('span',{class:'gn-space-state'+(espaco.ativo?'':' gn-space-off'),text:espaco.ativo?'Ativo':'Inativo'}),
++       button('Editar',()=>editar(espaco))]);
++   };
++   content.append(panel('Ambientes cadastrados',[
++     el('div',{class:'gn-space-head'},[el('small',{class:'muted',text:dados.espacos.length+(dados.espacos.length===1?' espaço':' espaços')}),
++       button('＋ Novo espaço',()=>editar(null),false)]),
++     dados.espacos.length?el('div',{class:'gn-space-list'},dados.espacos.map(linha)):
++       el('p',{class:'muted',text:'Nenhum espaço cadastrado para este campus.'}),area
+    ]));
+    return;
+  }
+@@ -780,7 +797,7 @@ window.mountGenesis = function(client,ctx,root) {
+      isCurrent:()=>token===serial&&shell.isConnected,directory:page==='gcdiretorio'});
+    if(page==='gcpainel'&&token===serial&&shell.isConnected){
+      try{
+-       if(!window.genesisConnectRecebidos)await import('/connect.js?v=0.5.8-rc.7');
++       if(!window.genesisConnectRecebidos)await import('/connect.js?v=0.5.8-rc.7.1');
+        await window.genesisConnectRecebidos({target:content,campus:c,el,panel,form,sel,button,rpc,op,notify,reload:render,
+          isCurrent:()=>token===serial&&shell.isConnected});
+      }catch(error){if(token===serial&&shell.isConnected)notify(error.message);}
+diff --git a/public/autocadastro/index.html b/public/autocadastro/index.html
+index 766332a..8fda28d 100644
+--- a/public/autocadastro/index.html
++++ b/public/autocadastro/index.html
+@@ -10,7 +10,7 @@
+ <link rel="stylesheet" href="../pessoas.css?v=0.5.0-rc.14">
+ <script src="/vendor/supabase-js-2.119.2.js" defer></script>
+ <script src="../pessoas.js?v=0.5.0-rc.14" defer></script>
+-<script src="/config.js?v=0.5.8-rc.7" defer></script><script src="../autocadastro.js?v=0.5.2" defer></script>
++<script src="/config.js?v=0.5.8-rc.7.1" defer></script><script src="../autocadastro.js?v=0.5.2" defer></script>
+ </head>
+ <body class="gp-public">
+ <main class="gp-wrap">
+diff --git a/public/cadastro-base.js b/public/cadastro-base.js
+index efa05cd..9cbca1f 100644
+--- a/public/cadastro-base.js
++++ b/public/cadastro-base.js
+@@ -41,7 +41,7 @@ window.genesisCadastroBase=async function({target,campus,local,ui,service,isCurr
+     el('div',{class:'gn-connect-title'},[el('h1',{text:'Cadastro Base'}),el('p',{class:'muted',text:local+' · Administração'})]),
+     unread.length?panel('Alertas internos',unread.map(a=>el('div',{class:'gn-connect-line'},[
+       el('div',{class:'gn-connect-grow'},[el('strong',{text:a.titulo}),el('p',{class:'muted',text:a.campus+' · '+stamp(a.criado_em)})]),
+-      button('Marcar como lido',async()=>{try{await rpc('alerta_marcar_lido',{alerta:a.id});if(isCurrent())reload();}catch(e){notify(e.message);}})]))):null,
++      button('Marcar como lido',async()=>{try{await rpc('alerta_marcar_lido',{alerta:a.id});if(isCurrent())reload();}catch(e){notify(e.message);}})]))):'',
+     panel('Pendências do Cadastro Base',[
+       metrics([['Obrigatórias',obrig.length,obrig.length?'orange':'success'],['Complementares',compl.length,compl.length?'neutral':'success']]),
+       ...(pend.length?pend.map(pendLine):[el('p',{class:'muted',text:'Cadastro completo para este campus.'})])
+diff --git a/public/connect.js b/public/connect.js
+index 308353f..7eb86b7 100644
+--- a/public/connect.js
++++ b/public/connect.js
+@@ -246,7 +246,7 @@ window.genesisConnect=async function({target,campus,local,ui,service,isCurrent,s
+             label(categories,c.classificacao)+' · '+(c.responsavel?personNames.get(c.responsavel)||'Responsável designado':'Não atribuído')+(alertOf(c)?' · '+alertOf(c):'')})]),
+           el('span',{class:'gn-connect-tag',text:c.encerrado_em?'Encerrado':'Em acompanhamento'}),button('Abrir',()=>follow(c))
+         ]);
+-      }),visible.length?null:el('p',{class:'muted',text:'Nenhum contato encontrado.'}));
++      }),...(visible.length?[]:[el('p',{class:'muted',text:'Nenhum contato encontrado.'})]));
+     };
+     search.oninput=draw;situation.onchange=draw;
+     draw();
+diff --git a/public/gc-painel.js b/public/gc-painel.js
+index 6f96daa..9556575 100644
+--- a/public/gc-painel.js
++++ b/public/gc-painel.js
+@@ -194,7 +194,7 @@ window.genesisPainelGC = async function ({target, campus, el, panel, button, rpc
+     button('Cadastro e relação de GCs',()=>go('gcs')),
+     button('Nova supervisão',()=>adminForm('supervisao')),button('Nova coordenação',()=>adminForm('coordenacao')),
+     button('Vincular GC à coordenação',()=>adminForm('grupo')),button('Adicionar liderança',()=>adminForm('lider')),edit
+-  ]):null,detail);
++  ]):'',detail);
+   filters.onchange=()=>void render();
+   void render();
+ };
+diff --git a/public/index.html b/public/index.html
+index d823d6e..c2b90c7 100644
+--- a/public/index.html
++++ b/public/index.html
+@@ -27,8 +27,8 @@ body:not(.dashboard) .panel{border-top:3px solid var(--accent);padding:24px}.gl-
+ 
+ <div id="home" hidden><h1 id="welcome">Minha conta</h1><p id="identity"></p><div id="access"></div><button id="retryContext" class="secondary" type="button" hidden>Tentar carregar acesso</button><ul id="campuses"></ul><div id="dashboardRoot"></div></div>
+ <div id="message" class="notice" role="status" aria-live="polite" hidden></div><button id="logout" class="secondary" hidden>Sair</button>
+-</section><footer>gênesis church · versão 0.5.8-rc.7</footer>
++</section><footer>gênesis church · versão 0.5.8-rc.7.1</footer>
+ </div></main>
+ <section id="loadingScreen" class="gl-loading" hidden><div><div class="gl-brand">gênesis <span>| gestão</span></div><div class="gl-track" role="progressbar" aria-label="Carregamento" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="loadingBar"></span></div><small id="loadingStep" aria-live="polite">Preparando seu ambiente</small></div></section>
+ <script src="/vendor/supabase-js-2.119.2.js"></script>
+-<script src="/config.js?v=0.5.8-rc.7"></script><script src="pessoas.js?v=0.5.3"></script><script src="totp.js?v=0.5.0-rc.4"></script><script src="mapa.js?v=0.5.8-rc.2"></script><script src="agenda.js?v=0.5.6"></script><script src="gc-painel.js?v=0.5.0-rc.13"></script><script src="comunicacao.js?v=0.5.6"></script><script src="voluntario.js?v=0.5.1"></script><script src="app.js?v=0.5.8-rc.7"></script><script src="login.js?v=0.5.8-rc.5"></script></body></html>
+\ No newline at end of file
++<script src="/config.js?v=0.5.8-rc.7.1"></script><script src="pessoas.js?v=0.5.3"></script><script src="totp.js?v=0.5.0-rc.4"></script><script src="mapa.js?v=0.5.8-rc.2"></script><script src="agenda.js?v=0.5.6"></script><script src="gc-painel.js?v=0.5.0-rc.13"></script><script src="comunicacao.js?v=0.5.6"></script><script src="voluntario.js?v=0.5.1"></script><script src="app.js?v=0.5.8-rc.7.1"></script><script src="login.js?v=0.5.8-rc.5"></script></body></html>
+\ No newline at end of file
+diff --git a/tests/navegador-estabilizacao.mjs b/tests/navegador-estabilizacao.mjs
+index c713235..13384fb 100644
+--- a/tests/navegador-estabilizacao.mjs
++++ b/tests/navegador-estabilizacao.mjs
+@@ -99,8 +99,9 @@ window.supabase={
+         if(name==='gc_pendencias')return {data:[{id:'gc-a',previstos:3,sem_registro:1,realizados:1,nao_realizados:1}]};
+         if(name==='gc_encontros')return {data:[{id:'occ-a',dia:'2026-12-01',situacao:'sem_registro',pendente:true,inicio:'2026-12-01T19:00',inicio_utc:'2026-12-01T22:00:00Z'}]};
+         if(name==='agenda_espacos')return {data:{gerir:true,excepcao:false,
+-          espacos:[{id:'a',nome:'Templo fictício',ativo:true,compartilhavel:false},{id:'b',nome:'Sala fictícia',ativo:true}],
+-          ocupacao:[]}};
++          espacos:[{id:'a',nome:'Templo fictício',ativo:true,compartilhavel:false},{id:'b',nome:'Sala fictícia',ativo:true,compartilhavel:true},
++            {id:'c',nome:'Sala multiuso fictícia com nome longo para teste',ativo:false,compartilhavel:false}],
++          ocupacao:location.hash==='#espacos'?[{espaco:'Templo fictício',inicio:'2026-12-05T09:00',fim:'2026-12-05T11:00',reserva:'r1'}]:[]}};
+         if(name==='agenda_minha')return {data:{compromissos:[],avisos:[]}};
+         if(name==='agenda_publico_realizado')return {data:{}};
+         if(name==='agenda_publica')return {data:[{titulo:'Culto público de teste',descricao:'Evento fictício',
+@@ -424,6 +425,30 @@ window.supabase={
+   await until("document.querySelector('.gn-notice').textContent.includes('dois autenticadores verificados')");
+   assert.equal(await evaluate("testRequests.filter(([name])=>name==='mfa-enroll').length"),1);
+   console.log('TOTP · fator existente, código incorreto, enrollment de reserva e proteção contra repetição: OK');
++  // CO-0007 V05 · Espaços: um ambiente por linha, com uso, ocupação e situação; mesma ação de edição.
++  for(const [width,height] of [[320,700],[390,844],[1440,900]]){
++    await setViewport(width,height);
++    await open('/?espacos='+width+'#espacos');
++    await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");
++    await evaluate("document.getElementById('email').value='admin@example.invalid';document.getElementById('password').value='teste123';document.getElementById('loginForm').requestSubmit()");
++    await until("document.querySelector('.gn-head select')");
++    await evaluate("(()=>{const cp=document.querySelector('.gn-head select');cp.value='bahia';cp.dispatchEvent(new Event('change'))})()");
++    await until("document.querySelectorAll('.gn-space-row').length===3");
++    const linhas=await evaluate("[...document.querySelectorAll('.gn-space-row')].map(n=>[...n.children].slice(1,4).map(x=>x.innerText.replace(/\\n/g,' | ')).join(' · '))");
++    assert.deepEqual(linhas,['Templo fictício | Uso exclusivo · 1 ocupação hoje · Ativo','Sala fictícia | Compartilhamento autorizado · Sem ocupação hoje · Ativo',
++      'Sala multiuso fictícia com nome longo para teste | Uso exclusivo · Sem ocupação hoje · Inativo']);
++    assert.equal(await evaluate("new Set([...document.querySelectorAll('.gn-space-row')].map(n=>n.getBoundingClientRect().left)).size===1&&[...document.querySelectorAll('.gn-space-row')].every((n,i,a)=>!i||n.getBoundingClientRect().top>=a[i-1].getBoundingClientRect().bottom-1)"),true,'um ambiente por linha '+width);
++    assert.equal(await evaluate("[...document.querySelectorAll('.gn-space-row')].every(n=>n.querySelector('svg')&&n.querySelector('button').getBoundingClientRect().right<=document.documentElement.clientWidth)&&document.documentElement.scrollWidth===document.documentElement.clientWidth"),true,'sem corte '+width);
++    if(process.env.GENESIS_SHOT_DIR&&width!==320){
++      const box=await evaluate("(()=>{const r=document.querySelector('.gn-space-list').closest('.gn-panel').getBoundingClientRect();return [r.left+scrollX,r.top+scrollY,r.width,r.height]})()");
++      const shot=await call('Page.captureScreenshot',{captureBeyondViewport:true,clip:{x:box[0],y:box[1],width:box[2],height:box[3],scale:1}});
++      await writeFile(join(process.env.GENESIS_SHOT_DIR,'espacos-'+width+'.png'),Buffer.from(shot.data,'base64'));
++    }
++  }
++  await evaluate("[...document.querySelectorAll('.gn-space-row')][2].querySelector('button').click()");
++  await until("document.querySelector('.gn-space-list ~ div form [name=nome]')?.value.startsWith('Sala multiuso')");
++  assert.equal(await evaluate("document.querySelector('[name=ativo]').value"),'false');
++  console.log('CO-0007 V05 · Espaços: um ambiente por linha com uso, ocupação, situação e edição a 320, 390 e 1440 px: OK');
+   await setViewport(390,740);
+   await open('/#mapa');
+   await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");
+@@ -495,6 +520,15 @@ window.supabase={
+     assert.equal(await evaluate("document.querySelector('.gn-agenda-controls [aria-pressed=true]').textContent"),name);
+     assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true);
+   }
++  // REQ-AGENDA-CELEBRACAO-SEM-NULL: dia com atividade no calendário (celular) não mostra "null" abaixo do cartão.
++  await evaluate("[...document.querySelectorAll('.gn-agenda-controls button')].find(b=>b.textContent==='Mês').click()");
++  await until("document.querySelector('.gn-calendar-cell .gn-calendar-pill')");
++  await evaluate("document.querySelector('.gn-calendar-pill').closest('.gn-calendar-cell').click()");
++  await until("document.querySelector('.gn-agenda-event')");
++  {const dia=await evaluate("(()=>{const d=document.querySelector('.gn-agenda-event').parentElement;return {texto:d.innerText,nos:[...d.childNodes].filter(n=>n.nodeType===3&&n.textContent.trim()).map(n=>n.textContent)}})()");
++  assert.match(dia.texto,/Formação fictícia/);
++  assert.doesNotMatch(dia.texto,/\bnull\b/,'sem "null" no painel do dia');
++  assert.deepEqual(dia.nos,[],'sem nó de texto solto no painel do dia');}
+   await open('/#pessoas');
+   await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");
+   await evaluate("document.getElementById('email').value='admin@example.invalid';document.getElementById('password').value='teste123';document.getElementById('loginForm').requestSubmit()");
+diff --git a/tests/sem-null-dom.mjs b/tests/sem-null-dom.mjs
+new file mode 100644
+index 0000000..9ec5f45
+--- /dev/null
++++ b/tests/sem-null-dom.mjs
+@@ -0,0 +1,21 @@
++// REQ-AGENDA-CELEBRACAO-SEM-NULL-20261206: no DOM, append/replaceChildren(null) escreve o texto "null".
++// Varre public/ e reprova chamada DOM com null condicional como argumento de topo.
++import {readdirSync,readFileSync,statSync} from 'node:fs';
++import {join} from 'node:path';
++const files=[];
++const walk=d=>{for(const f of readdirSync(d)){const p=join(d,f);if(statSync(p).isDirectory())walk(p);else if(f.endsWith('.js')&&!p.includes('vendor'))files.push(p);}};
++walk(new URL('../public',import.meta.url).pathname);
++const falhas=[];
++for(const f of files){
++  const src=readFileSync(f,'utf8');const re=/\.(replaceChildren|append|prepend|before|after)\(/g;let m;
++  while((m=re.exec(src))){
++    let i=m.index+m[0].length,d=1;const s=i;while(d&&i<src.length){const c=src[i];if('([{'.includes(c))d++;else if(')]}'.includes(c))d--;i++;}
++    let depth=0,top='';for(const c of src.slice(s,i-1)){if('([{'.includes(c))depth++;else if(')]}'.includes(c))depth--;else if(depth===0)top+=c;}
++    if(/(\?|:)\s*null\b/.test(top))falhas.push(f+':'+src.slice(0,m.index).split('\n').length);
++  }
++}
++// O detector reprova o padrão antigo (controle positivo).
++const controle="x.replaceChildren(...a.map(f),a.length?null:el('p'))";
++if(!/(\?|:)\s*null\b/.test(controle.replace(/\([^()]*\)/g,'')))throw Error('detector inválido');
++if(falhas.length){console.error('null passado ao DOM:',falhas.join(', '));process.exit(1);}
++console.log('sem-null-dom: OK ('+files.length+' arquivos)');
+-- 
+2.43.0
+
