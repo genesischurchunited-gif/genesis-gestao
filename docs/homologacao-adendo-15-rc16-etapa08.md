@@ -25,6 +25,10 @@ Início autorizado pelo diretor no chat em 06/12/2026 ("Sim"), após DIR-VISTORI
 - Interface testada com API simulada; sem teste ponta a ponta autenticado no Homologa.
 - A RPC consolidada, como `connect_indicadores`, exige usuário com pessoa vinculada.
 
+## Integração ao Homologa oficial
+
+Merge `550dfb1` em `homologacao-adendo-15` (sobre `38e43ec`). Cloudflare "success"; link fixo https://b1479eac.genesis-gestao.pages.dev; o endereço oficial serve rodapé 0.5.8-rc.16 e `index.html`, `app.js`, `connect.js`, `connect.css` e `config.js` iguais ao Git.
+
 ## Migração e reversão
 
 - `20261206101339_adendo15_connect_indicadores_consolidado.sql`, MD5 `7a8042053e853fba6a419b9554d17709` igual à cópia no banco de homologação. Produção não alterada.
