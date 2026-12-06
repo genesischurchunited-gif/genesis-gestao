@@ -211,3 +211,11 @@ CO-0007 | V02 ENTREGUE EM HOMOLOGAÇÃO · 0.5.8-rc.12 · CHECKPOINT SEGURO | 05
 - Limite: sem login, a página não faz requisição ao banco; o destino efetivo das requisições autenticadas fica para o Work, com inspeção de rede. Não executado: Safari iOS.
 - Encaminhamento: Work, homologar V01–V05 no link fixo, incluindo Agenda e organograma no Safari de um iPhone. Etapa 08 não iniciada até a validação do Work.
 - Produção NÃO alterada. Nenhuma publicação. Banco não alterado. R$ 0.
+
+[2026-12-06 · Claude · Evidência complementar ao Work · destino das requisições autenticadas da rc.13 · MANUAL — "Continue" do diretor]
+- Origem: registro do Work (CO-0007 rc.13, AGUARDANDO DEPENDÊNCIA): falta confirmar o destino efetivo das requisições em sessão fictícia, e o executor do Work está sem Chromium. Central relida no HEAD b58e9f4.
+- Método (SIMULADO, não é homologação): Chromium do contêiner abrindo a prévia imutável https://e2b16794.genesis-gestao.pages.dev (SHA 6a9ebf0), com rede restrita a esse host. Toda requisição para fora da prévia foi interceptada no próprio navegador e respondida localmente: login com conta fictícia (example.invalid), sessão e contexto fictícios. Nenhuma requisição saiu do contêiner para Supabase; nenhum banco consultado ou alterado.
+- Resultado: 22 requisições interceptadas, todas para parpcubvauslnoxszdis.supabase.co (testes): auth/v1/token, auth/v1/user, rpc contexto_sessao_aplicacao, meu_contexto, contextos dos módulos, listar_pessoas_campus, listar_cultos, agenda_consultar, agenda_minha, agenda_publico_realizado, mapa_institucional, gc_mapa_estrutura, entre outras. Zero requisições à produção (qhofpjdqbirwbpdiffnk).
+- Limite: dados simulados vazios geram erro de tela esperado; não avalia V01–V05, regras, RLS nem resposta real do banco. Não substitui a verificação do Work com conta fictícia real e inspeção de rede, nem o teste em iPhone/Safari.
+- Script de apoio mantido fora do Git (scratchpad da sessão); candidata não alterada (HEAD 6a9ebf0).
+- Etapa 08 não iniciada. Produção NÃO alterada. Nenhuma publicação. R$ 0.
