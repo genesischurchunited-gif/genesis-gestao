@@ -95,7 +95,11 @@ window.supabase={
         if(name==='gc_mapa_estrutura'||name==='gc_meus_avisos'||name==='gc_participantes_escopo'||name==='gc_multiplicacoes')return {data:[]};
         if(name==='gc_estrutura')return {data:{admin:true,supervisoes:[{id:'sup-a',nome:'Supervisão fictícia',pastor:'Pessoa fictícia P',supervisor:'Pessoa fictícia P'}],coordenacoes:[],grupos:[
           {id:'gc-a',nome:'GC fictício A',ativo:true,vinculados:19,capacidade_contagem:17,capacidade:16,lideres:[],competencia:5}]}};
-        if(name==='gc_diretorio')return {data:[{nome:'GC fictício A',bairro:'Bairro de teste',dia:3,horario:'19:00:00'}]};
+        if(name==='gc_diretorio')return {data:[{id:'gc-a',nome:'GC fictício A',bairro:'Bairro de teste',dia:3,horario:'19:00:00',lider_habilitado:true},
+          {id:'gc-b',nome:'GC fictício B',bairro:'Outro bairro',dia:4,horario:'20:00:00',lider_habilitado:false}]};
+        if(name==='gc_interesse_enviar'){testRequests.push([name,args]);return {data:{recebido:true}};}
+        if(name==='gc_interesse_tratar'){testRequests.push([name,args]);return {data:null};}
+        if(name==='gc_interesses_recebidos')return {data:window.modoRestrito?[]:[{id:'int-1',gc:'GC fictício A',campus_id:'bahia',pessoa:'Interessado fictício',criado_em:'2026-12-06T12:00:00Z',estado:'aberto'}]};
         if(name==='gc_pendencias')return {data:[{id:'gc-a',previstos:3,sem_registro:1,realizados:1,nao_realizados:1}]};
         if(name==='gc_encontros')return {data:[{id:'occ-a',dia:'2026-12-01',situacao:'sem_registro',pendente:true,inicio:'2026-12-01T19:00',inicio_utc:'2026-12-01T22:00:00Z'}]};
         if(name==='agenda_espacos')return {data:{gerir:true,excepcao:false,
@@ -1106,6 +1110,7 @@ window.supabase={
   await until("location.hash==='#genesiano'&&document.querySelector('.gn-gen-hero')");
   assert.equal(await evaluate("document.querySelector('.gn-head select').options.length"),0);
   assert.doesNotMatch(await evaluate("document.querySelector('.gn-nav').textContent"),/Relação de Genesianos/);
+  assert.match(await evaluate("document.querySelector('.gn-nav').textContent"),/Meu GC/,'Meu GC no menu do Modo Genesiano');
   await evaluate("document.querySelector('.gn-user').open=true;"+option('Retornar ao Modo Gestão')+".click()");
   await until("location.hash==='#inicio'&&document.querySelector('.gn-nav').textContent.includes('Relação de Genesianos')");
   // CO-0006: toque em "Retornar ao Modo Gestão" enquanto a troca anterior ainda conclui não é descartado.
@@ -1225,6 +1230,30 @@ window.supabase={
   await evaluate("location.hash='#gcdiretorio'");
   await until("document.querySelector('input[aria-label]')");
   assert.match(await evaluate("document.querySelector('.gn-content').textContent"),/Bairro de teste/);
+  // Quero participar v1.0 · somente em GC com liderança habilitada; confirmação explícita; sem acompanhamento.
+  {
+    const qp="[...document.querySelectorAll('.gn-content button')].find(b=>b.textContent==='Quero participar')";
+    assert.equal(await evaluate("[...document.querySelectorAll('.gn-content button')].filter(b=>b.textContent==='Quero participar').length"),1,'só no GC com líder');
+    assert.match(await evaluate("document.querySelector('.gn-content').textContent"),/Sem liderança para receber interesse/);
+    assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true);
+    await evaluate(qp+".click()");
+    await until("[...document.querySelectorAll('.gn-content button')].some(b=>b.textContent==='Confirmar envio')");
+    assert.equal(await evaluate("testRequests.some(([n])=>n==='gc_interesse_enviar')"),false,'nada é enviado antes da confirmação');
+    assert.match(await evaluate("document.querySelector('.gn-content').textContent"),/não cria vínculo, visita nem inscrição/);
+    await evaluate("[...document.querySelectorAll('.gn-content button')].find(b=>b.textContent==='Confirmar envio').click()");
+    await until("testRequests.some(([n,a])=>n==='gc_interesse_enviar'&&a.grupo==='gc-a'&&a.op)");
+    await until("document.querySelector('.gn-content').textContent.includes('Interesse enviado')");
+    assert.match(await evaluate("document.querySelector('.gn-notice').textContent"),/Interesse recebido/);
+    assert.equal(await evaluate("[...document.querySelectorAll('.gn-content button')].some(b=>/retirar|acompanhar|meus interesses/i.test(b.textContent))"),false,'sem retirada ou acompanhamento');
+    await evaluate("location.hash='#gclembretes'");
+    await until("document.querySelector('.gn-content').textContent.includes('Interesses de participação recebidos')");
+    assert.match(await evaluate("document.querySelector('.gn-content').textContent"),/Interessado fictício/);
+    await evaluate("[...document.querySelectorAll('.gn-content button')].find(b=>b.textContent==='Registrar ciência').click()");
+    await until("testRequests.some(([n,a])=>n==='gc_interesse_tratar'&&a.interesse==='int-1'&&a.acao==='ciente')");
+    await evaluate("location.hash='#gcdiretorio'");
+    await until("document.querySelector('input[type=search]')");
+    console.log('Quero participar · GC com líder, confirmação, envio único, sem acompanhamento; liderança recebe e registra ciência (390 px): OK');
+  }
   await evaluate("const q=document.querySelector('input[type=search]');q.value='inexistente';q.dispatchEvent(new Event('input'));");
   await until("document.querySelector('.gn-content').textContent.includes('Nenhum GC encontrado')");
   console.log('GCs · 390 px, painel, detalhe semanal, justificativa obrigatória e busca no diretório: OK');
