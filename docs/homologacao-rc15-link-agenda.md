@@ -25,6 +25,11 @@ Limite: o teste é simulado. Na conta simulada há campus no mapa, então o bloc
 
 Evidência: `docs/evidencias/rc15-link-agenda/antes-390.png` e `depois-390.png`.
 
+## Integração ao Homologa oficial
+
+- Merge `38e43ec` em `homologacao-adendo-15` (sobre `cb94c77`), pela diretriz do diretor de integrar candidatas testadas sem parecer prévio. Código igual ao do commit `f4ea485` da branch de trabalho.
+- Cloudflare "success": link fixo https://e0de7183.genesis-gestao.pages.dev; endereço oficial https://homologacao-adendo-15.genesis-gestao.pages.dev serve rodapé 0.5.8-rc.15, e `index.html`, `app.js`, `app.css`, `config.js` e `agenda.js` são iguais ao Git.
+
 ## Reversão
 
 Voltar `homologacao-adendo-15` para `cb94c77` (rc.14). Sem migração a desfazer.
