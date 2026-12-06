@@ -50,7 +50,9 @@ const batismoStates=new Map();
  const mobile=window.matchMedia('(max-width: 850px)');
  const groups=[
    ['pessoas','Genesianos',[['painelgenesianos','Painel de Genesianos'],['pessoas','Relação de Genesianos'],['cadastro','Novo cadastro'],['solicitacoes','Cadastros em aprovação'],['vida','Vida eclesiástica']]],
-   ['igrejas','Igrejas',[['estrutura','Estrutura institucional'],['espacos','Espaços'],['cultos','Catálogo e histórico de cultos']]]
+   ['igrejas','Igrejas',[['estrutura','Estrutura institucional'],['espacos','Espaços'],['cultos','Catálogo e histórico de cultos']]],
+   // DIR-GC-ENTREGA-FUNCIONAL-20261206 · o painel de GCs não tinha entrada no menu Gestão (só pelos Eixos); mesmas rotas e guardas.
+   ['gc','Grupos de Crescimento',[['gcpainel','Painel de GCs'],['gcs','Cadastro e relação de GCs'],['gcdiretorio','Buscar GCs']]]
  ];
  const groupIcons={
    menu:'M4 6h16M4 12h16M4 18h16',
@@ -372,7 +374,7 @@ const batismoStates=new Map();
        ['Processos institucionais','processos','estrutura'],['Cadastro Base','cadastrobase','estrutura'],['Configurações','configuracoes','usuario']];
      nav.replaceChildren(el('p',{class:'gn-nav-label',text:'Gestão institucional'}),
        ...general.filter(([,id])=>allowedPage(id)).map(args=>primaryNav(...args)),
-       ...groups.filter(([, ,items])=>items.some(([id])=>allowedPage(id))).map(([key,label,items])=>navGroup(key,label,key==='igrejas'?'estrutura':'pessoas',
+       ...groups.filter(([, ,items])=>items.some(([id])=>allowedPage(id))).map(([key,label,items])=>navGroup(key,label,key==='igrejas'?'estrutura':key==='gc'?'comunidade':'pessoas',
          items.filter(([id])=>allowedPage(id)).map(([id,name])=>navItem(name,id)),items.some(([id])=>id===page))),
        ...institutional.filter(([,id])=>allowedPage(id)).map(args=>primaryNav(...args)));
      return;

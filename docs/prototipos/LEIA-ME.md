@@ -45,3 +45,7 @@ A [página inicial](index.html) reúne os sete protótipos aprovados. O pacote c
 ### Quero participar — Modo Genesiano (v1.0 aprovada)
 
 [24 · Quero participar](24-quero-participar.html) · [especificação](../adendos/quero-participar-modelagem-v0.1.md) · [matriz](../adendos/quero-participar-matriz-v0.1.md). Interesse exclusivamente GC; A01 §15 preservado. Sem acompanhamento pessoal do pedido; menores e destinatários conforme decisão do diretor. Não é ordem de implementação. Dados fictícios.
+
+### Organograma de GC
+
+[25 · Organograma GC](25-organograma-gc.html) · [especificação v1.2](../adendos/complemento-menu-gc-autocadastro-v1.md) · [matriz v1.2](../adendos/complemento-menu-gc-autocadastro-matriz-v1.md). GC11–GC17; CO-0007 V01; GC10 preservado. Dados fictícios.
