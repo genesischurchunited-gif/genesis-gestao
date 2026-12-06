@@ -492,7 +492,7 @@ window.mountGenesis = function(client,ctx,root) {
    if(!document.getElementById('connect-css')){
      document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.5'}));
    }
-   if(!window.genesisCadastroBase)await import('/cadastro-base.js?v=0.5.8-rc.5');
+   if(!window.genesisCadastroBase)await import('/cadastro-base.js?v=0.5.8-rc.7.1');
    if(token!==serial)return;
    if(!cadastroStates.has(c))cadastroStates.set(c,{});
    await window.genesisCadastroBase({target:content,campus:c,local,state:cadastroStates.get(c),
