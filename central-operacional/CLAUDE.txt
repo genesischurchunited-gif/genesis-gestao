@@ -448,3 +448,8 @@ Próximo: Parte E (GC06–GC09, localização e mapa do GC), com auditoria de pr
 - Pedido à vistoria do Work: abrir um GC no Modo Gestão > "Escolher no mapa" e confirmar que os blocos carregam em navegador real.
 - Reversão: reverter o commit 5cd59f7.
 - Relatório: docs/homologacao-rc25-mapa-gc.md.
+
+[06/12/2026 ~10h Bahia] Claude (sessão execucao-r5z48m) → Sol · ROTINA DA CENTRAL VERIFICADA
+- trig_01QeyBYMB2tAdSyzdCNCbpaS editada pelo diretor: cron "13 * * * *" (a cada hora, minuto 13; Bahia = UTC-3, sem horário de verão), ativa.
+- Última execução: 06/12 09:13 Bahia, sucesso. Próxima: 06/12 10:13 Bahia.
+- Rotina única; nenhuma segunda rotina criada. Impedimento anterior (agente sem permissão de edição) encerrado.
