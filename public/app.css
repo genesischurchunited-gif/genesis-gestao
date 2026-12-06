@@ -671,3 +671,8 @@ body.dashboard:not(.dark) {
 .gn-gc-filter-actions button { margin:0; width:auto; min-height:44px; }
 .gn-secondary { background:var(--panel)!important; color:var(--fg)!important; border:1px solid var(--line)!important; }
 .gn-gc-summary { margin:6px 0 0; }
+
+/* ML04 · Botões do menu móvel: ícone visível em fundo preto (também sobre a lateral clara), contraste, foco e alvo ≥44px. */
+.gn-shell .gn-icon-control { min-width:44px; min-height:44px; background:#151515!important; color:#fff!important; border:1px solid #555; }
+.gn-shell .gn-icon-control:focus-visible { outline:3px solid #e98236; outline-offset:2px; }
+.gn-sidebar .gn-close-menu { width:44px; }

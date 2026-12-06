@@ -409,6 +409,7 @@ window.supabase={
   await evaluate("document.getElementById('retryContext').click()");
 
   await until("document.querySelector('.gn-section-header')?.textContent.includes('Cadastros recebidos')");
+  assert.equal(await evaluate("localStorage.getItem('genesis.login.email')"),null,'ML05: sem consentimento o e-mail não é guardado');
   assert.equal(await evaluate("[...document.querySelectorAll('.gn-stat strong')].map(x=>x.textContent).join(',')"),'0,2,2,0');
   await evaluate("[...document.querySelectorAll('.gn-modes button')].find(b=>b.textContent==='Eixos').click()");
   await until("document.querySelector('.gn-nav').textContent.includes('Adoração & Presença')");
@@ -458,6 +459,33 @@ window.supabase={
   await evaluate(menu+'.click()');
   assert.equal(await evaluate('scrollY'),offset);
   console.log('Menu móvel · gesto dentro e fora, fim da lista, retomada e posição: OK');
+  // ML04 · botões do menu móvel: ícone visível em fundo preto (inclusive sobre a lateral clara), alvo ≥44 px, foco e fecha ao navegar.
+  if(await evaluate(menu+'.getAttribute("aria-expanded")')==='true')await evaluate(menu+'.click()');
+  await evaluate('scrollTo(0,0)');
+  await evaluate(menu+'.click()');
+  await until(menu+'.getAttribute("aria-expanded")==="true"');
+  await evaluate('document.querySelector(".gn-sidebar").scrollTop=0');
+  const controls=await evaluate(`[document.querySelector('.gn-head .gn-icon-control'),document.querySelector('.gn-sidebar .gn-close-menu')].map(b=>{
+    const r=b.getBoundingClientRect(),c=getComputedStyle(b),svg=getComputedStyle(b.querySelector('svg'));
+    return {w:r.width,h:r.height,bg:c.backgroundColor,fg:c.color,svg:svg.display,stroke:svg.stroke,inView:r.top>=0&&r.left>=0&&r.right<=innerWidth}})`);
+  for(const c of controls){
+    assert.ok(c.w>=44&&c.h>=44,'alvo ≥44 px '+JSON.stringify(c));
+    assert.equal(c.bg,'rgb(21, 21, 21)','fundo preto');
+    assert.equal(c.fg,'rgb(255, 255, 255)','ícone branco');
+    assert.notEqual(c.svg,'none');assert.equal(c.inView,true,JSON.stringify(controls));
+  }
+  assert.equal(await evaluate("document.querySelector('.gn-sidebar .gn-close-menu path').getAttribute('d')"),'M6 6l12 12M18 6L6 18','fechar usa ícone X');
+  await evaluate("document.querySelector('.gn-sidebar .gn-close-menu').focus()");
+  assert.match(await evaluate("getComputedStyle(document.querySelector('.gn-sidebar .gn-close-menu')).outlineStyle"),/solid|auto/);
+  await evaluate("document.querySelector('.gn-sidebar .gn-close-menu').click()");
+  await until(menu+'.getAttribute("aria-expanded")==="false"');
+  assert.equal(await evaluate('document.activeElement===document.querySelector(".gn-head .gn-icon-control")'),true,'foco volta ao botão do menu');
+  await evaluate(menu+'.click()');
+  await until(menu+'.getAttribute("aria-expanded")==="true"');
+  await evaluate("[...document.querySelectorAll('.gn-nav a.gn-nav-item:not(.selected)')].find(a=>a.getClientRects().length).click()");
+  await until(menu+'.getAttribute("aria-expanded")==="false"');
+  assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true);
+  console.log('Menu móvel · botões com ícone em fundo preto, 44 px, foco, fechar (X) e fecha ao navegar: OK');
   console.log('Gestão + Eixos · indicadores, rota/campus preservados e 1440/768/390 px: OK');
   await setViewport(1380,850);
   await open('/#inicio');

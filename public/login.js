@@ -96,6 +96,16 @@ $('retryContext').onclick=async()=>{
   try{await proceed();}finally{action.disabled=false;}
 };
 async function run(action){setBusy(true);msg('');try{await action()}catch(e){msg(e.message||'Não foi possível concluir a operação.')}finally{setBusy(false)}}
-$('loginForm').onsubmit=e=>{e.preventDefault();if(!client)return;run(async()=>{const email=$('email').value.trim(),password=$('password').value;$('password').value='';loading(0);let result;try{result=await client.auth.signInWithPassword({email,password});}finally{if(!result||result.error)loading(null);}if(result.error)throw Error('Não foi possível entrar. Confira seu e-mail, senha e ativação da conta.');await proceed()})};
+// ML05 · "Lembrar meu e-mail neste dispositivo": facultativo e desmarcado por padrão. Guarda somente o e-mail,
+// após consentimento explícito e login bem-sucedido; desmarcar remove o valor local. Nenhuma senha ou token é guardado.
+const rememberKey='genesis.login.email';
+const rememberStore={
+  get(){try{return window.localStorage.getItem(rememberKey)||'';}catch{return '';}},
+  set(value){try{window.localStorage.setItem(rememberKey,value);}catch{}},
+  clear(){try{window.localStorage.removeItem(rememberKey);}catch{}}
+};
+{const saved=rememberStore.get();if(saved){$('email').value=saved;$('rememberEmail').checked=true;}}
+$('rememberEmail').addEventListener('change',event=>{if(!event.target.checked)rememberStore.clear();});
+$('loginForm').onsubmit=e=>{e.preventDefault();if(!client)return;run(async()=>{const email=$('email').value.trim(),password=$('password').value;$('password').value='';loading(0);let result;try{result=await client.auth.signInWithPassword({email,password});}finally{if(!result||result.error)loading(null);}if(result.error)throw Error('Não foi possível entrar. Confira seu e-mail, senha e ativação da conta.');if($('rememberEmail').checked)rememberStore.set(email);else rememberStore.clear();await proceed()})};
 $('logout').onclick=()=>run(async()=>{const {error}=await client.auth.signOut({scope:'local'});clearPrivate();show('login');if(error)msg('Sessão local encerrada. Feche esta página.')});
 try{client=window.supabase.createClient(window.genesisConfig.endpoint,window.genesisConfig.key,{auth:{persistSession:false,autoRefreshToken:true,detectSessionInUrl:false}});$('enter').disabled=false}catch(e){msg('Não foi possível carregar o serviço de autenticação. Recarregue a página.')}

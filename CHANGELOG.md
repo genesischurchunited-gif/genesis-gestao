@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 0.5.8-rc.19 · homologação · lembrar e-mail e botões do menu móvel
+
+- Pacote Menu/GC/Autocadastro, Parte B. ML05: opção facultativa "Lembrar meu e-mail neste dispositivo", desmarcada em novo dispositivo; guarda só o e-mail após consentimento e login bem-sucedido; desmarcar remove o valor local; nenhuma senha ou token guardado; política de sessão inalterada.
+- ML04: botões de abrir e fechar o menu móvel com ícone branco em fundo preto (o de fechar ficava invisível sobre a lateral clara), alvo de 44 px, foco visível e ícone X no fechar. Fechar ao navegar preservado.
+- ML06: formulário nativo, `username`/`current-password`, olho dentro do campo e foco preservados (regressão). Sem banco nem migração. Detalhes em `docs/homologacao-rc19-login-menu.md`.
+
 ## 0.5.8-rc.18 · homologação · painel do GC e inclusão sem concordância
 
 - Pacote Menu/GC/Autocadastro, Parte A (GC01–GC05): indicadores antes dos filtros, filtros recolhidos, relação de GCs em painel próprio e inclusão inicial sem campo de concordância (migração `20261206105907` em homologação).
