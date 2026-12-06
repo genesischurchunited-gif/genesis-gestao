@@ -279,7 +279,9 @@ const batismoStates=new Map();
    if(id==='cadastro'||id==='solicitacoes')return admins.size>0;
    return campusList.length>0 && (id==='inicio'||id==='eixo'||groups.some(([, ,items])=>items.some(([key])=>key===id)));
  }
- const componentPages=new Map([['connect',['connect','Abrir Connect']],['gc',['gcpainel','Abrir Grupos de Crescimento']],['secretaria',['pessoas','Abrir Genesianos']],['kids',['legacykids','Configurar turmas']],['voluntarios',['voluntario','Abrir Serviço Voluntário']],['midia',['comunicacao','Abrir Comunicação']],['comunicacao',['comunicacao','Abrir Comunicação']]]);
+ const componentPages=new Map([['connect',['connect','Abrir Connect']],['gc',['gcpainel','Abrir Grupos de Crescimento']],['secretaria',['pessoas','Abrir Genesianos']],['kids',['legacykids','Configurar turmas']],['voluntarios',['voluntario','Abrir Serviço Voluntário']],['midia',['comunicacao','Abrir Comunicação']],['comunicacao',['comunicacao','Abrir Comunicação']],
+   // ML03: Trilha e Batismo no contexto ministerial do eixo, com as mesmas rotas e guardas já existentes.
+   ['trilha',['trilha','Abrir Trilha e Gabinete']],['batismo',['batismo','Abrir Escola do Batismo']]]);
  const componentName=entry=>({gc:'Grupos de Crescimento',midia:'Comunicação',voluntarios:'Serviço Voluntário'})[entry.codigo]||entry.nome;
  function currentRoute(){
    return page==='eixo'?'#eixo/'+axisId:'#'+page;
@@ -366,14 +368,36 @@ const batismoStates=new Map();
      return;
    }
    if(mode==='gestao'){
-     const general=[['Visão geral','inicio','geral'],['Agenda','agenda','agenda'],['Equipe Pastoral','pastoral','pessoas'],['Cursos','cursos','agenda'],['Trilha e Gabinete','trilha','pessoas'],['Escola do Batismo','batismo','pessoas']];
-     const institutional=[['Mapa institucional','mapa','estrutura'],['Funções ministeriais','funcoes','culto'],
-       ['Processos institucionais','processos','estrutura'],['Cadastro Base','cadastrobase','estrutura'],['Configurações','configuracoes','usuario']];
-     nav.replaceChildren(el('p',{class:'gn-nav-label',text:'Gestão institucional'}),
-       ...general.filter(([,id])=>allowedPage(id)).map(args=>primaryNav(...args)),
-       ...groups.filter(([, ,items])=>items.some(([id])=>allowedPage(id))).map(([key,label,items])=>navGroup(key,label,key==='igrejas'?'estrutura':'pessoas',
-         items.filter(([id])=>allowedPage(id)).map(([id,name])=>navItem(name,id)),items.some(([id])=>id===page))),
-       ...institutional.filter(([,id])=>allowedPage(id)).map(args=>primaryNav(...args)));
+     // ML01–ML03 (DIR-ARQ-MENU-GESTAO-E-LOGIN): agrupamento do menu Gestão. Mesmas rotas e a mesma guarda (allowedPage);
+     // nenhum acesso novo. Grupos sem item autorizado não aparecem.
+     const links=items=>items.filter(([id])=>allowedPage(id)).map(([id,name])=>navItem(name,id));
+     const group=(key,label,kind,items)=>{const list=links(items);return list.length?navGroup(key,label,kind,list,items.some(([id])=>id===page)):null;};
+     const top=(id,label,kind)=>allowedPage(id)?primaryNav(label,id,kind):null;
+     const ministries=el('div',{class:'gn-nav-ministerios'});
+     nav.replaceChildren(...[el('p',{class:'gn-nav-label',text:'Gestão institucional'}),
+       top('inicio','Visão geral','geral'),top('agenda','Agenda','agenda'),
+       group('pessoas','Genesianos','pessoas',groups[0][2]),
+       group('pastoral','Área Pastoral','pessoas',[['pastoral','Equipe Pastoral'],['trilha','Trilha e Gabinete']]),
+       group('igrejas','Estrutura Institucional','estrutura',[['estrutura','Campus'],['espacos','Espaços'],['cultos','Catálogo e histórico de cultos'],
+         ['mapa','Mapa institucional'],['processos','Processos institucionais'],['funcoes','Funções ministeriais']]),
+       group('gcs','Grupos de Crescimento','comunidade',[['gcpainel','Painel de GCs'],['gcs','Cadastro e relação de GCs'],['gcdiretorio','Buscar GCs']]),
+       ministries,
+       top('cursos','Cursos','agenda'),top('cadastrobase','Cadastro Base','estrutura'),top('configuracoes','Configurações','usuario')
+     ].filter(Boolean));
+     // Ministérios: catálogo real agrupado pelos eixos, só entradas autorizadas; GC fica no próprio grupo (sem duplicação).
+     if(allowedPage('eixo'))fetchCatalog(refresh).then(({axes,components})=>{
+       if(token!==navSerial||!shell.isConnected)return;
+       const axisIcons=['musica','producao','estrutura','pessoas','missao','culto'];
+       const axisGroups=axes.map((axis,index)=>{
+         const entries=components.filter(x=>x.eixo_id===axis.eixo_id&&x.codigo!=='gc').map(entry=>[entry,componentPages.get(entry.codigo)])
+           .filter(([,destination])=>destination&&allowedPage(destination[0]));
+         return navGroup('ministerio-'+axis.eixo_id,axis.nome,axisIcons[index]||'estrutura',
+           [navItem('Visão geral','eixo',axis.eixo_id),...entries.map(([entry,destination])=>navItem(componentName(entry),destination[0]))],
+           axisId===axis.eixo_id||entries.some(([,destination])=>destination[0]===page));
+       });
+       if(axisGroups.length)ministries.replaceChildren(navGroup('ministerios','Ministérios','missao',axisGroups,
+         page==='eixo'||axisGroups.some(g=>g.classList.contains('active'))));
+     }).catch(()=>{});
      return;
    }
    nav.replaceChildren(el('p',{class:'muted',text:'Carregando eixos…'}));

@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 0.5.8-rc.20 · homologação · estrutura do menu Gestão
+
+- Pacote Menu/GC/Autocadastro, Parte C (ML01–ML03): menu Gestão agrupado em Genesianos, Área Pastoral, Estrutura Institucional, Grupos de Crescimento e Ministérios por eixo, com as mesmas rotas e guardas. Trilha e Batismo abrem suas rotas no contexto do eixo. Sem banco. Detalhes em `docs/homologacao-rc20-menu-gestao.md`.
+
 ## 0.5.8-rc.19 · homologação · login e botão do menu móvel
 
 - Pacote Menu/GC/Autocadastro, Parte B (ML04–ML06): opção "Lembrar meu e-mail neste dispositivo" (desmarcada por padrão, só o e-mail, após login bem-sucedido; desmarcar remove) e botão do menu com fundo preto, ícone visível e alvo de 44 px. Sem banco. Detalhes em `docs/homologacao-rc19-login-menu.md`.
