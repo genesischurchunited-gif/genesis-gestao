@@ -1,5 +1,5 @@
 # Gênesis | Gestão — Índice Mestre de Evolução
-Atualização: 05/12/2026. Inventário documental de arquitetura, não autorização de implementação ou promoção. Fonte: A03 §13 (catálogo), Prompt Mestre, REQUISITOS.md, índice dos Adendos 01–16, índice dos protótipos, CO-0006/0007 e decisões do diretor nesta conversa. Atualizar a cada fechamento de módulo; manter IDs institucionais e não duplicar componentes.
+Atualização: 06/12/2026 (fechamento documental A16). Inventário documental de arquitetura, não autorização de implementação ou promoção. Fonte: A03 §13 (catálogo), Prompt Mestre, REQUISITOS.md, índice dos Adendos 01–16, índice dos protótipos, CO-0006/0007 e decisões do diretor nesta conversa. Atualizar a cada fechamento de módulo; manter IDs institucionais e não duplicar componentes.
 
 Legenda: M = modelagem específica aprovada (pode haver decisões residuais); B = base transversal aprovada, detalhamento específico não localizado nas fontes examinadas; P = modelagem parcial; D = encerrado por declaração do diretor, consolidação documental específica a verificar. Nenhum destes estados significa implementação integral, homologação ou publicação. Para estado técnico, consultar REQUISITOS.md e relatórios nominais da Central Operacional.
 
@@ -27,7 +27,7 @@ Legenda: M = modelagem específica aprovada (pode haver decisões residuais); B 
 | 19 | Missões & Ação Social | Amor em Ação | B | A01/A03; conferir requisitos próprios |
 | 20 | Missões & Ação Social | Fé em Ação | B | A01/A03; conferir requisitos próprios |
 | 21 | Missões & Ação Social | Escola de Missões | P | A01/A03 critérios de implantação; motor Cursos A15; programa específico a conferir |
-| 22 | Administração & Governança | Zeladoria | M | A16, matriz e protótipo 18; engenharia condicionada à autorização |
+| 22 | Administração & Governança | Zeladoria | M | [A16](adendos/16-zeladoria.md), [matriz](adendos/16-matriz-aceite.xlsx), [protótipo 18](prototipos/18-zeladoria.html); pacote canônico conferido; engenharia condicionada à autorização |
 | 23 | Administração & Governança | Secretaria | D | Diretor confirmou já concluída; A01/A04/A10/A15 contêm competências; localizar consolidação própria |
 | 24 | Administração & Governança | Tesouraria | P | A01/A13/A15-C01/A16; modelagem integral e Setor de Compras por último |
 
