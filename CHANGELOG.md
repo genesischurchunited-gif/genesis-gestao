@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 0.5.8-rc.25 · homologação · mapa do GC
+
+- Pacote Menu/GC/Autocadastro, Parte E (GC06–GC09): seleção do ponto do GC num mapa prateado (OpenStreetMap, atribuição visível, referer só da origem, sem pré-carga, sem busca de endereço), aberto sempre em região pública e carregado só sob demanda. Coordenadas manuais e validações do servidor preservadas. Sem banco. Detalhes em `docs/homologacao-rc25-mapa-gc.md`.
+
 ## 0.5.8-rc.24 · homologação · autocadastro: orientação de confirmação e reenvio
 
 - Pacote Menu/GC/Autocadastro, Parte D (AC01–AC05): orientação neutra aprovada após criar conta, reenvio do e-mail de confirmação por pedido explícito com resposta neutra e limite do servidor, falhas reais identificadas. Sem banco. Detalhes em `docs/homologacao-rc24-autocadastro.md`.
