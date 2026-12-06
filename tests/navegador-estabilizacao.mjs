@@ -1143,7 +1143,7 @@ window.supabase={
     const sub=label=>evaluate("(()=>{const d=[...document.querySelectorAll('.gn-nav details')].find(x=>x.querySelector(':scope > summary').textContent.trim()==="+JSON.stringify(label)+");return d?[...d.querySelectorAll(':scope > .gn-nav-sub > a')].map(x=>x.textContent.trim()+'='+x.getAttribute('href')).join('|'):null})()");
     assert.equal(await sub('Estrutura Institucional'),'Campus=#estrutura|Espaços=#espacos|Catálogo e histórico de cultos=#cultos|Mapa institucional=#mapa|Processos institucionais=#processos|Funções ministeriais=#funcoes');
     assert.equal(await sub('Área Pastoral'),'Equipe Pastoral=#pastoral|Trilha e Gabinete=#trilha');
-    assert.equal(await sub('Grupos de Crescimento'),'Painel de GCs=#gcpainel|Cadastro e relação de GCs=#gcs|Buscar GCs=#gcdiretorio');
+    assert.equal(await sub('Grupos de Crescimento'),'Painel de GCs=#gcpainel|Organograma de GCs=#gcorganograma|Cadastro e relação de GCs=#gcs|Buscar GCs=#gcdiretorio');
     assert.equal(await sub('Acolhimento e Integração'),'Visão geral=#eixo/acol|Batismo=#batismo|Connect=#connect|Trilha=#trilha','eixo com entradas autorizadas, sem GC duplicado');
     assert.equal(await sub('Adoração & Presença'),'Visão geral=#eixo/axis','componente sem rota não aparece na Gestão');
     // Navegar pelo submenu usa a mesma rota e guarda.
@@ -1167,6 +1167,19 @@ window.supabase={
     assert.equal(await evaluate("[...document.querySelectorAll('.gn-mapa-blocos img')].every(i=>/\\/3\\/\\d+\\/\\d+\\.png$/.test(i.src))"),true,'só blocos do zoom inicial');
     assert.equal(await evaluate("document.querySelector('.gn-content input[name=lat]').value"),'-12.971234','abrir o mapa não altera o formulário');
     console.log('Mapa do GC · formulário: carregamento sob pedido, região pública, coordenada salva preservada: OK');
+  }
+  // GC11–GC17 · organograma no app: rota própria, mesma fonte do Painel, módulo sob pedido e retorno ao detalhe existente.
+  {
+    await evaluate("location.hash='#gcpainel'");
+    await until("[...document.querySelectorAll('.gn-content button')].some(x=>x.textContent==='Organograma de GCs')");
+    await evaluate("[...document.querySelectorAll('.gn-content button')].find(x=>x.textContent==='Organograma de GCs').click()");
+    await until("location.hash==='#gcorganograma'&&document.querySelector('.gn-ogc-arvore')");
+    assert.match(await evaluate("document.querySelector('.gn-ogc-arvore').textContent"),/Pastor responsável.*Supervisão fictícia/);
+    assert.match(await evaluate("document.querySelector('.gn-ogc-sem').textContent"),/GC fictício A.*Sem coordenação atribuída/,'GC sem coordenação fora da árvore');
+    await evaluate("[...document.querySelectorAll('.gn-ogc-sem .gn-ogc-card')].find(x=>x.textContent.includes('GC fictício A')).click()");
+    await evaluate("[...document.querySelectorAll('.gn-ogc-detalhe button')].find(x=>x.textContent==='Abrir no Painel de GCs').click()");
+    await until("location.hash==='#gcpainel'&&[...document.querySelectorAll('.gn-content h3')].some(x=>x.textContent==='Participantes')");
+    console.log('Organograma de GC no app: rota, fonte do Painel, órfão sem pai presumido e retorno ao detalhe do GC: OK');
   }
   // ML04 · botão do menu em 390 px: fundo preto, ícone branco visível, alvo de 44 px, aria-expanded e fecha ao navegar.
   {
@@ -1254,7 +1267,7 @@ window.supabase={
     await evaluate("[...document.querySelectorAll('.gn-modes button')].find(b=>b.textContent==='Gestão').click()");
     await until("[...document.querySelectorAll('.gn-nav summary')].some(x=>x.textContent==='Grupos de Crescimento')");
     const itens=await evaluate("[...[...document.querySelectorAll('.gn-nav details')].find(d=>d.querySelector('summary').textContent==='Grupos de Crescimento').querySelectorAll('a')].map(a=>a.textContent+'='+a.getAttribute('href')).join('|')");
-    assert.equal(itens,'Painel de GCs=#gcpainel|Cadastro e relação de GCs=#gcs|Buscar GCs=#gcdiretorio','menu Gestão: Grupos de Crescimento');
+    assert.equal(itens,'Painel de GCs=#gcpainel|Organograma de GCs=#gcorganograma|Cadastro e relação de GCs=#gcs|Buscar GCs=#gcdiretorio','menu Gestão: Grupos de Crescimento');
     assert.equal(await evaluate("[...document.querySelectorAll('.gn-nav details')].find(d=>d.querySelector('summary').textContent==='Grupos de Crescimento').open"),true,'grupo aberto na página do painel');
     if(modo&&modo!=='Gestão')await evaluate("[...document.querySelectorAll('.gn-modes button')].find(b=>b.textContent==="+JSON.stringify(modo)+").click()");
     await setViewport(larguraAnterior,alturaAnterior);

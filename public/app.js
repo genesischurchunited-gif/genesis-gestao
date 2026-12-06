@@ -33,10 +33,10 @@ const trilhaSites=()=>[...new Map([...mapSites,...campusList].map(site=>[site.ca
    .filter(site=>cursosCampuses.has(site.campus_id));
  const communicationSites=()=>[...new Map([...mapSites,...campusList].map(site=>[site.campus_id,site])).values()]
    .filter(site=>communicationCampuses.has(site.campus_id));
- const availableCampuses=()=>page==='voluntario'?serviceSites():page==='legacykids'?campusList:page==='connect'?connectSites():page==='pastoral'?pastoralSites():page==='cadastrobase'?cadastroSites():page==='comunicacao'?communicationSites():page==='cursos'?cursosSites():page==='trilha'?trilhaSites():page==='batismo'?batismoSites():(page==='atribuicoescomunicacao'||page==='meuscursos'||page==='minhajornada')?[]:(['disponibilidade','gcpainel','gcdiretorio','gclembretes'].includes(page))?mapSites:(page==='agenda'||page==='minhaagenda'||page==='mapa')?(global?[united,...mapSites]:mapSites):options;
+ const availableCampuses=()=>page==='voluntario'?serviceSites():page==='legacykids'?campusList:page==='connect'?connectSites():page==='pastoral'?pastoralSites():page==='cadastrobase'?cadastroSites():page==='comunicacao'?communicationSites():page==='cursos'?cursosSites():page==='trilha'?trilhaSites():page==='batismo'?batismoSites():(page==='atribuicoescomunicacao'||page==='meuscursos'||page==='minhajornada')?[]:(['disponibilidade','gcpainel','gcorganograma','gcdiretorio','gclembretes'].includes(page))?mapSites:(page==='agenda'||page==='minhaagenda'||page==='mapa')?(global?[united,...mapSites]:mapSites):options;
  const initialCampus=[...options,...mapSites].find(site=>site.campus_id===ctx.ficha?.campus_vinculo);
  const fallbackCampus=options[0]||mapSites[0]||{campus_id:'proprio',nome:'Minha igreja'};
- let current=initialCampus||fallbackCampus, page=defaultPage, axisId=null, serial=0;
+ let current=initialCampus||fallbackCampus, page=defaultPage, axisId=null, serial=0, gcAbrir=null;
  let mode='gestao', navSerial=0, catalogRequest, sidebarOpen=!window.matchMedia('(max-width: 850px)').matches;
  const agendaState={};
  const communicationState={};
@@ -52,7 +52,7 @@ const batismoStates=new Map();
    ['pessoas','Genesianos',[['painelgenesianos','Painel de Genesianos'],['pessoas','Relação de Genesianos'],['cadastro','Novo cadastro'],['solicitacoes','Cadastros em aprovação'],['vida','Vida eclesiástica']]],
    ['igrejas','Igrejas',[['estrutura','Estrutura institucional'],['espacos','Espaços'],['cultos','Catálogo e histórico de cultos']]],
    // DIR-GC-ENTREGA-FUNCIONAL-20261206 · o painel de GCs não tinha entrada no menu Gestão (só pelos Eixos); mesmas rotas e guardas.
-   ['gc','Grupos de Crescimento',[['gcpainel','Painel de GCs'],['gcs','Cadastro e relação de GCs'],['gcdiretorio','Buscar GCs']]]
+   ['gc','Grupos de Crescimento',[['gcpainel','Painel de GCs'],['gcorganograma','Organograma de GCs'],['gcs','Cadastro e relação de GCs'],['gcdiretorio','Buscar GCs']]]
  ];
  const groupIcons={
    menu:'M4 6h16M4 12h16M4 18h16',
@@ -272,7 +272,7 @@ const batismoStates=new Map();
    if(id==='atribuicoescomunicacao')return mapSites.length>0;
    if(id==='gcdiretorio')return mapSites.length>0;
    if(id==='gclembretes')return mapSites.length>0&&!ctx.modoSessao?.genesiano;
-   if(id==='gcpainel')return mapSites.length>0&&!ctx.modoSessao?.genesiano;
+   if(id==='gcpainel'||id==='gcorganograma')return mapSites.length>0&&!ctx.modoSessao?.genesiano;
    if(id==='gcs')return campusList.length>0;
    if(id==='eixo')return !ctx.modoSessao?.genesiano&&(campusList.length>0||mapSites.length>0);
    if(id==='processos')return global;
@@ -368,6 +368,7 @@ const batismoStates=new Map();
      if(allowedPage('cadastrobase'))nav.append(primaryNav('Cadastro Base','cadastrobase','estrutura'));
      if(allowedPage('comunicacao'))nav.append(navItem('Comunicação · Demandas','comunicacao'));
      if(allowedPage('gcpainel'))nav.append(navItem('Painel de GCs','gcpainel'));
+     if(allowedPage('gcorganograma'))nav.append(navItem('Organograma de GCs','gcorganograma'));
      if(allowedPage('gcdiretorio'))nav.append(navItem('Buscar GCs','gcdiretorio'));
      if(allowedPage('mapa'))nav.append(navGroup('estrutura','Igrejas','estrutura',[navItem('Mapa Institucional','mapa')],page==='mapa'));
      return;
@@ -385,7 +386,7 @@ const batismoStates=new Map();
        group('pastoral','Área Pastoral','pessoas',[['pastoral','Equipe Pastoral'],['trilha','Trilha e Gabinete']]),
        group('igrejas','Estrutura Institucional','estrutura',[['estrutura','Campus'],['espacos','Espaços'],['cultos','Catálogo e histórico de cultos'],
          ['mapa','Mapa institucional'],['processos','Processos institucionais'],['funcoes','Funções ministeriais']]),
-       group('gcs','Grupos de Crescimento','comunidade',[['gcpainel','Painel de GCs'],['gcs','Cadastro e relação de GCs'],['gcdiretorio','Buscar GCs']]),
+       group('gcs','Grupos de Crescimento','comunidade',[['gcpainel','Painel de GCs'],['gcorganograma','Organograma de GCs'],['gcs','Cadastro e relação de GCs'],['gcdiretorio','Buscar GCs']]),
        ministries,
        top('cursos','Cursos','agenda'),top('cadastrobase','Cadastro Base','estrutura'),top('configuracoes','Configurações','usuario')
      ].filter(Boolean));
@@ -926,13 +927,26 @@ const batismoStates=new Map();
    ]));
    return;
  }
+ if(page==='gcorganograma'){
+   // GC11–GC17: mesma fonte e campus do Painel; o servidor recorta o escopo.
+   const data=await rpc('gc_estrutura',{campus_alvo:c});
+   if(!window.genesisOrganogramaGC)await import('/gc-organograma.js?v=0.5.8-rc.26');
+   if(token!==serial||!shell.isConnected)return;
+   content.replaceChildren();
+   title('Organograma de GCs',local);
+   content.append(panel('Estrutura de GCs',[
+     el('div',{class:'gn-actions'},[button('Painel de GCs',()=>go('gcpainel'))]),
+     window.genesisOrganogramaGC({el,data,abrirGrupo:id=>{gcAbrir=id;go('gcpainel');}})]));
+   return;
+ }
  if(page==='gcpainel'||page==='gcdiretorio'){
+   const abrir=page==='gcpainel'?gcAbrir:null;gcAbrir=null;
    content.replaceChildren();
    title(page==='gcdiretorio'?'Buscar GCs':'Painel de Grupos de Crescimento',local);
    const semVinculo=page==='gcdiretorio'?!(await rpc('meus_gcs')).some(g=>g.principal):false;
    if(token!==serial)return;
    await window.genesisPainelGC({target:content,campus:c,el,panel,button,rpc,notify,go,reload:render,
-     isCurrent:()=>token===serial&&shell.isConnected,directory:page==='gcdiretorio',semVinculo});
+     isCurrent:()=>token===serial&&shell.isConnected,directory:page==='gcdiretorio',semVinculo,abrir});
    if(page==='gcpainel'&&token===serial&&shell.isConnected){
      try{
        if(!window.genesisConnectRecebidos)await import('/connect.js?v=0.5.8-rc.17');
