@@ -106,6 +106,41 @@
     root.replaceChildren(form);
     form.addEventListener('submit', event => { event.preventDefault(); authenticate(false); });
 
+    // AC01–AC05 (REQ-AUTOCADASTRO-ORIENTAR-CONFIRMACAO-20261206): conta Auth, confirmação de e-mail, Cadastro Único e
+    // aprovação continuam etapas distintas. Mensagens neutras: nada revela se um e-mail já tem conta. O reenvio só ocorre
+    // por pedido explícito e o limite é o do servidor (sem prazo fixo no produto).
+    const NEUTRAL = 'Se você já pediu o cadastro, procure o e-mail de confirmação na caixa de entrada, no spam ou no lixo eletrônico. ' +
+      'Clique no link e volte para Entrar. Não precisa criar outra conta. Se não encontrar o e-mail, aguarde antes de pedir um novo envio.';
+    const rateLimited = error => error?.status === 429 || /rate_limit/.test(error?.code || '');
+    const redirect = location.origin + location.pathname;
+
+    function confirmation(address, intro) {
+      status.textContent = intro;
+      const note = element('p', NEUTRAL, { class: 'gp-confirmacao' });
+      const feedback = element('p', '', { role: 'status', 'aria-live': 'polite' });
+      const resend = button('Reenviar e-mail de confirmação', async () => {
+        if (resend.disabled) return;
+        resend.disabled = true;
+        feedback.textContent = 'Enviando…';
+        try {
+          const { error } = await client.auth.resend({ type: 'signup', email: address, options: { emailRedirectTo: redirect } });
+          if (rateLimited(error)) feedback.textContent = 'Aguarde antes de pedir um novo envio.';
+          else if (error) feedback.textContent = 'Não foi possível pedir o reenvio agora. Tente novamente mais tarde.';
+          else feedback.textContent = 'Se houver uma confirmação pendente para este e-mail, um novo link foi enviado.';
+        } catch {
+          feedback.textContent = 'Não foi possível pedir o reenvio agora. Verifique sua conexão e tente novamente.';
+        } finally { resend.disabled = false; }
+      });
+      const back = button('Voltar para Entrar', () => {
+        root.replaceChildren(form);
+        status.textContent = signupAllowed ? 'Use seu e-mail para entrar ou criar uma conta.' : 'Entre com uma conta já habilitada pela secretaria.';
+        email.value = address;
+        password.focus();
+      });
+      root.replaceChildren(element('div', '', { class: 'gp-confirmacao-bloco' }));
+      root.firstChild.append(note, resend, feedback, back);
+    }
+
     async function authenticate(create) {
       if (!form.reportValidity()) return;
       if (create && password.value.length < 8) {
@@ -113,17 +148,24 @@
         return;
       }
       login.disabled = signup.disabled = true;
+      const address = email.value.trim();
       try {
-        const credentials = { email: email.value.trim(), password: password.value };
-        const { data, error } = create ? await client.auth.signUp({ ...credentials,
-          options: { emailRedirectTo: location.origin + location.pathname } }) :
+        const credentials = { email: address, password: password.value };
+        const { data, error } = create ? await client.auth.signUp({ ...credentials, options: { emailRedirectTo: redirect } }) :
           await client.auth.signInWithPassword(credentials);
+        if (create) {
+          if (rateLimited(error)) { confirmation(address, 'Pedido recebido há pouco.'); return; }
+          if (error) { status.textContent = 'Não foi possível criar a conta agora. Tente novamente mais tarde ou procure a secretaria.'; return; }
+          if (data.session && data.user?.email_confirmed_at) { await openForm(data.user); return; }
+          confirmation(address, 'Falta confirmar o e-mail.');
+          return;
+        }
+        if (error?.code === 'email_not_confirmed') { confirmation(address, 'Seu e-mail ainda não foi confirmado.'); return; }
         if (error) throw Error();
         if (data.session && data.user?.email_confirmed_at) await openForm(data.user);
-        else status.textContent = 'Confira seu e-mail para confirmar a conta e retornar a este formulário.';
+        else confirmation(address, 'Seu e-mail ainda não foi confirmado.');
       } catch {
-        status.textContent = create ? 'Não foi possível criar a conta. Verifique com a secretaria.' :
-          'Não foi possível entrar. Confira o e-mail, a senha e a confirmação da conta.';
+        status.textContent = 'Não foi possível entrar. Confira o e-mail, a senha e a confirmação da conta.';
       } finally { login.disabled = signup.disabled = false; password.value = ''; }
     }
   }

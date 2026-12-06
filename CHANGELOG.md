@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 0.5.8-rc.24 · homologação · autocadastro: orientação de confirmação e reenvio
+
+- Pacote Menu/GC/Autocadastro, Parte D (AC01–AC05): orientação neutra aprovada após criar conta, reenvio do e-mail de confirmação por pedido explícito com resposta neutra e limite do servidor, falhas reais identificadas. Sem banco. Detalhes em `docs/homologacao-rc24-autocadastro.md`.
+
 ## 0.5.8-rc.23 · homologação · estrutura do menu Gestão
 
 - Pacote Menu/GC/Autocadastro, Parte C (ML01–ML03): menu Gestão agrupado em Genesianos, Área Pastoral, Estrutura Institucional, Grupos de Crescimento e Ministérios por eixo, com as mesmas rotas e guardas. Trilha e Batismo abrem suas rotas no contexto do eixo. Sem banco. Detalhes em `docs/homologacao-rc23-menu-gestao.md`.
