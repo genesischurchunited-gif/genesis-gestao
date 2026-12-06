@@ -44,3 +44,5 @@ Merge `550dfb1` em `homologacao-adendo-15` (sobre `38e43ec`). Cloudflare "succes
 | `navegador-estabilizacao` | Simulado | 29 blocos OK; filtros enviados ao servidor, preservados após recarregar e identificados no cabeçalho do PDF. |
 
 Limite: a lista nominal (CSV) continua sem filtros. Reversão do banco: recriar as funções de três e dois argumentos a partir de `20261204231851` e `20261206101339`.
+
+Integração rc.17: merge `fcb7069` em `homologacao-adendo-15` (sobre `550dfb1`); Cloudflare "success"; link fixo https://8a745a10.genesis-gestao.pages.dev; endereço oficial com rodapé 0.5.8-rc.17 e 5 ativos iguais ao Git. Reversão do Homologa: voltar para `550dfb1`.
