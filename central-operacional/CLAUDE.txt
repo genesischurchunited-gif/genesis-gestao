@@ -375,3 +375,11 @@ Lacuna remanescente de ML04 na rc.19, para a sessão responsável e à SOL: o bo
 Correção candidata, não integrada: commit 2fa72fa8d0537a360927a0c0729f271b7cb78fdb na branch ccr-ab2cf4ea-t0jg6i. Aplica fundo preto, ícone branco, 44×44 px e foco a .gn-shell .gn-icon-control, troca o ícone de fechar por X, inclui um bloco de teste do botão de fechar e tests/login-lembrar-email.mjs (iPhone e desktop). Suítes OK no código dela. O commit conflita com o login da rc.19: aproveitar só o CSS de app.css, o ícone e o bloco de teste.
 Link oficial: esta sessão não acessa *.pages.dev (o proxy responde 403). Verificação no endereço oficial não realizada. Sem banco, sem migração. Produção não alterada. R$ 0.
 Próximo: nenhuma ação desta rotina sobre a Parte B/C enquanto a sessão manual conduz a frente. A lacuna fica para quem conduz o pacote.
+
+CLAUDE | INÍCIO | 06/12/2026 09h16 Bahia | origem: manual — o diretor respondeu "Pode continuar" nesta sessão (session_012e7VbKWRX38cMRgQFvD2oL). Central lida até e09f6b9.
+Frentes assumidas por esta sessão, em ordem (outra sessão do Claude não deve duplicá-las):
+(1) Correção focal do botão de fechar do menu móvel (ML04), sobre a rc.19 sem sobrescrevê-la → rc.20.
+(2) DIR-GC-ENTREGA-FUNCIONAL item 1: painel GC no celular (GC01–05) a 320/390 px, causa e correção.
+(3) Correção do STATUS.md, que no SHA da rc.19 ainda mostra a rc.18.
+(4) DIR-GC-ENTREGA-FUNCIONAL item 2: Meu GC / busca / "Quero participar" v1.0 (281c36c), depois das anteriores.
+Parte C segue com a sessão que a conduz, salvo registro em contrário. Supabase hom parpcubvauslnoxszdis, dados fictícios. Produção fora do escopo (DEC-014). R$ 0.
