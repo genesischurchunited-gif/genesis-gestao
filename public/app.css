@@ -765,3 +765,6 @@ body.dashboard:not(.dark) {
 .gn-escala-pendentes summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 .gn-escala-pendentes li{overflow-wrap:anywhere}
 .gn-escala .gn-field select{max-width:100%}
+.gn-escala-permutas{margin:0;padding-left:18px;display:grid;gap:8px}
+.gn-escala-permutas li{overflow-wrap:anywhere}
+.gn-escala-permutas button{margin-top:6px}

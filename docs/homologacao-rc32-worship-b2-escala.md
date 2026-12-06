@@ -46,6 +46,10 @@ A segunda migração corrige um defeito encontrado pelo teste integrado. `connec
 | `tests/escala-ministerial.mjs` (iPhone 13, 320, 390 e 1440 px) | Simulado | OK |
 | As 12 suítes de regressão e `equipes-ministeriais` (o `navegador-estabilizacao` agora inclui "Escala do culto" no grupo Ministérios) | Simulado | OK |
 
+## Publicação
+
+Homologa oficial `homologacao-adendo-15` em `635bb44`. O deploy do Cloudflare terminou com sucesso e o rodapé mostra 0.5.8-rc.32. Os hashes de `/`, `app.js`, `escala.js` e `app.css` na URL oficial são iguais aos do commit. O fluxo autenticado não foi verificado a partir do contêiner, que não tem acesso ao Supabase.
+
 ## Reversão
 
 Cliente: reverter os commits desta entrega. Banco (homologação), em transação:

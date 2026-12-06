@@ -79,37 +79,66 @@ window.genesisEscala=async function({target,campus,local,ui,service,isCurrent,st
   }
 };
 
-// Minha escala: designações publicadas da própria pessoa; confirmação ou recusa antes do início (A05 §§53–56).
+// Minha escala: designações publicadas da própria pessoa; confirmação ou recusa antes do início (A05 §§53–56)
+// e permuta entre Genesianos (A09 §14): concordância das duas pessoas, validação e troca no servidor, sem aprovação da liderança.
+const PERMUTA={pendente:'Aguardando resposta',efetivada:'Permuta efetivada',recusada:'Recusada',cancelada:'Cancelada',invalidada:'Sem efeito'};
+const resumo=x=>x.titulo+' · '+quando(x)+' · '+x.ministerio+' · '+x.funcao;
 window.genesisMinhaEscala=async function({target,ui,service,isCurrent}){
-  const {el,button,panel}=ui;
+  const {el,button,panel,sel,form}=ui;
   const {rpc,notify,op,reload}=service;
-  const itens=await rpc('minha_escala',{});
+  const [itens,permutas]=await Promise.all([rpc('minha_escala',{}),rpc('minhas_permutas',{})]);
   if(!isCurrent())return;
   const raiz=el('div',{class:'gn-equipe gn-escala'});
   target.replaceChildren(el('div',{class:'gn-connect-title'},[el('h1',{text:'Minha escala'}),el('p',{class:'muted',text:'Designações publicadas pela liderança'})]),raiz);
-  if(!(itens||[]).length){raiz.append(panel('Minha escala',[el('p',{class:'muted',text:'Nenhuma escala publicada para você.'})]));return;}
-  const responder=(d,resposta)=>button(resposta==='confirmada'?'Confirmar':'Recusar',async()=>{
-    try{await rpc('escala_responder',{op:op(),designacao:d.designacao_id,resposta});if(!isCurrent())return;await reload();
-      notify(resposta==='confirmada'?'Presença confirmada.':'Recusa registrada. A liderança será informada pela escala.');}
-    catch(error){if(isCurrent())notify(error.message);}
-  },resposta!=='confirmada');
-  const detalhe=el('div',{class:'gn-equipe-slot'});
-  raiz.append(panel('Minha escala',[el('div',{class:'gn-equipe-lista'},itens.map(d=>el('div',{class:'gn-equipe-item','data-resposta':d.resposta||'pendente'},[
-    el('div',{class:'gn-connect-grow'},[el('strong',{text:d.titulo}),
-      el('p',{class:'muted',text:quando(d)+' · '+d.campus}),
-      el('p',{text:d.ministerio+' · '+d.funcao}),
-      el('p',{class:'gn-escala-estado','data-estado':d.resposta||'pendente',text:RESPOSTAS[d.resposta]||('Aguardando sua confirmação até '+prazo(d.prazo))})]),
+  const agir=(texto,fn,mensagem,secundario=true)=>button(texto,async()=>{
+    try{await fn();if(!isCurrent())return;await reload();notify(mensagem);}catch(error){if(isCurrent())notify(error.message);}
+  },secundario);
+  const recebidas=(permutas||[]).filter(x=>x.estado==='pendente'&&x.recebida);
+  if(recebidas.length)raiz.append(panel('Permutas recebidas',[el('div',{class:'gn-equipe-lista'},recebidas.map(x=>el('div',{class:'gn-equipe-item','data-permuta':'recebida'},[
+    el('div',{class:'gn-connect-grow'},[el('strong',{text:x.outro+' propõe trocar'}),
+      el('p',{text:'Você assume: '+resumo(x.outra)}),el('p',{text:'Você deixa: '+resumo(x.minha)})]),
     el('div',{class:'gn-actions'},[
-      !d.iniciada&&d.resposta!=='confirmada'?responder(d,'confirmada'):null,
-      !d.iniciada&&d.resposta!=='recusada'?responder(d,'recusada'):null,
-      button('Ver escala do culto',async()=>{
-        try{const c=await rpc('escala_culto',{campus:d.campus_id,ocorrencia:d.ocorrencia_id,dia:d.dia});if(!isCurrent())return;
-          detalhe.replaceChildren(panel(c.ocorrencia.titulo+' · '+quando(c.ocorrencia),(c.ministerios||[]).map(m=>el('section',{},[el('h3',{text:m.nome}),
-            el('ul',{},(m.designacoes||[]).map(x=>el('li',{text:x.nome+' · '+x.funcao})))]))));
-          detalhe.scrollIntoView({block:'nearest'});}
-        catch(error){if(isCurrent())notify(error.message);}
-      })
-    ].filter(Boolean))]))),detalhe,
-    el('p',{class:'muted',text:'A recusa não exige justificativa. Depois do início da atividade, fale com a liderança.'})]));
+      agir('Aceitar permuta',()=>rpc('escala_permuta_responder',{op:op(),permuta:x.permuta_id,aceitar:true}),'Permuta efetivada. A escala foi atualizada.',false),
+      agir('Recusar permuta',()=>rpc('escala_permuta_responder',{op:op(),permuta:x.permuta_id,aceitar:false}),'Permuta recusada.')])]))),
+    el('p',{class:'muted',text:'Ao aceitar, o sistema confere os requisitos e troca as duas designações de uma só vez, sem aprovação adicional da liderança.'})]));
+  if(!(itens||[]).length)raiz.append(panel('Minha escala',[el('p',{class:'muted',text:'Nenhuma escala publicada para você.'})]));
+  else{
+    const responder=(d,resposta)=>agir(resposta==='confirmada'?'Confirmar':'Recusar',()=>rpc('escala_responder',{op:op(),designacao:d.designacao_id,resposta}),
+      resposta==='confirmada'?'Presença confirmada.':'Recusa registrada. A liderança vê a recusa na escala.',resposta!=='confirmada');
+    const detalhe=el('div',{class:'gn-equipe-slot'});
+    raiz.append(panel('Minha escala',[el('div',{class:'gn-equipe-lista'},itens.map(d=>{
+      const slot=el('div',{class:'gn-equipe-slot'});
+      return el('div',{class:'gn-equipe-item','data-resposta':d.resposta||'pendente'},[
+        el('div',{class:'gn-connect-grow'},[el('strong',{text:d.titulo}),
+          el('p',{class:'muted',text:quando(d)+' · '+d.campus}),
+          el('p',{text:d.ministerio+' · '+d.funcao}),
+          el('p',{class:'gn-escala-estado','data-estado':d.resposta||'pendente',text:RESPOSTAS[d.resposta]||('Aguardando sua confirmação até '+prazo(d.prazo))})]),
+        el('div',{class:'gn-actions'},[
+          !d.iniciada&&d.resposta!=='confirmada'?responder(d,'confirmada'):null,
+          !d.iniciada&&d.resposta!=='recusada'?responder(d,'recusada'):null,
+          !d.iniciada&&d.resposta!=='recusada'?button('Propor permuta',async()=>{
+            try{const opcoes=await rpc('escala_permuta_opcoes',{designacao:d.designacao_id});if(!isCurrent())return;
+              slot.replaceChildren(opcoes.length?form([sel('Trocar com','outra',[['','Selecione'],...opcoes.map(o=>[o.designacao_id,o.nome+' · '+resumo(o)])])],
+                'Enviar proposta',async({outra})=>{if(!outra)throw Error('Selecione com quem trocar.');
+                  await rpc('escala_permuta_solicitar',{op:op(),designacao:d.designacao_id,outra});if(!isCurrent())return;await reload();
+                  notify('Proposta enviada. A troca acontece quando a outra pessoa aceitar.');}):
+                el('p',{class:'muted',text:'Nenhuma troca possível agora: não há designação compatível com requisitos, funções e horários das duas pessoas.'}));}
+            catch(error){if(isCurrent())notify(error.message);}
+          }):null,
+          button('Ver escala do culto',async()=>{
+            try{const c=await rpc('escala_culto',{campus:d.campus_id,ocorrencia:d.ocorrencia_id,dia:d.dia});if(!isCurrent())return;
+              detalhe.replaceChildren(panel(c.ocorrencia.titulo+' · '+quando(c.ocorrencia),(c.ministerios||[]).map(m=>el('section',{},[el('h3',{text:m.nome}),
+                el('ul',{},(m.designacoes||[]).map(x=>el('li',{text:x.nome+' · '+x.funcao})))]))));
+              detalhe.scrollIntoView({block:'nearest'});}
+            catch(error){if(isCurrent())notify(error.message);}
+          })
+        ].filter(Boolean)),slot]);
+    })),detalhe,
+      el('p',{class:'muted',text:'A recusa não exige justificativa. Depois do início da atividade, fale com a liderança.'})]));
+  }
+  const outras=(permutas||[]).filter(x=>!(x.estado==='pendente'&&x.recebida));
+  if(outras.length)raiz.append(panel('Minhas permutas',[el('ul',{class:'gn-escala-permutas'},outras.map(x=>el('li',{'data-estado':x.estado},[
+    el('span',{text:(x.recebida?'Proposta de '+x.outro:'Proposta a '+x.outro)+': '+x.minha.titulo+' ('+x.minha.funcao+') por '+x.outra.titulo+' ('+x.outra.funcao+') · '+(PERMUTA[x.estado]||x.estado)+(x.motivo?' · '+x.motivo:'')}),
+    x.estado==='pendente'&&!x.recebida?agir('Cancelar proposta',()=>rpc('escala_permuta_cancelar',{op:op(),permuta:x.permuta_id}),'Proposta cancelada.'):null])))]));
 };
 })();
