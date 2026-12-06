@@ -1,6 +1,6 @@
 'use strict';
 
-window.genesisPainelGC = async function ({target, campus, el, panel, button, rpc, notify, isCurrent, go, reload, directory, semVinculo=false}) {
+window.genesisPainelGC = async function ({target, campus, el, panel, button, rpc, notify, isCurrent, go, reload, directory, semVinculo=false, abrir=null}) {
   const d=x=>x?new Date(x+'T12:00:00Z').toLocaleDateString('pt-BR-u-ca-gregory-nu-latn',{timeZone:'UTC'}):'—';
   const dia=x=>new Date(Date.now()+x*86400000).toISOString().slice(0,10);
   const dias=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
@@ -239,7 +239,8 @@ window.genesisPainelGC = async function ({target, campus, el, panel, button, rpc
       ])),editor
     ]));
   }
-  target.append(panel('Acompanhamento semanal',[counts,el('div',{class:'gn-gc-period-row'},[period,toggle]),filters,summary]),
+  target.append(el('div',{class:'gn-actions'},[button('Organograma de GCs',()=>go('gcorganograma'))]),
+    panel('Acompanhamento semanal',[counts,el('div',{class:'gn-gc-period-row'},[period,toggle]),filters,summary]),
     panel('Relação de GCs',[el('p',{class:'muted',text:'Capacidade: vínculos ativos de pessoas com 12 anos ou mais sobre a referência do GC (padrão 16). Visitantes não entram na contagem. Passar da referência não bloqueia.'}),relation]),
     admin?panel('Organização de GCs',[
     button('Cadastro e relação de GCs',()=>go('gcs')),
@@ -251,4 +252,7 @@ window.genesisPainelGC = async function ({target, campus, el, panel, button, rpc
   ]):'',detail);
   describe();
   void render();
+  // GC17: "Abrir no Painel de GCs" a partir do organograma abre o detalhe já existente, com as mesmas guardas.
+  const alvo=abrir&&grupos.find(g=>g.id===abrir);
+  if(alvo)void guard(()=>openGroup(alvo));
 };

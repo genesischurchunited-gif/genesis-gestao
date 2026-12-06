@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 0.5.8-rc.26 · homologação · organograma de GC
+
+- DIR-GC-ORGANOGRAMA-ESTILO-EIXOS-20261206 (GC11–GC17): organograma navegável Pastor responsável → Supervisões → Coordenações → GCs, no padrão CO-0007 V01, com a mesma fonte e campus do Painel. Raízes pelo ID pastoral, GC10 com dois papéis sobre uma ficha, entidades sem pai fora da árvore, lista no celular e diagrama no desktop. Migração `20261206130608_gc_organograma_ids_papel` em homologação (IDs de papel em `gc_estrutura`). Detalhes em `docs/homologacao-rc26-organograma-gc.md`.
+
 ## 0.5.8-rc.25 · homologação · mapa do GC
 
 - Pacote Menu/GC/Autocadastro, Parte E (GC06–GC09): seleção do ponto do GC num mapa prateado (OpenStreetMap, atribuição visível, referer só da origem, sem pré-carga, sem busca de endereço), aberto sempre em região pública e carregado só sob demanda. Coordenadas manuais e validações do servidor preservadas. Sem banco. Detalhes em `docs/homologacao-rc25-mapa-gc.md`.
