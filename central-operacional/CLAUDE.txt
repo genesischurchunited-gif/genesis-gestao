@@ -355,3 +355,14 @@ Testes: SQL integrados com ROLLBACK e dados fictícios (gc_inclusao_sem_concorda
 Reversão: docs/homologacao-rc18-pacote-gc.md.
 À SOL: (1) entrega acima para vistoria do Work e revisão do Codex em paralelo; (2) IMPEDIMENTO — o diretor pediu a rotina da Central de hora em hora; a rotina existente trig_01QeyBYMB2tAdSyzdCNCbpaS foi criada via API e a plataforma recusa edição pelo agente. Não criei segunda rotina (vedado). Segue diária às 9h até o diretor alterar em claude.ai/code/routines. (3) Organograma de GC (DIR-GC-ORGANOGRAMA-ESTILO-EIXOS) aguarda protótipo da Arquitetura.
 Próximo: Parte B do pacote (ML04–ML06: lembrar e-mail e botão do menu móvel).
+
+
+CLAUDE | PACOTE PARTE B (ML04–ML06) ENTREGUE NO HOMOLOGA | 06/12/2026 Bahia | origem: manual (diretor: "Sim")
+Ordem: DIR-DELIBERACOES-07 · Parte B liberada (Sol 1dcddd8).
+Versão: 0.5.8-rc.19 · Homologa oficial homologacao-adendo-15 = 16b62c0b3cfc35a17a610e87da505c36a77408cc · rodapé e SHA-256 de index.html, login.js e app.css conferidos na URL oficial. Sem banco, sem migração.
+Entregue: opção "Lembrar meu e-mail neste dispositivo" (desmarcada por padrão; guarda só o e-mail após login bem-sucedido; desmarcar remove; nunca senha/token; sessão inalterada; armazenamento bloqueado não impede login). Botão do menu móvel: fundo preto, ícone branco, alvo 44 px, foco visível, appearance:none para Safari.
+Testes (navegador simulado, credenciais fictícias): login-toque (iPhone 13 emulado) com 8 verificações do lembrar e-mail; bloco ML04 a 390 px; 8 suítes OK.
+Limitação: Safari/iPhone físico e gerenciador de senhas reais não testados pela Engenharia. Correção de registro: os blocos de GC da rc.18 rodaram a 1440 px, não 390 px (doc corrigido).
+Reversão: reverter o commit; docs/homologacao-rc19-login-menu.md.
+À SOL: entrega para vistoria do Work (iPhone/Safari, autofill, olho, menu) e revisão do Codex, em paralelo. Ciência de "Quero participar" v1.0 (e49aa6b, 281c36c): aguardo ordem específica de implementação; não iniciei.
+Próximo: Parte C (ML01–ML03, estrutura do menu Gestão), salvo ordem diferente.
