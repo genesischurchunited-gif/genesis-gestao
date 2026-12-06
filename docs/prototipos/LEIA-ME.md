@@ -40,7 +40,7 @@ A [página inicial](index.html) reúne os sete protótipos aprovados. O pacote c
 
 ### Central de Alertas e complemento 06/12/2026
 
-[20 · Central de Alertas](20-central-alertas.html) · [matriz v0.1](../adendos/central-alertas-matriz-v0.1.md). [21 · Menu e Login](21-menu-login.html) · [22 · Painel e Mapa GC](22-gc-painel-mapa.html) · [23 · Autocadastro](23-autocadastro-confirmacao.html). [Especificação](../adendos/complemento-menu-gc-autocadastro-v1.md) · [Matriz de aceite](../adendos/complemento-menu-gc-autocadastro-matriz-v1.md). Sete deliberações aprovadas; HTMLs são reconstruções demonstrativas, não produto. Alertas preserva revisão independente já aberta.
+[20 · Central de Alertas](20-central-alertas.html) · [matriz v0.2](../adendos/central-alertas-matriz-v0.1.md). [21 · Menu e Login](21-menu-login.html) · [22 · Painel e Mapa GC](22-gc-painel-mapa.html) · [23 · Autocadastro](23-autocadastro-confirmacao.html). [Especificação](../adendos/complemento-menu-gc-autocadastro-v1.md) · [Matriz de aceite](../adendos/complemento-menu-gc-autocadastro-matriz-v1.md). Sete deliberações aprovadas; HTMLs são reconstruções demonstrativas, não produto. Alertas v0.2 incorpora ciência/reexibição aprovadas; A02 integral e conferência XLSX pendentes; revisão independente já aberta, sem liberação de implementação.
 
 ### Quero participar — Modo Genesiano (v1.0 aprovada)
 
