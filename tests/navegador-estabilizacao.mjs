@@ -93,7 +93,7 @@ window.supabase={
         if(name==='campus_mapa_institucional'&&window.modoRestrito)return {data:campus.slice(0,1)};
 
         if(name==='gc_mapa_estrutura'||name==='gc_meus_avisos'||name==='gc_participantes_escopo'||name==='gc_multiplicacoes')return {data:[]};
-        if(name==='gc_estrutura')return {data:{admin:true,supervisoes:[],coordenacoes:[],grupos:[
+        if(name==='gc_estrutura')return {data:{admin:true,supervisoes:[{id:'sup-a',nome:'Supervisão fictícia',pastor:'Pessoa fictícia P',supervisor:'Pessoa fictícia P'}],coordenacoes:[],grupos:[
           {id:'gc-a',nome:'GC fictício A',ativo:true,vinculados:19,capacidade_contagem:17,capacidade:16,lideres:[],competencia:5}]}};
         if(name==='gc_diretorio')return {data:[{nome:'GC fictício A',bairro:'Bairro de teste',dia:3,horario:'19:00:00'}]};
         if(name==='gc_pendencias')return {data:[{id:'gc-a',previstos:3,sem_registro:1,realizados:1,nao_realizados:1}]};
@@ -268,6 +268,7 @@ window.supabase={
         }};
         if(name==='campus_mapa_institucional')return {data:campus};
         if(name==='edicao_processo_institucional')return {data:null};
+        if(name==='listar_pessoas_campus'&&location.hash==='#gcpainel')return {data:[{pessoa_id:'gc10-p',nome:'Pessoa fictícia P',situacao:'genesiano'}]};
         // CO-0007 V03 · dados simulados da Visão geral (somente quando o teste pede).
         if(name==='listar_pessoas_campus'&&localStorage.getItem('teste-visao'))return {data:[
           ...Array.from({length:6},(_,i)=>({pessoa_id:'v'+i,nome:'Pessoa fictícia V'+i,situacao:'genesiano_membro'})),
@@ -1140,6 +1141,14 @@ window.supabase={
     const codigo=await readFile('public/app.js','utf8');
     assert.doesNotMatch(codigo,/Registro de concordância/,'inclusão sem campo de concordância');
     assert.match(codigo,/rpc\('gc_vincular',\{[^}]*concordancia:null/,'inclusão envia concordância nula');
+    // GC10: mesma pessoa como Pastor responsável e Supervisor, sem bloqueio na interface.
+    const linha=await evaluate("[...document.querySelectorAll('.gn-gc-supervisoes tbody td')].map(x=>x.textContent).join('|')");
+    assert.equal(linha,'Supervisão fictícia|Pessoa fictícia P|Pessoa fictícia P','dois papéis na relação de supervisões');
+    await evaluate(gcAction('Nova supervisão')+".click()");
+    await until("document.querySelector('select[name=pastor]')&&document.querySelector('select[name=pessoa]')");
+    await evaluate("(()=>{const f=document.querySelector('select[name=pastor]').form;const v=f.elements.pastor.options[0]?.value;f.elements.nome.value='Supervisão fictícia GC10';f.elements.pastor.value=v;f.elements.pessoa.value=v;f.requestSubmit()})()");
+    await until("testRequests.some(([n,a])=>n==='gc_estrutura_salvar'&&a.acao==='supervisao'&&a.dados.pastor&&a.dados.pastor===a.dados.pessoa)");
+    console.log('GCs · GC10: mesma ficha como Pastor responsável e Supervisor enviada ao servidor e exibida nos dois papéis: OK');
     console.log('GCs · pacote GC01–GC05: indicadores, filtros recolhidos com aria-expanded, relação e inclusão sem concordância: OK');
   }
   await evaluate(gcAction('Detalhar GC fictício A')+".click()");

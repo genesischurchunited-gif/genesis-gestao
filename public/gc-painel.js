@@ -108,7 +108,9 @@ window.genesisPainelGC = async function ({target, campus, el, panel, button, rpc
     const person=pessoas.filter(p=>['genesiano','genesiano_membro'].includes(p.situacao)).map(p=>[p.pessoa_id,p.nome]);
     const group=grupos.map(g=>[g.id,g.nome]);
     const fields={
-      supervisao:[field('Nome da supervisão','nome','text',{maxlength:120}),select('Pastor responsável','pastor',person),select('Supervisor','pessoa',person)],
+      supervisao:[field('Nome da supervisão','nome','text',{maxlength:120}),select('Pastor responsável','pastor',person),select('Supervisor','pessoa',person),
+        // GC10: a mesma ficha pode ocupar os dois papéis; o Supervisor exige 18 anos comprovados no Cadastro Único.
+        el('p',{class:'muted',text:'A mesma pessoa pode ser Pastor responsável e Supervisor. O Supervisor precisa ter 18 anos, com data de nascimento no Cadastro Único.'})],
       coordenacao:[field('Nome da coordenação','nome','text',{maxlength:120}),select('Supervisão','pai',supervisoes.map(x=>[x.id,x.nome])),select('Coordenador','pessoa',person)],
       grupo:[select('GC','grupo',group),select('Coordenação','pai',coordenacoes.map(x=>[x.id,x.nome]))],
       lider:[select('GC','grupo',group),select('Liderança','pessoa',person)]
@@ -219,7 +221,10 @@ window.genesisPainelGC = async function ({target, campus, el, panel, button, rpc
     admin?panel('Organização de GCs',[
     button('Cadastro e relação de GCs',()=>go('gcs')),
     button('Nova supervisão',()=>adminForm('supervisao')),button('Nova coordenação',()=>adminForm('coordenacao')),
-    button('Vincular GC à coordenação',()=>adminForm('grupo')),button('Adicionar liderança',()=>adminForm('lider')),edit
+    button('Vincular GC à coordenação',()=>adminForm('grupo')),button('Adicionar liderança',()=>adminForm('lider')),edit,
+    // GC10: dois papéis distintos sobre a mesma ficha; nenhuma linha extra nem elo entre a pessoa e ela mesma.
+    supervisoes.length?el('div',{class:'gn-gc-supervisoes'},[el('h3',{text:'Supervisões'}),
+      table(['Supervisão','Pastor responsável','Supervisor'],supervisoes.map(x=>[x.nome,x.pastor||'—',x.supervisor||'—']))]):null
   ]):'',detail);
   describe();
   void render();

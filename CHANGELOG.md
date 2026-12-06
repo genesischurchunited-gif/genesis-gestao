@@ -2,7 +2,8 @@
 
 ## 0.5.8-rc.18 · homologação · painel do GC e inclusão sem concordância
 
-- Pacote Menu/GC/Autocadastro, Parte A (GC01–GC05): indicadores antes dos filtros, filtros recolhidos, relação de GCs em painel próprio e inclusão inicial sem campo de concordância (migração `20261206105907` em homologação). Detalhes em `docs/homologacao-rc18-pacote-gc.md`.
+- Pacote Menu/GC/Autocadastro, Parte A (GC01–GC05): indicadores antes dos filtros, filtros recolhidos, relação de GCs em painel próprio e inclusão inicial sem campo de concordância (migração `20261206105907` em homologação).
+- GC10: a mesma ficha pode ser Pastor responsável e Supervisor. O servidor já aceitava; a mensagem do requisito de 18 anos do Supervisor agora indica a causa (migração `20261206110754`). Tabela de supervisões com os dois papéis. Detalhes em `docs/homologacao-rc18-pacote-gc.md`.
 
 ## 0.5.8-rc.17 · homologação · filtros dos indicadores do Connect
 
