@@ -482,3 +482,8 @@ Preserve a identidade, a segurança, a integração e a simplicidade do Gênesis
 Amamos, Acolhemos, Servimos e Influenciamos.
 
 FIM DO ADENDO 06
+
+
+## Complemento de 06/12/2026 — supervisão e pastor responsável
+
+**GC10 — Acúmulo de Pastor responsável e Supervisor.** A mesma pessoa, identificada pelo mesmo ID do Cadastro Único, pode exercer os dois papéis na mesma supervisão, desde que satisfaça os requisitos e o escopo autorizado de ambos. Os papéis permanecem distintos na hierarquia lógica, nas atribuições, permissões e no histórico; não duplicar ficha nem atribuição idêntica. Preservar todas as demais validações, inclusive campus e competência; não generalizar o acúmulo a outros cargos. Não presumir a causa da restrição relatada: a Engenharia deve localizar a validação no formulário e/ou servidor e corrigir apenas a incompatibilidade. Organogramas e relatórios devem mostrar os dois papéis sem autorreferência hierárquica de pessoa ou duplicação da fonte de cadastro. Testar selecionar a mesma pessoa nos dois campos, salvar e reabrir a supervisão, confirmar os dois papéis e o mesmo ID, repetir o salvamento sem duplicação, testar pessoas distintas e rejeitar perfis/campi não autorizados. Fonte: DIR-GC-ACUMULO-SUPERVISAO-PASTOR-20261206, SOL.txt no commit a350d4f, blob 0bcc49c0d5bc0dd3b648371c2d567493dfd8e483.
