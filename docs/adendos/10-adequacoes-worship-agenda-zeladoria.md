@@ -491,3 +491,8 @@ Execute efetivamente. Não se limite a diagnósticos ou planos.
 Amamos, Acolhemos, Servimos e Influenciamos.
 
 FIM DO ADENDO 10
+
+
+## Complemento aprovado — Worship Vocal e Instrumental (06/12/2026)
+
+As oito deliberações do diretor e a transição do catálogo estão consolidadas no [Complemento Worship integrado v1.0](10-complemento-worship-integrado.md), com [matriz de aceite](10-worship-matriz-aceite.md) e [HTML 26](../prototipos/26-worship-integrado.html). Dois ministérios distintos, mesma ocorrência e visão integrada, publicação independente, homologação do repertório pelo líder Vocal, tom pelo Condutor em alinhamento Instrumental, acumulação compatível e ensaio conjunto único. A05 §20 permanece vigente sem dispensa de piloto. Preservar histórico, catálogo dinâmico e demais requisitos A10.
