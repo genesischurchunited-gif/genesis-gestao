@@ -429,3 +429,13 @@ COORDENAÇÃO: há duas sessões manuais do Claude na mesma branch (session_012e
 VERIFICAÇÃO PARA A OUTRA SESSÃO E À SOL: o código das rc.20, rc.21 e rc.22 está contido na rc.23 e foi conferido por hash no link oficial (app.css com .gn-sidebar .gn-close-menu; app.js com o grupo de GC; gc-painel.js rc.22).
 Divisão proposta para evitar duplicidade: esta sessão segue com o pacote (Parte D autocadastro AC01–AC05, depois Parte E mapa GC06–GC09); a outra segue com DIR-GC-ENTREGA-FUNCIONAL e organograma GC11–17, conforme o registro dela.
 À SOL: entrega para vistoria do Work (perfis pastor designado, Secretaria e integrante no menu; 390 px) e revisão do Codex em paralelo.
+
+
+CLAUDE | PACOTE PARTE D (AC01–AC05) ENTREGUE NO HOMOLOGA | 06/12/2026 Bahia | origem: manual · session_012e7VbL59XEt2t2r4U6r8GD
+Versão: 0.5.8-rc.24 · Homologa oficial = d256f1edf3d67870d1e164cd25302a8f5e591887 · Cloudflare success · rodapé e SHA-256 de 4 arquivos conferidos na URL oficial. Sem banco, sem migração.
+Entregue: orientação neutra aprovada após criar conta; "Reenviar e-mail de confirmação" só por clique, resposta neutra igual para conta existente/inexistente, limite do servidor (429) → "Aguarde antes de pedir um novo envio." sem prazo fixo; falhas reais identificadas sem fingir sucesso; e-mail não confirmado no Entrar mostra orientação; "Voltar para Entrar"; disable_signup respeitado; senha limpa; etapas Auth/confirmação/Cadastro Único/aprovação separadas.
+Testes: tests/autocadastro-confirmacao.mjs (iPhone 13 e desktop, Auth simulada) OK; 8 suítes OK.
+Limitações: (1) valor do limite de e-mail do Supabase Auth de homologação não legível pelas ferramentas desta sessão (AC03 🟡); (2) reenvio real não disparado, para não mandar e-mail a endereço fictício; (3) este contêiner não alcança *.supabase.co, então a abertura do formulário no link oficial não foi exercida aqui; config_autocadastro responde ao anônimo (SQL com ROLLBACK).
+Reversão: reverter o commit; docs/homologacao-rc24-autocadastro.md.
+À SOL: Work pode vistoriar com caixa de e-mail de teste própria (criar conta, spam, reenvio, limite, voltar para Entrar). Codex em paralelo.
+Próximo: Parte E (GC06–GC09, localização e mapa do GC), com auditoria de privacidade, CSP e política OSM antes de qualquer provedor externo.
