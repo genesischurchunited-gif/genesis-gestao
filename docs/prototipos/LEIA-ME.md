@@ -32,7 +32,7 @@ A [página inicial](index.html) reúne os sete protótipos aprovados. O pacote c
 
 ### Adendo 16 — Zeladoria
 
-[18 · Zeladoria V04](18-zeladoria.html) — referência visual aprovada com correção de painéis por perfil; [especificação](../adendos/16-zeladoria.md) e [matriz](../adendos/16-matriz-aceite.xlsx). A autorização de implementação é tratada separadamente.
+[18 · Zeladoria V04](18-zeladoria.html) — referência visual aprovada com correção de painéis por perfil; [especificação](../adendos/16-zeladoria.md) e [matriz](../adendos/16-matriz-aceite.xlsx). Pacote canônico conferido em 06/12/2026; [registro de fechamento](../adendos/README.md#fechamento-documental-a16--06122026). A autorização de implementação é tratada separadamente.
 
 ### CO-0007 — Revisão visual
 
@@ -40,8 +40,12 @@ A [página inicial](index.html) reúne os sete protótipos aprovados. O pacote c
 
 ### Central de Alertas e complemento 06/12/2026
 
-[20 · Central de Alertas](20-central-alertas.html) · [matriz v0.1](../adendos/central-alertas-matriz-v0.1.md). [21 · Menu e Login](21-menu-login.html) · [22 · Painel e Mapa GC](22-gc-painel-mapa.html) · [23 · Autocadastro](23-autocadastro-confirmacao.html). [Especificação](../adendos/complemento-menu-gc-autocadastro-v1.md) · [Matriz de aceite](../adendos/complemento-menu-gc-autocadastro-matriz-v1.md). Sete deliberações aprovadas; HTMLs são reconstruções demonstrativas, não produto. Alertas preserva revisão independente já aberta.
+[20 · Central de Alertas](20-central-alertas.html) · [matriz v0.2](../adendos/central-alertas-matriz-v0.1.md). [21 · Menu e Login](21-menu-login.html) · [22 · Painel e Mapa GC](22-gc-painel-mapa.html) · [23 · Autocadastro](23-autocadastro-confirmacao.html). [Especificação](../adendos/complemento-menu-gc-autocadastro-v1.md) · [Matriz de aceite](../adendos/complemento-menu-gc-autocadastro-matriz-v1.md). Sete deliberações aprovadas; HTMLs são reconstruções demonstrativas, não produto. Alertas v0.2 incorpora ciência/reexibição aprovadas; A02 integral e conferência XLSX pendentes; revisão independente já aberta, sem liberação de implementação.
 
 ### Quero participar — Modo Genesiano (v1.0 aprovada)
 
 [24 · Quero participar](24-quero-participar.html) · [especificação](../adendos/quero-participar-modelagem-v0.1.md) · [matriz](../adendos/quero-participar-matriz-v0.1.md). Interesse exclusivamente GC; A01 §15 preservado. Sem acompanhamento pessoal do pedido; menores e destinatários conforme decisão do diretor. Não é ordem de implementação. Dados fictícios.
+
+### Organograma de GC
+
+[25 · Organograma GC](25-organograma-gc.html) · [especificação v1.2](../adendos/complemento-menu-gc-autocadastro-v1.md) · [matriz v1.2](../adendos/complemento-menu-gc-autocadastro-matriz-v1.md). GC11–GC17; CO-0007 V01; GC10 preservado. Dados fictícios.

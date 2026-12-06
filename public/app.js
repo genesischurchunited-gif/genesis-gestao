@@ -50,10 +50,13 @@ const batismoStates=new Map();
  const mobile=window.matchMedia('(max-width: 850px)');
  const groups=[
    ['pessoas','Genesianos',[['painelgenesianos','Painel de Genesianos'],['pessoas','Relação de Genesianos'],['cadastro','Novo cadastro'],['solicitacoes','Cadastros em aprovação'],['vida','Vida eclesiástica']]],
-   ['igrejas','Igrejas',[['estrutura','Estrutura institucional'],['espacos','Espaços'],['cultos','Catálogo e histórico de cultos']]]
+   ['igrejas','Igrejas',[['estrutura','Estrutura institucional'],['espacos','Espaços'],['cultos','Catálogo e histórico de cultos']]],
+   // DIR-GC-ENTREGA-FUNCIONAL-20261206 · o painel de GCs não tinha entrada no menu Gestão (só pelos Eixos); mesmas rotas e guardas.
+   ['gc','Grupos de Crescimento',[['gcpainel','Painel de GCs'],['gcs','Cadastro e relação de GCs'],['gcdiretorio','Buscar GCs']]]
  ];
  const groupIcons={
    menu:'M4 6h16M4 12h16M4 18h16',
+   fechar:'M6 6l12 12M18 6L6 18',
    agenda:'M4 6h16v14H4zM8 4v4m8-4v4M4 10h16',
    geral:'M4 4h16v16H4zM4 10h16M10 10v10',
    pessoas:'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM2 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 5a3 3 0 0 1 0 6m1 3a4 4 0 0 1 4 4v2',
@@ -107,7 +110,7 @@ const batismoStates=new Map();
    el('div',{class:'gn-head-right'},[el('small',{class:'gn-current-mode',text:ctx.modoSessao?.genesiano?'Modo Genesiano':'Modo Gestão'}),options.length||mapSites.length?cp:null,userMenu])
  ]);
  const closeMenu=el('button',{type:'button',class:'gn-icon-control gn-close-menu','aria-label':'Fechar menu lateral',
-   onclick:()=>{setSidebar(false);menuToggle.focus();}},[icon('menu')]);
+   onclick:()=>{setSidebar(false);menuToggle.focus();}},[icon('fechar')]);
  const aside=el('aside',{class:'gn-sidebar',id:'gn-sidebar'},[closeMenu,ctx.modoSessao?.genesiano?null:modeControl,nav]);
  const skip=el('a',{class:'gn-skip',href:'#gn-content',text:'Ir para o conteúdo',onclick:event=>{
    event.preventDefault();content.focus();

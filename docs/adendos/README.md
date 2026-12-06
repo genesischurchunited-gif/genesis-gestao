@@ -25,3 +25,7 @@ Os textos aqui preservados são fontes de requisitos. O estado da implementaçã
 | [16 · Zeladoria](16-zeladoria.md) | Modelagem aprovada em 05/12/2026; [matriz de aceite](16-matriz-aceite.xlsx) e [protótipo V04](../prototipos/18-zeladoria.html). Implementação aguarda autorização expressa. |
 
 O texto **Execução prioritária — evolução funcional e preparação do Adendo 06** é um antecedente. Nas divergências, aplique a regra posterior expressamente aprovada do Adendo 06.
+
+### Fechamento documental A16 — 06/12/2026
+
+Pacote canônico já existente, sem duplicação: [Adendo 16](16-zeladoria.md), [matriz de aceite](16-matriz-aceite.xlsx) e [HTML V04](../prototipos/18-zeladoria.html). Os três blobs foram conferidos na árvore do commit f4171c15faae5003ea75b0984e2898a1a2c491da: especificação `ab01769cab1afc248ef92fe5dcabe8f8c1314232`, matriz `e05c72e4f2c8eee397fc7b97f5e87e2e33a67289`, HTML `655fb4f68db6d32ad12eb75d96f715fb5faaa603`. Preservados sem alteração. Modelagem/visual aprovados conforme A16; conteúdo da planilha não reexecutado como teste nesta rodada. Registro documental não é autorização de implementação, homologação ou produção. A16-20 e DEC-014 prevalecem.

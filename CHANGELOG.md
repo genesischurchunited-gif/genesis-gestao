@@ -1,8 +1,16 @@
 # Histórico de versões
 
-## 0.5.8-rc.20 · homologação · estrutura do menu Gestão
+## 0.5.8-rc.22 · homologação · estrutura do menu Gestão
 
-- Pacote Menu/GC/Autocadastro, Parte C (ML01–ML03): menu Gestão agrupado em Genesianos, Área Pastoral, Estrutura Institucional, Grupos de Crescimento e Ministérios por eixo, com as mesmas rotas e guardas. Trilha e Batismo abrem suas rotas no contexto do eixo. Sem banco. Detalhes em `docs/homologacao-rc20-menu-gestao.md`.
+- Pacote Menu/GC/Autocadastro, Parte C (ML01–ML03): menu Gestão agrupado em Genesianos, Área Pastoral, Estrutura Institucional, Grupos de Crescimento e Ministérios por eixo, com as mesmas rotas e guardas. Trilha e Batismo abrem suas rotas no contexto do eixo. Sem banco. Detalhes em `docs/homologacao-rc22-menu-gestao.md`.
+
+## 0.5.8-rc.21 · homologação · entrada dos GCs no menu Gestão
+
+- DIR-GC-ENTREGA-FUNCIONAL-20261206, item 1: no Modo Gestão, o menu não levava ao painel de GCs, que só abria pelos Eixos. Quem buscava GC caía na tela antiga de cadastro, sem o layout da rc.18. Novo grupo "Grupos de Crescimento" no menu Gestão (Painel de GCs, Cadastro e relação de GCs, Buscar GCs), com as mesmas rotas e guardas. O painel foi verificado a 320 e 390 px. Sem banco. Detalhes em `docs/homologacao-rc21-gc-menu.md`.
+
+## 0.5.8-rc.20 · homologação · botão de fechar do menu móvel
+
+- ML04 (correção focal sobre a rc.19): o botão de fechar dentro da lateral móvel tinha ícone branco sobre fundo claro (invisível) e 37×42 px. Agora tem fundo preto, ícone X branco, 44×44 px e foco visível, no mesmo padrão do botão de abrir. Login da rc.19 inalterado. Sem banco. Detalhes em `docs/homologacao-rc20-fechar-menu.md`.
 
 ## 0.5.8-rc.19 · homologação · login e botão do menu móvel
 
