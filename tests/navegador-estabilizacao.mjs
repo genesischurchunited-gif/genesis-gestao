@@ -101,6 +101,7 @@ window.supabase={
         if(name==='gc_diretorio')return {data:[{id:'gc-a',nome:'GC fictício A',bairro:'Bairro de teste',dia:3,horario:'19:00:00',lider_habilitado:true},
           {id:'gc-b',nome:'GC fictício B',bairro:'Outro bairro',dia:4,horario:'20:00:00',lider_habilitado:false}]};
         if(name==='gc_interesse_enviar'){testRequests.push([name,args]);return {data:{recebido:true}};}
+        if(name==='listar_gcs')return {data:[{gc_id:'gc-mapa',nome:'GC fictício Mapa',bairro:'Bairro fictício',endereco:null,latitude:-12.971234,longitude:-38.501234,dia_semana:3,horario:'19:30:00',lider_pessoa_id:null,lider_nome:'A definir',ativo:true,versao:1}]};
         if(name==='gc_interesse_tratar'){testRequests.push([name,args]);return {data:null};}
         if(name==='gc_interesses_recebidos')return {data:window.modoRestrito?[]:[{id:'int-1',gc:'GC fictício A',campus_id:'bahia',pessoa:'Interessado fictício',criado_em:'2026-12-06T12:00:00Z',estado:'aberto'}]};
         if(name==='gc_pendencias')return {data:[{id:'gc-a',previstos:3,sem_registro:1,realizados:1,nao_realizados:1}]};
@@ -1150,6 +1151,22 @@ window.supabase={
     await until("location.hash==='#batismo'&&document.querySelector('.gn-nav-ministerios details[open]')");
     await evaluate("localStorage.removeItem('teste-ministerios');location.hash='#inicio'");
     console.log('Menu Gestão · ML01–ML03: grupos, Estrutura Institucional, Área Pastoral, GC direto, Ministérios por eixo e Eixos preservado: OK');
+  }
+  // GC06–GC09 · formulário do GC: seletor no mapa sob pedido, abre em região pública (não na coordenada salva).
+  {
+    await evaluate("location.hash='#gcs'");
+    await until("[...document.querySelectorAll('.gn-content button')].some(x=>x.textContent==='Escolher no mapa')");
+    await evaluate("[...document.querySelectorAll('.gn-content button')].find(x=>x.textContent==='Editar').click()");
+    await until("document.querySelector('.gn-content input[name=lat]')?.value==='-12.971234'");
+    assert.equal(await evaluate("document.querySelectorAll('script[src*=\"mapa-gc.js\"]').length+(window.genesisMapaGC?1:0)"),0,'mapa só carrega a pedido');
+    await evaluate("[...document.querySelectorAll('.gn-content button')].find(x=>x.textContent==='Escolher no mapa').click()");
+    await until("document.querySelector('.gn-mapa-gc .gn-mapa-coord')?.textContent.includes('zoom')");
+    const centro=await evaluate("document.querySelector('.gn-mapa-coord').textContent");
+    assert.match(centro,/zoom 3/,'abre em região ampla');
+    assert.doesNotMatch(centro,/-12\.97/,'não centraliza na coordenada salva');
+    assert.equal(await evaluate("[...document.querySelectorAll('.gn-mapa-blocos img')].every(i=>/\\/3\\/\\d+\\/\\d+\\.png$/.test(i.src))"),true,'só blocos do zoom inicial');
+    assert.equal(await evaluate("document.querySelector('.gn-content input[name=lat]').value"),'-12.971234','abrir o mapa não altera o formulário');
+    console.log('Mapa do GC · formulário: carregamento sob pedido, região pública, coordenada salva preservada: OK');
   }
   // ML04 · botão do menu em 390 px: fundo preto, ícone branco visível, alvo de 44 px, aria-expanded e fecha ao navegar.
   {

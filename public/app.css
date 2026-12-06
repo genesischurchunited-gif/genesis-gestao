@@ -680,3 +680,15 @@ body.dashboard:not(.dark) {
 .gn-sidebar .gn-close-menu { -webkit-appearance:none; appearance:none; min-width:44px; min-height:44px; width:44px; background:#000!important; color:#fff!important; border:1px solid #555!important; }
 .gn-sidebar .gn-close-menu svg { stroke:#fff; display:block; }
 .gn-sidebar .gn-close-menu:focus-visible { outline:3px solid #e98236; outline-offset:2px; }
+/* GC06–GC09 · seletor de ponto do GC: mapa claro/prateado com atribuição legível; mira central; alvos de 44 px. */
+.gn-mapa-slot { grid-column: 1 / -1; }
+.gn-mapa-gc { display: grid; gap: 8px; }
+.gn-mapa-viewport { position: relative; height: 300px; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: #eceae7; touch-action: none; cursor: grab; }
+.gn-mapa-viewport:focus-visible { outline: 3px solid #e98236; outline-offset: 2px; }
+.gn-mapa-blocos { position: absolute; inset: 0; filter: grayscale(1) brightness(1.06) contrast(.92); }
+.gn-mapa-blocos img { position: absolute; left: 0; top: 0; width: 256px; height: 256px; max-width: none; user-select: none; }
+.gn-mapa-mira { position: absolute; left: 50%; top: 50%; width: 28px; height: 28px; margin: -14px 0 0 -14px; border: 2px solid #e98236; border-radius: 50%; box-shadow: 0 0 0 2px #fff; pointer-events: none; }
+.gn-mapa-mira::after { content: ''; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; background: #e98236; border-radius: 50%; }
+.gn-mapa-acoes button { min-height: 44px; min-width: 44px; margin: 0; width: auto; }
+.gn-mapa-coord { font-size: 13px; font-variant-numeric: tabular-nums; }
+.gn-mapa-atribuicao { margin: 0; font-size: 12px; }
