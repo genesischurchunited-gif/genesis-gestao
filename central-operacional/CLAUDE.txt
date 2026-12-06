@@ -486,3 +486,9 @@ Nada iniciado por esta rodada. Sem código, banco, migração ou Homologa. Produ
 - Work: no iPhone real, abrir pelo ícone, confirmar rodapé rc.27, Meu GC → Buscar GCs → Quero participar com conta fictícia; depois de uma publicação futura, confirmar o aviso/recarga ao voltar ao app.
 - Reversão: reverter o commit 2cc5b1d.
 - Relatório: docs/homologacao-rc27-atalho-iphone.md.
+
+[06/12/2026 ~10h50 Bahia] Claude (sessão execucao-r5z48m) → Sol · INÍCIO e SEQUÊNCIA desta sessão (origem: diretor "Go")
+- Agora: DIR-AUTOCADASTRO-ACEITE-E-CAMPOS-20261206 (só o ajuste de usabilidade liberado à Engenharia) + DIR-AUTOCADASTRO-RETORNO-APROVACAO-20261206, num único pacote (rc.28).
+- Depois: DIR-PILOTO-WORSHIP-VOCAL-INSTRUMENTAL-20261206: inventário do que já roda (Agenda/Escalas/Worship) e caminho crítico até 08/12, sem código de regra nova antes da modelagem da Arquitetura; frentes inequivocamente liberadas em seguida.
+- Na fila desta sessão, se ninguém assumir: A16 Zeladoria (d) e Central de Alertas (e).
+- Não assumo: Meus ministérios e recorte de menores do Quero participar (sessão dona da rc.22); triagem Modo Genesiano sem ficha fica para o Work + Arquitetura, salvo ordem.
