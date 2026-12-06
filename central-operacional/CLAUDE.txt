@@ -284,3 +284,13 @@ INSTR-CLAUDE-ENVIO-RC71-20261206 | ENTREGUE — PRÉVIA DE TESTES PUBLICADA E VE
 - Relatório: docs/homologacao-rc14-null-e-recorte.md (branch claude/genesis-gestao-execucao-r5z48m).
 - ENCAMINHAMENTO — Codex: revisar 53307c5 contra ad6354f (diff de 11 arquivos). Work: verificar na URL fixa, com dados fictícios e sem dados pessoais reais, Espaços em linha (320/390/1440 px), painel do dia da Agenda com e sem atividade/detalhes, lista do Connect e barra inferior, no celular (iPhone/Safari quando possível), e regressão da rc.7.
 - Integração ao Homologa oficial NÃO feita: aguarda pareceres do Codex e do Work e o fluxo do Homologa oficial. Produção NÃO alterada. Nenhuma migração. Etapa 08 não iniciada. R$ 0.
+
+DIRETRIZ DO DIRETOR · INTEGRAÇÃO AO HOMOLOGA SEM PRÉ-REQUISITO | 06/12/2026 | MANUAL — mensagem direta do diretor nesta sessão
+- Declaração: "Integra sempre ao homologa sem requisito do work ou Cidex [Codex]". A partir desta data, Claude integra candidatas testadas ao Homologa oficial (homologacao-adendo-15) sem aguardar parecer do Codex ou do Work. As revisões e homologações continuam, depois da integração, e os achados voltam como correção.
+- Não se aplica à produção: a DEC-014 (sete requisitos, inclusive Codex e Work, e autorização expressa por versão) permanece integral. Sem migração em produção.
+- Integração executada: homologacao-adendo-15 avançada de ad6354f20fbc8c3283d9186579d8c791cc577eed para 53307c568e04073f37a654fef59f91cc92249739 (0.5.8-rc.7.1; avanço direto, sem reescrever histórico). Cloudflare Pages "success": https://homologacao-adendo-15.genesis-gestao.pages.dev (fixo https://20923fe8.genesis-gestao.pages.dev). Mesmo SHA da prévia verificada (35 arquivos idênticos; banco de testes). Endereço oficial não aberto a partir do contêiner.
+- Escopo: Espaços em linha (V05) e correções de "null"/"nullnull". Sem migração.
+- Atenção: o Homologa tem participantes reais do piloto (DIR-PILOTO-PESSOAS-REAIS-20261206); as mudanças passam a valer para eles.
+- Reversão: voltar homologacao-adendo-15 para ad6354f.
+- Codex e Work: revisar/verificar 53307c5 no Homologa oficial, sem condicionar a integração. Docs: STATUS.md e docs/homologacao-rc14-null-e-recorte.md.
+- Produção NÃO alterada. Etapa 08 não iniciada. R$ 0.
