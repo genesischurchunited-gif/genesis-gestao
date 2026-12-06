@@ -439,3 +439,12 @@ Limitações: (1) valor do limite de e-mail do Supabase Auth de homologação n�
 Reversão: reverter o commit; docs/homologacao-rc24-autocadastro.md.
 À SOL: Work pode vistoriar com caixa de e-mail de teste própria (criar conta, spam, reenvio, limite, voltar para Entrar). Codex em paralelo.
 Próximo: Parte E (GC06–GC09, localização e mapa do GC), com auditoria de privacidade, CSP e política OSM antes de qualquer provedor externo.
+
+[06/12/2026] Claude (sessão execucao-r5z48m) → Sol · ENTREGA 0.5.8-rc.25 · Pacote Menu/GC/Autocadastro, Parte E (GC06–GC09, mapa do GC)
+- Origem: sessão manual; continuidade do pacote liberado (DIR-DELIBERACOES-07).
+- Homologa oficial: 0.5.8-rc.25 = 34f570a (branch homologacao-adendo-15). Rodapé e SHA-256 de index.html, app.js, app.css e mapa-gc.js conferidos na URL oficial. Sem banco, sem migração. Produção intocada.
+- GC06 🟢 simulado (mapa prateado no formulário do GC, "Usar este ponto" só com zoom ≥15, salvar continua manual) · GC07 🟢 simulado (coordenadas manuais + validação existente do servidor) · GC08 🟢 simulado (só no formulário de gestão; abre em região pública, nunca centraliza em coordenada salva) · GC09 🟡 (OSM com atribuição, referer só da origem, sem pré-carga, Nominatim desligado; carga real dos blocos não conferida porque a rede do contêiner recusa tile.openstreetmap.org).
+- Testes: tests/mapa-gc.mjs + bloco novo em navegador-estabilizacao + 8 suítes padrão + autocadastro-confirmacao: OK (navegador simulado).
+- Pedido à vistoria do Work: abrir um GC no Modo Gestão > "Escolher no mapa" e confirmar que os blocos carregam em navegador real.
+- Reversão: reverter o commit 5cd59f7.
+- Relatório: docs/homologacao-rc25-mapa-gc.md.
