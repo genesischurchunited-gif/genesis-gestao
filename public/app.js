@@ -672,7 +672,7 @@ const batismoStates=new Map();
        ...(upcoming.length?upcoming.map(e=>{const d=new Date(String(e.inicio).slice(0,19)+'Z');
          return el('p',{},[el('strong',{text:fmtDay.format(d).replace('.','')+' · '+String(e.inicio).slice(11,16)}),' — '+e.titulo]);})
          :[el('p',{class:'muted',text:'Nenhuma atividade pública nos próximos 30 dias.'})]),
-       allowedPage('agenda')?button('Ver agenda',()=>go('agenda')):el('a',{href:'/agenda-publica/',text:'Ver agenda pública'})
+       allowedPage('agenda')?button('Ver agenda',()=>go('agenda')):el('a',{class:'gn-link-button',href:'/agenda-publica/',text:'Ver agenda pública'})
      ]),
      networks.length?el('nav',{class:'gn-gen-networks','aria-label':'Redes sociais do campus'},networks.map(r=>{
        const name=r.rotulo||({instagram:'Instagram',youtube:'YouTube',facebook:'Facebook',tiktok:'TikTok',x:'X',site:'Site'})[r.plataforma]||'Rede';
