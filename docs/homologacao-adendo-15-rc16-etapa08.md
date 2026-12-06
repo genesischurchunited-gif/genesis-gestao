@@ -6,7 +6,7 @@ Início autorizado pelo diretor no chat em 06/12/2026 ("Sim"), após DIR-VISTORI
 | --- | --- | --- |
 | A15-09 · visão United | RPC `connect_indicadores_consolidado(de, ate)` (migração `20261206101339`, aplicada em homologação). Percorre os campus ativos e soma só aqueles em que `connect_indicadores` já autoriza o usuário (liderança do Connect no campus ou administração de pessoas do campus, inclusive `united_gestao`). Remove `por_responsavel`. Não cria permissão nova. Interface: painel "Visão United · campus autorizados" quando há mais de um campus. | 🟡 |
 | A15-09 · PDF | Botão "Exportar indicadores (PDF)": imprime só o relatório agregado (cabeçalho com campus e período, indicadores, distribuição e visão United). A lista por integrante fica fora do PDF. A regra de impressão do QR Code passou a não esconder o relatório. | 🟡 |
-| A15-09 · filtros | Filtros por celebração, categoria, integração, GC, Café e Trilha. | 🔴 próxima entrega |
+| A15-09 · filtros | rc.17: categoria e celebração (texto informado no primeiro acolhimento, mesma regra da origem). Migração `20261206103756` (MD5 `92e0e6d4105135115fe0b879de23b83d`). Aplicados aos indicadores, à visão United e ao PDF; o cabeçalho do PDF e o CSV registram os filtros. Integração, GC, Café e Trilha aguardam definição da Arquitetura. | 🟡 |
 | A15-06 · funções de escala | O motor institucional aceita "Recepção e coleta de dados" e "Acompanhamento dos contatos" no componente Connect do catálogo. Sem código novo: o cadastro é operação da gestão United na tela Funções ministeriais (2FA). | 🟡 aguarda cadastro pela gestão |
 | A15-13/A15-22 · concorrência | `curso_inscrever` bloqueia a turma (`FOR UPDATE`) antes de contar as vagas (verificado no catálogo). Lotação sequencial já testada em `adendo15_cursos.sql`. | 🟡 teste paralelo real pendente |
 
@@ -25,8 +25,22 @@ Início autorizado pelo diretor no chat em 06/12/2026 ("Sim"), após DIR-VISTORI
 - Interface testada com API simulada; sem teste ponta a ponta autenticado no Homologa.
 - A RPC consolidada, como `connect_indicadores`, exige usuário com pessoa vinculada.
 
+## Integração ao Homologa oficial
+
+Merge `550dfb1` em `homologacao-adendo-15` (sobre `38e43ec`). Cloudflare "success"; link fixo https://b1479eac.genesis-gestao.pages.dev; o endereço oficial serve rodapé 0.5.8-rc.16 e `index.html`, `app.js`, `connect.js`, `connect.css` e `config.js` iguais ao Git.
+
 ## Migração e reversão
 
 - `20261206101339_adendo15_connect_indicadores_consolidado.sql`, MD5 `7a8042053e853fba6a419b9554d17709` igual à cópia no banco de homologação. Produção não alterada.
 - Reversão do banco: `drop function public.connect_indicadores_consolidado(date,date);`
 - Reversão do Homologa: voltar `homologacao-adendo-15` para `38e43ec` (rc.15).
+
+## rc.17 · filtros de categoria e celebração
+
+| Teste | Tipo | Resultado |
+| --- | --- | --- |
+| `supabase/tests/adendo15_connect_indicadores_filtros.sql` | Integrado, ROLLBACK, contatos fictícios | Aprovado antes e depois da migração: total por categoria igual à contagem sem filtro; celebração de chegada (com espaços nas pontas); filtros combinados; retorno em outra celebração não entra; categoria e texto inválidos recusados; consolidado aplica os filtros sem `celebracoes`, `filtros` e `por_responsavel`; Modo Genesiano recusado. |
+| `adendo15_connect_indicadores_consolidado.sql` | Integrado, ROLLBACK | Reaprovado com a nova assinatura (chamadas de três argumentos continuam válidas). |
+| `navegador-estabilizacao` | Simulado | 29 blocos OK; filtros enviados ao servidor, preservados após recarregar e identificados no cabeçalho do PDF. |
+
+Limite: a lista nominal (CSV) continua sem filtros. Reversão do banco: recriar as funções de três e dois argumentos a partir de `20261204231851` e `20261206101339`.

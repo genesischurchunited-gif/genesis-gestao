@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 0.5.8-rc.17 · homologação · filtros dos indicadores do Connect
+
+- A15-09: filtros por categoria e por celebração nos indicadores, na visão United e no PDF (migração `20261206103756` em homologação). Integração, GC, Café e Trilha aguardam definição da Arquitetura.
+
 ## 0.5.8-rc.16 · homologação · Etapa 08 do A15 (primeira entrega)
 
 - A15-09: visão United consolidada e agregada dos indicadores do Connect (migração `20261206101339` em homologação) e exportação em PDF dos indicadores agregados.

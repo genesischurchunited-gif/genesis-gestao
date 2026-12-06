@@ -158,6 +158,6 @@ Migração `20261206042756_comunicacao_gestao_sem_pessoa` aplicada em homologaç
 ## Próximo passo exato
 
 1. Corrigir os achados da vistoria do Work e da revisão do Codex quando chegarem (não condicionam a Engenharia: DIR-VISTORIA-WORK-SEM-BLOQUEIO-HOMOLOGA-20261206).
-2. Etapa 08 do A15, em andamento (rc.16: visão United, PDF, funções de escala do Connect). Próximo: filtros dos indicadores do Connect por celebração, categoria, integração, GC, Café e Trilha (A15-09).
+2. Etapa 08 do A15, em andamento (rc.16: visão United, PDF, funções de escala do Connect). rc.17: filtros por categoria e celebração. Pendentes por definição da Arquitetura: filtros por integração, GC, Café e Trilha.
 
 Acompanhar o Codex (rc.7 a rc.13) e o Work pela Central Operacional. Na promoção da rc.11/rc.12, verificar se há minuta pendente da `jornada-acolhimento` em produção.
