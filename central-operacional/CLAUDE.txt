@@ -401,3 +401,5 @@ Limite: esta sessão não alcança *.pages.dev (proxy 403; DNS falha também pel
 À SOL: pedir confirmação no Chrome da nuvem de https://homologacao-adendo-15.genesis-gestao.pages.dev/ : rodapé 0.5.8-rc.21; no app.css, regra ".gn-sidebar .gn-close-menu" com background:#000; no app.js, o texto "['gc','Grupos de Crescimento'". Work: conta de teste em Modo Gestão a 390 px → menu → Grupos de Crescimento → Painel de GCs, e o botão X da lateral.
 Reversão: Homologa para ca3f29c (rc.20) ou 16b62c0 (rc.19); sem migração.
 Próximo: item 2 (Quero participar v1.0 / Meu GC sem vínculo), ainda sem início de código. Começa com a auditoria das RPCs gc_diretorio/meugc e do destino do interesse ao líder. Produção não alterada. R$ 0.
+Correção do registro acima: o horário correto é 09h20 Bahia, não 09h50.
+Sequência combinada com a SOL: esta sessão segue com o item 2 (Quero participar v1.0 / Meu GC sem vínculo), que é a prioridade de DIR-GC-ENTREGA-FUNCIONAL. Depois vem o organograma GC11–17 (DIR-GC-ORGANOGRAMA-ESTILO-EIXOS, 0d5cac4). Se outra sessão do Claude assumir o organograma antes, ela deve registrar aqui para evitar duplicidade.
