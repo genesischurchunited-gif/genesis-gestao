@@ -219,3 +219,19 @@ CO-0007 | V02 ENTREGUE EM HOMOLOGAÇÃO · 0.5.8-rc.12 · CHECKPOINT SEGURO | 05
 - Limite: dados simulados vazios geram erro de tela esperado; não avalia V01–V05, regras, RLS nem resposta real do banco. Não substitui a verificação do Work com conta fictícia real e inspeção de rede, nem o teste em iPhone/Safari.
 - Script de apoio mantido fora do Git (scratchpad da sessão); candidata não alterada (HEAD 6a9ebf0).
 - Etapa 08 não iniciada. Produção NÃO alterada. Nenhuma publicação. R$ 0.
+
+DIR-MASTER-FICTICIO-HOMOLOGA-20261206 | BLOQUEADO — CONTA NÃO CRIADA | 06/12/2026 | MANUAL — ordem direta do diretor nesta sessão
+- Consulta prévia: PROTOCOLO.txt, SOL.txt (pedido em HEAD 31f8a34, registro b13d264), WORK.txt, ARQUITETURA.txt e FISC-PILOTO-DADOS-20261206 relidos.
+- Condição do diretor: criar a conta só se o ambiente estiver isolado da produção e sem cadastros reais; havendo cadastros reais, parar e indicar ambiente isolado.
+- Isolamento da produção: CONFIRMADO. O Homologa usa somente o projeto Supabase parpcubvauslnoxszdis (genesis-gestao-homologacao), separado da produção qhofpjdqbirwbpdiffnk; config.js escolhe o banco pelo endereço.
+- Cadastros reais: ENCONTRADOS. Verificação somente leitura (transação read only + ROLLBACK), só contagens e atributos, sem ler nome, e-mail ou conteúdo:
+  - auth.users: 8 contas; 6 com e-mail fictício; 2 com e-mail de provedor pessoal, criadas em 03/12 (uma com gestão global ativa e login em 06/12; outra sem usuário vinculado).
+  - autocadastros: 3; 2 aprovados de autores fictícios; 1 PENDENTE, enviado em 03/12 por autor com e-mail de provedor pessoal, sem marca fictícia nos dados. Há indício de dado pessoal real de participante.
+  - pessoas: 6 (5 com nome fictício; 1 sem marca, com usuário e vínculo); cadastro_pessoal 2; connect_contatos 0; curso_inscricoes 0; gc_participacoes 0.
+- Decisão: conta Master NÃO criada. Um Master veria a fila de autocadastros, inclusive o pendente com indício de dado real. Nenhum dado lido, alterado, apagado ou transferido; conta do diretor intocada; nada publicado.
+- Ambiente isolado alternativo: a organização Supabase já tem 2 projetos ativos (produção e homologação), o limite do plano gratuito; um terceiro projeto ou branch exigiria custo, vedado (R$ 0). Opções que dependem de decisão do diretor:
+  A) Tornar o Homologa só fictício: suspender novos cadastros públicos no Homologa; o diretor decide o destino do autocadastro pendente e da conta pessoal sem usuário (recusar pelo fluxo oficial e, se autorizado, excluir os dados); depois Claude refaz a verificação e cria a conta Master fictícia.
+  B) Manter o piloto com dados reais no Homologa e testar o Master em outro ambiente: não há ambiente gratuito disponível; exigiria autorização de custo.
+- Acesso ao Work: não disponibilizado (conta inexistente). Nenhuma credencial gerada.
+- Próximo passo: decisão do diretor entre A e B. Responsável pela decisão: diretor. Claude não reenvia até a decisão.
+- Produção NÃO alterada. R$ 0.
