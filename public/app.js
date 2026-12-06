@@ -33,7 +33,7 @@ const trilhaSites=()=>[...new Map([...mapSites,...campusList].map(site=>[site.ca
    .filter(site=>cursosCampuses.has(site.campus_id));
  const communicationSites=()=>[...new Map([...mapSites,...campusList].map(site=>[site.campus_id,site])).values()]
    .filter(site=>communicationCampuses.has(site.campus_id));
- const availableCampuses=()=>page==='voluntario'?serviceSites():page==='legacykids'?campusList:page==='connect'?connectSites():page==='pastoral'?pastoralSites():page==='cadastrobase'?cadastroSites():page==='comunicacao'?communicationSites():page==='cursos'?cursosSites():page==='trilha'?trilhaSites():page==='batismo'?batismoSites():(page==='atribuicoescomunicacao'||page==='meuscursos'||page==='minhajornada')?[]:(['disponibilidade','gcpainel','gcorganograma','gcdiretorio','gclembretes'].includes(page))?mapSites:(page==='agenda'||page==='minhaagenda'||page==='mapa')?(global?[united,...mapSites]:mapSites):options;
+ const availableCampuses=()=>page==='voluntario'?serviceSites():page==='legacykids'?campusList:page==='connect'?connectSites():page==='pastoral'?pastoralSites():page==='cadastrobase'?cadastroSites():page==='comunicacao'?communicationSites():(page==='cursos'||page==='equipes')?cursosSites():page==='trilha'?trilhaSites():page==='batismo'?batismoSites():(page==='atribuicoescomunicacao'||page==='meuscursos'||page==='minhajornada')?[]:(['disponibilidade','gcpainel','gcorganograma','gcdiretorio','gclembretes'].includes(page))?mapSites:(page==='agenda'||page==='minhaagenda'||page==='mapa')?(global?[united,...mapSites]:mapSites):options;
  const initialCampus=[...options,...mapSites].find(site=>site.campus_id===ctx.ficha?.campus_vinculo);
  const fallbackCampus=options[0]||mapSites[0]||{campus_id:'proprio',nome:'Minha igreja'};
  let current=initialCampus||fallbackCampus, page=defaultPage, axisId=null, serial=0, gcAbrir=null, filaRetorno=null;
@@ -43,6 +43,7 @@ const trilhaSites=()=>[...new Map([...mapSites,...campusList].map(site=>[site.ca
  const connectStates=new Map();
  const pastoralStates=new Map();
  const cursosStates=new Map();
+ const equipesStates=new Map();
 const trilhaStates=new Map();
 const batismoStates=new Map();
  const cadastroStates=new Map();
@@ -260,7 +261,7 @@ const batismoStates=new Map();
  const op=()=>crypto.randomUUID();
  function allowedPage(id){
    if(id==='meu'||id==='configuracoes'||id==='meugc'||id==='genesiano'||id==='contribuicoes'||id==='meuscursos'||id==='minhajornada')return true;
-   if(id==='cursos')return !ctx.modoSessao?.genesiano&&cursosSites().length>0;
+   if(id==='cursos'||id==='equipes')return !ctx.modoSessao?.genesiano&&cursosSites().length>0;
    if(id==='trilha')return !ctx.modoSessao?.genesiano&&trilhaSites().length>0;
    if(id==='batismo')return !ctx.modoSessao?.genesiano&&batismoSites().length>0;
    if(id==='voluntario')return !ctx.modoSessao?.genesiano&&serviceSites().length>0;
@@ -402,8 +403,10 @@ const batismoStates=new Map();
            [navItem('Visão geral','eixo',axis.eixo_id),...entries.map(([entry,destination])=>navItem(componentName(entry),destination[0]))],
            axisId===axis.eixo_id||entries.some(([,destination])=>destination[0]===page));
        });
-       if(axisGroups.length)ministries.replaceChildren(navGroup('ministerios','Ministérios','missao',axisGroups,
-         page==='eixo'||axisGroups.some(g=>g.classList.contains('active'))));
+       // Worship B1: Equipes ministeriais dentro de Ministérios, sem novo item no primeiro nível (ML01–ML03).
+       const equipes=allowedPage('equipes')?[navItem('Equipes ministeriais','equipes')]:[];
+       if(axisGroups.length||equipes.length)ministries.replaceChildren(navGroup('ministerios','Ministérios','missao',[...equipes,...axisGroups],
+         page==='eixo'||page==='equipes'||axisGroups.some(g=>g.classList.contains('active'))));
      }).catch(()=>{});
      return;
    }
@@ -585,6 +588,20 @@ const batismoStates=new Map();
    }
    if(!cursosStates.has(c))cursosStates.set(c,{});
    await window.genesisCursos({target:content,campus:c,local,state:cursosStates.get(c),isCurrent,ui,service});
+   return;
+ }
+ if(page==='equipes'){
+   // Worship B1: equipe e funções por ministério; autorização no servidor (ministerio_equipe).
+   if(!document.getElementById('connect-css')){
+     document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.16'}));
+   }
+   if(!window.genesisEquipes)await import('/equipes.js?v=0.5.8-rc.31');
+   if(token!==serial)return;
+   if(!equipesStates.has(c))equipesStates.set(c,{});
+   content.replaceChildren();
+   await window.genesisEquipes({target:content,campus:c,local,state:equipesStates.get(c),
+     isCurrent:()=>token===serial&&shell.isConnected,
+     ui:{el,button,panel,field,sel,form,moduleTabs,metrics},service:{rpc,notify,op,reload:render,getPeople}});
    return;
  }
  if(page==='trilha'){
