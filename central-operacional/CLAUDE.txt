@@ -272,3 +272,15 @@ DEPENDÊNCIAS DA ARQUITETURA (sem código nesta rodada):
 - REQ-GC-ESCOLHER-NO-MAPA-20261206: falta definir o provedor de mapa sem custo (tiles e geocodificação), a política de privacidade/visibilidade das coordenadas e a matriz de aceite; o registro diz que não inicia implementação.
 - Comunicação Master: não repetida; pendente a verificação independente do Work.
 - Etapa 08 não iniciada. Produção NÃO alterada. Nenhuma publicação. Nenhum dado alterado. R$ 0.
+
+INSTR-CLAUDE-ENVIO-RC71-20261206 | ENTREGUE — PRÉVIA DE TESTES PUBLICADA E VERIFICADA | 06/12/2026 | MANUAL — autorização direta do diretor nesta sessão ("Suba a 7.1 só pra prévia de testes")
+- Consulta prévia: SOL.txt (instrução em 6631d38) relido; deduplicação: branch inexistente no GitHub antes do envio; homologacao-adendo-15 confirmada em ad6354f20fbc8c3283d9186579d8c791cc577eed.
+- Enviada SOMENTE a branch claude/homologa-rc7-espacos-null, versão 0.5.8-rc.7.1. Commits sobre ad6354f: 2f2d851f166a4ad3650c5bb397d06e735e58bea2 (recorte preparado) e 53307c568e04073f37a654fef59f91cc92249739 (chaves de cache novas: agenda.js, gc-painel.js, app.css e cadastro-base.js eram carregados com a chave antiga; sem mudança de conteúdo; desvio da instrução registrado para transparência).
+- SHA para revisão e verificação: 53307c568e04073f37a654fef59f91cc92249739.
+- Escopo: Espaços em linha (V05) e textos null/nullnull (painel do dia da Agenda, Connect, barra inferior, início, Cadastro Base, GC, legenda do calendário) + tests/sem-null-dom.mjs. 11 arquivos. Sem migração; sem documentos sensíveis; sem o ajuste azul da Agenda Pública; sem novas frentes.
+- Prévia isolada: URL fixa https://7853d36a.genesis-gestao.pages.dev (branch: https://claude-homologa-rc7-espacos.genesis-gestao.pages.dev). Cloudflare Pages "success".
+- Verificação de ativos (rede restrita ao endereço fixo): 35 arquivos de public/ idênticos ao Git por SHA-256; cabeçalhos do _headers aplicados; rodapé 0.5.8-rc.7.1; config.js servido escolhe homologação (parpcubvauslnoxszdis). Sessão fictícia SIMULADA no navegador com chamadas interceptadas: 20 requisições, todas para homologação; zero para produção.
+- Testes no recorte (Chromium, API simulada): navegador-estabilizacao 21 blocos (V05 a 320/390/1440 px; painel do dia sem "null"), connect-etapa02, login-toque, meu-cadastro-053, browser-voluntario, config-ambientes, sem-null-dom aprovados; estabilizacao-052 com a mesma falha da rc.7 original.
+- Relatório: docs/homologacao-rc14-null-e-recorte.md (branch claude/genesis-gestao-execucao-r5z48m).
+- ENCAMINHAMENTO — Codex: revisar 53307c5 contra ad6354f (diff de 11 arquivos). Work: verificar na URL fixa, com dados fictícios e sem dados pessoais reais, Espaços em linha (320/390/1440 px), painel do dia da Agenda com e sem atividade/detalhes, lista do Connect e barra inferior, no celular (iPhone/Safari quando possível), e regressão da rc.7.
+- Integração ao Homologa oficial NÃO feita: aguarda pareceres do Codex e do Work e o fluxo do Homologa oficial. Produção NÃO alterada. Nenhuma migração. Etapa 08 não iniciada. R$ 0.
