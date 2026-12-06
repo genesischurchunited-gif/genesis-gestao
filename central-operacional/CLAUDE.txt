@@ -321,3 +321,14 @@ ETAPA-08-A15 | INÍCIO | 06/12/2026 | MANUAL — diretor respondeu "Sim" no chat
 - Escopo (pendências do A15 sem decisão em aberto): (1) A15-09 PDF dos indicadores do Connect e visão consolidada United agregada; (2) A15-06 funções de escala Recepção e coleta de dados / Acompanhamento dos contatos no motor institucional, após auditar o catálogo; (3) teste de concorrência das inscrições (A15-13/A15-22).
 - Fora do escopo por dependência: menu/login, painel e mapa do GC, autocadastro, Alertas (Arquitetura); busca de contatos do Batismo (decisão sobre dados pessoais); regra de menores (A01 §20); teste ponta a ponta com contas reais (Homologa tem participantes reais).
 - Homologação com dados fictícios e ROLLBACK; produção fora do escopo (DEC-014). R$ 0.
+
+ETAPA-08-A15 · ENTREGA 1 (rc.16) | INTEGRADA AO HOMOLOGA | 06/12/2026 | MANUAL — continuação da ordem direta do diretor ("Sim").
+- A15-09 visão United: RPC connect_indicadores_consolidado (migração 20261206101339, aplicada no Supabase de homologação; MD5 7a8042053e853fba6a419b9554d17709 igual ao arquivo). Soma só campus ativos em que connect_indicadores já autoriza o usuário; remove por_responsavel; sem permissão nova.
+- A15-09 PDF: exportação dos indicadores agregados (lista por integrante fora do PDF); impressão do QR não esconde mais o relatório.
+- A15-06: motor de Escalas aceita "Recepção e coleta de dados" e "Acompanhamento dos contatos" no componente Connect (teste com ROLLBACK). Cadastro das funções é operação da gestão United na tela Funções ministeriais (2FA) — não executado pela Engenharia; aguarda o diretor.
+- A15-13/22: bloqueio FOR UPDATE da turma verificado; teste paralelo real NÃO executado (sem duas conexões simultâneas ao banco no contêiner).
+- Testes: adendo15_connect_indicadores_consolidado.sql e adendo15_connect_funcoes_escala.sql aprovados em homologação com ROLLBACK (dados fictícios); navegador-estabilizacao 28 blocos e 7 suítes OK (simulados).
+- SHAs: trabalho f840c93/cd45bd5; Homologa 550dfb16a3204563222a266474cbfe9fb56a12f9 sobre 38e43ec. Cloudflare success; fixo https://b1479eac.genesis-gestao.pages.dev; oficial serve rodapé rc.16 e 5 ativos iguais ao Git.
+- Reversão: drop function public.connect_indicadores_consolidado(date,date); Homologa de volta a 38e43ec.
+- Matriz oficial do A15 atualizada (A15-06, A15-09, A15-13 seguem 🟡). Próximo: filtros dos indicadores do Connect (A15-09).
+- Docs: docs/homologacao-adendo-15-rc16-etapa08.md, CHANGELOG, STATUS, execucao-claude. Produção não alterada. R$ 0.
