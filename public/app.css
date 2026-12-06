@@ -676,3 +676,7 @@ body.dashboard:not(.dark) {
 .gn-head .gn-icon-control { -webkit-appearance:none; appearance:none; min-width:44px; min-height:44px; background:#000!important; color:#fff!important; border:1px solid #555!important; }
 .gn-head .gn-icon-control svg { stroke:#fff; display:block; }
 .gn-head .gn-icon-control:focus-visible { outline:3px solid #e98236; outline-offset:2px; }
+/* ML04 (rc.20) · botão de fechar dentro da lateral móvel: mesmo padrão do botão de abrir, visível sobre a lateral clara. */
+.gn-sidebar .gn-close-menu { -webkit-appearance:none; appearance:none; min-width:44px; min-height:44px; width:44px; background:#000!important; color:#fff!important; border:1px solid #555!important; }
+.gn-sidebar .gn-close-menu svg { stroke:#fff; display:block; }
+.gn-sidebar .gn-close-menu:focus-visible { outline:3px solid #e98236; outline-offset:2px; }

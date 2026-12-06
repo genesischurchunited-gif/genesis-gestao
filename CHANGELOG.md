@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 0.5.8-rc.20 · homologação · botão de fechar do menu móvel
+
+- ML04 (correção focal sobre a rc.19): o botão de fechar dentro da lateral móvel tinha ícone branco sobre fundo claro (invisível) e 37×42 px. Agora tem fundo preto, ícone X branco, 44×44 px e foco visível, no mesmo padrão do botão de abrir. Login da rc.19 inalterado. Sem banco. Detalhes em `docs/homologacao-rc20-fechar-menu.md`.
+
 ## 0.5.8-rc.19 · homologação · login e botão do menu móvel
 
 - Pacote Menu/GC/Autocadastro, Parte B (ML04–ML06): opção "Lembrar meu e-mail neste dispositivo" (desmarcada por padrão, só o e-mail, após login bem-sucedido; desmarcar remove) e botão do menu com fundo preto, ícone visível e alvo de 44 px. Sem banco. Detalhes em `docs/homologacao-rc19-login-menu.md`.
