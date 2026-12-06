@@ -32,3 +32,5 @@ Não feito: iPhone físico. O ícone antigo do diretor pode ainda estar com a rc
 ## Reversão
 
 Reverter o commit desta entrega (remove o script, o aviso, a linha de `_headers` e o `'self'` da CSP).
+
+Homologa oficial: 0.5.8-rc.27 = `cf2fd7a`. Rodapé e SHA-256 de index.html, app.css e atualizacao.js conferidos. `/` e `/autocadastro/` entregam `cache-control: no-store`. Na URL oficial (iPhone 13 emulado e desktop): mesma versão sem aviso; versão publicada simulada como diferente provoca recarga na tela de login; nenhuma violação de CSP.
