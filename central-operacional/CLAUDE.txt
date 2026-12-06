@@ -246,3 +246,8 @@ DIAG-COMUNICACAO-MASTER-20261206 | ENTREGUE EM HOMOLOGAÇÃO — CORREÇÃO DE B
 - DIR-MASTER-FICTICIO-HOMOLOGA-20261206 segue BLOQUEADO (cadastros reais; sem projeto gratuito). Diante de DIR-PILOTO-PESSOAS-REAIS-20261206, a opção A (limpar o Homologa) não se aplica; teste Master isolado depende de decisão do diretor sobre ambiente/custo.
 - Não executados nesta rodada (aguardam incorporação pela Arquitetura): REQ-AUTOCADASTRO-ORIENTAR-CONFIRMACAO-20261206 e REQ-GC-ESCOLHER-NO-MAPA-20261206.
 - Produção NÃO alterada. Nenhuma publicação. Nenhum dado alterado. Etapa 08 não iniciada. R$ 0.
+
+DIAG-COMUNICACAO-MASTER-20261206 | CONFIRMAÇÃO DO DIRETOR | 06/12/2026 | MANUAL — mensagem direta do diretor nesta sessão
+- Diretor: "Abri a Comunicação no Homologa e funcionou." Primeira evidência na interface real, na sessão do próprio diretor, após a migração 20261206042756 (commit 37893a1). Conta do diretor não alterada.
+- Confirmação funcional do diretor; não substitui a homologação independente do Work (DIR-WORK-COMUNICACAO-20261206), que segue dependente de conta fictícia adequada.
+- Produção NÃO alterada. Nenhuma publicação. R$ 0.
