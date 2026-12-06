@@ -768,3 +768,24 @@ body.dashboard:not(.dark) {
 .gn-escala-permutas{margin:0;padding-left:18px;display:grid;gap:8px}
 .gn-escala-permutas li{overflow-wrap:anywhere}
 .gn-escala-permutas button{margin-top:6px}
+/* Worship B5a · Repertório do culto e catálogo musical */
+.gn-repertorio-lista{margin:8px 0;padding-left:22px;display:grid;gap:8px}
+.gn-repertorio-lista li{overflow-wrap:anywhere}
+.gn-repertorio-medley{margin:6px 0 0;padding-left:22px;display:grid;gap:6px;border-left:3px solid var(--gn-borda,#d9d9d9)}
+.gn-repertorio-musica{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline}
+.gn-repertorio-musica a,.gn-repertorio a{min-height:44px;display:inline-flex;align-items:center}
+.gn-repertorio-tom{padding:0 8px;border-radius:999px;border:1px solid var(--gn-borda,#d9d9d9);font-size:.9em}
+.gn-repertorio-urgente{margin:4px 0 8px;padding:8px 12px;border-radius:8px;border:1px solid #b00020;color:#b00020;font-weight:600}
+.gn-repertorio-versao{margin:8px 0 12px}
+.gn-repertorio-versao h3{margin:0 0 4px}
+.gn-repertorio-edicao{list-style:decimal}
+.gn-repertorio-linha{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--gn-borda,#eee)}
+.gn-repertorio-linha>.gn-repertorio-medley,.gn-repertorio-linha>.gn-repertorio-escolha{flex-basis:100%}
+.gn-repertorio-caixa{display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.gn-repertorio-caixa input{width:22px;height:22px}
+.gn-repertorio-tom-campo{width:7em;max-width:100%;min-height:44px}
+.gn-repertorio-seta{min-width:44px}
+.gn-repertorio-escolha{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.gn-repertorio-escolha input,.gn-repertorio-escolha select{flex:1 1 180px;min-width:0;max-width:100%;min-height:44px}
+.gn-repertorio-nova,.gn-repertorio-historico{margin:8px 0}
+.gn-repertorio-nova summary,.gn-repertorio-historico summary{min-height:44px;display:flex;align-items:center;cursor:pointer}

@@ -137,8 +137,8 @@ for(const [nome,opts] of cenarios){
     await page.waitForSelector('.gn-escala-estado');
     const mt=await page.textContent('#alvo');
     assert.match(mt,/Aguardando sua confirmação até/);assert.match(mt,/Confirmada/);
-    assert.equal(await page.$$eval('.gn-equipe-item[data-resposta=pendente] button',b=>b.map(x=>x.textContent).join('|')),'Confirmar|Recusar|Propor permuta|Ver escala do culto');
-    assert.equal(await page.$$eval('.gn-equipe-item[data-resposta=confirmada] button',b=>b.map(x=>x.textContent).join('|')),'Recusar|Propor permuta|Ver escala do culto');
+    assert.equal(await page.$$eval('.gn-equipe-item[data-resposta=pendente] button',b=>b.map(x=>x.textContent).join('|')),'Confirmar|Recusar|Propor permuta|Ver escala do culto|Repertório');
+    assert.equal(await page.$$eval('.gn-equipe-item[data-resposta=confirmada] button',b=>b.map(x=>x.textContent).join('|')),'Recusar|Propor permuta|Ver escala do culto|Repertório');
     await page.click('.gn-equipe-item[data-resposta=pendente] >> text=Confirmar');
     await page.waitForFunction(()=>window.chamadas.some(c=>c[0]==='escala_responder'&&c[1].designacao==='m1'&&c[1].resposta==='confirmada'));
     await page.click('.gn-equipe-item[data-resposta=pendente] >> text=Ver escala do culto');

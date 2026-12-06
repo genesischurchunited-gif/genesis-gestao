@@ -27,7 +27,11 @@ Fontes: A09 §14, A05 §§20, 28, 33, 45 e 50, A10 Complemento Worship integrado
 | --- | --- | --- |
 | `supabase/tests/worship_b3_permutas.sql`: opções validadas nos dois sentidos, opções só da própria designação, idempotência, solicitação pendente duplicada, conflito de horário, pendência do outro (sem vínculo), original preservada, solicitante e terceiro sem resposta, terceiro sem lista, aceitação e troca, solicitação já encerrada, histórico, invalidação de pendente concorrente, liderança vê a troca, recusa, cancelamento, revalidação sem troca parcial, escala alterada pela liderança, auditoria (8) e permissões | Integrado, Supabase de homologação, ROLLBACK | OK |
 | `tests/escala-ministerial.mjs`: permutas recebidas (aceitar e recusar), enviadas (cancelar), encerradas com motivo, proposta com validação e sem opções (iPhone 13, 320, 390 e 1440 px) | Simulado | OK |
-| As 12 suítes de regressão e `equipes-ministeriais` | Simulado | ver Publicação |
+| As 12 suítes de regressão e `equipes-ministeriais` | Simulado | OK |
+
+## Publicação
+
+Homologa oficial `homologacao-adendo-15` em `95d083e`. O deploy do Cloudflare terminou com sucesso e o rodapé mostra 0.5.8-rc.33. Os hashes de `/`, `app.js`, `escala.js` e `app.css` na URL oficial são iguais aos do commit. O fluxo autenticado não foi verificado a partir do contêiner, que não tem acesso ao Supabase.
 
 ## Reversão
 

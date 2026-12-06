@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 0.5.8-rc.34 · homologação · Worship B5a: catálogo musical e repertório
+
+- Catálogo musical por campus (A10 §8, W12) e "Repertório do culto" em Ministérios (A10 §§10–13, W13–W15, W18). A liderança do Vocal gere o catálogo e monta repertórios com antecedência. O Condutor do Culto escalado propõe o repertório e acrescenta músicas. Medley com repetição e ordem interna, tom de execução por item e versões com histórico. Só a liderança principal do Vocal homologa; a versão anterior vale até nova homologação. Escalados do Worship e da Mídia veem a versão homologada pelo botão "Repertório" em Minha escala. Selo de urgência a 24 horas. Ordem por botões, sem arraste (🟡).
+- Migrações `20261206163618_worship_b5a_catalogo_repertorio` e `20261206164043_worship_b5a_homologar_parametro` (homologação). Detalhes em `docs/homologacao-rc34-worship-b5a-repertorio.md`.
+
 ## 0.5.8-rc.33 · homologação · Worship B3: permutas
 
 - Permuta entre Genesianos (A09 §14, W11) em "Minha escala", também no Modo Genesiano. A pessoa propõe a troca a partir de opções já validadas nos dois sentidos, e a outra aceita ou recusa. Na aceitação, o servidor confere de novo requisitos, funções, horários e indisponibilidade, e troca as duas designações numa só transação, sem aprovação da liderança. A original vale até a efetivação, o histórico é preservado e as pendentes concorrentes ficam sem efeito.

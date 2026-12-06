@@ -33,7 +33,7 @@ const trilhaSites=()=>[...new Map([...mapSites,...campusList].map(site=>[site.ca
    .filter(site=>cursosCampuses.has(site.campus_id));
  const communicationSites=()=>[...new Map([...mapSites,...campusList].map(site=>[site.campus_id,site])).values()]
    .filter(site=>communicationCampuses.has(site.campus_id));
- const availableCampuses=()=>page==='voluntario'?serviceSites():page==='legacykids'?campusList:page==='connect'?connectSites():page==='pastoral'?pastoralSites():page==='cadastrobase'?cadastroSites():page==='comunicacao'?communicationSites():(page==='cursos'||page==='equipes'||page==='escalaculto')?cursosSites():page==='trilha'?trilhaSites():page==='batismo'?batismoSites():(page==='atribuicoescomunicacao'||page==='meuscursos'||page==='minhajornada'||page==='minhaescala')?[]:(['disponibilidade','gcpainel','gcorganograma','gcdiretorio','gclembretes'].includes(page))?mapSites:(page==='agenda'||page==='minhaagenda'||page==='mapa')?(global?[united,...mapSites]:mapSites):options;
+ const availableCampuses=()=>page==='voluntario'?serviceSites():page==='legacykids'?campusList:page==='connect'?connectSites():page==='pastoral'?pastoralSites():page==='cadastrobase'?cadastroSites():page==='comunicacao'?communicationSites():(page==='cursos'||page==='equipes'||page==='escalaculto'||page==='repertorio')?cursosSites():page==='trilha'?trilhaSites():page==='batismo'?batismoSites():(page==='atribuicoescomunicacao'||page==='meuscursos'||page==='minhajornada'||page==='minhaescala')?[]:(['disponibilidade','gcpainel','gcorganograma','gcdiretorio','gclembretes'].includes(page))?mapSites:(page==='agenda'||page==='minhaagenda'||page==='mapa')?(global?[united,...mapSites]:mapSites):options;
  const initialCampus=[...options,...mapSites].find(site=>site.campus_id===ctx.ficha?.campus_vinculo);
  const fallbackCampus=options[0]||mapSites[0]||{campus_id:'proprio',nome:'Minha igreja'};
  let current=initialCampus||fallbackCampus, page=defaultPage, axisId=null, serial=0, gcAbrir=null, filaRetorno=null;
@@ -262,7 +262,7 @@ const batismoStates=new Map();
  const op=()=>crypto.randomUUID();
  function allowedPage(id){
    if(id==='meu'||id==='configuracoes'||id==='meugc'||id==='genesiano'||id==='contribuicoes'||id==='meuscursos'||id==='minhajornada'||id==='minhaescala')return true;
-   if(id==='cursos'||id==='equipes'||id==='escalaculto')return !ctx.modoSessao?.genesiano&&cursosSites().length>0;
+   if(id==='cursos'||id==='equipes'||id==='escalaculto'||id==='repertorio')return !ctx.modoSessao?.genesiano&&cursosSites().length>0;
    if(id==='trilha')return !ctx.modoSessao?.genesiano&&trilhaSites().length>0;
    if(id==='batismo')return !ctx.modoSessao?.genesiano&&batismoSites().length>0;
    if(id==='voluntario')return !ctx.modoSessao?.genesiano&&serviceSites().length>0;
@@ -405,9 +405,9 @@ const batismoStates=new Map();
            axisId===axis.eixo_id||entries.some(([,destination])=>destination[0]===page));
        });
        // Worship B1/B2: Equipes ministeriais e Escala do culto dentro de Ministérios, sem novo item no primeiro nível (ML01–ML03).
-       const equipes=allowedPage('equipes')?[navItem('Equipes ministeriais','equipes'),navItem('Escala do culto','escalaculto')]:[];
+       const equipes=allowedPage('equipes')?[navItem('Equipes ministeriais','equipes'),navItem('Escala do culto','escalaculto'),navItem('Repertório do culto','repertorio')]:[];
        if(axisGroups.length||equipes.length)ministries.replaceChildren(navGroup('ministerios','Ministérios','missao',[...equipes,...axisGroups],
-         page==='eixo'||page==='equipes'||page==='escalaculto'||axisGroups.some(g=>g.classList.contains('active'))));
+         page==='eixo'||page==='equipes'||page==='escalaculto'||page==='repertorio'||axisGroups.some(g=>g.classList.contains('active'))));
      }).catch(()=>{});
      return;
    }
@@ -605,12 +605,13 @@ const batismoStates=new Map();
      ui:{el,button,panel,field,sel,form,moduleTabs,metrics},service:{rpc,notify,op,reload:render,getPeople}});
    return;
  }
- if(page==='escalaculto'||page==='minhaescala'){
+ if(page==='escalaculto'||page==='minhaescala'||page==='repertorio'){
    // Worship B2: escala por ministério e Minha escala; autorização no servidor (escala_culto, minha_escala).
    if(!document.getElementById('connect-css')){
      document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.16'}));
    }
-   if(!window.genesisEscala)await import('/escala.js?v=0.5.8-rc.33');
+   if(!window.genesisEscala)await import('/escala.js?v=0.5.8-rc.34');
+   if(page==='repertorio'&&!window.genesisRepertorio)await import('/repertorio.js?v=0.5.8-rc.34');
    if(token!==serial)return;
    content.replaceChildren();
    const isCurrent=()=>token===serial&&shell.isConnected;
@@ -618,6 +619,7 @@ const batismoStates=new Map();
    const service={rpc,notify,op,reload:render,getPeople};
    if(page==='minhaescala'){await window.genesisMinhaEscala({target:content,ui,service,isCurrent});return;}
    if(!escalaStates.has(c))escalaStates.set(c,{});
+   if(page==='repertorio'){await window.genesisRepertorio({target:content,campus:c,local,state:escalaStates.get(c),ui,service,isCurrent});return;}
    await window.genesisEscala({target:content,campus:c,local,state:escalaStates.get(c),ui,service,isCurrent});
    return;
  }

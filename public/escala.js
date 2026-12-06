@@ -131,6 +131,13 @@ window.genesisMinhaEscala=async function({target,ui,service,isCurrent}){
                 el('ul',{},(m.designacoes||[]).map(x=>el('li',{text:x.nome+' · '+x.funcao})))]))));
               detalhe.scrollIntoView({block:'nearest'});}
             catch(error){if(isCurrent())notify(error.message);}
+          }),
+          // Worship B5a: versão homologada para escalados (Worship e Mídia); edição para o Condutor do culto (A10 §§9–12).
+          button('Repertório',async()=>{
+            try{if(!window.genesisRepertorioCulto)await import('/repertorio.js?v=0.5.8-rc.34');if(!isCurrent())return;
+              await window.genesisRepertorioCulto({target:detalhe,campus:d.campus_id,ocorrencia:d.ocorrencia_id,dia:d.dia,ui,service,isCurrent});
+              detalhe.scrollIntoView({block:'nearest'});}
+            catch(error){if(isCurrent())notify(error.message);}
           })
         ].filter(Boolean)),slot]);
     })),detalhe,
