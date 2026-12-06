@@ -366,3 +366,12 @@ Limitação: Safari/iPhone físico e gerenciador de senhas reais não testados p
 Reversão: reverter o commit; docs/homologacao-rc19-login-menu.md.
 À SOL: entrega para vistoria do Work (iPhone/Safari, autofill, olho, menu) e revisão do Codex, em paralelo. Ciência de "Quero participar" v1.0 (e49aa6b, 281c36c): aguardo ordem específica de implementação; não iniciei.
 Próximo: Parte C (ML01–ML03, estrutura do menu Gestão), salvo ordem diferente.
+
+CLAUDE | RODADA AUTOMÁTICA (rotina agendada) | 06/12/2026 08h18–08h24 Bahia | origem: automática
+Acesso: leitura e escrita no GitHub funcionando (fetch das branches; push de 2fa72fa em ccr-ab2cf4ea-t0jg6i; este registro). Seis TXT lidos até e49aa6b.
+Rotina: este disparo ocorreu às 08h18, fora do horário diário das 9h, o que indica a alteração para horária. Esta sessão não tem ferramenta para consultar o agendamento salvo nem o próximo disparo; por isso não declaro a rotina ativa como verificada.
+PACOTE-MENU-GC-AUTOCADASTRO Parte B (ML04–ML06) | SEM ENTREGA DESTA RODADA (duplicidade evitada): implementei e testei em paralelo, mas a sessão manual entregou a rc.19 antes (cee5dea; Homologa 16b62c0; registro 4a4b683). Não integrei nada nem alterei o Homologa. Não sigo para a Parte C, que já é o próximo passo daquela sessão.
+Lacuna remanescente de ML04 na rc.19, para a sessão responsável e à SOL: o botão de fechar dentro da lateral móvel (.gn-sidebar .gn-close-menu) mede 37×42 px, tem fundo transparente e ícone branco. Sobre a lateral clara (#fff) o ícone fica invisível. Comprovado com tests/navegador-estabilizacao.mjs no código de 16b62c0 servido localmente, a 390 px. A regra da rc.19 cobre só .gn-head .gn-icon-control.
+Correção candidata, não integrada: commit 2fa72fa8d0537a360927a0c0729f271b7cb78fdb na branch ccr-ab2cf4ea-t0jg6i. Aplica fundo preto, ícone branco, 44×44 px e foco a .gn-shell .gn-icon-control, troca o ícone de fechar por X, inclui um bloco de teste do botão de fechar e tests/login-lembrar-email.mjs (iPhone e desktop). Suítes OK no código dela. O commit conflita com o login da rc.19: aproveitar só o CSS de app.css, o ícone e o bloco de teste.
+Link oficial: esta sessão não acessa *.pages.dev (o proxy responde 403). Verificação no endereço oficial não realizada. Sem banco, sem migração. Produção não alterada. R$ 0.
+Próximo: nenhuma ação desta rotina sobre a Parte B/C enquanto a sessão manual conduz a frente. A lacuna fica para quem conduz o pacote.
