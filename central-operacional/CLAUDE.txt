@@ -251,3 +251,24 @@ DIAG-COMUNICACAO-MASTER-20261206 | CONFIRMAÇÃO DO DIRETOR | 06/12/2026 | MANUA
 - Diretor: "Abri a Comunicação no Homologa e funcionou." Primeira evidência na interface real, na sessão do próprio diretor, após a migração 20261206042756 (commit 37893a1). Conta do diretor não alterada.
 - Confirmação funcional do diretor; não substitui a homologação independente do Work (DIR-WORK-COMUNICACAO-20261206), que segue dependente de conta fictícia adequada.
 - Produção NÃO alterada. Nenhuma publicação. R$ 0.
+
+DIR-ENGENHARIA-SEM-PARALISAR-20261206 | EM EXECUÇÃO — ENTREGAS PARCIAIS | 06/12/2026 | MANUAL — ordem direta do diretor nesta sessão
+- Consulta prévia: PROTOCOLO.txt e SOL.txt (diretriz em HEAD f802555; REQ-AGENDA-CELEBRACAO-SEM-NULL-20261206 em 0cb87c3) relidos.
+
+REQ-AGENDA-CELEBRACAO-SEM-NULL-20261206 | ENTREGUE EM HOMOLOGAÇÃO (CANDIDATA rc.14) | 06/12/2026
+- Causa: agenda.js, painel do dia (Mês/Semana), replaceChildren(...cartões, events.length?null:aviso) escrevia "null" abaixo do último cartão quando o dia tinha atividade. Não coberto pela CO-0006 e ainda presente na rc.13. Mesmo defeito na lista de contatos do Connect.
+- Correção: commit 3686bbd (0.5.8-rc.14). Linha de detalhes vazia mostra "Sem informações adicionais para este culto"; dados preenchidos, data, horário e título inalterados. Sem migração.
+- Testes (Chromium, API simulada): tests/sem-null-dom.mjs (varredura de public/; reprova rc.13, aprova rc.14); navegador-estabilizacao com dia com atividade a 390 px sem "null" (reprova rc.13; 26 blocos aprovados na rc.14); demais suítes aprovadas; estabilizacao-052 com a falha antiga.
+- Work: verificar no celular o painel do dia com e sem atividade/detalhes.
+
+CO-0007 V05 · RECORTE PARA O HOMOLOGA OFICIAL | PREPARADO — ENVIO AGUARDA AUTORIZAÇÃO | 06/12/2026
+- Base homologacao-adendo-15 = ad6354f (rc.7). Recorte 0.5.8-rc.7.1, commit local 2f2d851 (branch claude/homologa-rc7-espacos-null, NÃO enviada): só V05 (de 7a6abb4), "null" do painel do dia e do Connect (de 3686bbd), "null"/"nullnull" da CO-0006 só interface (de 81077b0) e tests/sem-null-dom.mjs. 11 arquivos; sem migração; nada da Jornada, organograma, gráficos, ferramentas da Agenda ou rc.8–rc.13.
+- Testes no recorte: navegador-estabilizacao 21 blocos (V05 a 320/390/1440 px e painel do dia sem "null"), connect-etapa02, login-toque, meu-cadastro-053, browser-voluntario, config-ambientes, sem-null-dom aprovados; estabilizacao-052 igual à rc.7 original.
+- Patch e caminho de integração: docs/integracao/homologa-0.5.8-rc.7.1.patch e docs/homologacao-rc14-null-e-recorte.md (commit 8922c8f).
+- FALTA: (1) diretor autorizar o envio da branch claude/homologa-rc7-espacos-null ao GitHub (gera prévia Cloudflare no banco de testes); (2) Codex revisar o diff sobre ad6354f; (3) Work verificar V05 e o painel do dia na prévia, inclusive celular; (4) com o aceite, avançar homologacao-adendo-15 para 2f2d851 sem reescrever histórico (reversão: voltar para ad6354f).
+
+DEPENDÊNCIAS DA ARQUITETURA (sem código nesta rodada):
+- REQ-AUTOCADASTRO-ORIENTAR-CONFIRMACAO-20261206: falta incorporar ao requisito/matriz o texto final aprovado, a regra de reenvio (botão explícito ou não; tempo de espera) e a separação confirmação de e-mail × aprovação pela igreja.
+- REQ-GC-ESCOLHER-NO-MAPA-20261206: falta definir o provedor de mapa sem custo (tiles e geocodificação), a política de privacidade/visibilidade das coordenadas e a matriz de aceite; o registro diz que não inicia implementação.
+- Comunicação Master: não repetida; pendente a verificação independente do Work.
+- Etapa 08 não iniciada. Produção NÃO alterada. Nenhuma publicação. Nenhum dado alterado. R$ 0.
