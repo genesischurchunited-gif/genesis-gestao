@@ -124,3 +124,7 @@ Diretor esclareceu que quer piloto no Homologa com participantes convidados usan
 
 REQ-GC-ESCOLHER-NO-MAPA-20261206 | REQUISITO DO DIRETOR REGISTRADO | 06/12/2026 Bahia | Área: Grupos de Crescimento (A06)
 No registro de endereço do Grupo de Crescimento, incluir também a opção de escolher o local diretamente num mapa interativo, mantendo endereço, latitude e longitude disponíveis. Acertar o ponto no mapa deve atualizar as coordenadas do GC para conferência antes de salvar; preservar entrada manual como alternativa. Encaminhamento: Arquitetura incorporar ao requisito e à matriz de aceite, observar celular e não tornar o mapa dependência para cadastro manual, preservar escopo de visualização de endereços e custo adicional R$ 0. Registro não inicia implementação, não muda prioridade da homologação em curso e não autoriza publicação.
+
+
+FISC-PILOTO-BOTAO-AUTOCADASTRO-20261206 | RELATO A CONFIRMAR | 06/12/2026 Bahia
+Diretor relatou dificuldade de participante no botão durante autocadastro público no Homologa, sem mensagem/etapa confirmadas neste recorte, e informou que encaminharia ao Work. Separado do acesso Master, da Comunicação e da fila pós-envio. Aguardar resultado dessa conversa para evitar duplicidade. Teste focal deve verificar botão e mensagens em fluxo público autorizado, sem usar dados do participante ou conta Master. Nenhum novo disparo ou alteração da Sol.
