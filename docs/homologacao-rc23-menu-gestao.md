@@ -35,3 +35,5 @@ Fonte: `docs/adendos/complemento-menu-gc-autocadastro-v1.md` (Menu e login), pro
 ## Reversão
 
 Reverter o commit desta entrega (menu volta ao formato da rc.22 (sessão paralela)).
+
+Homologa oficial: 0.5.8-rc.23 = `8de53bb`. Rodapé e SHA-256 de index.html, app.js, app.css, gc-painel.js e login.js conferidos na URL oficial; o código das rc.20–rc.22 da sessão paralela está contido e também foi conferido nesses arquivos.
