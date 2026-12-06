@@ -165,13 +165,19 @@ window.genesisConnect=async function({target,campus,local,ui,service,isCurrent,s
     const today=new Date().toISOString().slice(0,10);
     state.de=state.de||new Date(Date.now()-90*86400000).toISOString().slice(0,10);
     state.ate=state.ate||today;
-    const filter=form([field('De','de','date',state.de,{required:''}),field('Até','ate','date',state.ate,{required:''})],'Aplicar período',values=>{
-      state.de=values.de;state.ate=values.ate;return reload();
-    });
-    const kpi=await rpc('connect_indicadores',{campus,de:state.de,ate:state.ate});
+    // Etapa 08 · A15-09: filtros por categoria e celebração (texto do primeiro acolhimento). Integração, GC, Café e Trilha aguardam definição.
+    const filtros={categoria:state.categoria||null,celebracao:state.celebracao||null};
+    const kpi=await rpc('connect_indicadores',{campus,de:state.de,ate:state.ate,...filtros});
     if(!isCurrent())return;
+    const celebrations=[...new Set([...(kpi.celebracoes||[]),...(state.celebracao?[state.celebracao]:[])])];
+    const filter=form([field('De','de','date',state.de,{required:''}),field('Até','ate','date',state.ate,{required:''}),
+      sel('Categoria','categoria',[['','Todas'],...categories],state.categoria||''),
+      sel('Celebração','celebracao',[['','Todas'],...celebrations.map(x=>[x,x])],state.celebracao||'')],'Aplicar filtros',values=>{
+      state.de=values.de;state.ate=values.ate;state.categoria=values.categoria||'';state.celebracao=values.celebracao||'';return reload();
+    });
+    const filterNote=[filtros.categoria?'Categoria: '+label(categories,filtros.categoria):'',filtros.celebracao?'Celebração: '+filtros.celebracao:''].filter(Boolean).join(' · ');
     const rowsOf=(items,obj)=>items.map(([code,name])=>[name,obj[code]||0]);
-    const agg=[['Indicador','Valor'],['Período',state.de+' a '+state.ate],['Pessoas acolhidas',kpi.total],['Em acompanhamento',kpi.em_acompanhamento],
+    const agg=[['Indicador','Valor'],['Período',state.de+' a '+state.ate],...(filterNote?[['Filtros',filterNote]]:[]),['Pessoas acolhidas',kpi.total],['Em acompanhamento',kpi.em_acompanhamento],
       ['Sem responsável',kpi.sem_responsavel],['Com alerta de contato',kpi.atrasados],['Encaminhados a GC',kpi.gc_encaminhados],['Conectados a GC',kpi.gc_conectados],
       ['Vinculados ao Cadastro Único',kpi.vinculados_cadastro],
       ...rowsOf(categories,kpi.por_categoria).map(([n,v])=>['Categoria · '+n,v]),...rowsOf(intentions,kpi.por_intencao).map(([n,v])=>['Intenção · '+n,v]),
@@ -179,7 +185,7 @@ window.genesisConnect=async function({target,campus,local,ui,service,isCurrent,s
     const tableOf=rows=>el('div',{class:'gn-scroll'},[el('table',{},[el('tbody',{},rows.map(r=>el('tr',{},r.map(v=>el('td',{text:String(v)})))))])]);
     // Etapa 08 · A15-09: visão consolidada só dos campus em que o servidor já autoriza os indicadores; sem dados nominais.
     let united=null;
-    try{united=await rpc('connect_indicadores_consolidado',{de:state.de,ate:state.ate});}catch(_){united=null;}
+    try{united=await rpc('connect_indicadores_consolidado',{de:state.de,ate:state.ate,...filtros});}catch(_){united=null;}
     if(!isCurrent())return;
     const unitedPanel=united&&united.campi.length>1?panel('Visão United · campus autorizados',[
       el('p',{class:'muted',text:'Somente indicadores agregados dos campus em que você já tem acesso aos indicadores do Connect.'}),
@@ -196,12 +202,12 @@ window.genesisConnect=async function({target,campus,local,ui,service,isCurrent,s
       try{window.print();}catch(error){window.removeEventListener('afterprint',close);close();throw error;}
     };
     const report=el('div',{class:'gn-connect-print'},[
-      el('div',{class:'gn-connect-print-head'},[el('h2',{text:'Connect · Indicadores'}),el('p',{text:local+' · '+state.de+' a '+state.ate})]),
+      el('div',{class:'gn-connect-print-head'},[el('h2',{text:'Connect · Indicadores'}),el('p',{text:local+' · '+state.de+' a '+state.ate+(filterNote?' · '+filterNote:'')})]),
       metrics([
       ['Pessoas acolhidas',kpi.total],['Em acompanhamento',kpi.em_acompanhamento],['Com alerta',kpi.atrasados],
       ['Encaminhados a GC',kpi.gc_encaminhados],['Conectados a GC',kpi.gc_conectados],['Vinculados ao Cadastro Único',kpi.vinculados_cadastro]
-    ]),panel('Distribuição',[tableOf(agg.slice(9))]),unitedPanel]);
-    body.append(panel('Período',[filter]),report,
+    ]),panel('Distribuição',[tableOf(agg.slice(filterNote?10:9))]),unitedPanel]);
+    body.append(panel('Período e filtros',[filter,...(filterNote?[el('p',{class:'muted',text:'Filtros aplicados: '+filterNote})]:[])]),report,
     kpi.por_responsavel.length?panel('Por integrante',[tableOf([['Integrante','Contatos','Em aberto','Pendências'],...kpi.por_responsavel.map(r=>[r.nome,r.contatos,r.abertos,r.pendencias])])]):el('span'),
     panel('Exportações',[
       el('p',{class:'muted',text:'O PDF e o CSV de indicadores não contêm dados pessoais. A lista nominal é minimizada (sem telefone, nascimento ou observações), exige confirmação em duas etapas e fica registrada na auditoria.'}),

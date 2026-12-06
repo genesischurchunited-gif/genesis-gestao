@@ -122,9 +122,9 @@ window.supabase={
             encerrado_em:'2026-12-03T12:00:00Z',motivo:'outro',detalhe_motivo:'Mudou-se (fictício)',ciencia_pendente:true}]}};
         if(name==='connect_modelos')return {data:{instagram:'https://www.instagram.com/conta_ficticia/',canais:[{nome:'Connect fictício',telefone:'5575988880000'}],modelos:[{id:'m1',global:false,categoria:'visitante',tipo:'mensagem',titulo:'Boas-vindas fictícia',conteudo:'Olá, {nome}!',versao:1},
           {id:'m2',global:true,categoria:'geral',tipo:'orientacao',titulo:'Orientação United fictícia',conteudo:'Texto global.',versao:1}]}};
-        if(name==='connect_indicadores')return {data:{total:2,em_acompanhamento:1,sem_responsavel:1,atrasados:1,gc_encaminhados:1,gc_conectados:1,vinculados_cadastro:0,
+        if(name==='connect_indicadores'){testRequests.push([name,args]);return {data:{celebracoes:['Celebração fictícia domingo 18h'],total:2,em_acompanhamento:1,sem_responsavel:1,atrasados:1,gc_encaminhados:1,gc_conectados:1,vinculados_cadastro:0,
           por_categoria:{visitante:1,nao_enturmado:1},por_intencao:{integrar:1,indeciso:1},por_origem:{sala_pastoral:1},por_motivo:{outro:1},
-          por_responsavel:[{nome:'Integrante fictício',contatos:1,abertos:0,pendencias:0}]}};
+          por_responsavel:[{nome:'Integrante fictício',contatos:1,abertos:0,pendencias:0}]}};}
         if(name==='connect_indicadores_consolidado'){testRequests.push([name,args]);return {data:{campi:[
           {campus_id:'b',campus:'Campus fictício A',total:2,em_acompanhamento:1,atrasados:1,gc_encaminhados:1,gc_conectados:1},
           {campus_id:'r',campus:'Campus fictício B',total:3,em_acompanhamento:2,atrasados:0,gc_encaminhados:2,gc_conectados:1}],
@@ -895,6 +895,15 @@ window.supabase={
   await evaluate("document.body.classList.remove('gn-print-indicadores')");
   await call('Emulation.setEmulatedMedia',{media:''});
   console.log('Etapa 08 · A15-09 visão United e PDF dos indicadores: OK');
+  // Etapa 08 · A15-09: filtros de categoria e celebração enviados ao servidor e identificados no relatório.
+  await evaluate(`(()=>{const f=[...document.querySelectorAll('.gn-panel')].find(x=>x.querySelector('h2')?.textContent==='Período e filtros').querySelector('form');
+    f.querySelector('[name=categoria]').value='visitante';f.querySelector('[name=celebracao]').value='Celebração fictícia domingo 18h';f.requestSubmit();})()`);
+  await until("testRequests.some(([n,a])=>n==='connect_indicadores'&&a.categoria==='visitante'&&a.celebracao==='Celebração fictícia domingo 18h')");
+  await until("testRequests.some(([n,a])=>n==='connect_indicadores_consolidado'&&a.categoria==='visitante')");
+  await until("document.querySelector('.gn-connect-print-head p')?.textContent.includes('Categoria: Visitante · Celebração: Celebração fictícia domingo 18h')");
+  assert.equal(await evaluate("[...document.querySelectorAll('.gn-panel')].find(x=>x.querySelector('h2')?.textContent==='Período e filtros').querySelector('[name=celebracao]').value"),'Celebração fictícia domingo 18h','filtro preservado após recarregar');
+  assert.equal(await evaluate("/null|undefined/.test(document.querySelector('.gn-connect-body').textContent)"),false);
+  console.log('Etapa 08 · A15-09 filtros de categoria e celebração: OK');
   await evaluate(connect('Contatos')+".click()");
   await until("document.querySelector('.gn-connect-line button')");
   await evaluate("document.querySelector('.gn-connect-line button').click()");
