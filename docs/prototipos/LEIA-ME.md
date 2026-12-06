@@ -42,6 +42,6 @@ A [página inicial](index.html) reúne os sete protótipos aprovados. O pacote c
 
 [20 · Central de Alertas](20-central-alertas.html) · [matriz v0.1](../adendos/central-alertas-matriz-v0.1.md). [21 · Menu e Login](21-menu-login.html) · [22 · Painel e Mapa GC](22-gc-painel-mapa.html) · [23 · Autocadastro](23-autocadastro-confirmacao.html). [Especificação](../adendos/complemento-menu-gc-autocadastro-v1.md) · [Matriz de aceite](../adendos/complemento-menu-gc-autocadastro-matriz-v1.md). Sete deliberações aprovadas; HTMLs são reconstruções demonstrativas, não produto. Alertas preserva revisão independente já aberta.
 
-### Quero participar — Modo Genesiano (modelagem v0.1)
+### Quero participar — Modo Genesiano (v1.0 aprovada)
 
-[24 · Quero participar](24-quero-participar.html) · [especificação](../adendos/quero-participar-modelagem-v0.1.md) · [matriz](../adendos/quero-participar-matriz-v0.1.md). Proposta de manifestação de interesse; exceção ao A01 §15 e demais decisões residuais pendentes. Não é ordem de implementação. Dados fictícios.
+[24 · Quero participar](24-quero-participar.html) · [especificação](../adendos/quero-participar-modelagem-v0.1.md) · [matriz](../adendos/quero-participar-matriz-v0.1.md). Interesse exclusivamente GC; A01 §15 preservado. Sem acompanhamento pessoal do pedido; menores e destinatários conforme decisão do diretor. Não é ordem de implementação. Dados fictícios.
