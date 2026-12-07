@@ -33,7 +33,7 @@ const trilhaSites=()=>[...new Map([...mapSites,...campusList].map(site=>[site.ca
    .filter(site=>cursosCampuses.has(site.campus_id));
  const communicationSites=()=>[...new Map([...mapSites,...campusList].map(site=>[site.campus_id,site])).values()]
    .filter(site=>communicationCampuses.has(site.campus_id));
- const availableCampuses=()=>page==='voluntario'?serviceSites():page==='legacykids'?campusList:page==='connect'?connectSites():page==='pastoral'?pastoralSites():page==='cadastrobase'?cadastroSites():page==='comunicacao'?communicationSites():(page==='cursos'||page==='equipes'||page==='escalaculto'||page==='repertorio'||page==='ensaios')?cursosSites():page==='trilha'?trilhaSites():page==='batismo'?batismoSites():(page==='atribuicoescomunicacao'||page==='meuscursos'||page==='minhajornada'||page==='minhaescala')?[]:(['disponibilidade','gcpainel','gcorganograma','gcdiretorio','gclembretes'].includes(page))?mapSites:(page==='agenda'||page==='minhaagenda'||page==='mapa')?(global?[united,...mapSites]:mapSites):options;
+ const availableCampuses=()=>page==='voluntario'?serviceSites():page==='legacykids'?campusList:page==='connect'?connectSites():page==='pastoral'?pastoralSites():page==='cadastrobase'?cadastroSites():page==='comunicacao'?communicationSites():(page==='cursos'||page==='equipes'||page==='escalaculto'||page==='repertorio'||page==='ensaios'||page==='zeladoria')?cursosSites():page==='trilha'?trilhaSites():page==='batismo'?batismoSites():(page==='atribuicoescomunicacao'||page==='meuscursos'||page==='minhajornada'||page==='minhaescala')?[]:(['disponibilidade','gcpainel','gcorganograma','gcdiretorio','gclembretes'].includes(page))?mapSites:(page==='agenda'||page==='minhaagenda'||page==='mapa')?(global?[united,...mapSites]:mapSites):options;
  const initialCampus=[...options,...mapSites].find(site=>site.campus_id===ctx.ficha?.campus_vinculo);
  const fallbackCampus=options[0]||mapSites[0]||{campus_id:'proprio',nome:'Minha igreja'};
  let current=initialCampus||fallbackCampus, page=defaultPage, axisId=null, serial=0, gcAbrir=null, filaRetorno=null;
@@ -44,6 +44,7 @@ const trilhaSites=()=>[...new Map([...mapSites,...campusList].map(site=>[site.ca
  const pastoralStates=new Map();
  const cursosStates=new Map();
  const equipesStates=new Map();
+ const zeladoriaStates=new Map();
  const escalaStates=new Map();
 const trilhaStates=new Map();
 const batismoStates=new Map();
@@ -263,6 +264,8 @@ const batismoStates=new Map();
  function allowedPage(id){
    if(id==='meu'||id==='configuracoes'||id==='meugc'||id==='genesiano'||id==='contribuicoes'||id==='meuscursos'||id==='minhajornada'||id==='minhaescala')return true;
    if(id==='cursos'||id==='equipes'||id==='escalaculto'||id==='repertorio'||id==='ensaios')return !ctx.modoSessao?.genesiano&&cursosSites().length>0;
+   // A16 Z1: a liderança e a supervisão entram pelo eixo (Modo Gestão); o integrante designado conta na área pessoal. O servidor decide.
+   if(id==='zeladoria')return cursosSites().length>0;
    if(id==='trilha')return !ctx.modoSessao?.genesiano&&trilhaSites().length>0;
    if(id==='batismo')return !ctx.modoSessao?.genesiano&&batismoSites().length>0;
    if(id==='voluntario')return !ctx.modoSessao?.genesiano&&serviceSites().length>0;
@@ -288,7 +291,8 @@ const batismoStates=new Map();
  }
  const componentPages=new Map([['connect',['connect','Abrir Connect']],['gc',['gcpainel','Abrir Grupos de Crescimento']],['secretaria',['pessoas','Abrir Genesianos']],['kids',['legacykids','Configurar turmas']],['voluntarios',['voluntario','Abrir Serviço Voluntário']],['midia',['comunicacao','Abrir Comunicação']],['comunicacao',['comunicacao','Abrir Comunicação']],
    // ML03: Trilha e Batismo no contexto ministerial do eixo, com as mesmas rotas e guardas já existentes.
-   ['trilha',['trilha','Abrir Trilha e Gabinete']],['batismo',['batismo','Abrir Escola do Batismo']]]);
+   ['trilha',['trilha','Abrir Trilha e Gabinete']],['batismo',['batismo','Abrir Escola do Batismo']],
+   ['zeladoria',['zeladoria','Abrir Zeladoria']]]);
  const componentName=entry=>({gc:'Grupos de Crescimento',midia:'Comunicação',voluntarios:'Serviço Voluntário'})[entry.codigo]||entry.nome;
  function currentRoute(){
    return page==='eixo'?'#eixo/'+axisId:'#'+page;
@@ -605,6 +609,20 @@ const batismoStates=new Map();
      ui:{el,button,panel,field,sel,form,moduleTabs,metrics},service:{rpc,notify,op,reload:render,getPeople}});
    return;
  }
+ if(page==='zeladoria'){
+   // A16 Z1: estoque, conferência mensal e extrato de necessidade; autorização no servidor (zeladoria_contexto).
+   if(!document.getElementById('connect-css')){
+     document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.16'}));
+   }
+   if(!window.genesisZeladoria)await import('/zeladoria.js?v=0.5.8-rc.40');
+   if(token!==serial)return;
+   if(!zeladoriaStates.has(c))zeladoriaStates.set(c,{});
+   content.replaceChildren();
+   await window.genesisZeladoria({target:content,campus:c,local,state:zeladoriaStates.get(c),
+     isCurrent:()=>token===serial&&shell.isConnected,
+     ui:{el,button,panel,field,sel,form,moduleTabs,metrics,table},service:{rpc,notify,op,reload:render}});
+   return;
+ }
  if(page==='escalaculto'||page==='minhaescala'||page==='repertorio'||page==='ensaios'){
    // Worship B2: escala por ministério e Minha escala; autorização no servidor (escala_culto, minha_escala).
    if(!document.getElementById('connect-css')){
@@ -737,7 +755,12 @@ const batismoStates=new Map();
    const fmtDay=new Intl.DateTimeFormat('pt-BR-u-ca-gregory-nu-latn',{day:'2-digit',month:'short',timeZone:'UTC'});
    const upcoming=(events||[]).filter(e=>!site||e.campus===site.nome).slice(0,3);
    content.dataset.page=page;
-   content.append(hero,el('h2',{class:'gn-gen-title',text:'Acesso rápido'}),el('div',{class:'gn-gen-quick'},tiles),
+   const quick=el('div',{class:'gn-gen-quick'},tiles);
+   // A16 Z1: atalho da contagem só para quem o servidor reconhece como designado (ou liderança) da Zeladoria no campus.
+   if(site?.campus_id&&allowedPage('zeladoria'))rpc('zeladoria_contexto',{campus:site.campus_id}).then(z=>{
+     if(token===serial&&(z?.perfil?.contagem||z?.perfil?.gestor))quick.append(el('button',{type:'button',class:'gn-gen-tile',onclick:()=>go('zeladoria')},[icon('missao'),el('span',{text:'Zeladoria'})]));
+   }).catch(()=>{});
+   content.append(hero,el('h2',{class:'gn-gen-title',text:'Acesso rápido'}),quick,
      panel('Próximas atividades',[
        ...(upcoming.length?upcoming.map(e=>{const d=new Date(String(e.inicio).slice(0,19)+'Z');
          return el('p',{},[el('strong',{text:fmtDay.format(d).replace('.','')+' · '+String(e.inicio).slice(11,16)}),' — '+e.titulo]);})

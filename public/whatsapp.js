@@ -73,5 +73,17 @@ function escala({ui,notify,ministerio,culto,campus}){
     el('p',{class:'muted',text:'Só entram designações publicadas deste ministério. Marque EM ABERTO apenas o que estiver realmente sem pessoa.'}),saida].filter(Boolean));
 }
 
-window.genesisWhatsapp={textoEscala,textoRepertorio,escala,repertorio:({ui,notify,repertorio,campus})=>painel(ui,textoRepertorio({repertorio,campus}),notify)};
+// A16-04 · extrato de necessidade de compra após a conferência, para encaminhamento manual à Tesouraria. Reposição sugerida
+// não é autorização de despesa; nenhum envio automático.
+const qtd=n=>Number(n).toLocaleString('pt-BR-u-ca-gregory-nu-latn',{maximumFractionDigits:3});
+function textoNecessidade({campus,competencia,necessidade}){
+  const mes=new Intl.DateTimeFormat('pt-BR-u-ca-gregory-nu-latn',{timeZone:'UTC',month:'long',year:'numeric'}).format(new Date(String(competencia).slice(0,10)+'T12:00:00Z'));
+  const linhas=['*GÊNESIS | ZELADORIA*',campus,'','*NECESSIDADE DE REPOSIÇÃO*','Conferência de '+mes,''];
+  for(const n of necessidade||[])linhas.push('• '+n.nome+': atual '+qtd(n.saldo)+' '+n.unidade+' · mínimo '+qtd(n.minimo)+' · repor '+qtd(n.faltam)+' '+n.unidade);
+  if(!(necessidade||[]).length)linhas.push('Nenhum material no mínimo ou abaixo.');
+  linhas.push('','Reposição sugerida para análise da Tesouraria. Não é autorização de despesa.');
+  return linhas.join('\n');
+}
+
+window.genesisWhatsapp={textoEscala,textoRepertorio,textoNecessidade,necessidade:({ui,notify,...d})=>painel(ui,textoNecessidade(d),notify),escala,repertorio:({ui,notify,repertorio,campus})=>painel(ui,textoRepertorio({repertorio,campus}),notify)};
 })();

@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 0.5.8-rc.40 · homologação · A16 Z1 Zeladoria: estoque, conferência e extrato de compra
+
+- DIR-DELIBERACOES-MENORES-ZELADORIA-ALERTAS-20261206 item 4: página **Zeladoria** (eixo Administração, Modo Gestão) com estoque de consumo (A16-02), conferência mensal com dia configurável e divergências (A16-03) e extrato de necessidade de compra para WhatsApp, sem envio automático (A16-04). Integrante designado conta pela área pessoal (atalho no Início Genesiano); supervisão só consulta.
+- Servidor: migrações `20261207134321` e `20261207144300` (Homologa). Teste integrado `supabase/tests/zeladoria_z1_estoque.sql` 🟢; navegador `tests/zeladoria-z1.mjs` 🟢 (simulado). Obreiro e alerta agendado ficam pendentes (A16-02 e A16-03 🟡). Reversão em `supabase/homologacao/reverter-zeladoria-z1.sql`. Relatório: `docs/homologacao-a16-z1-zeladoria-estoque.md`.
+
 ## Homologação · Quero participar de GC aceita menores (sem nova versão de cliente)
 
 - DIR-DELIBERACOES-MENORES-ZELADORIA-ALERTAS-20261206 item 3: o interesse em GC deixa de exigir representação legal para menores com conta própria. Demais guardas mantidas (liderança habilitada, vínculo único, data de nascimento, sem vínculo automático nem candidatura ministerial). Migração `20261207132816`. Teste integrado `supabase/tests/gc_quero_participar.sql` 🟢. Relatório em `docs/homologacao-gc-menores-quero-participar.md`.
