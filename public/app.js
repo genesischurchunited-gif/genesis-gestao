@@ -614,7 +614,7 @@ const batismoStates=new Map();
    if(!document.getElementById('connect-css')){
      document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.16'}));
    }
-   if(!window.genesisZeladoria)await import('/zeladoria.js?v=0.5.8-rc.41');
+   if(!window.genesisZeladoria)await import('/zeladoria.js?v=0.5.8-rc.42');
    if(token!==serial)return;
    if(!zeladoriaStates.has(c))zeladoriaStates.set(c,{});
    content.replaceChildren();

@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 0.5.8-rc.42 · homologação · A16 Z3 Zeladoria: inventário semestral e PDF
+
+- DIR-DELIBERACOES-MENORES-ZELADORIA-ALERTAS-20261206 item 4: aba **Inventário**. Competências de junho e dezembro, contagem por bem e local em Bom/Regular/Ruim, inclusão de bem em outro local, situações (não iniciado, em andamento, encerrado, atraso) e alertas deduplicados (A16-06). Encerramento imutável com comparação ao sistema e ao inventário anterior, sem ajuste de saldo nem baixa automática, e PDF pela impressão (A16-07).
+- Servidor: migração `20261207175050` (Homologa). Teste integrado `supabase/tests/zeladoria_z3_inventario.sql` 🟢; navegador `tests/zeladoria-z1.mjs` 🟢 (simulado). Alertas avaliados na abertura da tela (agendamento com a Central de Alertas). Reversão em `supabase/homologacao/reverter-zeladoria-z3.sql`. Relatório: `docs/homologacao-a16-z3-zeladoria-inventario.md`.
+
 ## 0.5.8-rc.41 · homologação · A16 Z2 Zeladoria: patrimônio, transferência e baixa
 
 - DIR-DELIBERACOES-MENORES-ZELADORIA-ALERTAS-20261206 item 4: aba **Patrimônio** na Zeladoria. Bens por tipo e quantidade com código automático `PAT-`, saldos por local e conservação (A16-05); transferência interna informacional e baixa direta com justificativa e ciência ao pastor responsável e ao pastor do eixo (A16-08). Cadastro só de bens existentes (origem legado); aquisição e doação aguardam Compras.

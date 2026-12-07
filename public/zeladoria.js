@@ -38,6 +38,7 @@ window.genesisZeladoria=async function({target,campus,local,ui,service,isCurrent
   const abaixo=materiais.filter(m=>m.abaixo);
   const conf=ctx.conferencia;
   const abas=[['estoque','Estoque','missao'],['conferencia','Conferência','agenda']];
+  abas.push(['inventario','Inventário','agenda']);
   if(pf.gestor||pf.supervisor)abas.push(['patrimonio','Patrimônio','estrutura']);
   if(pf.gestor)abas.push(['equipe','Contagem','pessoas']);
   const aba=abas.some(([id])=>id===state.aba)?state.aba:(pf.gestor||pf.supervisor?'estoque':'conferencia');
@@ -118,6 +119,74 @@ window.genesisZeladoria=async function({target,campus,local,ui,service,isCurrent
       raiz.append(panel('Conferências anteriores',[table(['Competência','Situação','Concluída em','Divergências'],
         hist.map(h=>[mes(h.competencia),h.estado==='concluida'?'Concluída':'Em andamento',dataHora(h.concluida_em),h.divergencias]))]));
     }
+  }
+
+  if(aba==='inventario'){
+    // A16 Z3 · Inventário semestral (A16-06, A16-07): bem × local com Bom/Regular/Ruim; encerramento sem baixa automática; PDF.
+    const inv=await rpc('zeladoria_inventario',{campus,inventario:state.inventario||null});
+    if(!isCurrent())return;
+    const ip=inv?.perfil||{};
+    const atual=inv?.inventario;
+    const rotSit={nao_iniciado:'Não iniciado',em_andamento:'Em andamento',encerrado:'Encerrado',atraso:'Em atraso'};
+    const soma=q=>q?Number(q.bom)+Number(q.regular)+Number(q.ruim):null;
+    const fmtQ=q=>q?q.bom+' / '+q.regular+' / '+q.ruim+' = '+soma(q):'—';
+    const real=v=>v==null?'—':Number(v).toLocaleString('pt-BR-u-ca-gregory-nu-latn',{style:'currency',currency:'BRL'});
+    const mesInv=d=>d?new Intl.DateTimeFormat('pt-BR-u-ca-gregory-nu-latn',{timeZone:'UTC',month:'2-digit',year:'numeric'}).format(new Date(String(d).slice(0,10)+'T12:00:00Z')):'—';
+    raiz.append(metrics([['Competência',mesInv(inv?.competencia)],['Situação',rotSit[inv?.situacao]||'—',inv?.situacao==='atraso'?undefined:inv?.situacao==='encerrado'?'success':'neutral'],
+      ['Itens',(atual?.itens||[]).length],['Divergências',(atual?.itens||[]).filter(i=>i.divergente).length,'neutral']]));
+    if(state.inventario)raiz.append(acao('Voltar à competência vigente',async()=>{state.inventario=null;await reload();}));
+    if(!atual){
+      raiz.append(panel('Inventário semestral de '+mesInv(inv?.competencia),[el('p',{class:'muted',text:ip.gestor
+        ?'Ao iniciar, as quantidades atuais de cada bem por local ficam registradas para comparar com a contagem. Junho e dezembro, todos os campus.'
+        :'A liderança ainda não iniciou o inventário desta competência.'}),
+        ip.gestor?acao('Iniciar inventário',async()=>{await mudar('zeladoria_inventario_iniciar',{},'Inventário iniciado.');},false):null].filter(Boolean)));
+    }else{
+      const aberto=atual.estado==='em_andamento';
+      const conta=aberto&&(ip.gestor||ip.contagem);
+      const slotI=el('div',{});
+      const formContar=(bem,espaco,titulo,q)=>form([
+        field('Bom','bom','number',q?.bom??'',{min:'0',step:'1',required:''}),field('Regular','regular','number',q?.regular??'',{min:'0',step:'1',required:''}),
+        field('Ruim','ruim','number',q?.ruim??'',{min:'0',step:'1',required:''}),field('Observação (opcional)','observacao','text','',{maxlength:'500'})],
+        'Registrar contagem',async v=>{await mudar('zeladoria_inventario_contar',{inventario:atual.id,bem,espaco,bom:Number(v.bom),regular:Number(v.regular),ruim:Number(v.ruim),observacao:v.observacao||null},'Contagem registrada.');});
+      const linhas=(atual.itens||[]).map(i=>[i.codigo,i.descricao,i.local,fmtQ(i.anterior),
+        el('span',{class:i.divergente?'gn-zel-baixo':'',text:fmtQ(i.contagem)}),fmtQ(i.inventario_anterior),
+        conta?acao(i.contagem?'Corrigir':'Contar',async()=>{slotI.replaceChildren(panel(i.codigo+' · '+i.local,[formContar(i.bem,i.espaco,'',i.contagem)]));slotI.scrollIntoView({block:'nearest'});}):(i.observacao||'—')]);
+      const pend=(atual.itens||[]).filter(i=>!i.contagem).length;
+      raiz.append(panel('Inventário de '+mesInv(atual.competencia)+(aberto?' · em andamento':' · encerrado em '+dataHora(atual.encerrado_em)),[
+        el('p',{class:'muted',text:'Quantidades em Bom / Regular / Ruim = total. "Sistema" é o registrado no início; "Inventário anterior" é o último encerrado.'}),
+        table(['Código','Descrição','Local','Sistema','Contagem','Inventário anterior',conta?'Ação':'Observação'],linhas),slotI,
+        aberto?el('p',{class:'muted',text:pend?pend+' item(ns) sem contagem.':'Todos os itens contados.'}):null,
+        conta&&(inv.bens||[]).length?el('details',{},[el('summary',{text:'Bem encontrado em outro local'}),form([
+          sel('Bem','bem',(inv.bens||[]).map(b=>[b.id,b.codigo+' · '+b.descricao]),(inv.bens||[])[0]?.id),sel('Local','local',[['','Templo'],...(inv.espacos||[]).map(e=>[e.id,e.nome])],''),
+          field('Bom','bom','number','0',{min:'0',step:'1'}),field('Regular','regular','number','0',{min:'0',step:'1'}),field('Ruim','ruim','number','0',{min:'0',step:'1'}),
+          field('Observação (opcional)','observacao','text','',{maxlength:'500'})],'Incluir no inventário',async v=>{
+          await mudar('zeladoria_inventario_contar',{inventario:atual.id,bem:v.bem,espaco:v.local||null,bom:Number(v.bom||0),regular:Number(v.regular||0),ruim:Number(v.ruim||0),observacao:v.observacao||null},'Item incluído.');})]):null,
+        aberto&&ip.gestor?acao('Encerrar inventário',async()=>{
+          if(!confirm('Encerrar o inventário? Ele não poderá ser alterado. Nenhum saldo muda: regularize divergências por transferência ou baixa.'))return;
+          await mudar('zeladoria_inventario_encerrar',{inventario:atual.id},'Inventário encerrado.');},false):null,
+        !aberto?acao('Exportar PDF',async()=>imprimir()):null
+      ].filter(Boolean)));
+      if(!aberto&&(atual.itens||[]).some(i=>i.divergente)&&ip.gestor)raiz.append(el('p',{class:'gn-alerta',role:'status',
+        text:'Há divergências. Nenhuma baixa é automática: use Transferir ou Baixar na aba Patrimônio, com justificativa.'}));
+      // Relatório para impressão/PDF (A16-07): campus, competência, código, descrição, local, conservação, total, valor, comparativo.
+      const relatorio=el('div',{class:'gn-connect-print gn-zel-relatorio'},[
+        el('div',{class:'gn-connect-print-head'},[el('h2',{text:'Zeladoria · Inventário patrimonial'}),
+          el('p',{text:(inv.campus||local)+' · competência '+mesInv(atual.competencia)+' · '+(aberto?'em andamento':'encerrado em '+dataHora(atual.encerrado_em)+(atual.encerrado_por?' por '+atual.encerrado_por:''))})]),
+        table(['Código','Descrição','Local','Bom','Regular','Ruim','Total','Valor','Sistema','Inv. anterior','Divergência','Observação'],
+          (atual.itens||[]).map(i=>[i.codigo,i.descricao,i.local,i.contagem?.bom??'—',i.contagem?.regular??'—',i.contagem?.ruim??'—',soma(i.contagem)??'—',
+            real(i.valor_aquisicao),fmtQ(i.anterior),fmtQ(i.inventario_anterior),i.divergente?'Sim':'Não',i.observacao||'—']))]);
+      relatorio.hidden=true;
+      raiz.append(relatorio);
+      function imprimir(){
+        const fechar=()=>{document.body.classList.remove('gn-print-indicadores');relatorio.hidden=true;};
+        relatorio.hidden=false;document.body.classList.add('gn-print-indicadores');
+        window.addEventListener('afterprint',fechar,{once:true});
+        try{window.print();}catch(error){window.removeEventListener('afterprint',fechar);fechar();throw error;}
+      }
+    }
+    if(inv?.historico)raiz.append(panel('Inventários anteriores',[table(['Competência','Situação','Encerrado em','Divergências','Abrir'],
+      inv.historico.map(h=>[mesInv(h.competencia),h.estado==='encerrado'?'Encerrado':'Em andamento',dataHora(h.encerrado_em),h.divergencias,
+        acao('Ver',async()=>{state.inventario=h.id;await reload();})]))]));
   }
 
   if(aba==='patrimonio'&&(pf.gestor||pf.supervisor)){

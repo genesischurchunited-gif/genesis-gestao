@@ -21,7 +21,7 @@ const form=(fields,label,action)=>{const f=el('form',{class:'gn-form'},[...field
 const moduleTabs=(label,active,items,go)=>el('nav',{class:'gn-module-tabs','aria-label':label},items.map(([id,name])=>{const b=button(name,()=>go(id),active!==id);if(active===id)b.setAttribute('aria-current','page');return b}));
 const metrics=items=>el('div',{class:'gn-stats'},items.map(([n,v,t])=>el('div',{class:'gn-stat','data-tone':t||'orange'},[el('span',{text:n}),el('strong',{text:String(v??'—')})])));
 const table=(h,rows)=>el('div',{class:'gn-scroll'},[el('table',{},[el('thead',{},[el('tr',{},h.map(x=>el('th',{text:x})))]),el('tbody',{},rows.length?rows.map(r=>el('tr',{},r.map(v=>el('td',{},[v instanceof Node?v:String(v??'—')])))):[el('tr',{},[el('td',{colspan:h.length,text:'Nenhum registro encontrado.'})])])])]);
-window.confirm=()=>true;
+window.confirm=()=>true;window.impressoes=0;window.print=()=>{window.impressoes++;window.relatorioVisivel=!document.querySelector('.gn-zel-relatorio').hidden&&document.body.classList.contains('gn-print-indicadores');window.dispatchEvent(new Event('afterprint'));};
 window.chamadas=[];
 const perfil=new URLSearchParams(location.search).get('perfil')||'gestor';
 const materiais=[{id:'m1',nome:'Papel toalha fictício com nome longo para testar quebra em telas estreitas',descricao:'Folha dupla',unidade:'pacote',saldo:2,minimo:3,abaixo:true},
@@ -38,6 +38,14 @@ const rpc=async(nome,args)=>{window.chamadas.push([nome,args]);
     bens:[{id:'b1',codigo:'PAT-000001',descricao:'Cadeira plástica fictícia branca com descrição longa para quebra',valor_aquisicao:null,novo:false,origem:'legado',total:7,
       saldos:[{espaco:'e1',local:'Sala fictícia 1',estado:'bom',quantidade:5},{espaco:null,local:'Templo',estado:'regular',quantidade:2}]}],
     baixas:[{codigo:'PAT-000001',descricao:'Cadeira fictícia',quantidade:1,local:'Sala fictícia 2',estado:'ruim',justificativa:'Quebrada (fictício)',autor:'Líder fictício',em:'2026-12-03T12:00:00Z'}]};
+  if(nome==='zeladoria_inventario'){const enc=perfil==='supervisor';return {perfil:{gestor:perfil==='gestor',contagem:perfil==='contagem',supervisor:enc},campus:'Campus fictício',
+    competencia:'2026-12-01',situacao:enc?'encerrado':'em_andamento',espacos:[{id:'e1',nome:'Sala fictícia 1'},{id:'e2',nome:'Sala fictícia 2'}],
+    bens:enc?null:[{id:'b1',codigo:'PAT-000001',descricao:'Cadeira fictícia'},{id:'b2',codigo:'PAT-000002',descricao:'Mesa fictícia'}],
+    inventario:{id:'inv1',competencia:'2026-12-01',estado:enc?'encerrado':'em_andamento',encerrado_em:enc?'2026-12-20T15:00:00Z':null,encerrado_por:enc?'Líder fictício':null,
+      itens:[{bem:'b1',codigo:'PAT-000001',descricao:'Cadeira fictícia',valor_aquisicao:89.9,espaco:'e1',local:'Sala fictícia 1',anterior:{bom:5,regular:0,ruim:0},
+        contagem:{bom:4,regular:1,ruim:0},inventario_anterior:{bom:5,regular:0,ruim:0},divergente:true,observacao:'Risco (fictício)'},
+        {bem:'b2',codigo:'PAT-000002',descricao:'Mesa fictícia',valor_aquisicao:null,espaco:null,local:'Templo',anterior:{bom:0,regular:0,ruim:1},contagem:enc?{bom:0,regular:0,ruim:1}:null,inventario_anterior:null,divergente:false,observacao:null}]},
+    historico:perfil==='contagem'?null:[{id:'inv1',competencia:'2026-12-01',estado:enc?'encerrado':'em_andamento',encerrado_em:null,divergencias:1}]};}
   if(nome==='zeladoria_bem_historico')return [{tipo:'cadastro',quantidade:5,origem:null,destino:'Sala fictícia 1 · bom',justificativa:null,autor:'Líder fictício',em:'2026-12-01T12:00:00Z'}];
   if(nome==='zeladoria_movimentos')return [{tipo:'entrada',quantidade:10,saldo_anterior:0,saldo_posterior:10,motivo:null,autor:'Líder fictício',em:'2026-12-02T12:00:00Z'}];
   if(nome==='zeladoria_movimentar'&&args.tipo==='saida'&&args.quantidade>2)throw Error('Saída maior que o saldo disponível (2 pacote).');
@@ -73,7 +81,7 @@ for(const [nome,opts] of cenarios){
     let texto=await page.textContent('#alvo');
     assert.match(texto,/Alerta de estoque mínimo/);
     assert.match(texto,/No mínimo ou abaixo2/);
-    assert.equal(await page.$$eval('.gn-module-tabs button',b=>b.map(x=>x.textContent).join()),'Estoque,Conferência,Patrimônio,Contagem');
+    assert.equal(await page.$$eval('.gn-module-tabs button',b=>b.map(x=>x.textContent).join()),'Estoque,Conferência,Inventário,Patrimônio,Contagem');
     await semOverflow(page,'estoque');
     await page.click('button:text-is("Movimentar")');
     assert.equal(await page.inputValue('select[name=tipo]'),'entrada','tipo com padrão');
@@ -104,6 +112,29 @@ for(const [nome,opts] of cenarios){
     assert.match(msg,/Não é autorização de despesa/);
     assert.match(await page.getAttribute('.gn-whatsapp-abrir','href'),/^https:\/\/wa\.me\/\?text=/);
     await semOverflow(page,'conferência');
+    // Inventário (Z3): contar item pendente, incluir bem em outro local, encerrar.
+    await page.click('.gn-module-tabs button:text-is("Inventário")');
+    await page.waitForSelector('button:text-is("Encerrar inventário")');
+    texto=await page.textContent('#alvo');
+    assert.match(texto,/1 item\(ns\) sem contagem/);
+    assert.match(texto,/4 \/ 1 \/ 0 = 5/);
+    await semOverflow(page,'inventário');
+    await page.click('button:text-is("Contar")');
+    await page.fill('input[name=bom] >> nth=0','0');await page.fill('input[name=regular] >> nth=0','0');await page.fill('input[name=ruim] >> nth=0','1');
+    await page.click('form button[type=submit]:text-is("Registrar contagem")');
+    const ic=(await chamou(page,'zeladoria_inventario_contar'))[0];
+    assert.deepEqual([ic.inventario,ic.bem,ic.espaco,ic.bom,ic.regular,ic.ruim],['inv1','b2',null,0,0,1]);
+    await page.waitForSelector('#aviso:text-is("Contagem registrada.")');
+    await page.click('summary:text-is("Bem encontrado em outro local")');
+    await page.selectOption('select[name=bem]','b2');await page.selectOption('select[name=local]','e2');
+    await page.fill('details input[name=bom]','2');
+    await page.click('form button[type=submit]:text-is("Incluir no inventário")');
+    const ic2=(await chamou(page,'zeladoria_inventario_contar'))[1];
+    assert.deepEqual([ic2.bem,ic2.espaco,ic2.bom,ic2.regular,ic2.ruim],['b2','e2',2,0,0]);
+    await page.waitForSelector('#aviso:text-is("Item incluído.")');
+    await page.click('button:text-is("Encerrar inventário")');
+    assert.equal((await chamou(page,'zeladoria_inventario_encerrar'))[0].inventario,'inv1');
+    await page.waitForSelector('#aviso:text-is("Inventário encerrado.")');
     // Patrimônio (Z2): transferência com origem do saldo, baixa com justificativa, cadastro com quantidades por conservação.
     await page.click('.gn-module-tabs button:text-is("Patrimônio")');
     await page.waitForSelector('text=PAT-000001');
@@ -159,6 +190,16 @@ for(const [nome,opts] of cenarios){
     assert.equal((await page.$$('form')).length,0,'sem formulários');
     await page.click('button:text-is("Histórico") >> nth=0');
     await page.waitForSelector('text=Líder fictício');
+    // Inventário encerrado: consulta, PDF com o relatório visível só na impressão.
+    await page.click('.gn-module-tabs button:text-is("Inventário")');
+    await page.waitForSelector('button:text-is("Exportar PDF")');
+    assert.equal((await page.$$('button:text-is("Contar"), button:text-is("Encerrar inventário"), form')).length,0,'inventário só consulta');
+    assert.equal(await page.isHidden('.gn-zel-relatorio'),true);
+    await page.click('button:text-is("Exportar PDF")');
+    assert.deepEqual(await page.evaluate(()=>[window.impressoes,window.relatorioVisivel]),[1,true]);
+    assert.equal(await page.isHidden('.gn-zel-relatorio'),true,'relatório oculto após imprimir');
+    const rel=await page.textContent('.gn-zel-relatorio');
+    assert.match(rel,/Campus fictício · competência 12\/2026 · encerrado/);assert.match(rel,/R\$\s?89,90/);
     await page.click('.gn-module-tabs button:text-is("Patrimônio")');
     await page.waitForSelector('text=PAT-000001');
     assert.equal((await page.$$('button:text-is("Transferir"), button:text-is("Baixar"), form')).length,0,'patrimônio só consulta');
@@ -181,4 +222,4 @@ for(const [nome,opts] of cenarios){
 }
 await browser.close();server.close();
 if(failures.length){console.error(failures.join('\n'));process.exit(1);}
-console.log('Zeladoria · A16 Z1 e Z2: OK');
+console.log('Zeladoria · A16 Z1 a Z3: OK');
