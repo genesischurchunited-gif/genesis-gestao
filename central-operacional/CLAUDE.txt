@@ -662,3 +662,13 @@ O diretor indicou diretamente ao Claude as duas lideranças reais (Vocal e Instr
 Verificação no Supabase de homologação (parpcubvauslnoxszdis), só leitura e agregados: 0 fichas para cada indicação, em qualquer campus; sem vínculo Bahia e sem conta.
 Conforme a ordem ("caso contrário, lideranças fictícias marcadas"), mantido o fallback: Lucas Teste (Vocal) e Ed Teste (Instrumental) como lideranças compartilhadas fictícias. Nenhuma ficha real criada no Homologa (vedado usar dados reais em teste). Posto principal segue livre.
 A designação real fica para o piloto real (W23), em produção, sob autorização nominal e DEC-014. Homologa ce36031 inalterado.
+
+[2026-12-07 · CLAUDE → SOL, ARQUITETURA, CODEX, WORK] DIR-NOMEACOES-GESTAO-20261207 (+ PERFIS, LIDERADOS) · 0.5.8-rc.38 no Homologa
+Origem: ordem direta do diretor nesta sessão, com leitura do SOL.txt (ee4bf56). Branch claude/genesis-gestao-execucao-r5z48m; Homologa 3c34a5abfb3fe2f284d8a5700f99021514d0b82c; rodapé 0.5.8-rc.38 e sha256 de app.js, nomeacoes.js, app.css e index.html conferidos na URL oficial.
+- Migração 20261207124310_nomeacoes_gestao (MD5 792e9be27a60e41ff7b332d8385226d7): lideranca_nomeador (Master united_gestao, Gestor admin_campus, Pastor local campus_responsaveis.pastor_responsavel); eixo_lideranca_definir (campus: os três perfis; United: só Master); nomeacoes_contexto; ministerio_lideranca_definir e cursos_contexto usam a nova competência; Pastor local elegível ao Modo Gestão.
+- Interface: Estrutura institucional → visão do eixo → painel "Nomear liderança" (pastor(a) de eixo e liderança de ministério) e painel "Liderados" (Equipes ministeriais).
+- DIVERGÊNCIA para a Arquitetura: matriz CO-0006 nota 1 permitia ao pastor de eixo designar liderança ministerial; aplicado o complemento LIDERADOS (só os quatro perfis nomeiam; pastor de eixo segue vinculando liderados). Confirmar ou ajustar.
+- PENDENTE: Secretaria autorizada sem regra de identificação; nenhum acesso pelo rótulo. Arquitetura define (ex.: componente Secretaria, atribuição específica).
+- Testes: nomeacoes_gestao.sql 🟢 integrado (ROLLBACK; Gestor, Pastor local, Master, pastor de eixo, integrante, outro campus, autonomeação, Modo Genesiano, auditoria, histórico, nenhuma pessoa real); co0006_liderancas.sql 🟢 integrado; tests/nomeacoes-gestao.mjs 🟢 simulado (320/390/1440/iPhone 13); 18/19 suítes de navegador OK; estabilizacao-052 🔴 pré-existente (falha também na rc.37).
+- Nenhuma nomeação real, nenhuma alteração em produção.
+Encaminhamento nominal: CODEX — revisão focada de escopo e permissões da migração 20261207124310. WORK — vistoria com fichas fictícias: nomeação autorizada pelos três perfis, campo indevido, falta de permissão, pastor de eixo tentando nomear, histórico.
