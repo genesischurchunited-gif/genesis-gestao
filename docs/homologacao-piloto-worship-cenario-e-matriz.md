@@ -20,7 +20,7 @@ Marcador oficial: `genesis_private.registros_ficticios` (migração `20261207051
 | Registros humanos não marcados | 72 marcas, todas do cenário; 9 pessoas reais fora do marcador | 🟢 integrado |
 | Repetível sem duplicação | Chaves únicas; teste oficial roda o roteiro duas vezes | 🟢 integrado |
 | Derivados identificados | Exclusão seletiva aborta se houver derivado não marcado | 🟢 integrado |
-| Elegibilidade à escala (A05 §20) | Sem Termo do Genesiano no Homologa e sem excepcionalidade: as fichas **não** são elegíveis | 🔴 aguarda decisão da Arquitetura |
+| Elegibilidade à escala (A05 §20) | DIR-WORSHIP-DESBLOQUEIO-PILOTO-20261207 item 1: `supabase/homologacao/cenario-worship-ficticio-bahia-requisitos.sql` simula Termo (versão fictícia nunca publicada, inaceitável por qualquer pessoa), Trilha e Gabinete (excepcionalidade fictícia) só para as nove fichas, tudo marcado. 100 marcas; nenhum aceite ou exceção fictícia em pessoa real | 🟢 integrado |
 | Lideranças Worship | Nenhuma criada; a diretiva não designou | ⚪ depende de designação |
 | Migração real/fictício | Não iniciada; exige plano separado e DEC-014 | 🔴 fora do escopo autorizado |
 
@@ -31,7 +31,9 @@ Marcador oficial: `genesis_private.registros_ficticios` (migração `20261207051
 | `supabase/tests/registros_ficticios_cenario.sql` (rc.37): roteiro duas vezes, contagens, Pedro nos dois, Mariana só na Bahia, operador inerte, sem contatos, selo por campus com sessão autenticada, tabela privada, `anon` sem RPC, exclusão seletiva e volta aos totais reais | Integrado, ROLLBACK | OK (roteiro repetido em laço no mesmo bloco; mesmas asserções) |
 | Ensaio da estrutura duplicada `20261207110523` antes da unificação: aplicar, remover e reaplicar | Integrado, transação abortada | OK; depois removida pela corretiva |
 
-Reversão do cenário: `supabase/homologacao/excluir-registros-ficticios.sql`. Reversão do marcador: `drop function public.pessoas_ficticias(uuid), genesis_private.registro_ficticio(text,uuid); drop table genesis_private.registros_ficticios;` depois da exclusão. Cliente rc.37: `git revert -m 1 f9537f4`.
+| `supabase/tests/piloto_worship_desbloqueio.sql`: requisitos duas vezes sem duplicar, Pedro elegível por `servir_requisitos`, Pedro designado no Vocal e na Bateria do mesmo culto, pessoa real recusada, Termo fictício inaceitável por `trilha_termo_assinar`, designações marcadas, exclusão seletiva com aceites, exceções, termo e designações, totais reais preservados | Integrado, ROLLBACK | OK |
+
+Reversão do cenário: `supabase/homologacao/excluir-registros-ficticios.sql` (agora inclui designações, lideranças, atribuições, exceções, aceites, termo, usuários e contas `auth`). Reversão do marcador: `drop function public.pessoas_ficticias(uuid), genesis_private.registro_ficticio(text,uuid); drop table genesis_private.registros_ficticios;` depois da exclusão. Cliente rc.37: `git revert -m 1 f9537f4`.
 
 ## 3. Relatório pelos 24 critérios (W01–W24)
 
@@ -64,7 +66,7 @@ Reversão do cenário: `supabase/homologacao/excluir-registros-ficticios.sql`. R
 
 ## 4. O que bloqueia o piloto em 08/12
 
-1. Elegibilidade do cenário: Termo do Genesiano em homologação ou regra aprovada pela Arquitetura. Sem isso as fichas não entram em escala.
+1. ~~Elegibilidade do cenário~~ resolvida em 07/12 (item 1 do desbloqueio).
 2. Líderes de Worship Vocal e Instrumental designados no Homologa Bahia (W02). Sem eles ninguém monta escala com o cenário.
 3. Contas de teste com login para o Work: exigem decisão sobre entrega de credenciais fora do GitHub e do chat.
 4. Vistoria do Work e revisão do Codex (W24).

@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## Homologação · piloto Worship: requisitos simulados das fichas fictícias (sem nova versão de cliente)
+
+- DIR-WORSHIP-DESBLOQUEIO-PILOTO-20261207 item 1: Termo do Genesiano (versão fictícia nunca publicada), Trilha e Gabinete simulados só para as nove fichas fictícias, no marcador único da rc.37. As fichas passam nos requisitos pelas regras normais; pessoa real continua recusada. Exclusão seletiva ampliada às novas tabelas e às contas de teste. Teste `supabase/tests/piloto_worship_desbloqueio.sql`.
+
 ## Homologação · piloto Worship: cenário fictício populado e relatório W01–W24 (cliente rc.37)
 
 - Cenário TESTE/FICTÍCIO da Bahia populado com o roteiro oficial da rc.37: nove fichas (Pedro no Vocal e na bateria) e Mariana como líder fictícia de Comunicação, sem conta de acesso. Teste integrado com exclusão seletiva aprovado. Um segundo marcador criado em paralelo (`20261207110523`) foi removido pela corretiva `20261207110847`. As fichas não são elegíveis à escala até decisão sobre o Termo do Genesiano em homologação. Rodapé e hashes da rc.37 conferidos na URL oficial. Relatório em `docs/homologacao-piloto-worship-cenario-e-matriz.md`.
