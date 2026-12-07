@@ -459,7 +459,7 @@ const batismoStates=new Map();
  if(termosZeladoria===null){try{termosZeladoria=(await rpc('zeladoria_meus_emprestimos'))?.pendentes||[];}catch{termosZeladoria=[];}if(token!==serial)return;}
  if(termosZeladoria.length){
    if(!document.getElementById('connect-css'))document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.16'}));
-   if(!window.genesisZeladoriaTermo)await import('/zeladoria.js?v=0.5.8-rc.48');
+   if(!window.genesisZeladoriaTermo)await import('/zeladoria.js?v=0.5.8-rc.49');
    if(token!==serial)return;
    window.genesisZeladoriaTermo({target:content,pendentes:termosZeladoria,ui:{el,button,panel,field,form},service:{rpc,notify,op},
      concluir:()=>{termosZeladoria=null;render();},sair:()=>document.getElementById('logout')?.click()});
@@ -628,7 +628,7 @@ const batismoStates=new Map();
    if(!document.getElementById('connect-css')){
      document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.16'}));
    }
-   if(!window.genesisZeladoria)await import('/zeladoria.js?v=0.5.8-rc.48');
+   if(!window.genesisZeladoria)await import('/zeladoria.js?v=0.5.8-rc.49');
    if(token!==serial)return;
    if(!zeladoriaStates.has(c))zeladoriaStates.set(c,{});
    content.replaceChildren();
@@ -960,7 +960,8 @@ const batismoStates=new Map();
        el('div',{class:'gn-space-name'},[el('strong',{text:espaco.nome}),
          el('small',{text:espaco.compartilhavel?'Compartilhamento autorizado':'Uso exclusivo'})]),
        el('span',{class:'gn-space-use',text:n?n+(n===1?' ocupação hoje':' ocupações hoje'):'Sem ocupação hoje'}),
-       el('span',{class:'gn-space-state'+(espaco.ativo?'':' gn-space-off'),text:espaco.ativo?'Ativo':'Inativo'}),
+       // A16-14: suspensão vigente pela Zeladoria (o cadastro continua com a Secretaria; liberar é na Zeladoria).
+       el('span',{class:'gn-space-state'+(espaco.ativo&&!espaco.suspenso?'':' gn-space-off'),text:!espaco.ativo?'Inativo':espaco.suspenso?'Suspenso pela Zeladoria':'Ativo'}),
        button('Editar',()=>editar(espaco))]);
    };
    content.append(panel('Ambientes cadastrados',[

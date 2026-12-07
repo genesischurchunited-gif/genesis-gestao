@@ -191,7 +191,7 @@ window.genesisAgenda = function ({target, campuses, campus, el, panel, button, r
     const selection=el('fieldset',{},[el('legend',{text:'Ambientes da ocorrência'})]);
     for(const space of espacos.espacos.filter(e=>e.ativo)){
       const checkbox=el('input',{type:'checkbox',name:'espaco',value:space.id});
-      selection.append(el('label',{class:'gn-agenda-checkbox'},[checkbox,space.nome+(space.compartilhavel?' · compartilhável':'')]));
+      selection.append(el('label',{class:'gn-agenda-checkbox'},[checkbox,space.nome+(space.compartilhavel?' · compartilhável':'')+(space.suspenso?' · suspenso pela Zeladoria agora':'')]));
     }
     const entry=form([selection,
       !row.fim_utc?field('Duração da celebração em minutos','duracao','number',{min:1,max:1440,required:''}):null,
@@ -217,9 +217,13 @@ window.genesisAgenda = function ({target, campuses, campus, el, panel, button, r
     editor.replaceChildren(panel('Ocupação dos espaços no período',[
       !espacos.espacos.length?el('p',{text:'Nenhum espaço cadastrado para este campus.'}):null,
       espacos.espacos.length&&!espacos.ocupacao.length?el('p',{text:'Nenhuma ocupação registrada no período.'}):null,
+      // A16-14: suspensões da Zeladoria no período. Novas reservas do ambiente são recusadas; as existentes aguardam remanejamento.
+      ...(espacos.suspensoes||[]).map(s=>el('p',{role:'status'},[el('strong',{text:'Ambiente suspenso pela Zeladoria · '+s.espaco+' · '+
+        String(s.inicio).replace('T',' ').slice(0,16)+(s.fim?' a '+String(s.fim).replace('T',' ').slice(0,16):' sem data de término')})])),
       ...espacos.ocupacao.map(row=>el('div',{class:'gn-agenda-event'},[
         el('p',{text:row.espaco+' · '+row.inicio.replace('T',' ').slice(0,16)+' a '+row.fim.replace('T',' ').slice(0,16)}),
         row.excecao?el('p',{class:'muted',text:'Exceção autorizada · '+row.conflitos+' conflito(s) registrado(s)'}):null,
+        row.suspensa?el('p',{},[el('strong',{text:'Remanejamento pendente · ambiente suspenso pela Zeladoria'})]):null,
         row.reserva?button('Liberar reserva',()=>liberar(row)):null
       ])),area,button('Fechar ocupação',()=>editor.replaceChildren())
     ]));

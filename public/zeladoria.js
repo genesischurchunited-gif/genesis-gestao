@@ -1,5 +1,5 @@
 'use strict';
-// A16 Z1 a Z5 (e Obreiro) · Zeladoria: estoque de consumo (A16-02), conferência mensal (A16-03) e extrato de necessidade de compra (A16-04),
+// A16 Z1 a Z5, A16-14 (e Obreiro) · Zeladoria: estoque de consumo (A16-02), conferência mensal (A16-03) e extrato de necessidade de compra (A16-04),
 // com designação de integrante para a contagem (A16 §perfis). O servidor decide o perfil (zeladoria_contexto): a liderança
 // gere no Modo Gestão; o integrante designado conta na área pessoal; a supervisão só consulta. A tela reflete o que ele devolve.
 (()=>{
@@ -67,10 +67,11 @@ window.genesisZeladoria=async function({target,campus,local,ui,service,isCurrent
   if(pf.gestor||pf.supervisor)abas.push(['patrimonio','Patrimônio','estrutura']);
   if(pf.gestor||pf.entrega||pf.supervisor)abas.push(['emprestimos','Empréstimos','pessoas']);
   if(pf.gestor||pf.supervisor||pf.solicitante||pf.obreiro)abas.push(['manutencao','Manutenção','producao']);
+  if(pf.gestor||pf.supervisor||pf.obreiro)abas.push(['ambientes','Ambientes','estrutura']);
   if(pf.gestor)abas.push(['equipe','Designações','pessoas']);
   if(pf.designa_obreiro)abas.push(['obreiros','Obreiros','usuario']);
   const aba=abas.some(([id])=>id===state.aba)?state.aba:(pf.gestor||pf.supervisor||soObreiro?'estoque':pf.contagem?'conferencia':pf.entrega?'emprestimos':pf.solicitante?'manutencao':abas[0]?.[0]);
-  const outraArea=['emprestimos','manutencao','obreiros'].includes(aba);
+  const outraArea=['emprestimos','manutencao','ambientes','obreiros'].includes(aba);
   if(abas.length>1)raiz.append(moduleTabs('Zeladoria',aba,abas,id=>{state.aba=id;reload();}));
   if(soObreiro&&!outraArea)raiz.append(metrics([['Materiais',materiais.length],['No mínimo ou abaixo',abaixo.length,abaixo.length?undefined:'success']]));
   if(estoque&&!outraArea)raiz.append(metrics([['Materiais',materiais.length],['No mínimo ou abaixo',abaixo.length,abaixo.length?undefined:'success'],
@@ -463,10 +464,78 @@ window.genesisZeladoria=async function({target,campus,local,ui,service,isCurrent
               await mudar('zeladoria_preventiva_encerrar',{preventiva:p.id},'Recorrência encerrada.');})]):''])),
         prev.length?null:el('p',{class:'muted',text:'Nenhuma recorrência programada.'}),slotP,
         mp.gestor?formPrev(null):null,
-        el('p',{class:'muted',text:'Na data, o sistema cria uma manutenção pendente e avisa a liderança, uma única vez. A ocupação do ambiente na Agenda virá com Ambientes.'})].filter(Boolean)));
+        el('p',{class:'muted',text:'Na data, o sistema cria uma manutenção pendente e avisa a liderança, uma única vez. Suspensões de ambiente ficam na aba Ambientes.'})].filter(Boolean)));
     }
     if(!mp.gestor)raiz.append(el('p',{class:'muted',text:mp.obreiro?'Obreiro: registra inspeções e acompanha. A triagem e o encaminhamento são feitos pela liderança da Zeladoria.'
       :mp.supervisor?'Consulta. A triagem e o encaminhamento são feitos pela liderança da Zeladoria.':'A Zeladoria conduz a resolução; acompanhe a situação aqui.'}));
+  }
+
+  if(aba==='ambientes'&&(pf.gestor||pf.supervisor||pf.obreiro)){
+    // A16-14 · Espaços, suspensões e reservas. A liderança da Zeladoria e o Master suspendem e liberam ambiente com justificativa;
+    // o Obreiro solicita e não determina; a supervisão consulta. Durante a suspensão o servidor recusa novas reservas do ambiente;
+    // as reservas existentes aparecem como remanejamento pendente e não são canceladas.
+    const amb=await rpc('zeladoria_ambientes',{campus});
+    if(!isCurrent())return;
+    const ap=amb?.perfil||{};
+    const quando=v=>v?String(v).slice(0,10).split('-').reverse().join('/')+' '+String(v).slice(11,16):'sem término';
+    const faixa=(i,f)=>quando(i)+' a '+(f?quando(f):'sem data de término');
+    const susp=amb?.suspensoes||[];
+    const pedidos=amb?.pedidos||[];
+    const pendentes=pedidos.filter(p=>p.estado==='pendente');
+    const espacosAmb=amb?.espacos||[];
+    const slotA=el('div',{});
+    const abrirA=(titulo,filhos)=>{slotA.replaceChildren(panel(titulo,filhos));slotA.scrollIntoView({block:'nearest'});};
+    raiz.append(metrics([['Ambientes',espacosAmb.length],['Suspensos agora',espacosAmb.filter(e=>e.suspenso).length,espacosAmb.some(e=>e.suspenso)?undefined:'success'],
+      ['Remanejamentos pendentes',susp.reduce((n,s)=>n+Number(s.n_afetadas||0),0),susp.some(s=>Number(s.n_afetadas))?undefined:'success'],
+      ['Pedidos pendentes',pendentes.length,'neutral']]));
+    raiz.append(panel('Ambientes do campus',[espacosAmb.length?table(['Ambiente','Situação'],espacosAmb.map(e=>[e.nome+(e.compartilhavel?' · compartilhável':''),
+      el('span',{class:e.suspenso?'gn-zel-baixo':'',text:e.suspenso?'Suspenso pela Zeladoria':e.programada?'Disponível · suspensão programada':'Disponível'})]))
+      :el('p',{class:'muted',text:'Nenhum ambiente ativo cadastrado. O cadastro de ambientes é feito pela Secretaria em Igrejas.'})]));
+    function detalheS(s){
+      const blocos=[el('p',{},[el('strong',{text:s.nome}),' · '+faixa(s.inicio,s.fim),el('br'),'Justificativa: '+s.motivo,el('br'),
+        el('small',{class:'muted',text:'Registrada por '+(s.autor||'—')+' em '+dataHora(s.criado_em)})])];
+      if(s.afetadas)blocos.push(el('h3',{text:'Reservas a remanejar'}),s.afetadas.length?table(['Atividade','Período'],s.afetadas.map(a=>[a.titulo,faixa(a.inicio,a.fim)]))
+        :el('p',{class:'muted',text:'Nenhuma reserva ativa no período.'}),
+        el('p',{class:'muted',text:'As reservas não foram canceladas. Os responsáveis e a Secretaria foram avisados para remanejar na Agenda.'}));
+      if(ap.gestor)blocos.push(el('h3',{text:'Liberar ambiente'}),form([field('Motivo da liberação','motivo','text','',{required:'',minlength:'3',maxlength:'500'})],'Liberar ambiente',async v=>{
+        await mudar('zeladoria_espaco_liberar',{suspensao:s.id,motivo:v.motivo},'Ambiente liberado. O histórico foi mantido.');}));
+      return blocos;
+    }
+    raiz.append(panel('Suspensões vigentes e programadas',[susp.length?table(['Ambiente','Período','Justificativa','Remanejar','Ações'],susp.map(s=>[
+      el('span',{},[el('strong',{text:s.nome}),el('small',{class:s.vigente?'gn-zel-baixo':'muted',text:s.vigente?' · vigente':' · programada'})]),
+      faixa(s.inicio,s.fim),s.motivo,el('span',{class:Number(s.n_afetadas)?'gn-zel-baixo':'',text:String(s.n_afetadas||0)}),
+      acao('Detalhes',async()=>abrirA('Suspensão · '+s.nome,detalheS(s)))]))
+      :el('p',{class:'muted',text:'Nenhum ambiente suspenso.'}),slotA]));
+    const opcoes=espacosAmb.map(e=>[e.id,e.nome]);
+    const camposPeriodo=()=>[sel('Ambiente','espaco',opcoes,opcoes[0]?.[0]||''),
+      field('Início','inicio','datetime-local',amb?.agora||'',{required:''}),
+      field('Fim (deixe vazio se ainda não houver previsão)','fim','datetime-local','',{}),
+      field('Justificativa','motivo','text','',{required:'',minlength:'3',maxlength:'500',placeholder:'Ex.: reforma elétrica, infiltração, dedetização'})];
+    if(ap.gestor&&opcoes.length)raiz.append(panel('Suspender ambiente',[form(camposPeriodo(),'Suspender ambiente',async v=>{
+        if(!confirm('Suspender o ambiente? Novas reservas no período serão recusadas e os responsáveis das reservas existentes serão avisados.'))return;
+        await mudar('zeladoria_espaco_suspender',{espaco:v.espaco,inicio:v.inicio,fim:v.fim||null,motivo:v.motivo},'Ambiente suspenso. Avisos enviados.');}),
+      el('p',{class:'muted',text:'Não cancela reservas existentes. A Secretaria, as lideranças pastorais e os responsáveis das atividades afetadas recebem aviso interno.'})]));
+    if(ap.obreiro&&!ap.gestor&&opcoes.length)raiz.append(panel('Solicitar suspensão à liderança da Zeladoria',[form(camposPeriodo(),'Enviar solicitação',async v=>{
+        await mudar('zeladoria_suspensao_solicitar',{espaco:v.espaco,inicio:v.inicio,fim:v.fim||null,motivo:v.motivo},'Solicitação enviada à liderança da Zeladoria.');}),
+      el('p',{class:'muted',text:'O Obreiro solicita; a decisão é da liderança da Zeladoria.'})]));
+    const estados={pendente:'Pendente',atendido:'Atendido',recusado:'Recusado'};
+    const slotP=el('div',{});
+    function decidir(p){
+      slotP.replaceChildren(panel('Pedido · '+p.nome,[el('p',{text:faixa(p.inicio,p.fim)+' · '+p.motivo+(p.solicitante?' · por '+p.solicitante:'')}),
+        acao('Atender e suspender',async()=>{await mudar('zeladoria_suspensao_decidir',{pedido:p.id,aprovar:true,resposta:null},'Pedido atendido. Ambiente suspenso.');},false),
+        form([field('Motivo da recusa','resposta','text','',{required:'',minlength:'3',maxlength:'500'})],'Recusar pedido',async v=>{
+          await mudar('zeladoria_suspensao_decidir',{pedido:p.id,aprovar:false,resposta:v.resposta},'Pedido recusado. O solicitante foi avisado.');})]));
+      slotP.scrollIntoView({block:'nearest'});
+    }
+    if(pedidos.length||ap.obreiro)raiz.append(panel(ap.gestor||ap.supervisor?'Pedidos de suspensão':'Meus pedidos de suspensão',[pedidos.length?table(['Ambiente','Período','Motivo','Situação',ap.gestor?'Ações':''],
+      pedidos.map(p=>[p.nome+(p.solicitante&&(ap.gestor||ap.supervisor)?' · '+p.solicitante:''),faixa(p.inicio,p.fim),p.motivo,
+        estados[p.estado]+(p.resposta?' · '+p.resposta:''),ap.gestor&&p.estado==='pendente'?acao('Decidir',async()=>decidir(p)):'']))
+      :el('p',{class:'muted',text:'Nenhum pedido.'}),slotP]));
+    const hist=amb?.historico;
+    if(hist)raiz.append(panel('Histórico de suspensões',[hist.length?table(['Ambiente','Período','Justificativa','Encerramento'],hist.map(h=>[h.nome,faixa(h.inicio,h.fim),
+      h.motivo+(h.autor?' · '+h.autor:''),h.liberado_em?'Liberado em '+dataHora(h.liberado_em)+(h.liberado_por?' por '+h.liberado_por:'')+(h.liberacao_motivo?' · '+h.liberacao_motivo:''):'Encerrado no fim do período']))
+      :el('p',{class:'muted',text:'Nenhuma suspensão encerrada.'})]));
+    if(!ap.gestor)raiz.append(el('p',{class:'muted',text:ap.obreiro?'Obreiro: consulta e solicita. Suspender e liberar são decisões da liderança da Zeladoria.':'Consulta. Suspender e liberar são decisões da liderança da Zeladoria.'}));
   }
 
   if(aba==='equipe'&&pf.gestor){

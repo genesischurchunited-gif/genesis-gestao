@@ -1,5 +1,13 @@
 # Histórico de versões
 
+## 0.5.8-rc.49 · homologação · A16-14 Espaços, suspensões e reservas
+
+- Zeladoria → **Ambientes**: a liderança da Zeladoria e o Master suspendem ambiente com justificativa e período (fim opcional) e liberam com motivo, mantendo o histórico. O Obreiro solicita suspensão e acompanha os próprios pedidos; a liderança atende ou recusa com motivo. A supervisão consulta.
+- Bloqueio no servidor: durante a suspensão, nova reserva do ambiente é recusada, sem exceção. Reservas existentes não são canceladas: aparecem como remanejamento pendente na Zeladoria e na ocupação da Agenda.
+- Avisos internos às lideranças da Zeladoria, à Secretaria do campus, ao pastor responsável e ao eixo Administração, e aos responsáveis das atividades afetadas; aviso ao Obreiro sobre a decisão do pedido.
+- Indicação "Suspenso pela Zeladoria" em Igrejas → Espaços e no formulário de reserva da Agenda.
+- Migrações de homologação `20261207211336` e `20261207211912`. Teste integrado `zeladoria_a16_14_ambientes.sql` 🟢; ensaio da reversão 🟢; `tests/zeladoria-z1.mjs` 🟢 (simulado). Relatório: `docs/homologacao-a16-14-zeladoria-ambientes.md`.
+
 ## 0.5.8-rc.48 · homologação · A16 Z5 alinhamento e Obreiro
 
 - COMPLEMENTO OBREIRO: atribuição institucional por campus (função `obreiro` em `campus_responsaveis`), designada e destituída pelo pastor responsável local, pelo Gestor ou pelo Master, sem autodesignação, com 2FA, vigência, histórico e auditoria. O Obreiro consulta o estoque, recebe o alerta de mínimo, vê a manutenção do campus, registra inspeção e recebe os alertas de manutenção, em qualquer modo. Destituição revoga na hora. Aba **Obreiros** na Zeladoria.

@@ -37,6 +37,14 @@ const rpc=async(nome,args)=>{window.chamadas.push([nome,args]);
     :perfil==='obreiro'?{perfil:{gestor:false,contagem:false,entrega:false,supervisor:false,solicitante:false,obreiro:true,designa_obreiro:false},hoje:'2026-12-07',materiais}:ctx;
   if(nome==='zeladoria_obreiros')return {obreiros:[{pessoa:'o1',nome:'Obreiro fictício 1',inicio:'2026-12-01T12:00:00Z',autor:'Pastor fictício',vinculo:true}],
     historico:[{nome:'Obreiro fictício antigo',inicio:'2026-10-01T12:00:00Z',fim:'2026-11-01T12:00:00Z',autor:'Pastor fictício',encerrado_por:'Gestor fictício'}]};
+  if(nome==='zeladoria_ambientes'){const det=perfil==='gestor'||perfil==='supervisor';return {perfil:{gestor:perfil==='gestor',supervisor:perfil==='supervisor',obreiro:perfil==='obreiro'},agora:'2026-12-07T10:00',
+    espacos:[{id:'e1',nome:'Sala fictícia 1',compartilhavel:false,suspenso:true,programada:false},{id:'e2',nome:'Sala fictícia 2',compartilhavel:true,suspenso:false,programada:true}],
+    suspensoes:[{id:'s1',espaco:'e1',nome:'Sala fictícia 1',inicio:'2026-12-07T08:00',fim:'2026-12-10T18:00',motivo:'Reforma elétrica fictícia',vigente:true,autor:'Líder fictício',criado_em:'2026-12-07T11:00:00Z',
+      afetadas:det?[{reserva:'r1',titulo:'Atividade fictícia aberta',inicio:'2026-12-08T19:00',fim:'2026-12-08T21:00'},{reserva:'r2',titulo:'Atividade reservada à gestão',inicio:'2026-12-09T19:00',fim:'2026-12-09T20:00'}]:null,n_afetadas:2},
+      {id:'s2',espaco:'e2',nome:'Sala fictícia 2',inicio:'2026-12-20T08:00',fim:null,motivo:'Dedetização fictícia',vigente:false,autor:'Líder fictício',criado_em:'2026-12-07T11:00:00Z',afetadas:det?[]:null,n_afetadas:0}],
+    pedidos:[{id:'pd1',espaco:'e2',nome:'Sala fictícia 2',inicio:'2026-12-12T08:00',fim:'2026-12-13T08:00',motivo:'Infiltração fictícia',estado:'pendente',resposta:null,solicitante:'Obreiro fictício 1',criado_em:'2026-12-07T09:00:00Z'},
+      {id:'pd2',espaco:'e1',nome:'Sala fictícia 1',inicio:'2026-12-15T08:00',fim:null,motivo:'Piso solto fictício',estado:'recusado',resposta:'Piso seguro (fictício)',solicitante:'Obreiro fictício 1',criado_em:'2026-12-06T09:00:00Z'}],
+    historico:det?[{id:'s0',nome:'Sala fictícia 1',inicio:'2026-11-01T08:00',fim:'2026-11-05T18:00',motivo:'Pintura fictícia',autor:'Líder fictício',liberado_em:'2026-11-03T12:00:00Z',liberado_por:'Líder fictício',liberacao_motivo:'Concluída antes (fictício)'}]:null};}
   if(nome==='zeladoria_obreiro_pessoas')return [{id:'o1',nome:'Obreiro fictício 1'},{id:'o2',nome:'Genesiano fictício 2'}];
   if(nome==='zeladoria_patrimonio')return {perfil:{gestor:perfil==='gestor',supervisor:perfil==='supervisor'},espacos:[{id:'e1',nome:'Sala fictícia 1'},{id:'e2',nome:'Sala fictícia 2'}],
     bens:[{id:'b1',codigo:'PAT-000001',descricao:'Cadeira plástica fictícia branca com descrição longa para quebra',valor_aquisicao:null,novo:false,origem:'legado',total:7,
@@ -107,7 +115,7 @@ for(const [nome,opts] of cenarios){
     let texto=await page.textContent('#alvo');
     assert.match(texto,/Alerta de estoque mínimo/);
     assert.match(texto,/No mínimo ou abaixo2/);
-    assert.equal(await page.$$eval('.gn-module-tabs button',b=>b.map(x=>x.textContent).join()),'Estoque,Conferência,Inventário,Patrimônio,Empréstimos,Manutenção,Designações,Obreiros');
+    assert.equal(await page.$$eval('.gn-module-tabs button',b=>b.map(x=>x.textContent).join()),'Estoque,Conferência,Inventário,Patrimônio,Empréstimos,Manutenção,Ambientes,Designações,Obreiros');
     await semOverflow(page,'estoque');
     await page.click('button:text-is("Movimentar")');
     assert.equal(await page.inputValue('select[name=tipo]'),'entrada','tipo com padrão');
@@ -273,6 +281,33 @@ for(const [nome,opts] of cenarios){
     await ri.locator('button[type=submit]').click();
     const rr=(await chamou(page,'zeladoria_manutencao_registrar')).at(-1);
     assert.deepEqual([rr.anterior,rr.titulo,rr.espaco],['m2','Porta emperrada',null]);
+    // A16-14 Ambientes: situação, remanejamentos, suspensão com confirmação, liberação com motivo, decisão de pedido, histórico.
+    await page.click('.gn-module-tabs button:text-is("Ambientes")');
+    await page.waitForSelector('text=Suspensões vigentes e programadas');
+    texto=await page.textContent('#alvo');
+    assert.match(texto,/Suspenso pela Zeladoria/);assert.match(texto,/Disponível · suspensão programada/);
+    assert.match(texto,/Remanejamentos pendentes2/);assert.match(texto,/sem data de término/);assert.match(texto,/Concluída antes \(fictício\)/);
+    await page.click('button:text-is("Detalhes") >> nth=0');
+    await page.waitForSelector('text=Reservas a remanejar');
+    texto=await page.textContent('#alvo');
+    assert.match(texto,/Atividade fictícia aberta/);assert.match(texto,/Atividade reservada à gestão/);assert.match(texto,/não foram canceladas/);
+    const lib=page.locator('form:has(button:text-is("Liberar ambiente"))');
+    await lib.locator('input[name=motivo]').fill('Reforma concluída (fictício)');
+    await lib.locator('button[type=submit]').click();
+    const lb=(await chamou(page,'zeladoria_espaco_liberar'))[0];
+    assert.deepEqual([lb.campus,lb.suspensao,lb.motivo],['b','s1','Reforma concluída (fictício)']);
+    const su=page.locator('form:has(button:text-is("Suspender ambiente"))');
+    await su.locator('select[name=espaco]').selectOption('e2');
+    await su.locator('input[name=fim]').fill('2026-12-08T18:00');
+    await su.locator('input[name=motivo]').fill('Troca de piso fictícia');
+    await su.locator('button[type=submit]').click();
+    const sp=(await chamou(page,'zeladoria_espaco_suspender'))[0];
+    assert.deepEqual([sp.espaco,sp.inicio,sp.fim,sp.motivo],['e2','2026-12-07T10:00','2026-12-08T18:00','Troca de piso fictícia']);
+    await page.click('button:text-is("Decidir")');
+    await page.click('button:text-is("Atender e suspender")');
+    const dc=(await chamou(page,'zeladoria_suspensao_decidir'))[0];
+    assert.deepEqual([dc.pedido,dc.aprovar],['pd1',true]);
+    await semOverflow(page,'ambientes');
     // Obreiros: lista, destituição, busca e designação (2FA pedido pelo serviço); histórico.
     await page.click('.gn-module-tabs button:text-is("Obreiros")');
     await page.waitForSelector('text=Obreiro fictício 1');
@@ -292,7 +327,7 @@ for(const [nome,opts] of cenarios){
 
     // Obreiro (COMPLEMENTO OBREIRO): estoque só consulta e manutenção do campus; sem conferência, triagem ou preventiva.
     page=await abrir('obreiro');
-    assert.equal(await page.$$eval('.gn-module-tabs button',b=>b.map(x=>x.textContent).join()),'Estoque,Manutenção');
+    assert.equal(await page.$$eval('.gn-module-tabs button',b=>b.map(x=>x.textContent).join()),'Estoque,Manutenção,Ambientes');
     await page.waitForSelector('text=Consulta de Obreiro');
     assert.equal((await page.$$('button:text-is("Movimentar"), button:text-is("Histórico"), form')).length,0,'estoque só consulta');
     assert.ok(!/Conferência de/.test(await page.textContent('#alvo')));
@@ -308,6 +343,16 @@ for(const [nome,opts] of cenarios){
     await io.locator('button[type=submit]').click();
     const ro=(await chamou(page,'zeladoria_manutencao_registrar'))[0];
     assert.deepEqual([ro.titulo,ro.anterior],['Vazamento',null]);
+    // A16-14: Obreiro consulta e solicita; não suspende, não libera, não decide.
+    await page.click('.gn-module-tabs button:text-is("Ambientes")');
+    await page.waitForSelector('text=Meus pedidos de suspensão');
+    assert.equal((await page.$$('button:text-is("Suspender ambiente"), button:text-is("Decidir"), button:text-is("Liberar ambiente")')).length,0,'Obreiro não determina');
+    const sol=page.locator('form:has(button:text-is("Enviar solicitação"))');
+    await sol.locator('input[name=motivo]').fill('Vazamento no teto fictício');
+    await sol.locator('button[type=submit]').click();
+    const ss=(await chamou(page,'zeladoria_suspensao_solicitar'))[0];
+    assert.deepEqual([ss.espaco,ss.fim,ss.motivo],['e1',null,'Vazamento no teto fictício']);
+    await semOverflow(page,'obreiro ambientes');
     await semOverflow(page,'obreiro');
     await page.close();
 
@@ -413,4 +458,4 @@ for(const [nome,opts] of cenarios){
 }
 await browser.close();server.close();
 if(failures.length){console.error(failures.join('\n'));process.exit(1);}
-console.log('Zeladoria · A16 Z1 a Z5 e Obreiro: OK');
+console.log('Zeladoria · A16 Z1 a Z5, A16-14 e Obreiro: OK');
