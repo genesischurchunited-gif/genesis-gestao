@@ -290,6 +290,8 @@ window.supabase={
           {tipo_nome:'Culto fictício de domingo',data_culto:'2026-11-15',total_pessoas:0,visitantes:0,total_criancas:0},
           {tipo_nome:'Culto fictício antigo',data_culto:'2026-11-08',total_pessoas:999,visitantes:1,total_criancas:1}]};
         // A15-21 · histórico individual fictício (somente a própria pessoa).
+        if(name==='jornada_minha'&&window.jornadaFalha)return {error:{message:'falha simulada da consulta'}};
+        if(name==='jornada_minha'&&window.jornadaVazia)return {data:{}};
         if(name==='jornada_minha')return {data:{processo:'jornada-acolhimento',ramos:[
           {nome:'Acolhimento',etapas:[{etapa:'Registro inicial no Connect',situacao:'realizada'}]},
           {nome:'Café',etapas:[{etapa:'Participação facultativa',situacao:'facultativa'}]},
@@ -573,7 +575,7 @@ window.supabase={
   console.log('Mapa Institucional · seletor, busca, componente, três fluxos, impressão e editor a 390 px: OK');
   // A15-21 · Jornada tipada: fluxo vertical, ramos em paralelo, etapa clicável, PDF com logo, editor com tipo e componentes, Minha jornada.
   await evaluate("localStorage.setItem('teste-jornada','1')");
-  for(const [width,height] of [[320,700],[390,844],[1440,900]]){
+  for(const [width,height] of [[320,700],[390,844],[768,1024],[1440,900]]){
     await setViewport(width,height);
     await open('/?largura='+width+'#mapa');
     await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");
@@ -664,13 +666,56 @@ window.supabase={
       const salvo=await evaluate("testRequests.find(([name])=>name==='salvar_processo_institucional')[1].conteudo_novo.caminhos");
       assert.deepEqual([salvo[0].tipo,salvo[0].componentes,salvo[3].tipo,salvo[3].componentes,salvo[7].tipo],['principal',['connect'],'paralelo',['gc'],'complementar']);
     }
+    // DIR-MINHA-JORNADA-PACOTE-V04 · caminhada em zigue-zague, detalhe por toque/teclado, Formação separada.
     await evaluate("location.hash='#minhajornada'");
-    await until("document.querySelector('.gn-connect-title h1')?.textContent==='Minha jornada'&&document.querySelectorAll('.gn-jornada-ramos > *').length===5");
-    const minha=await evaluate("[...document.querySelectorAll('.gn-jornada-etapa')].map(n=>n.dataset.situacao+':'+n.querySelector('.gn-status').textContent).join('|')");
-    assert.match(minha,/^realizada:Realizada\|facultativa:Facultativa · não é obrigatória\|em_andamento:Em andamento\|realizada:Realizada\|pendente:Pendente/);
-    assert.match(await evaluate("document.querySelector('.gn-jornada-ramos').textContent"),/2 de 3/);
+    await until("document.querySelector('.gn-page-heading h1')?.textContent==='Minha Jornada'&&document.querySelectorAll('.gn-walk-step').length===6&&document.querySelector('.gn-walk-trilha .gn-panel')");
+    const passos=await evaluate("[...document.querySelectorAll('.gn-walk-step')].map(n=>n.querySelector('strong').textContent+':'+n.dataset.situacao).join('|')");
+    assert.equal(passos,'Cadastro Único:realizada|Batismo:nao_iniciada|Trilha Genesiana:em_andamento|Termo Genesiano:pendente|Gabinete Pastoral:pendente|Conclusão integral:pendente');
+    assert.equal(await evaluate("document.querySelector('.gn-walk-step.atual strong').textContent"),'Trilha Genesiana','momento atual pela etapa em andamento');
+    assert.match(await evaluate("document.querySelector('.gn-walk-agora').textContent"),/Trilha Genesiana · Em andamento/);
+    assert.equal(await evaluate("document.querySelector('.gn-walk > svg').getAttribute('viewBox')"),'0 0 340 720','altura do percurso pelo número real de etapas');
+    assert.match(await evaluate("document.querySelector('.gn-walk path').getAttribute('d')"),/^M245 60 C245 120 95 120 95 180 S245 240 245 300 S95 360 95 420/);
+    const geo=await evaluate(`(()=>{const w=document.querySelector('.gn-walk').getBoundingClientRect();return [...document.querySelectorAll('.gn-walk-step')].map(s=>{
+      const n=s.querySelector('.gn-walk-node').getBoundingClientRect(),l=s.querySelector('.gn-walk-label').getBoundingClientRect();
+      return {x:(n.left+n.width/2-w.left)/w.width,size:Math.round(n.width),sobre:!(l.right<=n.left||l.left>=n.right),dentro:l.left>=w.left-1&&l.right<=w.right+1}})})()`);
+    geo.forEach((g,i)=>{
+      assert.ok(Math.abs(g.x-(i%2?0.279412:0.720588))<0.01,'nó '+i+' alternado a '+width+' '+JSON.stringify(g));
+      assert.equal(g.size,width<=400?39:48,'tamanho do nó a '+width);
+      assert.ok(!g.sobre&&g.dentro,'rótulo sem sobreposição/corte '+i+' a '+width+' '+JSON.stringify(g));
+    });
+    await evaluate("document.querySelectorAll('.gn-walk-node')[3].focus()");
+    await call('Input.dispatchKeyEvent',{type:'keyDown',key:'Enter',code:'Enter',windowsVirtualKeyCode:13,text:'\r'});
+    await call('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
+    await until("document.getElementById('jornada-termo').open&&document.activeElement===document.querySelector('#jornada-termo summary')");
+    assert.match(await evaluate("document.querySelectorAll('.gn-walk-node')[3].getAttribute('aria-label')"),/Termo Genesiano: Pendente/,'estado em texto além da cor');
+    assert.match(await evaluate("document.getElementById('jornada-trilha').innerText"),/Aulas concluídas: 1, 2, 3 de 3[\s\S]*Li e aceito o Termo do Genesiano/,'Termo pelo fluxo existente da Trilha');
+    assert.match(await evaluate("[...document.querySelectorAll('.gn-panel h2')].find(h=>h.textContent==='Acolhimento e comunhão').parentNode.innerText"),/Connect[\s\S]*Café[\s\S]*GC/);
     assert.equal(await evaluate("/Sala Pastoral|dispensa|null|undefined/.test(document.querySelector('.gn-content').innerText)"),false,'sem dado pastoral confidencial');
     assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true,'Minha jornada sem rolagem horizontal '+width);
+    await evaluate("[...document.querySelectorAll('.gn-module-tabs button')].find(b=>b.textContent.includes('Minha Formação')).click()");
+    await until("[...document.querySelectorAll('.gn-panel h2')].some(h=>h.textContent==='Minhas conquistas')");
+    const formacao=await evaluate("document.querySelector('.gn-walk-corpo').innerText");
+    assert.match(formacao,/Cursos concluídos[\s\S]*Atuações[\s\S]*Nenhum curso em andamento[\s\S]*Ainda não há registros desse tipo[\s\S]*1 turma\(s\) com inscrições abertas/);
+    assert.equal(/120|Medalhas: \d|Fundamentos da fé/.test(formacao),false,'sem números ou cursos do protótipo');
+    assert.equal(await evaluate("testRequests.some(([n])=>/inscrever|cancelar|assinar/.test(n))"),false,'leitura sem mutação');
+    assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true,'Formação sem rolagem horizontal '+width);
+    await evaluate("[...document.querySelectorAll('.gn-module-tabs button')].find(b=>b.textContent.includes('Minha caminhada')).click()");
+    if(width===390){
+      await evaluate("window.jornadaFalha=true;location.hash='#meuscursos'");
+      await until("document.querySelector('.gn-connect-title h1')?.textContent==='Meus cursos'");
+      await evaluate("location.hash='#minhajornada'");
+      await until("[...document.querySelectorAll('.gn-panel h2')].some(h=>h.textContent==='Não foi possível carregar sua jornada')");
+      assert.equal(await evaluate("document.querySelectorAll('.gn-walk-step').length"),0,'erro sem estados fabricados');
+      await evaluate("window.jornadaFalha=false;[...document.querySelectorAll('.gn-panel button')].find(b=>b.textContent==='Tentar novamente').click()");
+      await until("document.querySelectorAll('.gn-walk-step').length===6");
+      await evaluate("window.jornadaVazia=true;location.hash='#meuscursos'");
+      await until("document.querySelector('.gn-connect-title h1')?.textContent==='Meus cursos'");
+      await evaluate("location.hash='#minhajornada'");
+      await until("[...document.querySelectorAll('.gn-panel h2')].some(h=>h.textContent==='Jornada indisponível')");
+      assert.match(await evaluate("document.querySelector('.gn-content').innerText"),/Procure a secretaria[\s\S]*sem criar um novo cadastro/);
+      await evaluate("window.jornadaVazia=false");
+      console.log('Minha Jornada V04 · erro com nova tentativa e sem ficha distintos: OK');
+    }
   }
   await evaluate("localStorage.removeItem('teste-jornada')");
   // CO-0007 V01 · organograma: irmãos numa única linha ligados ao mesmo eixo; nenhuma falsa subordinação.
@@ -767,7 +812,7 @@ window.supabase={
   assert.equal(await evaluate("document.querySelector('[name=ativo]').value"),'false');
   console.log('CO-0007 V05 · Espaços: um ambiente por linha com uso, ocupação, situação e edição a 320, 390 e 1440 px: OK');
   console.log('CO-0007 V01 · organograma: 6 eixos e 24 componentes ligados ao eixo, numa única linha, a 320, 390, 768 e 1440 px: OK');
-  console.log('A15-21 · Jornada vertical com ramos, etapa clicável, PDF com logo, editor tipado e Minha jornada a 320, 390 e 1440 px: OK');
+  console.log('A15-21 · Jornada vertical com ramos, etapa clicável, PDF com logo, editor tipado e Minha Jornada V04 (caminhada e Formação) a 320, 390, 768 e 1440 px: OK');
   await setViewport(390,740);
   await open('/#agenda');
   await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");

@@ -566,7 +566,10 @@ const batismoStates=new Map();
    if(!document.getElementById('connect-css')){
      document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.16'}));
    }
-   if(!window.genesisMinhaJornada)await import('/jornada.js?v=0.5.8-rc.11');
+   if(!document.getElementById('jornada-css')){
+     document.head.append(el('link',{id:'jornada-css',rel:'stylesheet',href:'/jornada.css?v=0.5.8-rc.44'}));
+   }
+   if(!window.genesisMinhaJornada)await import('/jornada.js?v=0.5.8-rc.44');
    if(token!==serial)return;
    await window.genesisMinhaJornada({target:content,ui:{el,button,panel,field,sel,form,moduleTabs,metrics},
      service:{rpc,notify,op,reload:render,getPeople},isCurrent:()=>token===serial&&shell.isConnected});

@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 0.5.8-rc.44 · homologação · Minha Jornada V04: caminhada e Minha Formação
+
+- DIR-MINHA-JORNADA-PACOTE-V04-20261207: **Minha jornada** passa a ter as abas **Minha caminhada**, com o percurso V04 em zigue-zague, e **Minha Formação**. A caminhada vai do Cadastro Único à conclusão (Termo antes do Gabinete), mostra o momento atual e abre o detalhe por toque ou teclado. O Termo continua pelo fluxo existente da Trilha. Formação mostra cursos, atuações e turmas abertas; inscrições seguem em Meus cursos. Erro com nova tentativa e "sem ficha" passam a ser estados distintos. Certificados, pontos e medalhas aparecem como ainda sem registro.
+- Sem migração. Navegador `tests/navegador-estabilizacao.mjs` 🟢 (simulado, 320/390/768/1440 px). Relatório e instrução humana: `docs/homologacao-minha-jornada-v04.md`. Reversão: `git revert` do recorte.
+
 ## 0.5.8-rc.43 · homologação · A16 Z3 Zeladoria: inventário semestral e PDF
 
 - DIR-DELIBERACOES-MENORES-ZELADORIA-ALERTAS-20261206 item 4: aba **Inventário**. Competências de junho e dezembro, contagem por bem e local em Bom/Regular/Ruim, inclusão de bem em outro local, situações (não iniciado, em andamento, encerrado, atraso) e alertas deduplicados (A16-06). Encerramento imutável com comparação ao sistema e ao inventário anterior, sem ajuste de saldo nem baixa automática, e PDF pela impressão (A16-07).

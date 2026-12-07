@@ -1,0 +1,31 @@
+/* DIR-MINHA-JORNADA-PACOTE-V04-20261207 · caminhada V04 (geometria canônica: viewBox 0 0 340 N×120,
+   nós em 72,0588% / 27,9412%, 48px; 39px até 400px). Tokens oficiais do shell DS2.0/2.1. */
+.gn-walk-agora { margin:0 0 12px; padding:12px; border-radius:8px; background:#fff0e4; color:#894416; }
+.gn-walk-agora p { margin:4px 0 0; }
+.gn-walk { position:relative; max-width:560px; margin:12px auto; }
+.gn-walk > svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.gn-walk-step { position:relative; height:120px; }
+.gn-walk-node { position:absolute; top:50%; transform:translate(-50%,-50%); z-index:1; width:48px; height:48px; min-width:0; margin:0;
+  padding:0; display:grid; place-items:center; border:2px solid #e98236; border-radius:50%; background:#fff8f2; color:#151515;
+  font:750 20px/1 system-ui,sans-serif; box-shadow:0 0 0 5px var(--panel,#fff); cursor:pointer; }
+.gn-walk-step.direita .gn-walk-node { left:72.0588%; }
+.gn-walk-step.esquerda .gn-walk-node { left:27.9412%; }
+.gn-walk-step[data-situacao=realizada] .gn-walk-node, .gn-walk-step.atual .gn-walk-node { background:#e98236; }
+.gn-walk-label { position:absolute; top:50%; transform:translateY(-50%); width:48%; margin:0; padding:10px; border:1px solid #e4e4e4;
+  border-radius:9px; background:#fff; color:#202020; font:inherit; line-height:1.35; cursor:pointer; overflow-wrap:anywhere; }
+.gn-walk-step.direita .gn-walk-label { right:40%; text-align:right; }
+.gn-walk-step.esquerda .gn-walk-label { left:40%; text-align:left; }
+.gn-walk-label strong, .gn-walk-label small { display:block; }
+.gn-walk-label small { margin-top:4px; color:#a54c18; font-weight:700; }
+.gn-walk-step.atual .gn-walk-label { border:2px solid #e98236; background:#fff8f2; }
+.gn-walk-node:focus-visible, .gn-walk-label:focus-visible, .gn-walk-detail summary:focus-visible { outline:2px solid #e98236; outline-offset:3px; }
+.gn-walk-detail { border-left:3px solid #e98236; }
+.gn-walk-detail summary { cursor:pointer; }
+.gn-walk-detail[open] summary { margin-bottom:8px; }
+.gn-walk-sub { margin:6px 0; padding-left:18px; }
+.gn-walk-trilha .gn-panel { margin:10px 0 0; }
+.gn-walk-nota { font-size:12px; }
+@media (max-width:400px) {
+  .gn-walk-node { width:39px; height:39px; font-size:17px; }
+  .gn-walk-label { font-size:12px; padding:8px; }
+}
