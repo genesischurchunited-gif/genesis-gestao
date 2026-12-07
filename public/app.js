@@ -1095,6 +1095,19 @@ const batismoStates=new Map();
      ? table(['Nome','Escopo'],leaders.map(leader=>[leader.nome,leader.global?'Gênesis United':leader.campus]))
      : el('p',{class:'muted',text:leaders?'Nenhuma liderança disponível neste contexto.':'Não foi possível consultar as lideranças.'});
    content.append(panel('Lideranças',[leaderDetails]));
+   // DIR-NOMEACOES-GESTAO-20261207: nomeação de pastor(a) de eixo e de liderança de ministério. Competência decidida no
+   // servidor (nomeacoes_contexto, eixo_lideranca_definir, ministerio_lideranca_definir); a tela só reflete o que ele devolve.
+   const nomeacoes=await rpc('nomeacoes_contexto',{eixo:axis.eixo_id,campus:c==='united'?null:c}).catch(()=>null);
+   if(token!==serial)return;
+   if(nomeacoes?.pode_nomear){
+     if(!window.genesisNomeacoes)await import('/nomeacoes.js?v=0.5.8-rc.38');
+     if(token!==serial)return;
+     content.append(window.genesisNomeacoes({axis,ctxN:nomeacoes,campus:c==='united'?null:c,local,
+       ui:{el,button,panel,form,sel},service:{rpc,op,notify,reload:render}}));
+   }
+   if(c!=='united'&&allowedPage('equipes'))content.append(panel('Liderados',[
+     el('p',{class:'muted',text:'Pastores de eixo e líderes vinculam os próprios liderados em Equipes ministeriais. Esse caminho não nomeia liderança.'}),
+     button('Abrir Equipes ministeriais',()=>go('equipes'))]));
    content.append(panel('Acompanhamento ministerial',[el('p',{text:'Implantação, integrantes e equipes ainda aguardam integração.'})]));
    return;
  }

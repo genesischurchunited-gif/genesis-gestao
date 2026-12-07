@@ -804,3 +804,9 @@ body.dashboard:not(.dark) {
 /* Marca TESTE/FICTÍCIO (DIR-PILOTO-WORSHIP-DADOS-TESTE-E-MIGRACAO): selo visível, sem depender do nome. */
 .gn-selo-ficticio{display:inline-block;margin:0 0 0 8px;padding:1px 8px;border-radius:999px;border:1px dashed #6a1b9a;color:#6a1b9a;background:#f6eefa;font-size:.72rem;font-weight:700;letter-spacing:.04em;vertical-align:middle;white-space:nowrap}
 .gn-equipe-item[data-ficticio]{border-left:3px dashed #6a1b9a}
+/* DIR-NOMEACOES-GESTAO-20261207 · Nomear liderança (visão do eixo) */
+.gn-nomeacao-bloco{margin-top:16px}
+.gn-nomeacao-bloco>h3{margin:0 0 4px;font-size:1rem}
+.gn-nomeacao-linha{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.gn-nomeacao-linha>div{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
+.gn-nomeacao-linha p{margin:2px 0 0}

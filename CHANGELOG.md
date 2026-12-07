@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 0.5.8-rc.38 · homologação · Nomeações na Gestão (DIR-NOMEACOES-GESTAO-20261207)
+
+- Painel **Nomear liderança** na visão do eixo (Modo Gestão): pastor(a) de eixo (campus ou United) e liderança de ministério, com ficha existente, confirmação e encerramento com histórico. Painel **Liderados** leva a Equipes ministeriais.
+- Servidor: `lideranca_nomeador` (Master, Gestor, Pastor local), `eixo_lideranca_definir`, `nomeacoes_contexto`; `ministerio_lideranca_definir` e `cursos_contexto` passam a usar a nova competência; Pastor local elegível ao Modo Gestão. Migração `20261207124310`. Pastor de eixo deixa de nomear líder (divergência com a matriz CO-0006 registrada). Secretaria autorizada pendente de regra. Relatório em `docs/homologacao-rc38-nomeacoes-gestao.md`.
+
 ## Homologação · piloto Worship: contas temporárias de teste (sem nova versão de cliente)
 
 - DIR-WORSHIP-DESBLOQUEIO-PILOTO-20261207 item 3: cinco contas `teste.*@example.com` ligadas a fichas fictícias, sem atribuição de acesso. Lucas Teste e Ed Teste viram lideranças compartilhadas fictícias (escala e ensaio, sem homologar repertório). Credenciais só na tabela privada `genesis_private.contas_teste_credenciais` (migração `20261207115052`). Revogação seletiva preserva auditoria. Teste `supabase/tests/contas_teste_worship.sql`.
