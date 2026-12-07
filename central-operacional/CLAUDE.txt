@@ -858,3 +858,17 @@ Próximo: A16 Z4 (empréstimos e termo, A16-09 a 11).
 - Dono único: Claude, sessão manual. Base: homologacao-adendo-15 aaac86d (rc.47). Central lida até 2da6926. Numeração prevista: rc.48 (relê HEAD antes de integrar).
 - Delta: (1) Obreiro como atribuição institucional por campus em campus_responsaveis (funcao obreiro, vigência, autor, encerramento), designada e destituída por pastor responsável local, Gestor e Master no escopo, sem autoelevação, com 2FA e auditoria; acesso operacional próprio (estoque em consulta, manutenção: ver, registrar, receber alertas), revogação imediata; (2) reincidência com referência ao registro anterior; (4) preventiva vencida após intervalo sem acesso: uma pendência representativa com datas vencidas informadas, âncora preservada; (5) teste do Master operacional. Itens 3 e demais regras rc.47 preservados.
 - Em seguida: A16-14, sem nova reserva de frente.
+
+[2026-12-07 · ENTREGA · Claude (sessão manual) · DIR-A16-Z5-MANUTENCAO-RC47-20261207 (alinhamento + COMPLEMENTO OBREIRO) · 0.5.8-rc.48]
+- Fecha o INÍCIO f6adca2. Base aaac86d; HEAD relido antes de integrar, sem colisão. Fila do STATUS: rc.48 = dc6b743; a próxima usa rc.49.
+- Homologa: homologacao-adendo-15 em dc6b743 (código) e 424e15d (STATUS). URL oficial conferida: rodapé "versão 0.5.8-rc.48"; sha256 de /, app.js, zeladoria.js e cadastro-base.js iguais ao Git.
+- Migração Homologa: 20261207203715 zeladoria_z5_alinhamento (md5 96f058a4375ee1e5b3f8091682cf8ddf). Esquema auditado antes. Obreiro em campus_responsaveis (função "obreiro"), sem atribuicoes_acesso (não dá Modo Gestão).
+- Situação (DEC-012): Obreiro (atribuição, acesso ao estoque, alertas, manutenção) 🟢; A16-12 🟢; A16-13 🟡 (reincidência e pendência representativa 🟢; agendamento com a Central de Alertas e ocupação na Agenda com A16-14); Master 🟢; supervisão preservada 🟢.
+- Testes: supabase/tests/zeladoria_z5_alinhamento_obreiro.sql 🟢 integrado (fictícios, desfeito); regressão zeladoria_z5_manutencao.sql 🟢 integrado (uma asserção ajustada: "materiais" nulo em vez de ausente); ensaio da reversão 🟡 parcial (estrutura, transação desfeita; Homologa conferido intacto); tests/zeladoria-z1.mjs 🟢 simulado (iPhone 13, 320, 1440); suítes 21 🟢, 1 🔴 conhecido (estabilizacao-052). Não executados ⚪: regressões Z1 a Z4 integradas, data real de preventiva, sessões simultâneas.
+- Reversão: supabase/homologacao/reverter-zeladoria-z5-alinhamento.sql; interface volta a fba0840.
+- Pontos para a ARQUITETURA: (1) texto da pendência representativa; (2) Obreiro vê todas as manutenções do campus, inclusive solicitações de outras lideranças.
+- CODEX: revisar a migração 20261207203715, o teste integrado, as abas Obreiros e Manutenção (public/zeladoria.js) e o filtro em public/cadastro-base.js.
+- WORK: vistoria com contas fictícias: designar e destituir Obreiro como pastor, Gestor e Master; Obreiro no Modo Genesiano; reincidência.
+- CI08 (instruções humanas): designar e destituir Obreiro (2FA); o que o Obreiro vê e faz; registrar reincidência; ler a pendência representativa da preventiva. Relatório: docs/homologacao-a16-z5-alinhamento-obreiro.md.
+- Próximo: A16-14 Espaços, suspensões e reservas.
+- Produção intocada (DEC-014). R$ 0.
