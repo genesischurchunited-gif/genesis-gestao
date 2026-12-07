@@ -610,3 +610,4 @@ NÃO feito / impedimentos:
 (c) O selo visível na tela (Equipes/Escala) ainda não foi implementado. A RPC já existe; a tela é a próxima etapa.
 (d) A sessão execucao-r5z48m precisa incorporar 4101b51 antes da próxima migração, para manter o histórico de arquivos igual ao do hom.
 Reversão: drop function public.pessoas_ficticias(uuid), genesis_private.registro_ficticio(text,uuid); drop table genesis_private.registros_ficticios; e remover a linha 20261207051706 de schema_migrations. Nenhum dado criado. Produção não alterada. R$ 0.
+Correção do registro anterior (d5dbf82): a rodada terminou às 02h20 Bahia, não às 02h40.
