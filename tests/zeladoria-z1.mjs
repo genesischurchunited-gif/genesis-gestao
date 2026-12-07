@@ -1,4 +1,4 @@
-// A16 Z1 · tela da Zeladoria (módulo isolado, RPCs simulados, dados fictícios, sem rede).
+// A16 Z1 a Z4 · tela da Zeladoria (módulo isolado, RPCs simulados, dados fictícios, sem rede).
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
@@ -28,7 +28,7 @@ const materiais=[{id:'m1',nome:'Papel toalha fictício com nome longo para testa
   {id:'m2',nome:'Desinfetante fictício',descricao:null,unidade:'litro',saldo:0,minimo:0,abaixo:true}];
 const conferencia=perfil==='supervisor'?null:{id:'cf',estado:'em_andamento',iniciada_em:'2026-12-01T12:00:00Z',concluida_em:null,
   itens:[{material:'m1',nome:'Papel toalha fictício',unidade:'pacote',saldo_sistema:2,contagem:1,divergencia:-1},{material:'m2',nome:'Desinfetante fictício',unidade:'litro',saldo_sistema:0,contagem:null,divergencia:null}]};
-const ctx={perfil:{gestor:perfil==='gestor',contagem:perfil==='contagem',supervisor:perfil==='supervisor'},hoje:'2026-12-07',competencia:'2026-12-01',
+const ctx={perfil:{gestor:perfil==='gestor',contagem:perfil==='contagem',entrega:perfil==='entrega',supervisor:perfil==='supervisor'},hoje:'2026-12-07',competencia:'2026-12-01',
   dia_conferencia:31,dia_efetivo:31,conferencia_pendente:false,materiais,conferencia,
   historico_conferencias:perfil==='contagem'?[]:[{id:'h1',competencia:'2026-11-01',estado:'concluida',concluida_em:'2026-11-30T15:00:00Z',divergencias:2}],
   integrantes:perfil==='gestor'?[{pessoa:'p1',nome:'Integrante fictício 1',contagem:true},{pessoa:'p2',nome:'Integrante fictício 2',contagem:false}]:null};
@@ -50,8 +50,20 @@ const rpc=async(nome,args)=>{window.chamadas.push([nome,args]);
   if(nome==='zeladoria_movimentos')return [{tipo:'entrada',quantidade:10,saldo_anterior:0,saldo_posterior:10,motivo:null,autor:'Líder fictício',em:'2026-12-02T12:00:00Z'}];
   if(nome==='zeladoria_movimentar'&&args.tipo==='saida'&&args.quantidade>2)throw Error('Saída maior que o saldo disponível (2 pacote).');
   if(nome==='zeladoria_conferencia_concluir')return {campus:'Campus fictício',competencia:'2026-12-01',necessidade:[{nome:'Papel toalha fictício',unidade:'pacote',saldo:1,minimo:3,faltam:2}]};
+  if(nome==='zeladoria_emprestimos')return {perfil:{gestor:perfil==='gestor',entrega:perfil==='entrega',supervisor:perfil==='supervisor'},hoje:'2026-12-07',
+    emprestimos:[{id:'em1',codigo:'EMP-000001',estado:'ativo',responsavel:{id:'r1',nome:'Responsável Fictício Silva'},destino_tipo:'externo',destino:'Externo: Igreja fictícia receptora',
+      finalidade:'Conferência fictícia',data:'2026-11-20',previsao:'2026-12-01',atrasado:true,entregue_por:'Líder fictício',
+      itens:[{id:'it1',bem:'b1',codigo:'PAT-000001',descricao:'Cadeira fictícia',espaco:null,local:'Templo',estado:'bom',quantidade:3,devolvido:1,pendente:2,observacao:'Riscada no encosto',
+        devolucoes:[{quantidade:1,estado:'bom',observacao:null,conferente:'Líder fictício',em:'2026-12-02T12:00:00Z'}]}],
+      termos:[{id:'t1',versao:1,responsavel:'Responsável Fictício Silva',gerado_em:'2026-11-20T12:00:00Z',aceite_em:null,contestado_em:'2026-11-21T12:00:00Z',contestacao:'Não retirei (fictício)',texto:'GÊNESIS CHURCH — TERMO (fictício)'}]}],
+    disponiveis:perfil==='supervisor'?null:[{bem:'b1',codigo:'PAT-000001',descricao:'Cadeira fictícia',espaco:null,local:'Templo',estado:'bom',disponivel:4}],
+    ministerios:perfil==='supervisor'?null:[{id:'c1',nome:'Ministério fictício'}],gcs:perfil==='supervisor'?null:[{id:'g1',nome:'GC fictício'}]};
+  if(nome==='zeladoria_emp_pessoas')return [{id:'r9',nome:'Pessoa fictícia Busca'}];
   return null;};
-window.monta=()=>{const alvo=document.getElementById('alvo');return window.genesisZeladoria({target:alvo,campus:'b',local:'Campus fictício',state:window.estado||(window.estado={}),
+window.montaTermo=()=>window.genesisZeladoriaTermo({target:document.getElementById('alvo'),
+  pendentes:[{termo:'t9',codigo:'EMP-000009',campus:'Campus fictício',texto:'GÊNESIS CHURCH — TERMO DE RESPONSABILIDADE POR EMPRÉSTIMO DE BENS. Eu, Pessoa fictícia, declaro assumir a responsabilidade pelos bens.'}],
+  ui:{el,button,panel,field,form},service:{rpc,notify,op:()=>'op-termo'},concluir:()=>{window.concluido=true;},sair:()=>{window.saiu=true;}});
+window.monta=()=>{if(perfil==='termo')return window.montaTermo();const alvo=document.getElementById('alvo');return window.genesisZeladoria({target:alvo,campus:'b',local:'Campus fictício',state:window.estado||(window.estado={}),
   isCurrent:()=>true,ui:{el,button,panel,field,sel,form,moduleTabs,metrics,table},service:{rpc,notify,op:()=>'op-'+window.chamadas.length,reload:()=>window.monta()}})};`;
 const server=createServer(async(req,res)=>{
   const path=new URL(req.url,'http://x').pathname;
@@ -81,7 +93,7 @@ for(const [nome,opts] of cenarios){
     let texto=await page.textContent('#alvo');
     assert.match(texto,/Alerta de estoque mínimo/);
     assert.match(texto,/No mínimo ou abaixo2/);
-    assert.equal(await page.$$eval('.gn-module-tabs button',b=>b.map(x=>x.textContent).join()),'Estoque,Conferência,Inventário,Patrimônio,Contagem');
+    assert.equal(await page.$$eval('.gn-module-tabs button',b=>b.map(x=>x.textContent).join()),'Estoque,Conferência,Inventário,Patrimônio,Empréstimos,Designações');
     await semOverflow(page,'estoque');
     await page.click('button:text-is("Movimentar")');
     assert.equal(await page.inputValue('select[name=tipo]'),'entrada','tipo com padrão');
@@ -164,10 +176,77 @@ for(const [nome,opts] of cenarios){
     const cb=(await chamou(page,'zeladoria_bem_salvar'))[0];
     assert.deepEqual([cb.bem,cb.descricao,cb.valor,cb.novo,cb.saldos.map(x=>x.espaco+':'+x.estado+':'+x.quantidade).join()],
       [null,'Mesa dobrável fictícia',null,false,'e2:bom:3,e2:regular:0,e2:ruim:1']);
-    await page.click('.gn-module-tabs button:text-is("Contagem")');
-    await page.click('button:text-is("Designar")');
-    const des=(await chamou(page,'zeladoria_designar'))[0];
-    assert.deepEqual([des.pessoa,des.atividade,des.ativo],['p2','contagem',true]);
+    await page.click('.gn-module-tabs button:text-is("Designações")');
+    await page.click('button:text-is("Designar contagem")');
+    await page.click('button:text-is("Designar entrega") >> nth=0');
+    const des=await chamou(page,'zeladoria_designar');
+    assert.deepEqual(des.map(d=>[d.pessoa,d.atividade,d.ativo]),[['p2','contagem',true],['p1','entrega',true]]);
+    // Z4 · Empréstimos: lembrete cordial, responsável do Cadastro Único, bens, destino externo, devolução.
+    await page.click('.gn-module-tabs button:text-is("Empréstimos")');
+    await page.waitForSelector('text=EMP-000001');
+    assert.match(await page.textContent('#alvo'),/Ativo · vencido/);
+    await page.click('button:text-is("Lembrete")');
+    const lem=await page.inputValue('.gn-zel-texto');
+    assert.match(lem,/^Olá, Responsável! A paz! Tudo bem\?.*\(Cadeira fictícia: 2\)\. A previsão de devolução era 01\/12\/2026\..*Zeladoria \| Gênesis Church\.$/);
+    await page.fill('input[name=busca]','Busca');
+    await page.click('form button[type=submit]:text-is("Buscar")');
+    await page.click('button:text-is("Selecionar")');
+    await page.waitForSelector('button:text-is("Trocar")');
+    await page.fill('input[name=quantidade]','5');
+    await page.click('form button[type=submit]:text-is("Incluir bem")');
+    assert.match(await page.textContent('#aviso'),/maior que a disponível/);
+    await page.fill('input[name=quantidade]','2');
+    await page.fill('input[name=observacao]','Uma riscada');
+    await page.click('form button[type=submit]:text-is("Incluir bem")');
+    await page.waitForSelector('button:text-is("Remover")');
+    await page.click('button:text-is("Externo")');
+    await page.waitForSelector('input[name=destinatario]');
+    assert.equal((await page.$$('select[name=componente]')).length,0,'externo sem ministério');
+    await page.fill('input[name=destinatario]','Igreja fictícia vizinha');
+    await page.fill('input[name=finalidade]','Retiro fictício');
+    await page.fill('input[name=previsao]','2026-12-20');
+    await page.click('form button[type=submit]:text-is("Registrar empréstimo e gerar termo")');
+    await page.waitForSelector('button:text-is("Trocar")',{state:'detached'});
+    const reg=(await chamou(page,'zeladoria_emprestimo_registrar'))[0];
+    assert.deepEqual([reg.responsavel,reg.destino_tipo,reg.componente,reg.gc,reg.destinatario,reg.finalidade,reg.data_emprestimo,reg.previsao],
+      ['r9','externo',null,null,'Igreja fictícia vizinha','Retiro fictício','2026-12-07','2026-12-20']);
+    assert.deepEqual(reg.itens,[{bem:'b1',espaco:'',estado:'bom',quantidade:2,observacao:'Uma riscada'}]);
+    await page.click('button:text-is("Detalhes")');
+    await page.waitForSelector('text=Contestado: Não retirei (fictício)');
+    assert.equal((await page.$$('text=Corrigir responsável')).length,1,'liderança corrige contestado');
+    await page.click('button:text-is("Registrar devolução")');
+    await page.selectOption('select[name=estado]','regular');
+    await page.click('form button[type=submit]:text-is("Registrar devolução")');
+    const dv=(await chamou(page,'zeladoria_emprestimo_devolver'))[0];
+    assert.deepEqual([dv.item,dv.quantidade,dv.estado,dv.observacao],['it1',2,'regular',null]);
+    await semOverflow(page,'empréstimos');
+    await page.close();
+
+    // Integrante designado para entrega: só Empréstimos, registra e não corrige responsável.
+    page=await abrir('entrega');
+    await page.waitForSelector('text=Novo empréstimo');
+    assert.equal((await page.$$('.gn-module-tabs')).length,0,'uma única área');
+    await page.click('button:text-is("Detalhes")');
+    assert.equal((await page.$$('text=Corrigir responsável')).length,0);
+    assert.equal((await page.$$('button:text-is("Registrar devolução")')).length,1);
+    await page.close();
+
+    // Termo pendente: só o próprio responsável aceita ou contesta; contestação exige motivo.
+    page=await context.newPage();page.on('pageerror',e=>failures.push(nome+' termo: '+e.message));
+    await page.goto(origin+'/teste.html?perfil=termo');await page.waitForSelector('.gn-zel-termo-tela');
+    assert.match(await page.textContent('.gn-zel-termo'),/^GÊNESIS CHURCH — TERMO DE RESPONSABILIDADE/);
+    await page.click('button:text-is("Não reconheço este empréstimo")');
+    await page.fill('input[name=motivo]','Não retirei estes bens');
+    await page.click('form button[type=submit]:text-is("Enviar contestação")');
+    await page.waitForFunction(()=>window.concluido===true);
+    assert.deepEqual((await chamou(page,'zeladoria_termo_contestar'))[0],{op:'op-termo',termo:'t9',motivo:'Não retirei estes bens'});
+    await page.evaluate(()=>{window.concluido=false;window.montaTermo();});
+    await page.click('button:text-is("Li e aceito o termo")');
+    await page.waitForFunction(()=>window.concluido===true);
+    assert.deepEqual((await chamou(page,'zeladoria_termo_aceitar'))[0],{op:'op-termo',termo:'t9'});
+    await page.click('button:text-is("Sair da conta")');
+    assert.equal(await page.evaluate(()=>window.saiu),true);
+    await semOverflow(page,'termo');
     await page.close();
 
     // Integrante designado: só a conferência, conta e não conclui nem movimenta.
@@ -204,6 +283,9 @@ for(const [nome,opts] of cenarios){
     await page.waitForSelector('text=PAT-000001');
     assert.equal((await page.$$('button:text-is("Transferir"), button:text-is("Baixar"), form')).length,0,'patrimônio só consulta');
     assert.match(await page.textContent('#alvo'),/Quebrada \(fictício\)/);
+    await page.click('.gn-module-tabs button:text-is("Empréstimos")');
+    await page.waitForSelector('text=Consulta. Empréstimos');
+    assert.equal((await page.$$('form')).length,0,'empréstimos só consulta');
     await page.click('.gn-module-tabs button:text-is("Conferência")');
     await page.waitForSelector('text=A liderança ainda não iniciou');
     assert.equal((await page.$$('button:text-is("Iniciar conferência")')).length,0);
@@ -211,7 +293,7 @@ for(const [nome,opts] of cenarios){
 
     // Sem perfil: mensagem, nada mais.
     page=await abrir('nenhum');
-    assert.match(await page.textContent('#alvo'),/não tem liderança, designação de contagem ou supervisão/);
+    assert.match(await page.textContent('#alvo'),/não tem liderança, designação ou supervisão/);
     assert.equal((await page.$$('table')).length,0);
     await page.close();
 
@@ -222,4 +304,4 @@ for(const [nome,opts] of cenarios){
 }
 await browser.close();server.close();
 if(failures.length){console.error(failures.join('\n'));process.exit(1);}
-console.log('Zeladoria · A16 Z1 a Z3: OK');
+console.log('Zeladoria · A16 Z1 a Z4: OK');

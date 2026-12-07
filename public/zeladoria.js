@@ -7,12 +7,35 @@ const qtd=n=>n==null?'—':Number(n).toLocaleString('pt-BR-u-ca-gregory-nu-latn'
 const dataHora=v=>v?new Date(v).toLocaleString('pt-BR-u-ca-gregory-nu-latn',{dateStyle:'short',timeStyle:'short'}):'—';
 const mes=d=>d?new Intl.DateTimeFormat('pt-BR-u-ca-gregory-nu-latn',{timeZone:'UTC',month:'long',year:'numeric'}).format(new Date(String(d).slice(0,10)+'T12:00:00Z')):'—';
 const tipos={entrada:'Entrada',saida:'Saída',ajuste:'Ajuste',conferencia:'Conferência'};
+const dataCurta=d=>d?String(d).slice(0,10).split('-').reverse().join('/'):'—';
 
 // Estilos próprios mínimos, sobre os tokens do Design System (sem alterar folhas compartilhadas).
 if(!document.getElementById('zeladoria-css'))document.head.append(Object.assign(document.createElement('style'),{id:'zeladoria-css',textContent:
   '.gn-zel-baixo{color:#b4231a;font-weight:700}body.dark .gn-zel-baixo{color:#ff9b8f}'+
   '.gn-zeladoria .gn-alerta{border-left:4px solid var(--genesis-orange);padding:10px 12px;margin:0 0 12px;background:var(--gn-selected)}'+
-  '.gn-zel-contagem{width:7.5em;max-width:100%}'}));
+  '.gn-zel-contagem{width:7.5em;max-width:100%}'+
+  '.gn-zel-texto{width:100%;box-sizing:border-box;font:inherit}.gn-zel-termo{white-space:pre-wrap;word-break:break-word;font:inherit;margin:0}'+
+  '.gn-zel-termo-tela{max-width:760px;margin:0 auto}.gn-zel-termo-tela .gn-zel-termo{max-height:55vh;overflow:auto;padding:12px;border:1px solid var(--gn-border,#ccc);border-radius:8px}'}));
+
+// A16 Z4 · Termo de responsabilidade (A16-10): bloqueia a navegação até o aceite ou a contestação pelo próprio responsável.
+// A tela é chamada pelo app.js em toda renderização enquanto houver termo pendente; o servidor só aceita o próprio responsável.
+window.genesisZeladoriaTermo=function({target,pendentes,ui,service,concluir,sair}){
+  const {el,button,panel,field,form}=ui;const {rpc,notify,op}=service;
+  const t=pendentes[0];
+  const contestar=el('div',{});
+  target.replaceChildren(el('div',{class:'gn-zel-termo-tela'},[
+    el('div',{class:'gn-connect-title'},[el('h1',{text:'Termo de responsabilidade'}),el('p',{class:'muted',text:'Empréstimo '+t.codigo+(t.campus?' · '+t.campus:'')+(pendentes.length>1?' · '+pendentes.length+' termos pendentes':'')})]),
+    panel('Leia antes de continuar',[
+      el('p',{class:'muted',text:'Bens da igreja foram registrados sob sua responsabilidade. Para usar o sistema, aceite o termo ou conteste se a atribuição estiver errada.'}),
+      el('pre',{class:'gn-zel-termo',text:t.texto}),
+      el('div',{class:'gn-actions'},[
+        button('Li e aceito o termo',async()=>{try{await rpc('zeladoria_termo_aceitar',{op:op(),termo:t.termo});notify('Termo aceito.');concluir();}catch(error){notify(error.message);}},false),
+        button('Não reconheço este empréstimo',()=>{contestar.replaceChildren(form([field('Explique o motivo (a Zeladoria vai apurar)','motivo','text','',{required:'',minlength:'3',maxlength:'500'})],'Enviar contestação',async v=>{
+          await rpc('zeladoria_termo_contestar',{op:op(),termo:t.termo,motivo:v.motivo});notify('Contestação enviada à Zeladoria. Ela não equivale a aceite.');concluir();}));}),
+        button('Sair da conta',sair)]),
+      contestar,
+      el('p',{class:'muted',text:'Somente você pode aceitar. Precisa de ajuda? Procure a liderança da Zeladoria do seu campus.'})])]));
+};
 
 window.genesisZeladoria=async function({target,campus,local,ui,service,isCurrent,state}){
   const {el,button,panel,field,sel,form,moduleTabs,metrics,table}=ui;
@@ -22,8 +45,8 @@ window.genesisZeladoria=async function({target,campus,local,ui,service,isCurrent
   const raiz=el('div',{class:'gn-equipe gn-zeladoria'});
   target.replaceChildren(el('div',{class:'gn-connect-title'},[el('h1',{text:'Zeladoria'}),el('p',{class:'muted',text:local})]),raiz);
   const pf=ctx?.perfil||{};
-  if(!pf.gestor&&!pf.contagem&&!pf.supervisor){
-    raiz.append(panel('Zeladoria',[el('p',{class:'muted',text:'Você não tem liderança, designação de contagem ou supervisão da Zeladoria neste campus.'})]));
+  if(!pf.gestor&&!pf.contagem&&!pf.entrega&&!pf.supervisor){
+    raiz.append(panel('Zeladoria',[el('p',{class:'muted',text:'Você não tem liderança, designação ou supervisão da Zeladoria neste campus.'})]));
     return;
   }
   const acao=(texto,fn,secundario=true)=>button(texto,async()=>{try{await fn();}catch(error){if(isCurrent())notify(error.message);}},secundario);
@@ -37,16 +60,17 @@ window.genesisZeladoria=async function({target,campus,local,ui,service,isCurrent
   const materiais=ctx.materiais||[];
   const abaixo=materiais.filter(m=>m.abaixo);
   const conf=ctx.conferencia;
-  const abas=[['estoque','Estoque','missao'],['conferencia','Conferência','agenda']];
-  abas.push(['inventario','Inventário','agenda']);
+  const estoque=pf.gestor||pf.contagem||pf.supervisor;
+  const abas=estoque?[['estoque','Estoque','missao'],['conferencia','Conferência','agenda'],['inventario','Inventário','agenda']]:[];
   if(pf.gestor||pf.supervisor)abas.push(['patrimonio','Patrimônio','estrutura']);
-  if(pf.gestor)abas.push(['equipe','Contagem','pessoas']);
-  const aba=abas.some(([id])=>id===state.aba)?state.aba:(pf.gestor||pf.supervisor?'estoque':'conferencia');
+  if(pf.gestor||pf.entrega||pf.supervisor)abas.push(['emprestimos','Empréstimos','pessoas']);
+  if(pf.gestor)abas.push(['equipe','Designações','pessoas']);
+  const aba=abas.some(([id])=>id===state.aba)?state.aba:(pf.gestor||pf.supervisor?'estoque':pf.contagem?'conferencia':'emprestimos');
   if(abas.length>1)raiz.append(moduleTabs('Zeladoria',aba,abas,id=>{state.aba=id;reload();}));
-  raiz.append(metrics([['Materiais',materiais.length],['No mínimo ou abaixo',abaixo.length,abaixo.length?undefined:'success'],
+  if(estoque&&aba!=='emprestimos')raiz.append(metrics([['Materiais',materiais.length],['No mínimo ou abaixo',abaixo.length,abaixo.length?undefined:'success'],
     ['Conferência de '+mes(ctx.competencia),conf?.estado==='concluida'?'Concluída':conf?'Em andamento':ctx.conferencia_pendente?'Pendente':'Não iniciada',
       ctx.conferencia_pendente?undefined:conf?.estado==='concluida'?'success':'neutral']]));
-  if(ctx.conferencia_pendente&&pf.gestor)raiz.append(el('p',{class:'gn-alerta',role:'status',
+  if(ctx.conferencia_pendente&&pf.gestor&&aba!=='emprestimos')raiz.append(el('p',{class:'gn-alerta',role:'status',
     text:'A conferência mensal está pendente desde o dia '+ctx.dia_efetivo+'. O aviso permanece até a conclusão.'}));
 
   if(aba==='estoque'){
@@ -245,12 +269,118 @@ window.genesisZeladoria=async function({target,campus,local,ui,service,isCurrent
       (pat?.baixas||[]).map(x=>[dataHora(x.em),x.codigo,x.descricao,x.quantidade,x.local+' · '+nomeEstado(x.estado),x.justificativa,x.autor||'—']))]));
   }
 
+  if(aba==='emprestimos'&&(pf.gestor||pf.entrega||pf.supervisor)){
+    // A16 Z4 · Empréstimos (A16-09 a A16-11): registro com responsável Genesiano, termo, devoluções e lembrete cordial.
+    const emp=await rpc('zeladoria_emprestimos',{campus});
+    if(!isCurrent())return;
+    const ep=emp?.perfil||{};
+    const opera=ep.gestor||ep.entrega;
+    const lista=emp?.emprestimos||[];
+    const estados=[['bom','Bom'],['regular','Regular'],['ruim','Ruim']];
+    const nomeEstado=v=>(estados.find(x=>x[0]===v)||[,v])[1];
+    const situacao={aguardando_aceite:'Aguardando aceite',ativo:'Ativo',contestado:'Contestado',encerrado:'Encerrado'};
+    const slotE=el('div',{});
+    const abrir=(titulo,filhos)=>{slotE.replaceChildren(panel(titulo,filhos));slotE.scrollIntoView({block:'nearest'});};
+    const ativos=lista.filter(e=>e.estado!=='encerrado');
+    raiz.append(metrics([['Empréstimos em aberto',ativos.length],['Aguardando aceite',ativos.filter(e=>e.estado==='aguardando_aceite').length,'neutral'],
+      ['Contestados',ativos.filter(e=>e.estado==='contestado').length,ativos.some(e=>e.estado==='contestado')?undefined:'success'],
+      ['Com devolução vencida',ativos.filter(e=>e.atrasado).length,ativos.some(e=>e.atrasado)?undefined:'success']]));
+    const lembrete=e=>{
+      const bens=(e.itens||[]).filter(i=>i.pendente>0).map(i=>i.descricao+': '+i.pendente).join('; ');
+      return 'Olá, '+String(e.responsavel?.nome||'').split(' ')[0]+'! A paz! Tudo bem? Passando apenas para lembrar, com carinho, dos materiais da nossa igreja que estão sob sua responsabilidade ('+bens+'). A previsão de devolução era '+dataCurta(e.previsao)+'. Quando puder, nos informe se precisa de mais algum tempo ou se podemos combinar a devolução. Muito obrigado pelo cuidado e por servir conosco! Zeladoria | Gênesis Church.';
+    };
+    const linhas=lista.map(e=>[e.codigo,el('span',{},[el('strong',{text:e.responsavel?.nome||'—'}),el('small',{class:'muted',text:' · '+e.destino})]),
+      e.finalidade,dataCurta(e.data),e.previsao?dataCurta(e.previsao):'Indeterminado',
+      el('span',{class:e.atrasado||e.estado==='contestado'?'gn-zel-baixo':'',text:(situacao[e.estado]||e.estado)+(e.atrasado?' · vencido':'')}),
+      el('div',{class:'gn-actions'},[
+        acao('Detalhes',async()=>abrir('Empréstimo '+e.codigo,detalhe(e))),
+        e.atrasado?acao('Lembrete',async()=>abrir('Lembrete · '+e.codigo,copiavel(lembrete(e),'Copie e envie manualmente ao responsável. Nada é enviado automaticamente.'))):null
+      ].filter(Boolean))]);
+    function copiavel(texto,ajuda){
+      const area=el('textarea',{class:'gn-zel-texto',readonly:'',rows:'7'});area.value=texto;
+      return [area,el('div',{class:'gn-actions'},[button('Copiar texto',async()=>{try{await navigator.clipboard.writeText(texto);notify('Texto copiado.');}catch{area.select();notify('Selecione e copie o texto.');}})]),el('p',{class:'muted',text:ajuda})];
+    }
+    function detalhe(e){
+      const termoAtual=(e.termos||[]).filter(t=>!t.substituido_em).slice(-1)[0];
+      const blocos=[
+        el('p',{},[el('strong',{text:'Destino: '}),e.destino,el('br'),el('strong',{text:'Entrega: '}),(e.entregue_por||'—')+' · '+dataCurta(e.data),el('br'),
+          el('strong',{text:'Previsão: '}),e.previsao?dataCurta(e.previsao):'prazo indeterminado']),
+        table(['Código','Bem','Local','Conservação','Qtd.','Devolvido','Pendente','Observações','Ação'],(e.itens||[]).map(i=>[i.codigo,i.descricao,i.local,nomeEstado(i.estado),i.quantidade,i.devolvido,i.pendente,i.observacao||'—',
+          opera&&i.pendente>0&&e.estado!=='encerrado'?acao('Registrar devolução',async()=>abrir('Devolução · '+e.codigo+' · '+i.codigo,[form([
+            field('Quantidade devolvida','quantidade','number',String(i.pendente),{min:'1',max:String(i.pendente),step:'1',required:''}),
+            sel('Conservação na devolução','estado',estados,i.estado),field('Novos danos ou observações (opcional)','observacao','text','',{maxlength:'300'})],'Registrar devolução',
+            async v=>{await mudar('zeladoria_emprestimo_devolver',{item:i.id,quantidade:Number(v.quantidade),estado:v.estado,observacao:v.observacao||null},'Devolução registrada.');}),
+            el('p',{class:'muted',text:'Pendente: '+i.pendente+'. Dano ou extravio não gera baixa automática; trate pelo Patrimônio.'})])):'—']))
+      ];
+      const devol=(e.itens||[]).flatMap(i=>(i.devolucoes||[]).map(d=>[dataHora(d.em),i.codigo,d.quantidade,nomeEstado(d.estado),d.observacao||'—',d.conferente||'—']));
+      if(devol.length)blocos.push(el('h3',{text:'Devoluções'}),table(['Data','Código','Qtd.','Conservação','Observações','Conferente'],devol));
+      blocos.push(el('h3',{text:'Termos'}),table(['Versão','Responsável','Gerado','Situação'],(e.termos||[]).map(t=>['v'+t.versao,t.responsavel,dataHora(t.gerado_em),
+        t.aceite_em?'Aceito em '+dataHora(t.aceite_em):t.contestado_em?'Contestado: '+t.contestacao:t.substituido_em?'Substituído: '+t.substituicao_motivo:'Aguardando aceite'])));
+      if(termoAtual)blocos.push(el('details',{},[el('summary',{text:'Texto do termo v'+termoAtual.versao}),el('pre',{class:'gn-zel-termo',text:termoAtual.texto})]));
+      if(ep.gestor&&e.estado!=='encerrado'&&termoAtual&&!termoAtual.aceite_em)blocos.push(el('h3',{text:'Corrigir responsável'}),
+        el('p',{class:'muted',text:'Use quando a atribuição estiver errada (por exemplo, após contestação). Gera novo termo; o anterior fica no histórico.'}),
+        buscaPessoa('corrigir',async p=>{const motivo=prompt('Motivo da correção:');if(!motivo)return;
+          await mudar('zeladoria_emprestimo_corrigir',{emprestimo:e.id,responsavel:p.id,motivo},'Responsável corrigido. Novo termo enviado.');}));
+      return blocos;
+    }
+    function buscaPessoa(chave,escolher){
+      const resultado=el('div',{});
+      return el('div',{},[form([field('Nome do Genesiano','busca','search',state['busca_'+chave]||'',{required:'',minlength:'2'})],'Buscar',async v=>{
+        state['busca_'+chave]=v.busca;
+        const r=await rpc('zeladoria_emp_pessoas',{campus,busca:v.busca});if(!isCurrent())return;
+        resultado.replaceChildren(r.length?table(['Genesiano',''],r.map(p=>[p.nome,acao('Selecionar',async()=>escolher(p),false)])):el('p',{class:'muted',text:'Nenhum Genesiano do campus encontrado.'}));
+      }),resultado]);
+    }
+    raiz.append(panel('Empréstimos',[table(['Código','Responsável · destino','Finalidade','Data','Previsão','Situação','Ações'],linhas),slotE,
+      lista.length?null:el('p',{class:'muted',text:'Nenhum empréstimo registrado neste campus.'})].filter(Boolean)));
+    if(opera){
+      const novo=state.novoEmprestimo||(state.novoEmprestimo={responsavel:null,destino:'ministerio',itens:[]});
+      const disp=emp?.disponiveis||[];
+      const chave=d=>d.bem+'|'+(d.espaco||'')+'|'+d.estado;
+      const reservado=k=>novo.itens.filter(i=>i.chave===k).reduce((t,i)=>t+i.quantidade,0);
+      const opcoes=disp.map(d=>[chave(d),d.codigo+' · '+d.descricao+' · '+d.local+' · '+nomeEstado(d.estado)+' (disponível '+(d.disponivel-reservado(chave(d)))+')']);
+      const passos=[el('h3',{text:'1. Responsável'}),
+        novo.responsavel?el('p',{},[el('strong',{text:novo.responsavel.nome}),' ',acao('Trocar',async()=>{novo.responsavel=null;await reload();})])
+          :buscaPessoa('novo',async p=>{novo.responsavel=p;await reload();}),
+        el('h3',{text:'2. Bens'}),
+        novo.itens.length?table(['Bem','Qtd.','Observações',''],novo.itens.map((i,n)=>[i.rotulo,i.quantidade,i.observacao||'—',
+          acao('Remover',async()=>{novo.itens.splice(n,1);await reload();})])):el('p',{class:'muted',text:'Nenhum bem incluído.'}),
+        opcoes.length?form([sel('Bem (local · conservação)','linha',opcoes,opcoes[0][0]),field('Quantidade','quantidade','number','1',{min:'1',step:'1',required:''}),
+          field('Danos ou desgastes existentes (opcional)','observacao','text','',{maxlength:'300',placeholder:'Ex.: riscada no encosto'})],'Incluir bem',async v=>{
+            const d=disp.find(x=>chave(x)===v.linha);const q=Number(v.quantidade);
+            if(!d||q<1||q>d.disponivel-reservado(v.linha))throw new Error('Quantidade maior que a disponível.');
+            novo.itens.push({chave:v.linha,bem:d.bem,espaco:d.espaco||'',estado:d.estado,quantidade:q,observacao:v.observacao||null,rotulo:d.codigo+' · '+d.descricao+' · '+nomeEstado(d.estado)});
+            await reload();}):el('p',{class:'muted',text:'Nenhum bem disponível para empréstimo. Cadastre bens no Patrimônio.'}),
+        el('p',{class:'muted',text:'Para grupos com condições diferentes (ex.: 8 bons e 2 riscados), inclua cada grupo separadamente.'}),
+        el('h3',{text:'3. Destino e prazo'}),
+        el('div',{class:'gn-actions'},[['ministerio','Ministério'],['gc','GC'],['externo','Externo']].map(([k,t])=>
+          button(t,async()=>{novo.destino=k;await reload();},novo.destino!==k))),
+        form([
+          novo.destino==='ministerio'?sel('Ministério','componente',(emp.ministerios||[]).map(m=>[m.id,m.nome]),emp.ministerios?.[0]?.id):null,
+          novo.destino==='gc'?((emp.gcs||[]).length?sel('GC','gc',emp.gcs.map(g=>[g.id,g.nome]),emp.gcs[0].id):el('p',{class:'muted',text:'Nenhum GC ativo neste campus.'})):null,
+          novo.destino==='externo'?field('Destinatário externo (ex.: igreja receptora)','destinatario','text','',{required:'',minlength:'3',maxlength:'200'}):null,
+          field('Finalidade','finalidade','text','',{required:'',minlength:'3',maxlength:'500'}),
+          field('Data do empréstimo','data','date',emp.hoje||'',{required:''}),
+          field('Previsão de devolução (vazio = prazo indeterminado)','previsao','date','',{})].filter(Boolean),'Registrar empréstimo e gerar termo',async v=>{
+            if(!novo.responsavel)throw new Error('Selecione o Genesiano responsável.');
+            if(!novo.itens.length)throw new Error('Inclua ao menos um bem.');
+            await mudar('zeladoria_emprestimo_registrar',{responsavel:novo.responsavel.id,destino_tipo:novo.destino,componente:v.componente||null,gc:v.gc||null,
+              destinatario:v.destinatario||null,finalidade:v.finalidade,data_emprestimo:v.data||null,previsao:v.previsao||null,
+              itens:novo.itens.map(i=>({bem:i.bem,espaco:i.espaco,estado:i.estado,quantidade:i.quantidade,observacao:i.observacao}))},
+              'Empréstimo registrado. O responsável precisa aceitar o termo no próximo acesso.');
+            state.novoEmprestimo=null;await reload();}),
+        el('p',{class:'muted',text:'O responsável assume o termo; quem registra é o responsável pela entrega. O termo só pode ser aceito pelo próprio responsável.'})];
+      raiz.append(panel('Novo empréstimo',passos));
+    } else raiz.append(el('p',{class:'muted',text:'Consulta. Empréstimos e devoluções são registrados pela liderança da Zeladoria ou por integrante designado.'}));
+  }
+
   if(aba==='equipe'&&pf.gestor){
     const pessoas=ctx.integrantes||[];
-    raiz.append(panel('Integrantes designados para a contagem',[
-      el('p',{class:'muted',text:'A designação permite registrar contagens na área pessoal. Não dá gestão de estoque, mínimo ou conclusão.'}),
-      table(['Integrante','Contagem','Ação'],pessoas.map(p=>[p.nome,p.contagem?'Designado':'—',
-        acao(p.contagem?'Encerrar designação':'Designar',async()=>{await mudar('zeladoria_designar',{pessoa:p.pessoa,atividade:'contagem',ativo:!p.contagem},p.contagem?'Designação encerrada.':'Integrante designado.');})])),
+    raiz.append(panel('Integrantes designados',[
+      el('p',{class:'muted',text:'Contagem: registrar contagens na área pessoal. Entrega: registrar empréstimos e conferir devoluções. Nenhuma das duas dá gestão integral.'}),
+      table(['Integrante','Contagem','Entrega de empréstimos'],pessoas.map(p=>[p.nome,
+        acao(p.contagem?'Encerrar contagem':'Designar contagem',async()=>{await mudar('zeladoria_designar',{pessoa:p.pessoa,atividade:'contagem',ativo:!p.contagem},p.contagem?'Designação encerrada.':'Integrante designado.');}),
+        acao(p.entrega?'Encerrar entrega':'Designar entrega',async()=>{await mudar('zeladoria_designar',{pessoa:p.pessoa,atividade:'entrega',ativo:!p.entrega},p.entrega?'Designação encerrada.':'Integrante designado.');})])),
       pessoas.length?null:el('p',{class:'muted',text:'Nenhum integrante vinculado à Zeladoria neste campus. O vínculo é feito em Equipes ministeriais.'})].filter(Boolean)));
   }
 

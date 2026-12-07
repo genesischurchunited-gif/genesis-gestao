@@ -45,6 +45,7 @@ const trilhaSites=()=>[...new Map([...mapSites,...campusList].map(site=>[site.ca
  const cursosStates=new Map();
  const equipesStates=new Map();
  const zeladoriaStates=new Map();
+ let termosZeladoria=null; // A16 Z4: termos de empréstimo pendentes (null = verificar no servidor)
  const escalaStates=new Map();
 const trilhaStates=new Map();
 const batismoStates=new Map();
@@ -454,6 +455,16 @@ const batismoStates=new Map();
  cp.onchange=()=>{current=availableCampuses().find(c=>c.campus_id===cp.value)||current;render()};
  async function render(){syncCampuses();syncBottomNav();const token=++serial,c=current?.campus_id,local=current?.nome||'Campus';navRender();notify('');content.replaceChildren(el('p',{text:'Carregando…'}));if(!c){content.replaceChildren(el('p',{text:'Nenhum campus autorizado.'}));return}
  try{
+ // A16 Z4 (A16-10): termo de empréstimo pendente bloqueia qualquer página até aceite ou contestação do próprio responsável.
+ if(termosZeladoria===null){try{termosZeladoria=(await rpc('zeladoria_meus_emprestimos'))?.pendentes||[];}catch{termosZeladoria=[];}if(token!==serial)return;}
+ if(termosZeladoria.length){
+   if(!document.getElementById('connect-css'))document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.16'}));
+   if(!window.genesisZeladoriaTermo)await import('/zeladoria.js?v=0.5.8-rc.44');
+   if(token!==serial)return;
+   window.genesisZeladoriaTermo({target:content,pendentes:termosZeladoria,ui:{el,button,panel,field,form},service:{rpc,notify,op},
+     concluir:()=>{termosZeladoria=null;render();},sair:()=>document.getElementById('logout')?.click()});
+   return;
+ }
  if(page==='voluntario'){
    content.replaceChildren();title('Serviço Voluntário',local);
    await window.renderServicoVoluntario({root:content,campus:c,rpc,state:serviceState,isCurrent:()=>token===serial,
@@ -614,7 +625,7 @@ const batismoStates=new Map();
    if(!document.getElementById('connect-css')){
      document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.16'}));
    }
-   if(!window.genesisZeladoria)await import('/zeladoria.js?v=0.5.8-rc.43');
+   if(!window.genesisZeladoria)await import('/zeladoria.js?v=0.5.8-rc.44');
    if(token!==serial)return;
    if(!zeladoriaStates.has(c))zeladoriaStates.set(c,{});
    content.replaceChildren();
@@ -758,9 +769,17 @@ const batismoStates=new Map();
    const quick=el('div',{class:'gn-gen-quick'},tiles);
    // A16 Z1: atalho da contagem só para quem o servidor reconhece como designado (ou liderança) da Zeladoria no campus.
    if(site?.campus_id&&allowedPage('zeladoria'))rpc('zeladoria_contexto',{campus:site.campus_id}).then(z=>{
-     if(token===serial&&(z?.perfil?.contagem||z?.perfil?.gestor))quick.append(el('button',{type:'button',class:'gn-gen-tile',onclick:()=>go('zeladoria')},[icon('missao'),el('span',{text:'Zeladoria'})]));
+     if(token===serial&&(z?.perfil?.contagem||z?.perfil?.entrega||z?.perfil?.gestor))quick.append(el('button',{type:'button',class:'gn-gen-tile',onclick:()=>go('zeladoria')},[icon('missao'),el('span',{text:'Zeladoria'})]));
    }).catch(()=>{});
-   content.append(hero,el('h2',{class:'gn-gen-title',text:'Acesso rápido'}),quick,
+   // A16 Z4: consulta pessoal dos empréstimos sob a própria responsabilidade (aparece só quando houver).
+   const meusEmprestimos=el('div',{});
+   rpc('zeladoria_meus_emprestimos').then(m=>{const l=m?.emprestimos||[];if(token!==serial||!l.length)return;
+     const d=v=>v?String(v).slice(0,10).split('-').reverse().join('/'):'prazo indeterminado';
+     meusEmprestimos.replaceChildren(panel('Meus empréstimos',l.map(e=>el('p',{},[el('strong',{text:e.codigo+' · '+e.destino}),
+       ' — '+(e.itens||[]).filter(i=>i.pendente>0).map(i=>i.descricao+': '+i.pendente).join('; ')+' · devolução: '+d(e.previsao)
+       +(e.aceite_em?' · termo aceito':e.estado==='contestado'?' · contestado, em apuração':'')]))));
+   }).catch(()=>{});
+   content.append(hero,el('h2',{class:'gn-gen-title',text:'Acesso rápido'}),quick,meusEmprestimos,
      panel('Próximas atividades',[
        ...(upcoming.length?upcoming.map(e=>{const d=new Date(String(e.inicio).slice(0,19)+'Z');
          return el('p',{},[el('strong',{text:fmtDay.format(d).replace('.','')+' · '+String(e.inicio).slice(11,16)}),' — '+e.titulo]);})

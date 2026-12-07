@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## 0.5.8-rc.44 · homologação · A16 alinhamento Master/alertas e Z4 empréstimos, termo e devoluções
+
+- Master (`united_gestao`, Modo Gestão) opera integralmente a Zeladoria (Z1 a Z4) em qualquer campus; Gestor consulta no próprio campus. Ciência de baixa e inventário para pastor responsável, pastor do eixo Administração, Gestor e Master, deduplicada (DIR-A16-Z2/Z3).
+- Z4 (A16-09 a 11): empréstimos para Ministério, GC ou Externo; responsável do Cadastro Único; bens por local e conservação; designação "entrega"; termo versionado e imutável com aceite ou contestação; bloqueio de navegação por termo pendente; correção de responsável; devoluções parciais com transferência informacional; alerta único de atraso; lembrete para copiar; "Meus empréstimos" no Início Genesiano.
+- Migrações de homologação: `20261207181257`, `20261207182252`, `20261207182521`, `20261207182800`. Testes integrados `zeladoria_master_alertas.sql` e `zeladoria_z4_emprestimos.sql` 🟢; regressões Z1 a Z3 🟢; `tests/zeladoria-z1.mjs` 🟢 (simulado).
+- Limitações: bloqueio do termo só no aplicativo (🟡); alertas avaliados ao abrir a tela até a Central de Alertas; Pastor Geral sem identificação no banco; regularização sem devolução sem regra aprovada. Relatório: `docs/homologacao-a16-z4-zeladoria-emprestimos.md`.
+
 ## 0.5.8-rc.43 · homologação · A16 Z3 Zeladoria: inventário semestral e PDF
 
 - DIR-DELIBERACOES-MENORES-ZELADORIA-ALERTAS-20261206 item 4: aba **Inventário**. Competências de junho e dezembro, contagem por bem e local em Bom/Regular/Ruim, inclusão de bem em outro local, situações (não iniciado, em andamento, encerrado, atraso) e alertas deduplicados (A16-06). Encerramento imutável com comparação ao sistema e ao inventário anterior, sem ajuste de saldo nem baixa automática, e PDF pela impressão (A16-07).
