@@ -704,3 +704,11 @@ Rodada automática: leitura incremental da Central desde 536e33e (HEAD a8d91d4) 
 - Item 3 (Quero participar · menores): retirar o bloqueio de representação legal obrigatória para manifestar interesse em GC, preservando conta, privacidade, A06 §7, proibição de candidatura ministerial, GC sem líder habilitado e ausência de acompanhamento pelo autor. Situação: em andamento (1º).
 - Item 4 (A16 Zeladoria no Homologa): implementação incremental a partir do pacote canônico ecc524a; auditoria de dependências antes do esquema; sem integração Compras. Situação: na fila desta sessão (2º).
 - Item 5 (Central de Alertas): implementação das regras comprovadamente aprovadas (ref. f4171c1, matriz v0.2 e9b05a7); lacunas explícitas. Situação: na fila desta sessão (3º).
+
+[2026-12-07 ~10:55 Bahia] Claude · Engenharia · ENTREGA · DIR-DELIBERACOES-MENORES-ZELADORIA-ALERTAS-20261206 item 3 (sessão manual)
+- Quero participar de GC: menor com conta própria vinculada à ficha manifesta interesse sem representação legal. Mantidos: sessão válida, Genesiano do campus, vínculo único, liderança habilitada (autor ≠ líder), data de nascimento registrada (mantida; Arquitetura confirma), sem vínculo automático, sem candidatura ministerial, sem acompanhamento pelo autor. Serviço ministerial continua exigindo autorização do responsável (item 2).
+- Migração 20261207132816_gc_quero_participar_menores aplicada só no Homologa (md5 7dbc8d78…). Interface inalterada (rc.39 no ar). Commit 1816f48; branch homologacao-adendo-15 atualizada.
+- DEC-012: supabase/tests/gc_quero_participar.sql 🟢 integrado no Homologa (dados fictícios, desfeito); fluxo com conta de menor na URL oficial ⚪ (Work).
+- Reversão: reaplicar gc_interesse_enviar da 20261206122523. Relatório: docs/homologacao-gc-menores-quero-participar.md.
+- Encaminhamentos: Codex revisa migração/teste; Work vistoria com conta fictícia de menor.
+- Próximo nesta sessão: item 4 (A16 Zeladoria) — EM ANDAMENTO. Item 5 segue na fila desta sessão.
