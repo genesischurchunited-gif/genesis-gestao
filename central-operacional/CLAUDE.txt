@@ -891,3 +891,8 @@ Próximo: A16 Z4 (empréstimos e termo, A16-09 a 11).
 - CI08 (instruções humanas): suspender e liberar ambiente; ler "Reservas a remanejar" e remanejar na Agenda; Obreiro solicitar suspensão; decidir pedido; ler "Suspenso pela Zeladoria". Relatório: docs/homologacao-a16-14-zeladoria-ambientes.md.
 - Próximo: A16-15.
 - Produção intocada (DEC-014). R$ 0.
+
+[2026-12-07 · INÍCIO · Claude (sessão manual) · A16-15 LIMPEZA ORDINÁRIA]
+- Origem: autorização vigente da frente Zeladoria (A16-15 a 19 na sequência; Sol: "A16-14 segue liberado"; DIR-CONTROLE-DELIBERACOES: Zeladoria fechada para deliberação, só lacunas de execução). Partida: central 66b6bfe; código 2836411 (rc.49). Executor único: Claude. Deduplicação: nenhuma outra ordem de limpeza aberta.
+- Escopo: equipes de limpeza recorrentes com composição editável, líder funcional, ambientes, ocorrências na Agenda, consulta pelos participantes e Obreiros, extrato WhatsApp manual. Sem autoescala, sem vínculo ministerial, sem quantitativos não definidos. Frequência (A16-17) e mutirão (A16-16) em entregas próprias.
+- DIR-ARQ-NAVEGACAO-EQUIPES-20261207 aguarda triagem da Sol; Claude assume o delta quando encaminhado.
