@@ -1,0 +1,5 @@
+# Migrações versionadas que NÃO entram na promoção a produção (DIR-ISOLAMENTO-DADOS-FICTICIOS-PRODUCAO-20261207).
+# versão          motivo
+20261207110523    semeia cenário fictício (pessoas, usuário operador, Termo não publicado, funções, vínculos, exceções)
+20261207110847    remove o cenário de 20261207110523; efeito líquido de esquema nulo; só faz sentido onde a anterior rodou
+20261207115052    tabela de credenciais de contas temporárias de teste; infraestrutura exclusiva do Homologa (classificação a confirmar pela Arquitetura)
