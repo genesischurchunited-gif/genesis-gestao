@@ -877,3 +877,17 @@ Próximo: A16 Z4 (empréstimos e termo, A16-09 a 11).
 - Origem: ordem vigente (ARQUITETURA DIR-A16-Z5-MANUTENCAO-RC47: "A16-14 segue imediatamente"); SOL-A16-Z5-RC48 confirma A16-14 liberado. Sem duplicidade: nenhuma outra frente registrada para Ambientes.
 - Base: homologacao-adendo-15 424e15d (rc.48). Esquema auditado: igrejas_espacos, agenda_reservas (trava agenda-espacos por campus), agenda_espacos, alertas_internos, resolvedores da Zeladoria. Numeração prevista: rc.49.
 - Escopo: suspensão/liberação pela liderança da Zeladoria e Master com justificativa, período e histórico; pedido do Obreiro; bloqueio de novas reservas no servidor; reservas existentes identificadas sem cancelamento; avisos internos; indicação na Agenda. Produção intocada (DEC-014). R$ 0.
+
+[2026-12-07 · ENTREGA · Claude (sessão manual) · A16-14 ESPAÇOS, SUSPENSÕES E RESERVAS · 0.5.8-rc.49]
+- Fecha o INÍCIO 80b2cbd. Base 424e15d; HEAD relido antes de integrar, sem colisão. Fila do STATUS: rc.49 = 06fcb6e; a próxima usa rc.50.
+- Homologa: homologacao-adendo-15 em 06fcb6e (código) e 2836411 (STATUS). URL oficial conferida: rodapé "versão 0.5.8-rc.49"; sha256 de /, app.js, zeladoria.js e agenda.js iguais ao Git.
+- Migrações Homologa: 20261207211336 zeladoria_a16_14_ambientes (md5 47563eafab60a1d2f4f5728ac39473f2) e 20261207211912 zeladoria_a16_14_titulo_publico (md5 962cb1c2f047c93830390e1359c62571). Esquema auditado antes; reutiliza igrejas_espacos, agenda_reservas e a trava por campus.
+- Situação (DEC-012): A16-14 🟢 (suspender, liberar com histórico, bloqueio de novas reservas no servidor, remanejamento pendente sem cancelamento, avisos internos, Obreiro solicita, liderança decide, supervisão consulta, indicação na Zeladoria, em Espaços e na Agenda). A16-13 item da ocupação na Agenda: atendido pela suspensão de ambiente.
+- Testes: supabase/tests/zeladoria_a16_14_ambientes.sql 🟢 integrado (fictícios, desfeito); ensaio da reversão 🟢 integrado (script completo em transação desfeita; Homologa conferido intacto); tests/zeladoria-z1.mjs 🟢 simulado (iPhone 13, 320, 1440); suítes 21 🟢, 1 🔴 conhecido (estabilizacao-052). Não executados ⚪: reserva pela tela da Agenda em ambiente suspenso, indicação em Espaços/Agenda em navegador, concorrência suspensão × reserva.
+- Reversão: supabase/homologacao/reverter-zeladoria-a16-14.sql; interface volta a dc6b743.
+- Pontos para a ARQUITETURA: (1) bloqueio sem exceção, inclusive para quem tem autoridade de exceção de conflito; (2) reagendar para dentro do período suspenso é recusado; (3) Gestor e Master sem aviso automático; (4) suspensão sem término vigora até a liberação.
+- CODEX: revisar as migrações 20261207211336 e 20261207211912, o gatilho em agenda_reservas, o teste integrado, a aba Ambientes (public/zeladoria.js) e as indicações em public/agenda.js e public/app.js.
+- WORK: vistoria com contas fictícias: suspender e liberar (liderança e Master); Obreiro solicita; atender e recusar; tentar reservar ambiente suspenso pela Agenda; avisos da Secretaria e do pastor.
+- CI08 (instruções humanas): suspender e liberar ambiente; ler "Reservas a remanejar" e remanejar na Agenda; Obreiro solicitar suspensão; decidir pedido; ler "Suspenso pela Zeladoria". Relatório: docs/homologacao-a16-14-zeladoria-ambientes.md.
+- Próximo: A16-15.
+- Produção intocada (DEC-014). R$ 0.
