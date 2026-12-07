@@ -1,9 +1,15 @@
 # Histórico de versões
 
-## 0.5.8-rc.42 · homologação · A16 Z3 Zeladoria: inventário semestral e PDF
+## 0.5.8-rc.43 · homologação · A16 Z3 Zeladoria: inventário semestral e PDF
 
 - DIR-DELIBERACOES-MENORES-ZELADORIA-ALERTAS-20261206 item 4: aba **Inventário**. Competências de junho e dezembro, contagem por bem e local em Bom/Regular/Ruim, inclusão de bem em outro local, situações (não iniciado, em andamento, encerrado, atraso) e alertas deduplicados (A16-06). Encerramento imutável com comparação ao sistema e ao inventário anterior, sem ajuste de saldo nem baixa automática, e PDF pela impressão (A16-07).
 - Servidor: migração `20261207175050` (Homologa). Teste integrado `supabase/tests/zeladoria_z3_inventario.sql` 🟢; navegador `tests/zeladoria-z1.mjs` 🟢 (simulado). Alertas avaliados na abertura da tela (agendamento com a Central de Alertas). Reversão em `supabase/homologacao/reverter-zeladoria-z3.sql`. Relatório: `docs/homologacao-a16-z3-zeladoria-inventario.md`.
+- Numeração: a rc.42 foi usada em paralelo por outra sessão (Nomeações · Secretaria); esta entrega passa a rc.43 e incorpora a rc.42.
+
+## 0.5.8-rc.42 · homologação · Nomeações: Secretaria com permissão específica
+
+- DIR-NOMEACOES-GESTAO-20261207 (quarto perfil, decisões do Diretor de 07/12 reconciliadas pela Sol): Master ou Gestor do campus concede e revoga à Secretaria do campus a permissão de nomear liderança, com autenticador e auditoria. A permissão não cria atribuição administrativa. Vale enquanto a pessoa integrar a Secretaria do campus e não abrange o United. Bloco **Secretaria autorizada a nomear** no painel Nomear liderança.
+- Servidor: migração `20261207161939` (Homologa). Testes integrados `supabase/tests/nomeacoes_secretaria.sql` 🟢 e `nomeacoes_gestao.sql` 🟢. Navegador `tests/nomeacoes-gestao.mjs` 🟢 (simulado). Reversão em `supabase/homologacao/reverter-nomeacoes-secretaria.sql`. Relatório e instrução humana em `docs/homologacao-rc42-nomeacoes-secretaria.md`.
 
 ## 0.5.8-rc.41 · homologação · A16 Z2 Zeladoria: patrimônio, transferência e baixa
 

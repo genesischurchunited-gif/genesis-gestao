@@ -614,7 +614,7 @@ const batismoStates=new Map();
    if(!document.getElementById('connect-css')){
      document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.16'}));
    }
-   if(!window.genesisZeladoria)await import('/zeladoria.js?v=0.5.8-rc.42');
+   if(!window.genesisZeladoria)await import('/zeladoria.js?v=0.5.8-rc.43');
    if(token!==serial)return;
    if(!zeladoriaStates.has(c))zeladoriaStates.set(c,{});
    content.replaceChildren();
@@ -1123,7 +1123,7 @@ const batismoStates=new Map();
    const nomeacoes=await rpc('nomeacoes_contexto',{eixo:axis.eixo_id,campus:c==='united'?null:c}).catch(()=>null);
    if(token!==serial)return;
    if(nomeacoes?.pode_nomear){
-     if(!window.genesisNomeacoes)await import('/nomeacoes.js?v=0.5.8-rc.38');
+     if(!window.genesisNomeacoes)await import('/nomeacoes.js?v=0.5.8-rc.42');
      if(token!==serial)return;
      content.append(window.genesisNomeacoes({axis,ctxN:nomeacoes,campus:c==='united'?null:c,local,
        ui:{el,button,panel,form,sel},service:{rpc,op,notify,reload:render}}));

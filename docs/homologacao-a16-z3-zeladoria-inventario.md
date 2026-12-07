@@ -1,6 +1,8 @@
-# Homologação · A16 Z3 · Zeladoria: inventário semestral e PDF (0.5.8-rc.42)
+# Homologação · A16 Z3 · Zeladoria: inventário semestral e PDF (0.5.8-rc.43)
 
 Ordem: DIR-DELIBERACOES-MENORES-ZELADORIA-ALERTAS-20261206, item 4 (A16 incremental). Ambiente: Homologa (`parpcubvauslnoxszdis`). Sem dados reais. Produção intocada.
+
+Numeração: a rc.42 foi publicada em paralelo por outra sessão (Nomeações · Secretaria, 5be8d65). Esta entrega passou a rc.43 e incorpora a rc.42 sem descartar nada.
 
 ## Migração (homologação)
 
@@ -37,7 +39,7 @@ Ordem: DIR-DELIBERACOES-MENORES-ZELADORIA-ALERTAS-20261206, item 4 (A16 incremen
 
 ## Reversão
 
-`supabase/homologacao/reverter-zeladoria-z3.sql` (mantém Z1 e Z2). Interface: voltar ao commit da rc.41.
+`supabase/homologacao/reverter-zeladoria-z3.sql` (mantém Z1 e Z2). Interface: voltar ao commit da rc.42 (5be8d65).
 
 ## Encaminhamentos
 

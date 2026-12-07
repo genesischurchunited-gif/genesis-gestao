@@ -24,7 +24,11 @@ const ctxN={pode_nomear:true,pode_global:united,campus:united?null:'b',
     ...(united?[]:[{pessoa_id:'l1',nome:'Pastora local fictícia com nome bem comprido para testar quebra de linha em telas estreitas',global:false,desde:'2026-11-02T12:00:00Z'}])],
   componentes:united?[]:[{componente_id:'c1',nome:'Worship Vocal fictício',liderancas:[{pessoa_id:'v1',nome:'Líder vocal fictício',classe:'principal',desde:'2026-11-03T12:00:00Z'}]},
     {componente_id:'c2',nome:'Worship Instrumental fictício',liderancas:[]}],
-  candidatos:[{pessoa_id:'p1',nome:'Ficha fictícia 1'},{pessoa_id:'p2',nome:'Ficha fictícia 2'}]};
+  candidatos:[{pessoa_id:'p1',nome:'Ficha fictícia 1'},{pessoa_id:'p2',nome:'Ficha fictícia 2'}],
+  secretaria:united||new URLSearchParams(location.search).get('perfil')==='secretaria'?null:{
+    permitidas:[{pessoa_id:'s1',nome:'Secretária fictícia',desde:'2026-12-01T12:00:00Z',na_secretaria:true},
+      {pessoa_id:'s2',nome:'Ex-secretária fictícia',desde:'2026-11-20T12:00:00Z',na_secretaria:false}],
+    elegiveis:[{pessoa_id:'s3',nome:'Integrante da Secretaria fictícia'}]}};
 const rpc=async(nome,args)=>{window.chamadas.push([nome,args]);if(args.pessoa==='p2')throw Error('A pessoa precisa possuir vínculo ativo neste campus');return 'id';};
 window.monta=()=>{const alvo=document.getElementById('alvo');alvo.replaceChildren(window.genesisNomeacoes({axis:{eixo_id:'e1',nome:'Eixo fictício'},ctxN,
   campus:united?null:'b',local:'Campus fictício',ui:{el,button,panel,form,sel},service:{rpc,notify,op:()=>'op-'+window.chamadas.length,reload:async()=>window.monta()}}))};`;
@@ -85,14 +89,34 @@ for(const [nome,opts] of cenarios){
     await page.click('.gn-nomeacao-bloco:nth-of-type(2) .gn-nomeacao-linha button:text-is("Encerrar")');
     await page.waitForFunction(()=>window.chamadas.length===3);
     assert.deepEqual(await page.evaluate(()=>{const a=window.chamadas[2];return [a[0],a[1].pessoa,a[1].ativo];}),['ministerio_lideranca_definir','v1',false]);
+    // Quarto perfil: bloco da Secretaria autorizada (Master/Gestor). Validação, concessão e revogação.
+    const ts=await page.textContent('.gn-nomeacao-bloco:nth-of-type(3)');
+    assert.match(ts,/Secretaria autorizada a nomear/);assert.match(ts,/Ex-secretária fictícia.*Fora da Secretaria: permissão sem efeito/s);
+    await page.click('button[type=submit]:text-is("Conceder permissão")');
+    assert.match(await page.textContent('#aviso'),/Selecione a ficha/);
+    assert.equal(await page.evaluate(()=>window.chamadas.length),3);
+    await page.selectOption('.gn-nomeacao-bloco:nth-of-type(3) select[name=pessoa]','s3');
+    await page.click('button[type=submit]:text-is("Conceder permissão")');
+    await page.waitForFunction(()=>window.chamadas.length===4);
+    assert.match(dialogos.at(-1),/Conceder a Integrante da Secretaria fictícia permissão para nomear liderança em Campus fictício\? Será pedido o código do autenticador/);
+    assert.deepEqual(await page.evaluate(()=>{const a=window.chamadas[3];return [a[0],a[1].campus,a[1].pessoa,a[1].ativo];}),['secretaria_nomeacao_definir','b','s3',true]);
+    assert.match(await page.textContent('#aviso'),/Permissão concedida/);
+    await page.click('.gn-nomeacao-bloco:nth-of-type(3) .gn-nomeacao-linha button:text-is("Revogar")');
+    await page.waitForFunction(()=>window.chamadas.length===5);
+    assert.deepEqual(await page.evaluate(()=>{const a=window.chamadas[4];return [a[0],a[1].pessoa,a[1].ativo];}),['secretaria_nomeacao_definir','s1',false]);
     // Sem rolagem horizontal e sem rede externa.
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),'sem rolagem horizontal');
     assert.equal(externos.length,0);
     // Visão United: só pastor(a) de eixo United, encerramento disponível ao Master.
+    // Secretaria com permissão: nomeia, mas não vê o bloco de concessão.
+    await page.goto(origin+'/teste.html?perfil=secretaria');
+    await page.waitForSelector('.gn-nomeacao-bloco');
+    assert.doesNotMatch(await page.textContent('#alvo'),/Secretaria autorizada a nomear/);
+    assert.equal(await page.$$eval('.gn-nomeacao-bloco',x=>x.length),2);
     await page.goto(origin+'/teste.html?escopo=united');
     await page.waitForSelector('.gn-nomeacao-bloco');
     const tu=await page.textContent('#alvo');
-    assert.match(tu,/selecione um campus/);assert.doesNotMatch(tu,/Liderança de ministério/);
+    assert.match(tu,/selecione um campus/);assert.doesNotMatch(tu,/Liderança de ministério/);assert.doesNotMatch(tu,/Secretaria autorizada/);
     assert.equal(await page.$$eval('.gn-nomeacao-linha button',x=>x.length),1);
     await context.close();
   }catch(e){failures.push(nome+': '+e.message);}
