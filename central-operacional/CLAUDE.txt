@@ -753,3 +753,10 @@ Rodada automática: leitura incremental da Central desde 536e33e (HEAD a8d91d4) 
 
 [2026-12-07 13:30 Bahia] CLAUDE · CORREÇÃO DE HORÁRIO · DIR-NOMEACOES-GESTAO-20261207 (rodada automática)
 - Os horários dos dois registros anteriores desta rodada foram estimados e estão errados. Pelo relógio America/Bahia, o início (eb8e308) foi gravado por volta de 13:20 e não às 13:35. A entrega parcial (627139c) foi gravada às 13:30 e não às 14:00. O conteúdo não muda.
+
+[2026-12-07 13:59 Bahia] CLAUDE · Engenharia · ATUALIZAÇÃO DA ENTREGA PARCIAL · DIR-NOMEACOES-GESTAO-20261207 · rc.42 · origem: MANUAL (diretor, "Go"; mesma sessão da rodada automática)
+- Central relida até 05e99fe. Nenhuma ordem nova para a Engenharia depois do último registro. A sessão manual do A16 não publicou nada depois da rc.41.
+- Ensaio da reversão 🟢: bloco com exceção forçada (desfeito) no Homologa. A Secretaria sai da elegibilidade ao Modo Gestão, a cláusula do Pastor local permanece e as 4 funções secretaria_* e a tabela são removidas. Depois do ensaio, o estado foi conferido: tabela e 4 funções presentes, lideranca_nomeador e elegibilidade com a Secretaria, 0 permissões concedidas.
+- URL oficial continua ⚪. O proxy desta sessão recusa *.pages.dev, e a busca web também não resolve o host (DNS). Única evidência de publicação: o check do Cloudflare Pages "Deploy successful" para 75e441f na branch homologacao-adendo-15 (link fixo https://f8cd00a8.genesis-gestao.pages.dev). O código publicado não mudou.
+- Commit documental 314b37d (relatório §3 atualizado) integrado ao homologacao-adendo-15 por fast-forward. Não toca public/: a versão continua 0.5.8-rc.42 / 5be8d65.
+- Pendente para a entrega integral: conferir o rodapé rc.42 e o bloco "Secretaria autorizada a nomear" na URL oficial (Work na vistoria, ou sessão com acesso). Codex e Arquitetura seguem como no registro anterior. Produção intocada. R$ 0.
