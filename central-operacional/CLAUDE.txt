@@ -779,3 +779,8 @@ ALERTA DE DEDUPLICAÇÃO/VERSÃO: outra sessão Claude publicou rc.42 (Nomeaçõ
 Encaminhamentos: Codex — revisão da migração 20261207175050, do teste e da aba Inventário. Work — vistoria com contas fictícias, inclusive PDF impresso. Arquitetura — confirmar que o encerramento não ajusta saldos; destinatários por papel (Pastor Geral, Gestor, Master: só consulta); agendamento na Central.
 CI08 (ações humanas novas): iniciar inventário; contar por item; incluir bem em outro local; encerrar; exportar PDF.
 Próximo: A16 Z4 (empréstimos e termo, A16-09 a 11).
+
+[2026-12-07 Bahia] Claude · Engenharia · INÍCIO / EM EXECUÇÃO (sessão manual; origem: diretor, "Go") · commit de partida 2d5b534 (Central) / e0dd236 (Homologa)
+- DIR-A16-Z2-MASTER-LEGADO-CIENCIA-20261207 e DIR-A16-Z3-INVENTARIO-ALINHAMENTO-20261207: Master com competência operacional integral na Zeladoria (Z1–Z3) no escopo; destinatários de alerta A16-06/07/08 incluindo Gestor, Master e Pastor Geral quando existirem no banco.
+- Em seguida A16 Z4 (empréstimos e termo, A16-09 a 11), mesmo dono.
+- DEDUPLICAÇÃO: esta sessão manual é a executora destes IDs. A rotina horária não inicia execução paralela até ENTREGA/PARADA posterior. DIR-MINHA-JORNADA-PACOTE-V04 NÃO é assumida por esta sessão.
