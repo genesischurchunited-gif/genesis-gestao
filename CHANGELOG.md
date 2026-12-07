@@ -1,8 +1,9 @@
 # Histórico de versões
 
-## Homologação · piloto Worship: cenário fictício e ensaio de reversão (sem nova versão de cliente)
+## 0.5.8-rc.37 · homologação · Selo TESTE/FICTÍCIO em Equipes e Escala
 
-- Marcador estruturado de dados fictícios e cenário Gênesis Bahia: nove pessoas "Teste" no Worship Vocal e Instrumental (Pedro nos dois), Mariana como líder fictícia de Comunicação, sem conta de acesso. Repetível sem duplicação, derivados identificados e remoção ensaiada. Migração `20261207110523_piloto_worship_cenario_ficticio`. Relatório pelos 24 critérios em `docs/homologacao-piloto-worship-cenario-e-matriz.md`.
+- Selo visível "TESTE · FICTÍCIO" nas fichas marcadas no registro estruturado `genesis_private.registros_ficticios` (DIR-PILOTO-WORSHIP-DADOS-TESTE-E-MIGRACAO). A marca vem do ID consultado em `pessoas_ficticias(campus)`, não do nome. Aparece em Equipes ministeriais (integrantes e seleção para vínculo) e na Escala do culto (designações, seleção, pendentes e extrato do WhatsApp com `[TESTE]`). Se a consulta falhar, a tela segue sem o selo.
+- Usa a migração `20261207051706_registros_ficticios_marca`, já aplicada só em homologação, e o roteiro e o teste do cenário 5+5 da Bahia. O cenário ainda não foi populado. Detalhes em `docs/homologacao-rc37-selo-ficticio.md`.
 
 ## 0.5.8-rc.36 · homologação · Worship B6: extrato para WhatsApp
 
