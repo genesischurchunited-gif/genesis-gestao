@@ -3,6 +3,8 @@
 // deliberação 6; W03). Genérico por ministério ativo. O servidor decide quem consulta e quem gere (ministerio_equipe,
 // ministerio_vinculo_definir, ministerio_funcao_atribuir); a tela só reflete o que ele devolve. Sem candidatura nem vínculo automático.
 (()=>{
+// Conjunto de IDs fictícios do campus; falha da consulta não impede a tela (apenas omite o selo).
+window.genesisFicticias=window.genesisFicticias||(async(rpc,campus)=>{try{const ids=await rpc('pessoas_ficticias',{campus});return new Set(Array.isArray(ids)?ids:[]);}catch(e){return new Set();}});
 const data=v=>v?new Date(v).toLocaleDateString('pt-BR-u-ca-gregory-nu-latn'):'—';
 window.genesisEquipes=async function({target,campus,local,ui,service,isCurrent,state}){
   const {el,button,panel,field,sel,form,moduleTabs}=ui;
@@ -14,8 +16,11 @@ window.genesisEquipes=async function({target,campus,local,ui,service,isCurrent,s
   if(!ctx?.length){raiz.append(panel('Equipes ministeriais',[el('p',{class:'muted',text:'Nenhuma liderança ministerial vigente para você neste campus.'})]));return;}
   const ativo=ctx.some(m=>m.componente_id===state.componente)?state.componente:ctx[0].componente_id;
   if(ctx.length>1)raiz.append(moduleTabs('Ministérios',ativo,ctx.map(m=>[m.componente_id,m.nome,'pessoas']),id=>{state.componente=id;reload();}));
-  const eq=await rpc('ministerio_equipe',{campus,componente:ativo});
+  // Marca TESTE/FICTÍCIO (DIR-PILOTO-WORSHIP-DADOS-TESTE-E-MIGRACAO): IDs vindos do registro estruturado no servidor, não do nome.
+  const [eq,fict]=await Promise.all([rpc('ministerio_equipe',{campus,componente:ativo}),window.genesisFicticias(rpc,campus)]);
   if(!isCurrent())return;
+  const selo=id=>fict.has(id)?el('span',{class:'gn-selo-ficticio',title:'Registro sintético de homologação',text:'TESTE · FICTÍCIO'}):null;
+  const rot=(id,nome)=>fict.has(id)?nome+' · TESTE/FICTÍCIO':nome;
   const comp=ativo;
   const gere=eq.pode_gerir===true;
   async function mudar(nome,args,mensagem){
@@ -45,8 +50,8 @@ window.genesisEquipes=async function({target,campus,local,ui,service,isCurrent,s
         field('Motivo do encerramento','motivo','text','',{required:'',minlength:3,maxlength:500})
       ],'Confirmar encerramento',({motivo})=>mudar('ministerio_vinculo_definir',{pessoa:p.pessoa_id,ativo:false,motivo},'Vínculo encerrado. O histórico foi preservado.'))))
     ]:[];
-    lista.append(el('div',{class:'gn-equipe-item'},[
-      el('div',{class:'gn-connect-grow'},[el('strong',{text:p.nome}),el('p',{class:'muted',text:'No ministério desde '+data(p.desde)}),
+    lista.append(el('div',{class:'gn-equipe-item',...(fict.has(p.pessoa_id)?{'data-ficticio':'1'}:{})},[
+      el('div',{class:'gn-connect-grow'},[el('strong',{text:p.nome}),selo(p.pessoa_id),el('p',{class:'muted',text:'No ministério desde '+data(p.desde)}),
         p.funcoes.length?el('ul',{class:'gn-equipe-funcoes','aria-label':'Funções atribuídas'},p.funcoes.map(f=>el('li',{},[
           el('span',{text:f.nome}),gere?button('Retirar',async()=>{try{await mudar('ministerio_funcao_atribuir',{pessoa:p.pessoa_id,funcao:f.funcao_id,ativo:false},'Função retirada.');}catch(e){if(isCurrent())notify(e.message);}},true):null]))):
           el('p',{class:'gn-equipe-sem',text:'Sem função atribuída: ainda não pode ser escalado.'})]),
@@ -63,7 +68,7 @@ window.genesisEquipes=async function({target,campus,local,ui,service,isCurrent,s
     const box=panel('Vincular integrante',[
       el('p',{class:'muted',text:'Vinculação pela liderança competente, após alinhamento pastoral e registro da concordância do Genesiano (A01 §15). Não há candidatura nem vínculo automático.'}),
       batizados.length?form([
-        sel('Genesiano','pessoa',[['','Selecione'],...batizados.map(c=>[c.pessoa_id,c.nome])]),
+        sel('Genesiano','pessoa',[['','Selecione'],...batizados.map(c=>[c.pessoa_id,rot(c.pessoa_id,c.nome)])]),
         el('label',{class:'gn-equipe-check'},[el('input',{type:'checkbox',name:'alinhamento',value:'1'}),el('span',{text:'Alinhamento pastoral realizado'})]),
         el('label',{class:'gn-equipe-check'},[el('input',{type:'checkbox',name:'concordancia',value:'1'}),el('span',{text:'Concordância do Genesiano registrada'})])
       ],'Vincular',({pessoa,alinhamento,concordancia})=>{

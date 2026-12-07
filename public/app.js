@@ -596,7 +596,7 @@ const batismoStates=new Map();
    if(!document.getElementById('connect-css')){
      document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.16'}));
    }
-   if(!window.genesisEquipes)await import('/equipes.js?v=0.5.8-rc.31');
+   if(!window.genesisEquipes)await import('/equipes.js?v=0.5.8-rc.37');
    if(token!==serial)return;
    if(!equipesStates.has(c))equipesStates.set(c,{});
    content.replaceChildren();
@@ -610,7 +610,7 @@ const batismoStates=new Map();
    if(!document.getElementById('connect-css')){
      document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.16'}));
    }
-   if(!window.genesisEscala)await import('/escala.js?v=0.5.8-rc.36');
+   if(!window.genesisEscala)await import('/escala.js?v=0.5.8-rc.37');
    if(page==='repertorio'&&!window.genesisRepertorio)await import('/repertorio.js?v=0.5.8-rc.36');
    if(page==='ensaios'&&!window.genesisEnsaios)await import('/ensaios.js?v=0.5.8-rc.36');
    if(token!==serial)return;
