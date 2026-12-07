@@ -6,7 +6,7 @@
 | --- | --- | --- | --- |
 | [Produção](https://genesis-gestao.pages.dev/) | 0.5.6 | `main` | [6c24d7b](https://github.com/genesischurchunited-gif/genesis-gestao/commit/6c24d7b8d90b450dc1d7262d4a0587470056ae6a) |
 | [Homologação](https://homologacao-0-5.genesis-gestao.pages.dev/) | 0.5.0-rc.18 | `homologacao-0-5` | [0be694a](https://github.com/genesischurchunited-gif/genesis-gestao/commit/0be694a6572d71ef4e23c9be5a7d63d5d225846a) |
-| [Homologação oficial do Adendo 15](https://homologacao-adendo-15.genesis-gestao.pages.dev/) | 0.5.8-rc.40 (07/12/2026) | `homologacao-adendo-15` | [810242f](https://github.com/genesischurchunited-gif/genesis-gestao/commit/810242fe681f22ac42be0cd100ea681e6e3d6e0f) |
+| [Homologação oficial do Adendo 15](https://homologacao-adendo-15.genesis-gestao.pages.dev/) | 0.5.8-rc.41 (07/12/2026) | `homologacao-adendo-15` | [404cb37](https://github.com/genesischurchunited-gif/genesis-gestao/commit/404cb372ac29c69b957160aad34d9960fb403df8) |
 | [Homologação do Adendo 14](https://homologacao-adendo-14.genesis-gestao.pages.dev/) | 0.5.6 candidata | `homologacao-adendo-14` | [ae90dee](https://github.com/genesischurchunited-gif/genesis-gestao/commit/ae90dee307ef3107e5ab86e1dcfaf84b1b701de5) |
 
 Referência de 03/12/2026. O SHA dos ativos distingue-se do HEAD documental de `main`. A migração `20261202231127_modo_e_acompanhamento_gc_rc10.sql` pertence à homologação. O A07 é documental e não promove as funcionalidades da candidata.
