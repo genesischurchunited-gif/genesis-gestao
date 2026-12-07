@@ -6,6 +6,8 @@ window.genesisNomeacoes=function({axis,ctxN,campus,local,ui,service}){
   const {rpc,op,notify,reload}=service;
   const classes={principal:'Líder principal',compartilhada:'Liderança compartilhada'};
   const desde=v=>v?'Desde '+new Date(v).toLocaleDateString('pt-BR-u-ca-gregory-nu-latn'):null;
+  const data=v=>new Date(v).toLocaleDateString('pt-BR-u-ca-gregory-nu-latn');
+  const causas={manual:'Revogada por Master ou Gestor',perda_elegibilidade:'Revogada automaticamente: saiu da Secretaria'};
   const pessoas=[['','Selecione a ficha'],...(ctxN.candidatos||[]).map(p=>[p.pessoa_id,p.nome])];
   const executar=async(texto,nome,args,msg)=>{
     if(!confirm(texto))return;
@@ -53,7 +55,7 @@ window.genesisNomeacoes=function({axis,ctxN,campus,local,ui,service}){
   const sec=ctxN.secretaria;
   const blocoSec=campus&&sec?el('div',{class:'gn-nomeacao-bloco'},[
     el('h3',{text:'Secretaria autorizada a nomear'}),
-    el('p',{class:'muted',text:'Integrantes da Secretaria deste campus nomeiam liderança somente com esta permissão. Ela não concede acesso de Gestor ou Master e deixa de valer se a pessoa sair da Secretaria.'}),
+    el('p',{class:'muted',text:'Quem integra ou lidera a Secretaria deste campus nomeia liderança somente com esta permissão. Ela não concede acesso de Gestor ou Master. Se a pessoa sair da Secretaria, a permissão é revogada automaticamente e o retorno exige nova concessão.'}),
     ...((sec.permitidas||[]).length?sec.permitidas.map(p=>linha(p.nome,[p.na_secretaria?null:'Fora da Secretaria: permissão sem efeito',desde(p.desde)],
       button('Revogar',()=>executar('Revogar a permissão de '+p.nome+' para nomear liderança em '+local+'? O histórico será preservado.',
         'secretaria_nomeacao_definir',{campus,pessoa:p.pessoa_id,ativo:false},'Permissão revogada. O histórico foi preservado.'))))
@@ -64,7 +66,9 @@ window.genesisNomeacoes=function({axis,ctxN,campus,local,ui,service}){
         const nome=sec.elegiveis.find(p=>p.pessoa_id===pessoa)?.nome||'a pessoa';
         await executar('Conceder a '+nome+' permissão para nomear liderança em '+local+'? Será pedido o código do autenticador.',
           'secretaria_nomeacao_definir',{campus,pessoa,ativo:true},'Permissão concedida.');
-      }):el('p',{class:'muted',text:'Para conceder, a pessoa precisa integrar a Secretaria deste campus (Equipes ministeriais).'})
+      }):el('p',{class:'muted',text:'Para conceder, a pessoa precisa integrar ou liderar a Secretaria deste campus (Equipes ministeriais).'}),
+    ...((sec.historico||[]).length?[el('h4',{text:'Histórico recente'}),...sec.historico.map(h=>linha(h.nome,
+      [causas[h.causa]||'Revogada',[desde(h.desde),h.revogado_em?'até '+data(h.revogado_em):null].filter(Boolean).join(' ')],null))]:[])
   ]):null;
   return panel('Nomear liderança',[
     el('p',{class:'muted',text:'Selecione uma ficha existente. A nomeação é validada no servidor, auditada e não altera permissões administrativas.'}),

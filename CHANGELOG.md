@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 0.5.8-rc.45 · homologação · Nomeações: complemento da Secretaria (elegibilidade e revogação automática)
+
+- DIR-NOMEACOES-GESTAO-20261207, complemento aprovado pelo Diretor (ARQUITETURA.txt 5d4f9d4). Podem receber a permissão específica quem tem vínculo ativo **ou** liderança vigente (principal ou compartilhada) na Secretaria do campus; nenhuma das duas condições nomeia sozinha. Perder a última condição revoga a permissão automaticamente, com data e causa. O retorno não reativa: exige nova concessão por Master ou Gestor com autenticador. Troca de função interna não revoga. A tela mostra o histórico recente com a causa.
+- Servidor: migração `20261207191914` (Homologa). Testes integrados `supabase/tests/nomeacoes_secretaria_revogacao.sql` 🟢, regressões `nomeacoes_secretaria.sql` e `nomeacoes_gestao.sql` 🟢; navegador `tests/nomeacoes-gestao.mjs` 🟢 (simulado). Reversão: `supabase/homologacao/reverter-nomeacoes-secretaria-revogacao.sql`. Relatório: `docs/homologacao-rc45-nomeacoes-secretaria-complemento.md`.
+
 ## 0.5.8-rc.44 · homologação · Minha Jornada V04: caminhada e Minha Formação
 
 - DIR-MINHA-JORNADA-PACOTE-V04-20261207: **Minha jornada** passa a ter as abas **Minha caminhada**, com o percurso V04 em zigue-zague, e **Minha Formação**. A caminhada vai do Cadastro Único à conclusão (Termo antes do Gabinete), mostra o momento atual e abre o detalhe por toque ou teclado. O Termo continua pelo fluxo existente da Trilha. Formação mostra cursos, atuações e turmas abertas; inscrições seguem em Meus cursos. Erro com nova tentativa e "sem ficha" passam a ser estados distintos. Certificados, pontos e medalhas aparecem como ainda sem registro.

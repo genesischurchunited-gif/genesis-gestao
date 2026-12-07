@@ -1126,7 +1126,7 @@ const batismoStates=new Map();
    const nomeacoes=await rpc('nomeacoes_contexto',{eixo:axis.eixo_id,campus:c==='united'?null:c}).catch(()=>null);
    if(token!==serial)return;
    if(nomeacoes?.pode_nomear){
-     if(!window.genesisNomeacoes)await import('/nomeacoes.js?v=0.5.8-rc.42');
+     if(!window.genesisNomeacoes)await import('/nomeacoes.js?v=0.5.8-rc.45');
      if(token!==serial)return;
      content.append(window.genesisNomeacoes({axis,ctxN:nomeacoes,campus:c==='united'?null:c,local,
        ui:{el,button,panel,form,sel},service:{rpc,op,notify,reload:render}}));
