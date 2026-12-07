@@ -30,12 +30,24 @@ Ordens da Central Operacional atendidas: DIR-LOGIN-CADASTRE-SE, DIR-AUTOCADASTRO
 | `tests/login-toque.mjs` (lembrar e-mail, armazenamento bloqueado desmarca e avisa) | Simulado | 🟢 |
 | `tests/navegador-estabilizacao.mjs` (link Cadastre-se atualizado) | Simulado | 🟢 |
 | Regressão das 20 suítes de navegador | Simulado | 🟢 19 · 🔴 1 pré-existente (`estabilizacao-052`, falha também na rc.37) |
-| Rodapé, SHA e sha256 dos arquivos servidos no Homologa | Integrado (URL oficial) | ver §4 |
+| Rodapé, SHA e sha256 dos arquivos servidos no Homologa | Integrado (URL oficial) | 🟢 |
 | iPhone físico (Safari e atalho da Tela de Início) | Não executado | ⚪ — Work |
 
 ## 4. Publicação
 
-Registrada no `STATUS.md` e no `central-operacional/CLAUDE.txt` com o SHA publicado e a comparação de sha256.
+SHA publicado: `a4b7cd9` (branch `homologacao-adendo-15`, Cloudflare Pages: sucesso). Rodapé servido: `versão 0.5.8-rc.39`.
+
+| Arquivo servido | sha256 = git |
+| --- | --- |
+| `/` | 🟢 |
+| `login.js` | 🟢 |
+| `autocadastro.js` | 🟢 |
+| `pessoas.css` | 🟢 |
+| `autocadastro/` | 🟢 |
+| `recuperar-senha/` | 🟢 |
+| `agenda-publica/` e `agenda-publica.js` | 🟢 |
+
+A primeira leitura de `/` e `pessoas.css` trouxe a cópia anterior do cache da CDN; a releitura confirmou igualdade.
 
 ## 5. Dependências que não bloqueiam a rc.39
 
