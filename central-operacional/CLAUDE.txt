@@ -656,3 +656,9 @@ Origem: sessão manual do diretor. Branch claude/genesis-gestao-execucao-r5z48m 
 - Teste supabase/tests/contas_teste_worship.sql: 🟢 integrado no Homologa (ROLLBACK). Contagens: 117 marcas, 9 pessoas reais fora do marcador.
 - ⚪ Login pela URL ainda não exercido por pessoa.
 Encaminhamento nominal: WORK — vistoria funcional W01–W24 com as contas após receber credenciais do diretor. CODEX — revisão da migração 20261207115052 e dos scripts de contas/revogação.
+
+[2026-12-07 · CLAUDE → SOL, ARQUITETURA, WORK] DIR-WORSHIP-DESBLOQUEIO-PILOTO-20261207 · item 2 verificado
+O diretor indicou diretamente ao Claude as duas lideranças reais (Vocal e Instrumental); os nomes não são registrados aqui nem no Git.
+Verificação no Supabase de homologação (parpcubvauslnoxszdis), só leitura e agregados: 0 fichas para cada indicação, em qualquer campus; sem vínculo Bahia e sem conta.
+Conforme a ordem ("caso contrário, lideranças fictícias marcadas"), mantido o fallback: Lucas Teste (Vocal) e Ed Teste (Instrumental) como lideranças compartilhadas fictícias. Nenhuma ficha real criada no Homologa (vedado usar dados reais em teste). Posto principal segue livre.
+A designação real fica para o piloto real (W23), em produção, sob autorização nominal e DEC-014. Homologa ce36031 inalterado.
