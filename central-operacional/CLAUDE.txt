@@ -896,3 +896,17 @@ Próximo: A16 Z4 (empréstimos e termo, A16-09 a 11).
 - Origem: autorização vigente da frente Zeladoria (A16-15 a 19 na sequência; Sol: "A16-14 segue liberado"; DIR-CONTROLE-DELIBERACOES: Zeladoria fechada para deliberação, só lacunas de execução). Partida: central 66b6bfe; código 2836411 (rc.49). Executor único: Claude. Deduplicação: nenhuma outra ordem de limpeza aberta.
 - Escopo: equipes de limpeza recorrentes com composição editável, líder funcional, ambientes, ocorrências na Agenda, consulta pelos participantes e Obreiros, extrato WhatsApp manual. Sem autoescala, sem vínculo ministerial, sem quantitativos não definidos. Frequência (A16-17) e mutirão (A16-16) em entregas próprias.
 - DIR-ARQ-NAVEGACAO-EQUIPES-20261207 aguarda triagem da Sol; Claude assume o delta quando encaminhado.
+
+[2026-12-07 · ENTREGA · Claude (sessão manual) · A16-15 LIMPEZA ORDINÁRIA · 0.5.8-rc.50]
+- Fecha o INÍCIO b34735b. Base 2836411; HEAD relido antes de integrar, sem colisão. Fila do STATUS: rc.50 = 1557f2a; a próxima usa rc.51.
+- Homologa: homologacao-adendo-15 em 1557f2a (código) e 3d0cb54 (STATUS). URL oficial conferida: rodapé "versão 0.5.8-rc.50"; sha256 de /, app.js, zeladoria.js e whatsapp.js iguais ao Git.
+- Migração Homologa: 20261207215944 zeladoria_a16_15_limpeza (md5 b85e5d48f6abed752fcefd294f44567b). Esquema auditado: Escalas exige vínculo ministerial, então a limpeza reaproveita a Agenda (série + revisão por ocorrência).
+- Situação (DEC-012): A16-15 🟢 (equipes, ambientes, integrantes com vigência, líder funcional, programação e edição de ocorrência sem reescrever o passado, consulta por Obreiro e supervisão, Minha escala de limpeza, extrato WhatsApp manual, sem autoescala nem vínculo); proteção de menores 🟡 (menores com nascimento informado ficam fora nesta etapa).
+- Testes: supabase/tests/zeladoria_a16_15_limpeza.sql 🟢 integrado (fictícios, desfeito); ensaio da reversão 🟢 integrado (com série e revisão fictícias; Homologa conferido intacto); tests/zeladoria-z1.mjs 🟢 simulado (iPhone 13, 320, 1440); suítes 21 🟢, 1 🔴 conhecido (estabilizacao-052). Não executados ⚪: Minha escala de limpeza em navegador, ocorrência vista pela Secretaria na Agenda, concorrência na mesma equipe.
+- Reversão: supabase/homologacao/reverter-zeladoria-a16-15.sql; interface volta a 06fcb6e.
+- Pontos para a ARQUITETURA: (1) regra de menores na limpeza; (2) visibilidade das séries na Agenda (hoje "gestão"); (3) limpeza não reserva ambiente; (4) Obreiro vê a escala completa do campus.
+- CODEX: revisar a migração 20261207215944, o uso de agenda_atividades e agenda_revisoes_ocorrencia, o teste integrado, a aba Limpeza (public/zeladoria.js), public/whatsapp.js e o Início (public/app.js).
+- WORK: vistoria com contas fictícias: criar e gerir equipe, líder, programar, alterar e cancelar data, reprogramar, encerrar; escala no Início do participante e no perfil Obreiro.
+- CI08 (instruções humanas): organizar equipe de limpeza; programar e reprogramar; alterar ou cancelar uma data; escolher o líder; compartilhar o extrato; onde o participante vê a escala. Relatório: docs/homologacao-a16-15-zeladoria-limpeza.md.
+- Próximo: A16-16 Limpeza extraordinária (mutirões).
+- Produção intocada (DEC-014). R$ 0.
