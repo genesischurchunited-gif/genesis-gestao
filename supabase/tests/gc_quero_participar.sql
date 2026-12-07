@@ -57,10 +57,18 @@ begin
   -- Outro campus: recusado.
   begin perform public.gc_interesse_enviar(gen_random_uuid(),gr); raise exception 'outro campus aceito';
   exception when insufficient_privilege then null; end;
-  -- Menor e sem data: recusados com orientação.
+  -- DIR-DELIBERACOES-MENORES-ZELADORIA-ALERTAS item 3: menor com conta própria manifesta interesse sem representação legal.
   perform set_config('request.jwt.claims',claims[3],true);
-  begin perform public.gc_interesse_enviar(gen_random_uuid(),g1); raise exception 'menor aceito';
-  exception when invalid_parameter_value then get stacked diagnostics e=message_text; assert e like 'Para menores de 18 anos%', e; end;
+  assert (public.gc_interesse_enviar(gen_random_uuid(),g1)->>'recebido')::boolean, 'menor enviado';
+  execute 'reset role';
+  assert (select count(*) from genesis_private.gc_interesses where gc_id=g1 and pessoa_id=pessoas_ids[3])=1, 'menor registrado uma vez';
+  assert not exists(select 1 from genesis_private.gc_participacoes where pessoa_id=pessoas_ids[3]), 'menor sem vínculo automático';
+  assert not exists(select 1 from genesis_private.ministerio_vinculos where pessoa_id=pessoas_ids[3]), 'menor sem candidatura ministerial';
+  execute 'set local role authenticated';
+  -- Menor em GC sem líder continua recusado (guarda preservada).
+  begin perform public.gc_interesse_enviar(gen_random_uuid(),g2); raise exception 'menor em g2 aceito';
+  exception when invalid_parameter_value then get stacked diagnostics e=message_text; assert e like 'Este GC ainda não tem liderança%', e; end;
+  -- Sem data de nascimento: recusado com orientação.
   perform set_config('request.jwt.claims',claims[4],true);
   begin perform public.gc_interesse_enviar(gen_random_uuid(),g1); raise exception 'sem data aceito';
   exception when invalid_parameter_value then get stacked diagnostics e=message_text; assert e like 'Registre sua data de nascimento%', e; end;
@@ -73,8 +81,9 @@ begin
   assert jsonb_array_length(public.gc_interesses_recebidos())=0, 'modo genesiano não lista';
   perform public.alternar_modo_sessao(gen_random_uuid(),false);
   lista:=public.gc_interesses_recebidos();
-  assert jsonb_array_length(lista)=1 and lista->0->>'pessoa'='Pessoa fictícia QP 2', 'líder recebe';
-  i:=(lista->0->>'id')::uuid;
+  assert jsonb_array_length(lista)=2, 'líder recebe adulto e menor';
+  assert exists(select 1 from jsonb_array_elements(lista) y where y->>'pessoa'='Pessoa fictícia QP 3'), 'menor na lista do líder';
+  i:=(select (y->>'id')::uuid from jsonb_array_elements(lista) y where y->>'pessoa'='Pessoa fictícia QP 2');
   -- Outro usuário (interessado/adulto qualquer) não trata.
   perform set_config('request.jwt.claims',claims[6],true);
   assert jsonb_array_length(public.gc_interesses_recebidos())=0, 'terceiro não vê';
@@ -83,9 +92,9 @@ begin
   -- Líder registra ciência e encerra.
   perform set_config('request.jwt.claims',claims[1],true);
   perform public.gc_interesse_tratar(gen_random_uuid(),i,'ciente');
-  assert public.gc_interesses_recebidos()->0->>'estado'='ciente', 'ciente';
+  assert (select y->>'estado' from jsonb_array_elements(public.gc_interesses_recebidos()) y where y->>'id'=i::text)='ciente', 'ciente';
   perform public.gc_interesse_tratar(gen_random_uuid(),i,'encerrar');
-  assert jsonb_array_length(public.gc_interesses_recebidos())=0, 'encerrado sai da lista';
+  assert jsonb_array_length(public.gc_interesses_recebidos())=1, 'encerrado sai da lista (fica o do menor)';
   -- Liderança encerrada perde acesso imediatamente.
   perform set_config('request.jwt.claims',claims[2],true);
   perform public.gc_interesse_enviar(gen_random_uuid(),g1);

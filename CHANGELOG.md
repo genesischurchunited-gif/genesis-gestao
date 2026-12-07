@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## Homologação · Quero participar de GC aceita menores (sem nova versão de cliente)
+
+- DIR-DELIBERACOES-MENORES-ZELADORIA-ALERTAS-20261206 item 3: o interesse em GC deixa de exigir representação legal para menores com conta própria. Demais guardas mantidas (liderança habilitada, vínculo único, data de nascimento, sem vínculo automático nem candidatura ministerial). Migração `20261207132816`. Teste integrado `supabase/tests/gc_quero_participar.sql` 🟢. Relatório em `docs/homologacao-gc-menores-quero-participar.md`.
+
 ## Preparação · isolamento de dados fictícios na promoção (sem nova versão de cliente)
 
 - DIR-ISOLAMENTO-DADOS-FICTICIOS-PRODUCAO-20261207: inventário do marcador no Homologa (117 marcas, 16 tabelas, derivados todos marcados). Achado crítico: a migração `20261207110523` executa carga fictícia e a `20261207110847` a remove; as duas e a `20261207115052` (credenciais de teste) ficam fora de todo pacote de promoção. Ensaio em transação desfeita confirmou efeito líquido zero e risco de dados fictícios em produção caso a promoção pare entre as duas. Verificadores `supabase/isolamento/verificar-migracoes.py` e `verificar-pacote.mjs` (teste `tests/isolamento-promocao.mjs`), com lista única `lista-somente-homologacao.txt`, e conferência somente leitura `supabase/isolamento/conferir-pos-promocao.sql`. Duas sessões atenderam a ordem em paralelo; resultados unificados. Seis contas antigas de domínio de teste fora do marcador encaminhadas à Arquitetura. Relatório em `docs/isolamento-dados-ficticios-producao.md`. Produção não lida nem alterada.
