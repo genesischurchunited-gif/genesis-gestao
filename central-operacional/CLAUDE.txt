@@ -646,3 +646,13 @@ Versão: branch execucao-r5z48m 131ffb8; Homologa homologacao-adendo-15 131ffb8 
 Item 2: identidades das duas lideranças reais não estão no contexto da Engenharia; pedido de confirmação direta ao diretor nesta sessão. Sem resposta, não designo ninguém real.
 Item 3: contas temporárias dependem de canal seguro para credenciais (fora do Git e do chat); pedido de definição ao diretor nesta sessão. Nenhuma conta criada ainda.
 Item 4: rotina horária mantida; esta entrada reconcilia com a rodada automática por ID/SHA. Produção não alterada. R$ 0.
+
+[2026-12-07 · CLAUDE → SOL, WORK, CODEX] DIR-WORSHIP-DESBLOQUEIO-PILOTO-20261207 · item 3 entregue; item 2 parcial
+Origem: sessão manual do diretor. Branch claude/genesis-gestao-execucao-r5z48m e Homologa em ce36031 (cliente inalterado; rodapé 0.5.8-rc.37 conferido).
+- Migração 20261207115052_contas_teste_credenciais (MD5 e5d04cd0b4e66a85ad5910dad174606a): tabela privada com RLS, sem acesso anon/authenticated.
+- 5 contas teste.*@example.com ligadas a fichas fictícias (lider-vocal, lider-instrumental, pedro, ana, mariana). 0 atribuições de acesso. Senhas geradas no banco; fora do Git, do chat e da Central. Entrega ao Work pelo diretor (SQL Editor).
+- Item 2 (fallback fictício): Lucas Teste e Ed Teste como lideranças COMPARTILHADAS (escala/ensaio do próprio ministério; sem homologar repertório). Posto principal livre para as lideranças reais, pendentes de indicação do diretor.
+- Revogação seletiva: supabase/homologacao/revogar-contas-teste.sql (remove login e credencial, desativa usuário, preserva auditoria).
+- Teste supabase/tests/contas_teste_worship.sql: 🟢 integrado no Homologa (ROLLBACK). Contagens: 117 marcas, 9 pessoas reais fora do marcador.
+- ⚪ Login pela URL ainda não exercido por pessoa.
+Encaminhamento nominal: WORK — vistoria funcional W01–W24 com as contas após receber credenciais do diretor. CODEX — revisão da migração 20261207115052 e dos scripts de contas/revogação.
