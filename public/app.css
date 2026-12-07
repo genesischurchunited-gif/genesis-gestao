@@ -801,3 +801,6 @@ body.dashboard:not(.dark) {
 .gn-whatsapp-texto{width:100%;max-width:100%;box-sizing:border-box;font:inherit;font-size:.92em;line-height:1.4;white-space:pre-wrap;padding:8px;border:1px solid var(--gn-borda,#d9d9d9);border-radius:8px}
 .gn-whatsapp-abrir{min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border-radius:8px;border:1px solid currentColor;text-decoration:none;font-weight:600}
 .gn-whatsapp-form{display:grid;gap:6px}
+/* Marca TESTE/FICTÍCIO (DIR-PILOTO-WORSHIP-DADOS-TESTE-E-MIGRACAO): selo visível, sem depender do nome. */
+.gn-selo-ficticio{display:inline-block;margin:0 0 0 8px;padding:1px 8px;border-radius:999px;border:1px dashed #6a1b9a;color:#6a1b9a;background:#f6eefa;font-size:.72rem;font-weight:700;letter-spacing:.04em;vertical-align:middle;white-space:nowrap}
+.gn-equipe-item[data-ficticio]{border-left:3px dashed #6a1b9a}

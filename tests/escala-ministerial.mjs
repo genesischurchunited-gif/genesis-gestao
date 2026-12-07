@@ -33,8 +33,8 @@ const culto={ocorrencia:{id:'o1',dia:amanha,titulo:'Culto fictício de domingo',
       designacoes:[{designacao_id:'dI',nome:'Tecladista fictício',funcao:'Teclado fictício',publicada:true,resposta:'confirmada',bloqueada:null}]},
     {componente_id:'cV',nome:'Worship Vocal fictício',pode_editar:edita,estado:'publicada_com_alteracoes',
       vagas:[{funcao_id:'fv',funcao:'Voz fictícia',vagas:3,preenchidas:2}],
-      designacoes:[{designacao_id:'d1',nome:'Integrante fictício publicado com nome comprido para quebrar linha em telas estreitas',funcao:'Voz fictícia',publicada:true,resposta:null,prazo:futuro,bloqueada:false,disponibilidade_informada:true},
-        {designacao_id:'d2',nome:'Integrante fictício em rascunho',funcao:'Voz fictícia',publicada:false,resposta:null,bloqueada:true,disponibilidade_informada:false}],
+      designacoes:[{designacao_id:'d1',pessoa_id:'p1',nome:'Integrante fictício publicado com nome comprido para quebrar linha em telas estreitas',funcao:'Voz fictícia',publicada:true,resposta:null,prazo:futuro,bloqueada:false,disponibilidade_informada:true},
+        {designacao_id:'d2',pessoa_id:'p2',nome:'Integrante fictício em rascunho',funcao:'Voz fictícia',publicada:false,resposta:null,bloqueada:true,disponibilidade_informada:false}],
       candidatos:edita?[{pessoa_id:'p3',nome:'Apto fictício',funcoes:[{funcao_id:'fv',nome:'Voz fictícia'},{funcao_id:'fb',nome:'Backing fictício'}],pendencias:[]},
         {pessoa_id:'p4',nome:'Pendente fictício',funcoes:[{funcao_id:'fv',nome:'Voz fictícia'}],pendencias:['Termo do Genesiano','Trilha ou excepcionalidade vigente']}]:[]}]};
 const minha=[{designacao_id:'m1',campus_id:'b',campus:'Campus fictício',ocorrencia_id:'o1',dia:amanha,titulo:'Culto fictício de domingo',inicio_local:amanha+'T19:00:00',
@@ -49,6 +49,7 @@ const permutas=[{permuta_id:'pr',estado:'pendente',recebida:true,outro:'Colega q
 const rpc=async(nome,args)=>{window.chamadas.push([nome,args]);
   if(nome==='agenda_consultar')return perfil==='vazio'?{ocorrencias:[]}:agenda;
   if(nome==='escala_culto')return culto;
+  if(nome==='pessoas_ficticias')return ['p1','p4'];
   if(nome==='minha_escala')return perfil==='vazio'?[]:minha;
   if(nome==='minhas_permutas')return perfil==='vazio'?[]:permutas;
   if(nome==='escala_permuta_opcoes')return perfil==='semtroca'?[]:[{designacao_id:'o9',nome:'Colega fictício',titulo:'Culto fictício de quarta',dia:amanha,inicio_local:amanha+'T20:00:00',ministerio:'Worship Vocal fictício',funcao:'Voz fictícia'}];
@@ -97,11 +98,15 @@ for(const [nome,opts] of cenarios){
     assert.match(texto,/Aguardando confirmação até/);
     assert.match(texto,/Temporariamente não elegível\. Revise antes de publicar\./);
     assert.match(texto,/Sem disponibilidade informada/);
+    // Selo TESTE/FICTÍCIO pelo ID (p1 marcado; p2 não).
+    assert.equal(await page.getAttribute('.gn-equipe-item[data-resposta=pendente]','data-ficticio'),'1');
+    assert.equal(await page.$$eval('.gn-equipe-item[data-resposta=pendente] .gn-selo-ficticio',x=>x.map(i=>i.textContent).join()),'TESTE · FICTÍCIO');
+    assert.equal(await page.$$eval('.gn-equipe-item[data-resposta=rascunho] .gn-selo-ficticio',x=>x.length),0);
     // Seletor só com aptos (uma opção por função atribuída); pendentes com rótulos funcionais.
     assert.deepEqual(await page.$$eval('select[name=escolha] option',o=>o.map(x=>x.textContent)),['Selecione','Apto fictício · Voz fictícia','Apto fictício · Backing fictício']);
     assert.match(texto,/1 integrante temporariamente não elegível/);
     await page.click('.gn-escala-pendentes summary');
-    assert.match(await page.textContent('.gn-escala-pendentes'),/Pendente fictício: Pendente: Termo do Genesiano, Trilha ou excepcionalidade vigente/);
+    assert.match(await page.textContent('.gn-escala-pendentes'),/Pendente fictício · TESTE\/FICTÍCIO: Pendente: Termo do Genesiano, Trilha ou excepcionalidade vigente/);
     await page.click('form button[type=submit]:text-is("Designar")');
     assert.match(await page.textContent('#aviso'),/Selecione o integrante e a função/);
     await page.selectOption('select[name=escolha]','p3|fv');
@@ -119,7 +124,7 @@ for(const [nome,opts] of cenarios){
     await page.click('#alvo button:text-is("Compartilhar no WhatsApp")');
     await page.waitForSelector('.gn-whatsapp-texto');
     const wt=await page.inputValue('.gn-whatsapp-texto');
-    assert.match(wt,/WORSHIP VOCAL FICTÍCIO/);assert.ok(!wt.includes('Tecladista fictício')&&!wt.includes('Integrante fictício em rascunho'),'sem outro ministério nem rascunho');
+    assert.match(wt,/WORSHIP VOCAL FICTÍCIO/);assert.match(wt,/estreitas \[TESTE\]/,'extrato marca a ficha fictícia');assert.ok(!wt.includes('Tecladista fictício')&&!wt.includes('Integrante fictício em rascunho'),'sem outro ministério nem rascunho');
     // Retirada: rascunho direto; publicada pede motivo.
     await page.click('.gn-equipe-item[data-resposta=rascunho] >> text=Retirar');
     await page.waitForFunction(()=>window.chamadas.some(c=>c[0]==='escala_remover'&&c[1].designacao==='d2'&&c[1].motivo===null));

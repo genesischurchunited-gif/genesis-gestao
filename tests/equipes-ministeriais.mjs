@@ -30,6 +30,7 @@ const equipe={componente:{nome:'Worship Instrumental fictício'},pode_gerir:perf
 const rpc=async(nome,args)=>{window.chamadas.push([nome,args]);
   if(nome==='ministerio_equipes_contexto')return perfil==='nenhum'?[]:[{componente_id:'c1',nome:'Worship Vocal fictício'},{componente_id:'c2',nome:'Worship Instrumental fictício'}];
   if(nome==='ministerio_equipe')return equipe;
+  if(nome==='pessoas_ficticias'){if(perfil==='leitor')throw Error('falha simulada');return ['p2','p3'];}
   if(nome==='servir_requisitos')return {requisitos:[{rotulo:'Batismo em igreja evangélica',estado:'atendido'},{rotulo:'Termo do Genesiano',estado:'pendente'}]};
   return 'ok';};
 window.monta=()=>{const alvo=document.getElementById('alvo');return window.genesisEquipes({target:alvo,campus:'b',local:'Campus fictício',state:window.estado||(window.estado={componente:'c2'}),
@@ -65,7 +66,11 @@ for(const [nome,opts] of cenarios){
     assert.match(texto,/habilidade declarada não basta/);
     // Candidatos: só batizados no seletor; aviso de quem não pode por falta de batismo.
     const opcoes=await page.$$eval('select[name=pessoa] option',o=>o.map(x=>x.textContent));
-    assert.deepEqual(opcoes,['Selecione','Candidato fictício batizado']);
+    assert.deepEqual(opcoes,['Selecione','Candidato fictício batizado · TESTE/FICTÍCIO']);
+    // Selo TESTE/FICTÍCIO pelo ID do registro estruturado (p2), não pelo nome; p1 sem selo.
+    assert.equal(await page.$$eval('.gn-equipe-item',x=>x.map(i=>!!i.querySelector('.gn-selo-ficticio')).join()),'false,true');
+    assert.equal(await page.getAttribute('.gn-equipe-item:nth-child(2)','data-ficticio'),'1');
+    assert.ok(await page.evaluate(()=>window.chamadas.some(c=>c[0]==='pessoas_ficticias'&&c[1].campus==='b')));
     assert.match(texto,/1 Genesiano sem batismo reconhecido não pode receber vínculo/);
     // Vincular sem as confirmações: bloqueado na tela, sem chamada ao servidor.
     await page.selectOption('select[name=pessoa]','p3');
@@ -96,6 +101,7 @@ for(const [nome,opts] of cenarios){
     await page.waitForSelector('.gn-equipe-lista');
     assert.equal(await page.$$eval('#alvo button',b=>b.filter(x=>/Vincular|Atribuir|Encerrar|Retirar|requisitos/.test(x.textContent)).length),0);
     assert.match(await page.textContent('#alvo'),/Consulta da equipe/);
+    assert.equal(await page.$$eval('.gn-selo-ficticio',x=>x.length),0,'falha da marca não quebra a tela');
     // Sem liderança vigente.
     await page.goto(origin+'/teste.html?perfil=nenhum');
     assert.match(await page.textContent('#alvo'),/Nenhuma liderança ministerial vigente/);

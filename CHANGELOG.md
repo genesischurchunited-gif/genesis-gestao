@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 0.5.8-rc.37 · homologação · Selo TESTE/FICTÍCIO em Equipes e Escala
+
+- Selo visível "TESTE · FICTÍCIO" nas fichas marcadas no registro estruturado `genesis_private.registros_ficticios` (DIR-PILOTO-WORSHIP-DADOS-TESTE-E-MIGRACAO). A marca vem do ID consultado em `pessoas_ficticias(campus)`, não do nome. Aparece em Equipes ministeriais (integrantes e seleção para vínculo) e na Escala do culto (designações, seleção, pendentes e extrato do WhatsApp com `[TESTE]`). Se a consulta falhar, a tela segue sem o selo.
+- Usa a migração `20261207051706_registros_ficticios_marca`, já aplicada só em homologação, e o roteiro e o teste do cenário 5+5 da Bahia. O cenário ainda não foi populado. Detalhes em `docs/homologacao-rc37-selo-ficticio.md`.
+
 ## 0.5.8-rc.36 · homologação · Worship B6: extrato para WhatsApp
 
 - "Compartilhar no WhatsApp" na Escala do culto e no Repertório (A10 §§7 e 12, W19). A liderança gera o texto do próprio ministério: cabeçalho institucional, campus, situação parcial, definitiva ou atualizada, culto, data e horário, funções agrupadas com nomes, EM ABERTO só nas funções marcadas e link para Minha escala. O repertório homologado sai numerado, com medleys, tons e links. Compartilhamento pelo menu do aparelho, pelo WhatsApp com mensagem preenchida ou por cópia, sem API paga. Escala Geral do pastor (🔴) e extrato por período (🟡) pendentes.

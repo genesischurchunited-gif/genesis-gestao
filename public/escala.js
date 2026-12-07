@@ -3,6 +3,7 @@
 // W04–W10). O servidor decide quem elabora, publica e lê (escala_culto, escala_designar, escala_publicar, escala_remover,
 // escala_responder, minha_escala). A tela só reflete o que ele devolve; pendências aparecem só como rótulos funcionais (A05 §28).
 (()=>{
+window.genesisFicticias=window.genesisFicticias||(async(rpc,campus)=>{try{const ids=await rpc('pessoas_ficticias',{campus});return new Set(Array.isArray(ids)?ids:[]);}catch(e){return new Set();}});
 const fmtDia=d=>new Intl.DateTimeFormat('pt-BR-u-ca-gregory-nu-latn',{timeZone:'UTC',weekday:'short',day:'2-digit',month:'2-digit'}).format(new Date(String(d).slice(0,10)+'T12:00:00Z'));
 const hora=t=>t?String(t).slice(11,16):'';
 const quando=o=>fmtDia(o.dia||o.inicio_local)+' · '+hora(o.inicio_local)+(o.fim_local?'–'+hora(o.fim_local):'');
@@ -29,9 +30,13 @@ window.genesisEscala=async function({target,campus,local,ui,service,isCurrent,st
   raiz.append(seletor);
   const dia=String(atual.inicio_local).slice(0,10);
   let culto;
-  try{culto=await rpc('escala_culto',{campus,ocorrencia:atual.id,dia});}
+  let fict;
+  try{[culto,fict]=await Promise.all([rpc('escala_culto',{campus,ocorrencia:atual.id,dia}),window.genesisFicticias(rpc,campus)]);}
   catch(error){if(isCurrent())raiz.append(panel('Escala do culto',[el('p',{class:'muted',text:error.message})]));return;}
   if(!isCurrent())return;
+  // Marca TESTE/FICTÍCIO pelo registro estruturado do servidor (não pelo nome); também no extrato copiado.
+  const selo=id=>fict.has(id)?el('span',{class:'gn-selo-ficticio',title:'Registro sintético de homologação',text:'TESTE · FICTÍCIO'}):null;
+  const rot=(id,nome)=>fict.has(id)?nome+' · TESTE/FICTÍCIO':nome;
   async function mudar(nome,args,mensagem){
     await rpc(nome,{op:op(),campus,...args});
     if(!isCurrent())return;
@@ -43,8 +48,8 @@ window.genesisEscala=async function({target,campus,local,ui,service,isCurrent,st
   if(!(culto.ministerios||[]).length)raiz.append(panel('Escala do culto',[el('p',{class:'muted',text:'Nenhum ministério seu com escala neste culto.'})]));
   for(const m of culto.ministerios||[]){
     const slot=el('div',{class:'gn-equipe-slot'});
-    const lista=(m.designacoes||[]).map(d=>el('div',{class:'gn-equipe-item','data-resposta':d.resposta||(d.publicada?'pendente':'rascunho')},[
-      el('div',{class:'gn-connect-grow'},[el('strong',{text:d.nome}),
+    const lista=(m.designacoes||[]).map(d=>el('div',{class:'gn-equipe-item','data-resposta':d.resposta||(d.publicada?'pendente':'rascunho'),...(fict.has(d.pessoa_id)?{'data-ficticio':'1'}:{})},[
+      el('div',{class:'gn-connect-grow'},[el('strong',{text:d.nome}),selo(d.pessoa_id),
         el('p',{class:'muted',text:d.funcao+' · '+situacao(d)+(d.publicada&&!d.resposta?' até '+prazo(d.prazo):'')}),
         d.bloqueada?el('p',{class:'gn-equipe-sem',text:'Temporariamente não elegível. Revise antes de publicar.'}):null,
         m.pode_editar&&d.disponibilidade_informada===false?el('p',{class:'muted',text:'Sem disponibilidade informada.'}):null]),
@@ -62,21 +67,21 @@ window.genesisEscala=async function({target,campus,local,ui,service,isCurrent,st
     if(m.pode_editar){
       const aptos=(m.candidatos||[]).filter(c=>!(c.pendencias||[]).length&&(c.funcoes||[]).length);
       const pendentes=(m.candidatos||[]).filter(c=>(c.pendencias||[]).length);
-      const opcoes=aptos.flatMap(c=>c.funcoes.map(f=>[c.pessoa_id+'|'+f.funcao_id,c.nome+' · '+f.nome]));
+      const opcoes=aptos.flatMap(c=>c.funcoes.map(f=>[c.pessoa_id+'|'+f.funcao_id,rot(c.pessoa_id,c.nome)+' · '+f.nome]));
       corpo.push(opcoes.length?form([sel('Integrante e função','escolha',[['','Selecione'],...opcoes])],'Designar',({escolha})=>{
         if(!escolha)throw Error('Selecione o integrante e a função.');
         const [pessoa,funcao]=escolha.split('|');
         return mudar('escala_designar',{ocorrencia:atual.id,dia,componente:m.componente_id,funcao,pessoa},'Designação incluída no rascunho.');
       }):el('p',{class:'muted',text:'Nenhum integrante elegível com função atribuída. Vínculos e funções ficam em Equipes ministeriais.'}));
       if(pendentes.length)corpo.push(el('details',{class:'gn-escala-pendentes'},[el('summary',{text:pendentes.length+(pendentes.length===1?' integrante temporariamente não elegível':' integrantes temporariamente não elegíveis')}),
-        el('ul',{},pendentes.map(c=>el('li',{},[el('strong',{text:c.nome+': '}),el('span',{text:'Pendente: '+c.pendencias.join(', ')})])))]));
+        el('ul',{},pendentes.map(c=>el('li',{},[el('strong',{text:rot(c.pessoa_id,c.nome)+': '}),el('span',{text:'Pendente: '+c.pendencias.join(', ')})])))]));
       const rascunhos=(m.designacoes||[]).filter(d=>!d.publicada).length;
       if(rascunhos)corpo.push(el('div',{class:'gn-actions'},[acao('Publicar escala do '+m.nome,()=>mudar('escala_publicar',{ocorrencia:atual.id,dia,componente:m.componente_id},
         'Escala publicada. A equipe confirma em Minha escala.'),false)]));
       // Worship B6: extrato manual para WhatsApp só do próprio ministério (A10 §7; A09 §§19–21). Sem API paga.
       corpo.push(el('div',{class:'gn-actions'},[acao('Compartilhar no WhatsApp',async()=>{
-        if(!window.genesisWhatsapp)await import('/whatsapp.js?v=0.5.8-rc.36');if(!isCurrent())return;
-        slot.replaceChildren(window.genesisWhatsapp.escala({ui,notify,ministerio:m,culto:culto.ocorrencia,campus:local}));slot.scrollIntoView({block:'nearest'});
+        if(!window.genesisWhatsapp)await import('/whatsapp.js?v=0.5.8-rc.37');if(!isCurrent())return;
+        slot.replaceChildren(window.genesisWhatsapp.escala({ui,notify,ministerio:{...m,designacoes:(m.designacoes||[]).map(d=>fict.has(d.pessoa_id)?{...d,nome:d.nome+' [TESTE]'}:d)},culto:culto.ocorrencia,campus:local}));slot.scrollIntoView({block:'nearest'});
       })]));
     }else corpo.push(el('p',{class:'muted',text:'Somente leitura: parte publicada pela liderança deste ministério.'}));
     corpo.push(slot);
