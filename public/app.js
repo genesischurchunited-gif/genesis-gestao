@@ -459,7 +459,7 @@ const batismoStates=new Map();
  if(termosZeladoria===null){try{termosZeladoria=(await rpc('zeladoria_meus_emprestimos'))?.pendentes||[];}catch{termosZeladoria=[];}if(token!==serial)return;}
  if(termosZeladoria.length){
    if(!document.getElementById('connect-css'))document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.16'}));
-   if(!window.genesisZeladoriaTermo)await import('/zeladoria.js?v=0.5.8-rc.50');
+   if(!window.genesisZeladoriaTermo)await import('/zeladoria.js?v=0.5.8-rc.51');
    if(token!==serial)return;
    window.genesisZeladoriaTermo({target:content,pendentes:termosZeladoria,ui:{el,button,panel,field,form},service:{rpc,notify,op},
      concluir:()=>{termosZeladoria=null;render();},sair:()=>document.getElementById('logout')?.click()});
@@ -628,7 +628,7 @@ const batismoStates=new Map();
    if(!document.getElementById('connect-css')){
      document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.16'}));
    }
-   if(!window.genesisZeladoria)await import('/zeladoria.js?v=0.5.8-rc.50');
+   if(!window.genesisZeladoria)await import('/zeladoria.js?v=0.5.8-rc.51');
    if(token!==serial)return;
    if(!zeladoriaStates.has(c))zeladoriaStates.set(c,{});
    content.replaceChildren();
@@ -789,7 +789,42 @@ const batismoStates=new Map();
      minhaLimpeza.replaceChildren(panel('Minha escala de limpeza',l.map(o=>el('p',{},[el('strong',{text:d(o.inicio)+'–'+String(o.fim).slice(11,16)+' · '+o.equipe}),
        ' — '+(o.cancelada?'cancelada':(o.ambientes||'ambientes a definir')+(o.sou_lider?' · você é o líder da equipe':o.lider?' · líder: '+o.lider:''))+(o.campus?' · '+o.campus:'')]))));
    }).catch(()=>{});
-   content.append(hero,el('h2',{class:'gn-gen-title',text:'Acesso rápido'}),quick,meusEmprestimos,minhaLimpeza,
+   const meusMutiroes=el('div',{});
+   const apresentarMutirao=m=>el('div',{},[
+     el('strong',{text:m.nome}),
+     el('p',{text:dateLabel(m.inicio)+' · '+m.inicio.slice(11,16)+'–'+m.fim.slice(11,16)
+       +(m.fim.slice(0,10)!==m.inicio.slice(0,10)?' de '+dateLabel(m.fim):'')+' · '+m.campus+' · '+m.locais}),
+     el('p',{text:m.cancelado?'Cancelado':m.presente?'Presença registrada':m.inscrito?'Inscrição confirmada':m.futuro?'Inscrições abertas':'Inscrições encerradas'})
+   ]);
+   if(ctx.modoSessao?.genesiano){
+     const convite=new URLSearchParams(location.search).get('mutirao');
+     const id=convite&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(convite)?convite:null;
+     if(convite){
+       const abrir=async()=>{
+         const lista=id?await rpc('zeladoria_mutirao_pessoal',{alvo:id}):[];
+         if(token!==serial)return;
+         const m=lista[0];
+         const status=el('p',{role:'status'});
+         const inscrever=m?.futuro&&!m.cancelado&&!m.inscrito?button('Inscrever-me',async ev=>{
+           const btn=ev.currentTarget;
+           btn.disabled=true;
+           try{
+             await rpc('zeladoria_mutirao_inscrever',{op:op(),alvo:m.id});
+             await abrir();
+           }catch(error){status.textContent=error.message;btn.disabled=false;}
+         },false):null;
+         meusMutiroes.replaceChildren(panel('Convite para mutirão',[m?apresentarMutirao(m):
+           el('p',{text:'Convite indisponível para este vínculo.'}),inscrever,status]));
+       };
+       meusMutiroes.append(panel('Convite para mutirão',[el('p',{text:'Consultando convite…'})]));
+       abrir().catch(error=>{if(token===serial)meusMutiroes.replaceChildren(panel('Convite para mutirão',[el('p',{text:error.message})]));});
+     }else{
+       rpc('zeladoria_mutirao_pessoal').then(lista=>{
+         if(token===serial&&lista.length)meusMutiroes.replaceChildren(panel('Meus mutirões',lista.map(apresentarMutirao)));
+       }).catch(()=>{});
+     }
+   }
+   content.append(hero,meusMutiroes,el('h2',{class:'gn-gen-title',text:'Acesso rápido'}),quick,meusEmprestimos,minhaLimpeza,
      panel('Próximas atividades',[
        ...(upcoming.length?upcoming.map(e=>{const d=new Date(String(e.inicio).slice(0,19)+'Z');
          return el('p',{},[el('strong',{text:fmtDay.format(d).replace('.','')+' · '+String(e.inicio).slice(11,16)}),' — '+e.titulo]);})
