@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 0.5.8-rc.51 · candidata · A16-16 Mutirões da Zeladoria
+
+- A liderança organiza mutirões em Zeladoria → Mutirões, com ocorrência única na Agenda, horário, ambientes, convite de WhatsApp e registro de presença.
+- O convite autenticado abre a inscrição no Modo Genesiano. A inscrição fica vinculada à pessoa e ao campus e aparece no histórico pessoal.
+
 ## 0.5.8-rc.50 · homologação · A16-15 Limpeza ordinária
 
 - Zeladoria → **Limpeza**: equipes de limpeza recorrentes com ambientes, integrantes com vigência e líder funcional escolhido entre eles. Programação na Agenda institucional (única, diária, semanal, quinzenal, mensal ou a cada N dias); reprogramar não reescreve o passado; alterar ou cancelar uma única data com motivo.

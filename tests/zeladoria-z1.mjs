@@ -45,6 +45,10 @@ const rpc=async(nome,args)=>{window.chamadas.push([nome,args]);
     pedidos:[{id:'pd1',espaco:'e2',nome:'Sala fictícia 2',inicio:'2026-12-12T08:00',fim:'2026-12-13T08:00',motivo:'Infiltração fictícia',estado:'pendente',resposta:null,solicitante:'Obreiro fictício 1',criado_em:'2026-12-07T09:00:00Z'},
       {id:'pd2',espaco:'e1',nome:'Sala fictícia 1',inicio:'2026-12-15T08:00',fim:null,motivo:'Piso solto fictício',estado:'recusado',resposta:'Piso seguro (fictício)',solicitante:'Obreiro fictício 1',criado_em:'2026-12-06T09:00:00Z'}],
     historico:det?[{id:'s0',nome:'Sala fictícia 1',inicio:'2026-11-01T08:00',fim:'2026-11-05T18:00',motivo:'Pintura fictícia',autor:'Líder fictício',liberado_em:'2026-11-03T12:00:00Z',liberado_por:'Líder fictício',liberacao_motivo:'Concluída antes (fictício)'}]:null};}
+  if(nome==='zeladoria_mutirao_gestao')return {espacos:[{id:'e1',nome:'Sala fictícia 1'},{id:'e2',nome:'Sala fictícia 2'}],
+    mutiroes:[{id:'013277d6-7d5c-4d39-9400-97695dc7fd56',nome:'Mutirão fictício',campus:'Campus fictício',locais:'Sala fictícia 1',
+      inicio:'2026-12-19T08:00:00',fim:'2026-12-19T10:00:00',futuro:true,cancelado:false,espacos:['e1'],inscritos:[]}]};
+  if(nome==='zeladoria_mutirao_salvar')return '013277d6-7d5c-4d39-9400-97695dc7fd56';
   if(nome==='zeladoria_limpeza'){const g=perfil==='gestor';return {perfil:{gestor:g,supervisor:perfil==='supervisor',obreiro:perfil==='obreiro'},campus:'Campus fictício',agora:'2026-12-07T10:00',
     espacos:g?[{id:'e1',nome:'Sala fictícia 1'},{id:'e2',nome:'Sala fictícia 2'}]:null,
     equipes:[{id:'q1',nome:'Equipe fictícia de sábado',ambientes:[{id:'e1',nome:'Sala fictícia 1'}],
@@ -96,8 +100,24 @@ window.montaTermo=()=>window.genesisZeladoriaTermo({target:document.getElementBy
   ui:{el,button,panel,field,form},service:{rpc,notify,op:()=>'op-termo'},concluir:()=>{window.concluido=true;},sair:()=>{window.saiu=true;}});
 window.monta=()=>{if(perfil==='termo')return window.montaTermo();const alvo=document.getElementById('alvo');return window.genesisZeladoria({target:alvo,campus:'b',local:'Campus fictício',state:window.estado||(window.estado={}),
   isCurrent:()=>true,ui:{el,button,panel,field,sel,form,moduleTabs,metrics,table},service:{rpc,notify,op:()=>'op-'+window.chamadas.length,reload:()=>window.monta()}})};`;
+const conviteBoot=`
+window.genesisTotp=()=>({destroy(){}});
+const evento={id:'013277d6-7d5c-4d39-9400-97695dc7fd56',nome:'Mutirão fictício',
+  inicio:'2026-12-19T08:00:00',fim:'2026-12-19T10:00:00',locais:'Sala fictícia 1',campus:'Campus fictício',futuro:true};
+const campus={campus_id:'ficticio',nome:'Campus fictício',ler:true};
+window.mountGenesis({async rpc(nome,args){
+  if(nome==='zeladoria_mutirao_pessoal')return {data:args.alvo===evento.id||sessionStorage.inscrito?
+    [{...evento,inscrito:sessionStorage.inscrito===evento.id}]:[]};
+  if(nome==='zeladoria_mutirao_inscrever'){sessionStorage.inscrito=args.alvo;return {data:args.alvo};}
+  if(nome==='zeladoria_meus_emprestimos')return {data:{pendentes:[]}};
+  return {data:[]};
+}},{modoSessao:{genesiano:true},campus:[campus],campusMapa:[campus],ficha:{campus_vinculo:'ficticio'}},document.querySelector('main'));
+`;
 const server=createServer(async(req,res)=>{
   const path=new URL(req.url,'http://x').pathname;
+  if(path==='/convite.html'){res.setHeader('Content-Type','text/html');
+    res.end('<!doctype html><meta charset="utf-8"><main></main><script src="/app.js"></script><script src="/convite-boot.js"></script>');return;}
+  if(path==='/convite-boot.js'){res.setHeader('Content-Type','application/javascript');res.end(conviteBoot);return;}
   if(path==='/teste.html'){res.setHeader('Content-Type','text/html');res.end(page_);return;}
   if(path==='/teste-boot.js'){res.setHeader('Content-Type','application/javascript');res.end(boot);return;}
   if(path==='/teste-monta.js'){res.setHeader('Content-Type','application/javascript');res.end('window.monta();');return;}
@@ -124,7 +144,7 @@ for(const [nome,opts] of cenarios){
     let texto=await page.textContent('#alvo');
     assert.match(texto,/Alerta de estoque mínimo/);
     assert.match(texto,/No mínimo ou abaixo2/);
-    assert.equal(await page.$$eval('.gn-module-tabs button',b=>b.map(x=>x.textContent).join()),'Estoque,Conferência,Inventário,Patrimônio,Empréstimos,Manutenção,Limpeza,Ambientes,Designações,Obreiros');
+    assert.equal(await page.$$eval('.gn-module-tabs button',b=>b.map(x=>x.textContent).join()),'Estoque,Conferência,Inventário,Patrimônio,Empréstimos,Manutenção,Limpeza,Ambientes,Mutirões,Designações,Obreiros');
     await semOverflow(page,'estoque');
     await page.click('button:text-is("Movimentar")');
     assert.equal(await page.inputValue('select[name=tipo]'),'entrada','tipo com padrão');
@@ -504,6 +524,37 @@ for(const [nome,opts] of cenarios){
     await semOverflow(page,'solicitante');
     await page.close();
 
+    // A16-16: liderança abre o convite, seleciona local e envia a edição.
+    page=await abrir('gestor');
+    await page.getByRole('button',{name:'Mutirões',exact:true}).click();
+    await page.getByRole('button',{name:'Convite para WhatsApp',exact:true}).click();
+    const convite=await page.locator('.gn-extract').last().textContent();
+    assert.match(convite,/19\/12\/2026/);
+    assert.match(convite,/08:00 até 10:00/);
+    assert.match(convite,/Sala fictícia 1/);
+    assert.ok(convite.includes(origin+'/?mutirao=013277d6-7d5c-4d39-9400-97695dc7fd56'));
+    await page.getByRole('button',{name:'Editar',exact:true}).click();
+    assert.equal(await page.getByLabel('Sala fictícia 1').isChecked(),true);
+    await page.getByLabel('Sala fictícia 2').check();
+    await page.getByLabel('Nome',{exact:true}).fill('Mutirão fictício atualizado');
+    await page.getByRole('button',{name:'Salvar mutirão',exact:true}).click();
+    const m=(await chamou(page,'zeladoria_mutirao_salvar'))[0];
+    assert.deepEqual([m.alvo,m.nome,m.locais],['013277d6-7d5c-4d39-9400-97695dc7fd56','Mutirão fictício atualizado',['e1','e2']]);
+    await semOverflow(page,'mutirão');
+    await page.close();
+    page=await abrir('obreiro');
+    assert.equal(await page.getByRole('button',{name:'Mutirões',exact:true}).count(),0);
+    await page.close();
+
+    page=await context.newPage();
+    await page.goto(origin+'/convite.html?mutirao=013277d6-7d5c-4d39-9400-97695dc7fd56');
+    await page.getByRole('button',{name:'Inscrever-me',exact:true}).click({timeout:5000});
+    await page.getByText('Inscrição confirmada',{exact:true}).waitFor({timeout:5000});
+    await page.goto(origin+'/convite.html');
+    await page.getByRole('heading',{name:'Meus mutirões',exact:true}).waitFor({timeout:5000});
+    await page.getByText('Inscrição confirmada',{exact:true}).waitFor({timeout:5000});
+    await page.close();
+
     // Sem perfil: mensagem, nada mais.
     page=await abrir('nenhum');
     assert.match(await page.textContent('#alvo'),/não tem liderança, designação ou supervisão/);
@@ -517,4 +568,4 @@ for(const [nome,opts] of cenarios){
 }
 await browser.close();server.close();
 if(failures.length){console.error(failures.join('\n'));process.exit(1);}
-console.log('Zeladoria · A16 Z1 a Z5, A16-14, A16-15 e Obreiro: OK');
+console.log('Zeladoria · A16 Z1 a Z5, A16-14 a A16-16 e Obreiro: OK');

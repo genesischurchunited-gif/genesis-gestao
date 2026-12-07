@@ -69,10 +69,11 @@ window.genesisZeladoria=async function({target,campus,local,ui,service,isCurrent
   if(pf.gestor||pf.supervisor||pf.solicitante||pf.obreiro)abas.push(['manutencao','Manutenção','producao']);
   if(pf.gestor||pf.supervisor||pf.obreiro)abas.push(['limpeza','Limpeza','agenda']);
   if(pf.gestor||pf.supervisor||pf.obreiro)abas.push(['ambientes','Ambientes','estrutura']);
+  if(pf.gestor)abas.push(['mutiroes','Mutirões','agenda']);
   if(pf.gestor)abas.push(['equipe','Designações','pessoas']);
   if(pf.designa_obreiro)abas.push(['obreiros','Obreiros','usuario']);
   const aba=abas.some(([id])=>id===state.aba)?state.aba:(pf.gestor||pf.supervisor||soObreiro?'estoque':pf.contagem?'conferencia':pf.entrega?'emprestimos':pf.solicitante?'manutencao':abas[0]?.[0]);
-  const outraArea=['emprestimos','manutencao','limpeza','ambientes','obreiros'].includes(aba);
+  const outraArea=['emprestimos','manutencao','limpeza','mutiroes','ambientes','obreiros'].includes(aba);
   if(abas.length>1)raiz.append(moduleTabs('Zeladoria',aba,abas,id=>{state.aba=id;reload();}));
   if(soObreiro&&!outraArea)raiz.append(metrics([['Materiais',materiais.length],['No mínimo ou abaixo',abaixo.length,abaixo.length?undefined:'success']]));
   if(estoque&&!outraArea)raiz.append(metrics([['Materiais',materiais.length],['No mínimo ou abaixo',abaixo.length,abaixo.length?undefined:'success'],
@@ -469,6 +470,68 @@ window.genesisZeladoria=async function({target,campus,local,ui,service,isCurrent
     }
     if(!mp.gestor)raiz.append(el('p',{class:'muted',text:mp.obreiro?'Obreiro: registra inspeções e acompanha. A triagem e o encaminhamento são feitos pela liderança da Zeladoria.'
       :mp.supervisor?'Consulta. A triagem e o encaminhamento são feitos pela liderança da Zeladoria.':'A Zeladoria conduz a resolução; acompanhe a situação aqui.'}));
+  }
+
+  if(aba==='mutiroes'&&pf.gestor){
+    const dados=await rpc('zeladoria_mutirao_gestao',{campus});
+    if(!isCurrent())return;
+    const detalhe=el('div',{});
+    const hoje=v=>String(v||'').slice(0,16);
+    function editar(m){
+      const escolhidos=new Set(m?.espacos||[]);
+      const locais=el('fieldset',{},[el('legend',{text:'Locais'}),
+        ...dados.espacos.map(e=>el('label',{},[
+          el('input',{type:'checkbox',checked:escolhidos.has(e.id)?'':null,onchange:ev=>{
+            if(ev.target.checked)escolhidos.add(e.id);else escolhidos.delete(e.id);
+          }}),e.nome
+        ]))]);
+      detalhe.replaceChildren(panel(m?'Editar mutirão':'Novo mutirão',[
+        form([field('Nome','nome','text',m?.nome||'',{required:'',minlength:'3',maxlength:'140'}),
+          field('Início no horário do campus','inicio','datetime-local',hoje(m?.inicio),{required:''}),
+          field('Fim no horário do campus','fim','datetime-local',hoje(m?.fim),{required:''}),locais],
+        'Salvar mutirão',v=>mudar('zeladoria_mutirao_salvar',
+          {alvo:m?.id||null,nome:v.nome,inicio:v.inicio,fim:v.fim,locais:[...escolhidos]},'Mutirão salvo.'))
+      ]));
+      detalhe.scrollIntoView({block:'nearest'});
+    }
+    function inscritos(m){
+      detalhe.replaceChildren(panel('Inscrições · '+m.nome,[
+        ...(m.inscritos.length?m.inscritos.map(i=>el('p',{},[
+          el('strong',{text:i.nome}),i.presente?' · Presença registrada':' · Inscrito',
+          m.futuro||m.cancelado?null:acao(i.presente?'Retirar presença':'Registrar presença',async()=>{
+            await mudar('zeladoria_mutirao_presenca',{alvo:m.id,pessoa:i.id,presente:!i.presente},'Frequência atualizada.');
+          })
+        ])):[el('p',{class:'muted',text:'Ainda sem inscrições.'})])
+      ]));
+      detalhe.scrollIntoView({block:'nearest'});
+    }
+    function convite(m){
+      const url=new URL('/',location.origin);
+      url.searchParams.set('mutirao',m.id);
+      const texto=[m.nome,m.campus+' · '+m.locais,
+        'Data: '+m.inicio.slice(0,10).split('-').reverse().join('/'),
+        'Horário do campus: '+m.inicio.slice(11,16)+' até '+m.fim.slice(11,16)
+          +(m.fim.slice(0,10)!==m.inicio.slice(0,10)?' de '+m.fim.slice(0,10).split('-').reverse().join('/'):''),
+        'Inscrição no Modo Genesiano: '+url.href].join('\n');
+      detalhe.replaceChildren(panel('Convite para WhatsApp',[
+        el('pre',{class:'gn-extract',text:texto}),
+        acao('Copiar convite',async()=>{await navigator.clipboard.writeText(texto);notify('Convite para WhatsApp copiado.');}),
+        el('a',{href:'https://wa.me/?text='+encodeURIComponent(texto),target:'_blank',rel:'noopener noreferrer',text:'Abrir no WhatsApp'})
+      ]));
+      detalhe.scrollIntoView({block:'nearest'});
+    }
+    raiz.append(panel('Mutirões',[acao('Novo mutirão',()=>editar(null),false),
+      ...(dados.mutiroes.length?dados.mutiroes.map(m=>panel(m.nome,[
+        el('p',{text:hoje(m.inicio).replace('T',' · ')+'–'+hoje(m.fim).replace('T',' · ')+' · '+m.locais}),
+        el('p',{class:'muted',text:m.cancelado?'Cancelado':m.inscritos.length+' inscrição(ões)'}),
+        el('div',{class:'gn-actions'},[acao('Ver inscrições',()=>inscritos(m)),
+          m.futuro&&!m.cancelado?acao('Editar',()=>editar(m)):null,
+          m.futuro&&!m.cancelado?acao('Convite para WhatsApp',()=>convite(m)):null,
+          m.futuro&&!m.cancelado?acao('Cancelar mutirão',async()=>{
+            if(confirm('Cancelar '+m.nome+'? As inscrições ficam no histórico.'))
+              await mudar('zeladoria_mutirao_salvar',{alvo:m.id,nome:null,inicio:null,fim:null,locais:null,cancelar:true},'Mutirão cancelado.');
+          }):null])
+      ])):[el('p',{class:'muted',text:'Nenhum mutirão cadastrado.'})]),detalhe]));
   }
 
   if(aba==='limpeza'&&(pf.gestor||pf.supervisor||pf.obreiro)){
