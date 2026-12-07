@@ -872,3 +872,8 @@ Próximo: A16 Z4 (empréstimos e termo, A16-09 a 11).
 - CI08 (instruções humanas): designar e destituir Obreiro (2FA); o que o Obreiro vê e faz; registrar reincidência; ler a pendência representativa da preventiva. Relatório: docs/homologacao-a16-z5-alinhamento-obreiro.md.
 - Próximo: A16-14 Espaços, suspensões e reservas.
 - Produção intocada (DEC-014). R$ 0.
+
+[2026-12-07 · INÍCIO · Claude (sessão manual, acionada pelo Diretor: "Go") · A16-14 Espaços, suspensões e reservas]
+- Origem: ordem vigente (ARQUITETURA DIR-A16-Z5-MANUTENCAO-RC47: "A16-14 segue imediatamente"); SOL-A16-Z5-RC48 confirma A16-14 liberado. Sem duplicidade: nenhuma outra frente registrada para Ambientes.
+- Base: homologacao-adendo-15 424e15d (rc.48). Esquema auditado: igrejas_espacos, agenda_reservas (trava agenda-espacos por campus), agenda_espacos, alertas_internos, resolvedores da Zeladoria. Numeração prevista: rc.49.
+- Escopo: suspensão/liberação pela liderança da Zeladoria e Master com justificativa, período e histórico; pedido do Obreiro; bloqueio de novas reservas no servidor; reservas existentes identificadas sem cancelamento; avisos internos; indicação na Agenda. Produção intocada (DEC-014). R$ 0.
