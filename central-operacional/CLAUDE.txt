@@ -853,3 +853,8 @@ Próximo: A16 Z4 (empréstimos e termo, A16-09 a 11).
 - CI08 (instruções humanas): registrar inspeção; solicitar manutenção (outros ministérios); triar e reclassificar; encaminhar; concluir ou cancelar com descrição; programar, editar e encerrar recorrência preventiva. Relatório: docs/homologacao-a16-z5-zeladoria-manutencao.md.
 - Próximo: A16-14 Espaços, suspensões e reservas.
 - Produção intocada (DEC-014). R$ 0.
+
+[2026-12-07 · INÍCIO · Claude (sessão manual; origem: diretor, "go") · DIR-A16-Z5-MANUTENCAO-RC47-20261207 (alinhamento + COMPLEMENTO OBREIRO)]
+- Dono único: Claude, sessão manual. Base: homologacao-adendo-15 aaac86d (rc.47). Central lida até 2da6926. Numeração prevista: rc.48 (relê HEAD antes de integrar).
+- Delta: (1) Obreiro como atribuição institucional por campus em campus_responsaveis (funcao obreiro, vigência, autor, encerramento), designada e destituída por pastor responsável local, Gestor e Master no escopo, sem autoelevação, com 2FA e auditoria; acesso operacional próprio (estoque em consulta, manutenção: ver, registrar, receber alertas), revogação imediata; (2) reincidência com referência ao registro anterior; (4) preventiva vencida após intervalo sem acesso: uma pendência representativa com datas vencidas informadas, âncora preservada; (5) teste do Master operacional. Itens 3 e demais regras rc.47 preservados.
+- Em seguida: A16-14, sem nova reserva de frente.
