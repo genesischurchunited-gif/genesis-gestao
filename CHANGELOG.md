@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## Homologação · piloto Worship: contas temporárias de teste (sem nova versão de cliente)
+
+- DIR-WORSHIP-DESBLOQUEIO-PILOTO-20261207 item 3: cinco contas `teste.*@example.com` ligadas a fichas fictícias, sem atribuição de acesso. Lucas Teste e Ed Teste viram lideranças compartilhadas fictícias (escala e ensaio, sem homologar repertório). Credenciais só na tabela privada `genesis_private.contas_teste_credenciais` (migração `20261207115052`). Revogação seletiva preserva auditoria. Teste `supabase/tests/contas_teste_worship.sql`.
+
 ## Homologação · piloto Worship: requisitos simulados das fichas fictícias (sem nova versão de cliente)
 
 - DIR-WORSHIP-DESBLOQUEIO-PILOTO-20261207 item 1: Termo do Genesiano (versão fictícia nunca publicada), Trilha e Gabinete simulados só para as nove fichas fictícias, no marcador único da rc.37. As fichas passam nos requisitos pelas regras normais; pessoa real continua recusada. Exclusão seletiva ampliada às novas tabelas e às contas de teste. Teste `supabase/tests/piloto_worship_desbloqueio.sql`.

@@ -9,7 +9,7 @@ declare
     'genesis_private.ministerio_vinculo_funcoes','genesis_private.ministerio_vinculos','genesis_private.comunicacao_equipe',
     'genesis_private.funcoes_ministeriais','genesis_private.trilha_excecoes','genesis_private.aceites_lgpd','genesis_private.termos_lgpd',
     'genesis_private.cadastro_pessoal','genesis_private.batismos','genesis_private.historico_situacao_eclesiastica',
-    'genesis_private.vinculos_pessoa_campus','genesis_private.usuarios','public.pessoas','auth.users'];
+    'genesis_private.vinculos_pessoa_campus','genesis_private.usuarios','public.pessoas','genesis_private.contas_teste_credenciais','auth.users'];
   t text; chave_pk text; n bigint; total bigint:=0;
 begin
   if exists(select 1 from genesis_private.registros_ficticios where cenario=c and tabela<>all(ordem)) then

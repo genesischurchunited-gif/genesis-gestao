@@ -67,9 +67,27 @@ Reversão do cenário: `supabase/homologacao/excluir-registros-ficticios.sql` (a
 ## 4. O que bloqueia o piloto em 08/12
 
 1. ~~Elegibilidade do cenário~~ resolvida em 07/12 (item 1 do desbloqueio).
-2. Líderes de Worship Vocal e Instrumental designados no Homologa Bahia (W02). Sem eles ninguém monta escala com o cenário.
-3. Contas de teste com login para o Work: exigem decisão sobre entrega de credenciais fora do GitHub e do chat.
+2. Liderança principal real de Worship Vocal e Instrumental (W02): aguarda os nomes do diretor. Enquanto isso, Lucas Teste (Vocal) e Ed Teste (Instrumental) são lideranças **compartilhadas** fictícias, que montam escala e ensaio, mas não homologam repertório. O posto principal fica livre.
+3. ~~Contas de teste com login para o Work~~ criadas em 07/12 (seção 5).
 4. Vistoria do Work e revisão do Codex (W24).
 5. Uso real: autorização nominal, plano de migração e DEC-014 (W23).
 
 Avisos ativos (W11, W17, W18) e a Escala Geral do pastor (W19) não impedem o piloto manual, mas ficam registrados como 🔴.
+
+## 5. Contas temporárias de teste (item 3 da DIR-WORSHIP-DESBLOQUEIO-PILOTO-20261207)
+
+Migração `20261207115052_contas_teste_credenciais` (MD5 `e5d04cd0b4e66a85ad5910dad174606a`): tabela `genesis_private.contas_teste_credenciais`, com RLS e sem permissão para `anon` e `authenticated`. Script `supabase/homologacao/contas-teste-worship-bahia.sql`, aplicado no Homologa em 07/12.
+
+| Conta (`@example.com`) | Ficha fictícia | Permissão |
+| --- | --- | --- |
+| `teste.lider-vocal` | Lucas Teste | Liderança compartilhada do Vocal: escala e ensaio do Vocal |
+| `teste.lider-instrumental` | Ed Teste | Liderança compartilhada do Instrumental: escala e ensaio do Instrumental |
+| `teste.pedro` | Pedro Teste | Integrante Vocal e Bateria (dupla função) |
+| `teste.ana` | Ana Teste | Integrante Vocal |
+| `teste.mariana` | Mariana Teste | Integrante Vocal e líder fictícia de Comunicação |
+
+- Nenhuma atribuição de acesso (sem Gestão nem Master). Senhas geradas no banco, nunca no Git, no chat ou na Central. O diretor lê no SQL Editor do Supabase de homologação: `select email, papel_teste, senha from genesis_private.contas_teste_credenciais;` e repassa ao Work por canal seguro.
+- Contagens após aplicar: 5 logins, 5 credenciais, 2 lideranças fictícias, 0 atribuições, 117 marcas no cenário, 9 pessoas reais fora do marcador.
+- **Revogação seletiva** (`supabase/homologacao/revogar-contas-teste.sql`): remove login, identidades, sessões e credenciais; desativa o usuário interno e preserva o histórico que ele gerou (auditoria, escalas, ensaios). A exclusão total do cenário continua abortando se houver derivado não marcado, como trava.
+- Teste `supabase/tests/contas_teste_worship.sql` (ROLLBACK, 🟢 integrado no Homologa): duas rodadas sem duplicar; senha confere com o hash sem ser lida; Lucas edita escala do Vocal e não a do Instrumental nem homologa repertório; Pedro sem edição; revogação remove logins e credenciais, mantém auditoria e não toca pessoas reais.
+- ⚪ Login pela URL de homologação ainda não verificado por pessoa (2FA, quando exigido, segue a regra normal).
