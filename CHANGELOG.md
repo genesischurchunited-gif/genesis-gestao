@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 0.5.8-rc.41 · homologação · A16 Z2 Zeladoria: patrimônio, transferência e baixa
+
+- DIR-DELIBERACOES-MENORES-ZELADORIA-ALERTAS-20261206 item 4: aba **Patrimônio** na Zeladoria. Bens por tipo e quantidade com código automático `PAT-`, saldos por local e conservação (A16-05); transferência interna informacional e baixa direta com justificativa e ciência ao pastor responsável e ao pastor do eixo (A16-08). Cadastro só de bens existentes (origem legado); aquisição e doação aguardam Compras.
+- Correção do Z1: seletor Tipo do Movimentar passa a vir marcado (Entrada).
+- Servidor: migração `20261207150234` (Homologa). Teste integrado `supabase/tests/zeladoria_z2_patrimonio.sql` 🟢; navegador `tests/zeladoria-z1.mjs` 🟢 (simulado). Reversão em `supabase/homologacao/reverter-zeladoria-z2.sql`. Relatório: `docs/homologacao-a16-z2-zeladoria-patrimonio.md`.
+
 ## 0.5.8-rc.40 · homologação · A16 Z1 Zeladoria: estoque, conferência e extrato de compra
 
 - DIR-DELIBERACOES-MENORES-ZELADORIA-ALERTAS-20261206 item 4: página **Zeladoria** (eixo Administração, Modo Gestão) com estoque de consumo (A16-02), conferência mensal com dia configurável e divergências (A16-03) e extrato de necessidade de compra para WhatsApp, sem envio automático (A16-04). Integrante designado conta pela área pessoal (atalho no Início Genesiano); supervisão só consulta.

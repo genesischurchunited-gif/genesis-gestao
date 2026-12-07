@@ -34,6 +34,11 @@ const ctx={perfil:{gestor:perfil==='gestor',contagem:perfil==='contagem',supervi
   integrantes:perfil==='gestor'?[{pessoa:'p1',nome:'Integrante fictício 1',contagem:true},{pessoa:'p2',nome:'Integrante fictício 2',contagem:false}]:null};
 const rpc=async(nome,args)=>{window.chamadas.push([nome,args]);
   if(nome==='zeladoria_contexto')return perfil==='nenhum'?{perfil:{gestor:false,contagem:false,supervisor:false}}:ctx;
+  if(nome==='zeladoria_patrimonio')return {perfil:{gestor:perfil==='gestor',supervisor:perfil==='supervisor'},espacos:[{id:'e1',nome:'Sala fictícia 1'},{id:'e2',nome:'Sala fictícia 2'}],
+    bens:[{id:'b1',codigo:'PAT-000001',descricao:'Cadeira plástica fictícia branca com descrição longa para quebra',valor_aquisicao:null,novo:false,origem:'legado',total:7,
+      saldos:[{espaco:'e1',local:'Sala fictícia 1',estado:'bom',quantidade:5},{espaco:null,local:'Templo',estado:'regular',quantidade:2}]}],
+    baixas:[{codigo:'PAT-000001',descricao:'Cadeira fictícia',quantidade:1,local:'Sala fictícia 2',estado:'ruim',justificativa:'Quebrada (fictício)',autor:'Líder fictício',em:'2026-12-03T12:00:00Z'}]};
+  if(nome==='zeladoria_bem_historico')return [{tipo:'cadastro',quantidade:5,origem:null,destino:'Sala fictícia 1 · bom',justificativa:null,autor:'Líder fictício',em:'2026-12-01T12:00:00Z'}];
   if(nome==='zeladoria_movimentos')return [{tipo:'entrada',quantidade:10,saldo_anterior:0,saldo_posterior:10,motivo:null,autor:'Líder fictício',em:'2026-12-02T12:00:00Z'}];
   if(nome==='zeladoria_movimentar'&&args.tipo==='saida'&&args.quantidade>2)throw Error('Saída maior que o saldo disponível (2 pacote).');
   if(nome==='zeladoria_conferencia_concluir')return {campus:'Campus fictício',competencia:'2026-12-01',necessidade:[{nome:'Papel toalha fictício',unidade:'pacote',saldo:1,minimo:3,faltam:2}]};
@@ -68,9 +73,10 @@ for(const [nome,opts] of cenarios){
     let texto=await page.textContent('#alvo');
     assert.match(texto,/Alerta de estoque mínimo/);
     assert.match(texto,/No mínimo ou abaixo2/);
-    assert.equal(await page.$$eval('.gn-module-tabs button',b=>b.map(x=>x.textContent).join()),'Estoque,Conferência,Contagem');
+    assert.equal(await page.$$eval('.gn-module-tabs button',b=>b.map(x=>x.textContent).join()),'Estoque,Conferência,Patrimônio,Contagem');
     await semOverflow(page,'estoque');
     await page.click('button:text-is("Movimentar")');
+    assert.equal(await page.inputValue('select[name=tipo]'),'entrada','tipo com padrão');
     await page.selectOption('select[name=tipo]','saida');
     await page.fill('input[name=quantidade]','5');
     await page.click('form button[type=submit]:text-is("Registrar")');
@@ -98,6 +104,35 @@ for(const [nome,opts] of cenarios){
     assert.match(msg,/Não é autorização de despesa/);
     assert.match(await page.getAttribute('.gn-whatsapp-abrir','href'),/^https:\/\/wa\.me\/\?text=/);
     await semOverflow(page,'conferência');
+    // Patrimônio (Z2): transferência com origem do saldo, baixa com justificativa, cadastro com quantidades por conservação.
+    await page.click('.gn-module-tabs button:text-is("Patrimônio")');
+    await page.waitForSelector('text=PAT-000001');
+    await semOverflow(page,'patrimônio');
+    await page.click('button:text-is("Transferir")');
+    assert.deepEqual(await page.$$eval('select[name=origem] option',o=>o.map(x=>x.value)),['e1|bom','|regular']);
+    await page.selectOption('select[name=origem]','|regular');
+    await page.fill('input[name=quantidade]','2');
+    await page.selectOption('select[name=destino]','e2');
+    await page.selectOption('select[name=estado]','ruim');
+    await page.click('form button[type=submit]:text-is("Transferir")');
+    const tr=(await chamou(page,'zeladoria_bem_transferir'))[0];
+    assert.deepEqual([tr.bem,tr.quantidade,tr.espaco_origem,tr.estado_origem,tr.espaco_destino,tr.estado_destino],['b1',2,null,'regular','e2','ruim']);
+    await page.waitForSelector('#aviso:text-is("Transferência registrada.")');
+    await page.click('button:text-is("Baixar")');
+    await page.fill('input[name=quantidade]','1');
+    await page.fill('input[name=justificativa]','Quebrada sem conserto');
+    await page.click('form button[type=submit]:text-is("Registrar baixa")');
+    const bx=(await chamou(page,'zeladoria_bem_baixar'))[0];
+    assert.deepEqual([bx.espaco,bx.estado,bx.quantidade,bx.justificativa],['e1','bom',1,'Quebrada sem conserto']);
+    await page.waitForSelector('#aviso:text-is("Baixa registrada.")');
+    await page.fill('input[name=descricao] >> nth=-1','Mesa dobrável fictícia');
+    await page.selectOption('select[name=local] >> nth=-1','e2');
+    await page.fill('input[name=bom] >> nth=-1','3');
+    await page.fill('input[name=ruim] >> nth=-1','1');
+    await page.click('form button[type=submit]:text-is("Cadastrar bem")');
+    const cb=(await chamou(page,'zeladoria_bem_salvar'))[0];
+    assert.deepEqual([cb.bem,cb.descricao,cb.valor,cb.novo,cb.saldos.map(x=>x.espaco+':'+x.estado+':'+x.quantidade).join()],
+      [null,'Mesa dobrável fictícia',null,false,'e2:bom:3,e2:regular:0,e2:ruim:1']);
     await page.click('.gn-module-tabs button:text-is("Contagem")');
     await page.click('button:text-is("Designar")');
     const des=(await chamou(page,'zeladoria_designar'))[0];
@@ -124,6 +159,10 @@ for(const [nome,opts] of cenarios){
     assert.equal((await page.$$('form')).length,0,'sem formulários');
     await page.click('button:text-is("Histórico") >> nth=0');
     await page.waitForSelector('text=Líder fictício');
+    await page.click('.gn-module-tabs button:text-is("Patrimônio")');
+    await page.waitForSelector('text=PAT-000001');
+    assert.equal((await page.$$('button:text-is("Transferir"), button:text-is("Baixar"), form')).length,0,'patrimônio só consulta');
+    assert.match(await page.textContent('#alvo'),/Quebrada \(fictício\)/);
     await page.click('.gn-module-tabs button:text-is("Conferência")');
     await page.waitForSelector('text=A liderança ainda não iniciou');
     assert.equal((await page.$$('button:text-is("Iniciar conferência")')).length,0);
@@ -142,4 +181,4 @@ for(const [nome,opts] of cenarios){
 }
 await browser.close();server.close();
 if(failures.length){console.error(failures.join('\n'));process.exit(1);}
-console.log('Zeladoria · A16 Z1: OK');
+console.log('Zeladoria · A16 Z1 e Z2: OK');

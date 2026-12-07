@@ -38,6 +38,7 @@ window.genesisZeladoria=async function({target,campus,local,ui,service,isCurrent
   const abaixo=materiais.filter(m=>m.abaixo);
   const conf=ctx.conferencia;
   const abas=[['estoque','Estoque','missao'],['conferencia','Conferência','agenda']];
+  if(pf.gestor||pf.supervisor)abas.push(['patrimonio','Patrimônio','estrutura']);
   if(pf.gestor)abas.push(['equipe','Contagem','pessoas']);
   const aba=abas.some(([id])=>id===state.aba)?state.aba:(pf.gestor||pf.supervisor?'estoque':'conferencia');
   if(abas.length>1)raiz.append(moduleTabs('Zeladoria',aba,abas,id=>{state.aba=id;reload();}));
@@ -53,7 +54,7 @@ window.genesisZeladoria=async function({target,campus,local,ui,service,isCurrent
     const linhas=materiais.map(m=>{
       const acoes=pf.gestor?el('div',{class:'gn-actions'},[
         acao('Movimentar',async()=>{slot.replaceChildren(panel('Movimentar · '+m.nome,[form([
-          sel('Tipo','tipo',[['entrada','Entrada'],['saida','Saída'],['ajuste','Ajuste (novo saldo)']]),
+          sel('Tipo','tipo',[['entrada','Entrada'],['saida','Saída'],['ajuste','Ajuste (novo saldo)']],'entrada'),
           field('Quantidade ('+m.unidade+')','quantidade','number','',{min:'0',step:'any',required:''}),
           field('Motivo (obrigatório no ajuste)','motivo','text','',{maxlength:'300'})
         ],'Registrar',async v=>{await mudar('zeladoria_movimentar',{material:m.id,tipo:v.tipo,quantidade:Number(v.quantidade),motivo:v.motivo||null},'Movimento registrado.');})]));slot.scrollIntoView({block:'nearest'});}),
@@ -117,6 +118,62 @@ window.genesisZeladoria=async function({target,campus,local,ui,service,isCurrent
       raiz.append(panel('Conferências anteriores',[table(['Competência','Situação','Concluída em','Divergências'],
         hist.map(h=>[mes(h.competencia),h.estado==='concluida'?'Concluída':'Em andamento',dataHora(h.concluida_em),h.divergencias]))]));
     }
+  }
+
+  if(aba==='patrimonio'&&(pf.gestor||pf.supervisor)){
+    // A16 Z2 · Patrimônio (A16-05, A16-08): bens por tipo e quantidade, por local e conservação; transferência e baixa.
+    const pat=await rpc('zeladoria_patrimonio',{campus});
+    if(!isCurrent())return;
+    const gere=pat?.perfil?.gestor===true;
+    const espacos=pat?.espacos||[];
+    const locais=[['','Templo'],...espacos.map(e=>[e.id,e.nome])];
+    const estados=[['bom','Bom'],['regular','Regular'],['ruim','Ruim']];
+    const nomeEstado=v=>(estados.find(x=>x[0]===v)||[,v])[1];
+    const bens=pat?.bens||[];
+    const real=v=>v==null?'—':Number(v).toLocaleString('pt-BR-u-ca-gregory-nu-latn',{style:'currency',currency:'BRL'});
+    const slotP=el('div',{});
+    const abrir=(titulo,filhos)=>{slotP.replaceChildren(panel(titulo,filhos));slotP.scrollIntoView({block:'nearest'});};
+    const origens=b=>(b.saldos||[]).map(x=>[(x.espaco||'')+'|'+x.estado,x.local+' · '+nomeEstado(x.estado)+' ('+x.quantidade+')']);
+    const partir=v=>{const [esp,est]=String(v).split('|');return {espaco:esp||null,estado:est};};
+    raiz.append(metrics([['Bens cadastrados',bens.length],['Unidades',bens.reduce((t,b)=>t+Number(b.total||0),0)],['Baixas registradas',(pat?.baixas||[]).length,'neutral']]));
+    const linhas=bens.map(b=>[b.codigo,el('span',{},[el('strong',{text:b.descricao}),b.novo?el('small',{class:'muted',text:' · bem novo'}):null].filter(Boolean)),
+      el('span',{text:(b.saldos||[]).map(x=>x.local+' · '+nomeEstado(x.estado)+': '+x.quantidade).join('; ')||'—'}),String(b.total),real(b.valor_aquisicao),
+      el('div',{class:'gn-actions'},[
+        gere&&b.total>0?acao('Transferir',async()=>abrir('Transferir · '+b.codigo,[form([
+          sel('Origem (local · conservação)','origem',origens(b),origens(b)[0]?.[0]),field('Quantidade','quantidade','number','',{min:'1',step:'1',required:''}),
+          sel('Destino','destino',locais),sel('Conservação no destino','estado',estados,'bom')],'Transferir',async v=>{const o=partir(v.origem);
+          await mudar('zeladoria_bem_transferir',{bem:b.id,quantidade:Number(v.quantidade),espaco_origem:o.espaco,estado_origem:o.estado,
+            espaco_destino:v.destino||null,estado_destino:v.estado},'Transferência registrada.');}),
+          el('p',{class:'muted',text:'Registro informacional: o código do bem não muda e não há aprovação.'})])):null,
+        gere&&b.total>0?acao('Baixar',async()=>abrir('Baixa definitiva · '+b.codigo,[form([
+          sel('Origem (local · conservação)','origem',origens(b),origens(b)[0]?.[0]),field('Quantidade','quantidade','number','',{min:'1',step:'1',required:''}),
+          field('Justificativa (obrigatória)','justificativa','text','',{required:'',minlength:'3',maxlength:'500'})],'Registrar baixa',async v=>{
+          if(!confirm('Registrar a baixa definitiva? O pastor responsável e o pastor do eixo recebem ciência.'))return;const o=partir(v.origem);
+          await mudar('zeladoria_bem_baixar',{bem:b.id,quantidade:Number(v.quantidade),espaco:o.espaco,estado:o.estado,justificativa:v.justificativa},'Baixa registrada.');}),
+          el('p',{class:'muted',text:'Baixa não é empréstimo. Fica no registro permanente, sem aprovação prévia.'})])):null,
+        gere?acao('Editar',async()=>abrir('Editar · '+b.codigo,[form([field('Descrição','descricao','text',b.descricao,{required:'',maxlength:'300'}),
+          field('Valor de aquisição (opcional)','valor','number',b.valor_aquisicao??'',{min:'0',step:'0.01'}),
+          el('label',{class:'gn-repertorio-caixa'},[el('input',{type:'checkbox',name:'novo',...(b.novo?{checked:''}:{})}),el('span',{text:'Bem novo'})])],'Salvar',
+          async v=>{await mudar('zeladoria_bem_salvar',{bem:b.id,descricao:v.descricao,valor:v.valor===''?null:Number(v.valor),novo:v.novo==='on',saldos:null},'Bem atualizado.');})])):null,
+        acao('Histórico',async()=>{const h=await rpc('zeladoria_bem_historico',{campus,bem:b.id});if(!isCurrent())return;
+          abrir('Histórico · '+b.codigo,[table(['Data','Movimento','Qtd.','Origem','Destino','Justificativa','Responsável'],
+            h.map(x=>[dataHora(x.em),{cadastro:'Cadastro',transferencia:'Transferência',baixa:'Baixa'}[x.tipo]||x.tipo,x.quantidade,x.origem||'—',x.destino||'—',x.justificativa||'—',x.autor||'—']))]);})
+      ].filter(Boolean))]);
+    raiz.append(panel('Bens patrimoniais',[table(['Código','Descrição','Local e conservação','Total','Valor','Ações'],linhas),slotP]));
+    if(gere)raiz.append(panel('Cadastrar bem existente',[
+      el('p',{class:'muted',text:'Cadastro institucional de bens que já estão no campus. Aquisição e doação ficam para o futuro Setor de Compras. Sem valor fictício: deixe em branco se não souber.'}),
+      form([field('Descrição (distinga o modelo)','descricao','text','',{required:'',maxlength:'300'}),
+        field('Valor de aquisição (opcional)','valor','number','',{min:'0',step:'0.01'}),
+        el('label',{class:'gn-repertorio-caixa'},[el('input',{type:'checkbox',name:'novo'}),el('span',{text:'Bem novo'})]),
+        sel('Local','local',locais),field('Quantidade em bom estado','bom','number','0',{min:'0',step:'1'}),
+        field('Quantidade regular','regular','number','0',{min:'0',step:'1'}),field('Quantidade ruim','ruim','number','0',{min:'0',step:'1'})],'Cadastrar bem',
+        async v=>{const saldos=estados.map(([k])=>({espaco:v.local||'',estado:k,quantidade:Number(v[k]||0)}));
+          if(!saldos.some(x=>x.quantidade>0))throw new Error('Informe ao menos uma quantidade.');
+          await mudar('zeladoria_bem_salvar',{bem:null,descricao:v.descricao,valor:v.valor===''?null:Number(v.valor),novo:v.novo==='on',saldos},'Bem cadastrado.');}),
+      el('p',{class:'muted',text:'Outros locais: cadastre e use Transferir. O código é gerado automaticamente.'})]));
+    if(!gere)raiz.append(el('p',{class:'muted',text:'Consulta. Cadastro, transferência e baixa são feitos pela liderança da Zeladoria.'}));
+    raiz.append(panel('Baixas registradas',[table(['Data','Código','Descrição','Qtd.','Local · conservação','Justificativa','Responsável'],
+      (pat?.baixas||[]).map(x=>[dataHora(x.em),x.codigo,x.descricao,x.quantidade,x.local+' · '+nomeEstado(x.estado),x.justificativa,x.autor||'—']))]));
   }
 
   if(aba==='equipe'&&pf.gestor){
