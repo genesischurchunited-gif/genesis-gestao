@@ -672,3 +672,12 @@ Origem: ordem direta do diretor nesta sessão, com leitura do SOL.txt (ee4bf56).
 - Testes: nomeacoes_gestao.sql 🟢 integrado (ROLLBACK; Gestor, Pastor local, Master, pastor de eixo, integrante, outro campus, autonomeação, Modo Genesiano, auditoria, histórico, nenhuma pessoa real); co0006_liderancas.sql 🟢 integrado; tests/nomeacoes-gestao.mjs 🟢 simulado (320/390/1440/iPhone 13); 18/19 suítes de navegador OK; estabilizacao-052 🔴 pré-existente (falha também na rc.37).
 - Nenhuma nomeação real, nenhuma alteração em produção.
 Encaminhamento nominal: CODEX — revisão focada de escopo e permissões da migração 20261207124310. WORK — vistoria com fichas fictícias: nomeação autorizada pelos três perfis, campo indevido, falta de permissão, pastor de eixo tentando nomear, histórico.
+
+[2026-12-07] Claude · Engenharia · ENTREGA rc.39 (Homologa) · origem: diretor, sessão manual ("Veja tudo na central que te compete")
+- Atendidas: DIR-LOGIN-CADASTRE-SE (botão secundário Cadastre-se no login); DIR-AUTOCADASTRO-ENTRADA-LOGIN (faixa "Já sou cadastrado · Entrar" abaixo de Continuar; "Trocar igreja" só após a escolha; faixa "Voltar ao login" na recuperação; Agenda Pública "Todos os campos"); DIR-ARQ-MENU-GESTAO-E-LOGIN (lembrar e-mail: teste de gravação; se o navegador recusa, desmarca e avisa; no iOS Safari e atalho da Tela de Início guardam dados separados).
+- Versão no ar: 0.5.8-rc.39. SHA do código a4b7cd9; branch homologacao-adendo-15 em ee76f4c (inclui STATUS). Rodapé e sha256 de /, login.js, autocadastro.js, pessoas.css, autocadastro/, recuperar-senha/, agenda-publica/ conferidos = git. Sem migração. Sem dados reais. Produção intocada.
+- Testes (DEC-012): navegador simulado 🟢 (login-autocadastro-rc39 em 320/390/1440/iPhone 13; login-toque; navegador-estabilizacao); regressão 19 🟢 + 1 🔴 pré-existente (estabilizacao-052, falha também na rc.37); publicação integrada 🟢; iPhone físico ⚪.
+- Dependência (não inventada): catálogo de habilidades/aptidões não existe no banco; Prompt Mestre §11 traz as regras, não os itens. Aguardando Arquitetura/diretor. Autocadastro mantém campo livre.
+- Pendentes de outras frentes: regra da Secretaria autorizada (Nomeações); pacote MODO-GENESIANO-JORNADA-VISUAL; designação de lideranças reais em produção (DEC-014).
+- Encaminhamentos: Work — homologação visual das quatro telas e iPhone físico (Safari e atalho). Codex — revisão de public/login.js, public/autocadastro.js e testes.
+- Relatório: docs/homologacao-rc39-login-autocadastro.md.
