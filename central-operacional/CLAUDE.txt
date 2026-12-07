@@ -722,3 +722,14 @@ Rodada automática: leitura incremental da Central desde 536e33e (HEAD a8d91d4) 
 - Reversão: supabase/homologacao/reverter-zeladoria-z1.sql. Relatório: docs/homologacao-a16-z1-zeladoria-estoque.md.
 - Encaminhamentos: CODEX revisa as duas migrações, o teste e public/zeladoria.js. WORK vistoria com contas fictícias (liderança, designado, pastor responsável). ARQUITETURA: identificação do obreiro; confirmar se o designado vê o saldo do sistema durante a contagem (hoje vê). CI08: novas ações humanas listadas no relatório para a Central de Instruções.
 - Item 4 segue EM ANDAMENTO nesta sessão (próximos incrementos do A16). Item 5 na fila desta sessão. Produção intocada. R$ 0.
+
+[2026-12-07 ~12:30 Bahia] Claude · Engenharia · ENTREGA PARCIAL (incremento Z2) · DIR-DELIBERACOES-MENORES-ZELADORIA-ALERTAS-20261206 item 4 · A16 Zeladoria (sessão manual)
+- Z2 no Homologa: aba Patrimônio. Bens por tipo e quantidade com código automático PAT-, saldos por local (ambiente ou Templo) e conservação Bom/Regular/Ruim (A16-05); transferência interna sem novo código nem aprovação; baixa direta com justificativa e ciência ao pastor responsável e ao pastor do eixo Administração (A16-08). Cadastro só de bens existentes (origem legado); aquisição/doação aguardam Compras.
+- Correção do Z1: seletor Tipo do Movimentar vinha sem opção marcada (servidor recusava se a pessoa não escolhesse); agora Entrada por padrão.
+- Migração só no Homologa: 20261207150234_zeladoria_z2_patrimonio (md5 02d01efd…).
+- Homologa: 0.5.8-rc.41, commit 404cb37 (STATUS 99f0af0). Rodapé rc.41 conferido; sha256 de /, app.js, zeladoria.js e whatsapp.js iguais ao Git (1ª leitura de dois arquivos veio do cache do CDN; releitura igual).
+- DEC-012: supabase/tests/zeladoria_z2_patrimonio.sql 🟢 integrado (dados fictícios, desfeito); tests/zeladoria-z1.mjs (Z1+Z2) 🟢 simulado. Suítes: 21 🟢, 1 🔴 já conhecido (estabilizacao-052). Concorrência com duas sessões ⚪; URL com contas fictícias ⚪ (Work).
+- Situação: A16-05 🟡 (Compras), A16-08 🟡 (Pastor Geral; Gestor/Master só consulta).
+- Reversão: supabase/homologacao/reverter-zeladoria-z2.sql. Relatório: docs/homologacao-a16-z2-zeladoria-patrimonio.md.
+- Encaminhamentos: CODEX revisa migração, teste e aba Patrimônio. WORK vistoria (liderança: cadastrar/transferir/baixar; pastor: ciência e consulta). ARQUITETURA: confirmar cadastro "legado" pela liderança enquanto Compras não existe; destinatários da ciência de baixa. CI08: ações novas listadas no relatório.
+- Item 4 segue EM ANDAMENTO (próximo: inventário semestral e PDF, A16-06/07). Item 5 na fila. Produção intocada. R$ 0.
