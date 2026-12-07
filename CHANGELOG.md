@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 0.5.8-rc.42 · homologação · Nomeações: Secretaria com permissão específica
+
+- DIR-NOMEACOES-GESTAO-20261207 (quarto perfil, decisões do Diretor de 07/12 reconciliadas pela Sol): Master ou Gestor do campus concede e revoga à Secretaria do campus a permissão de nomear liderança, com autenticador e auditoria. A permissão não cria atribuição administrativa. Vale enquanto a pessoa integrar a Secretaria do campus e não abrange o United. Bloco **Secretaria autorizada a nomear** no painel Nomear liderança.
+- Servidor: migração `20261207161939` (Homologa). Testes integrados `supabase/tests/nomeacoes_secretaria.sql` 🟢 e `nomeacoes_gestao.sql` 🟢. Navegador `tests/nomeacoes-gestao.mjs` 🟢 (simulado). Reversão em `supabase/homologacao/reverter-nomeacoes-secretaria.sql`. Relatório e instrução humana em `docs/homologacao-rc42-nomeacoes-secretaria.md`.
+
 ## 0.5.8-rc.41 · homologação · A16 Z2 Zeladoria: patrimônio, transferência e baixa
 
 - DIR-DELIBERACOES-MENORES-ZELADORIA-ALERTAS-20261206 item 4: aba **Patrimônio** na Zeladoria. Bens por tipo e quantidade com código automático `PAT-`, saldos por local e conservação (A16-05); transferência interna informacional e baixa direta com justificativa e ciência ao pastor responsável e ao pastor do eixo (A16-08). Cadastro só de bens existentes (origem legado); aquisição e doação aguardam Compras.

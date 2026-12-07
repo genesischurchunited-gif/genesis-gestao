@@ -41,7 +41,7 @@ do $t$ declare i record; x jsonb; begin select * into i from ids;
   assert (x->>'pode_nomear')::boolean and not (x->>'pode_global')::boolean, 'Gestor nomeia no campus, não no United';
   assert not exists(select 1 from jsonb_array_elements(x->'candidatos') c where (c->>'pessoa_id')::uuid=pg_temp.p('Lucas Teste')), 'sem autoindicação na lista';
   assert jsonb_array_length(x->'componentes')>=2, 'componentes do eixo listados';
-  perform public.ministerio_lideranca_definir(gen_random_uuid(),i.b,i.vocal,pg_temp.p('Clara Teste'),true,'principal');
+  perform public.ministerio_lideranca_definir(gen_random_uuid(),i.b,i.vocal,pg_temp.p('Clara Teste'),true,'compartilhada'); -- o cenário fictício do Worship já tem principal no Vocal
   perform public.eixo_lideranca_definir(gen_random_uuid(),i.adoracao,i.b,pg_temp.p('Davi Teste'),true);
   assert pg_temp.erro(format('select public.eixo_lideranca_definir(gen_random_uuid(),%L,null,%L,true)',i.adoracao,pg_temp.p('Bia Teste')))='42501', 'Gestor não nomeia United';
   assert pg_temp.erro(format('select public.ministerio_lideranca_definir(gen_random_uuid(),%L,%L,%L,true,''compartilhada'')',i.outro,i.vocal,pg_temp.p('Bia Teste')))='42501', 'Gestor fora do campus';

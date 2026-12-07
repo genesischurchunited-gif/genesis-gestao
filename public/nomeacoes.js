@@ -48,7 +48,25 @@ window.genesisNomeacoes=function({axis,ctxN,campus,local,ui,service}){
         {campus,componente,pessoa,ativo:true,classe},'Liderança nomeada.');
     }):el('p',{class:'muted',text:'Nenhum ministério ativo neste eixo.'})
   ]):el('p',{class:'muted',text:'Para nomear liderança de ministério ou pastor(a) de eixo local, selecione um campus.'});
+  // Quarto perfil (decisão do Diretor, 07/12): Secretaria do campus nomeia só com permissão específica, concedida e revogada
+  // por Master ou Gestor do campus com o autenticador. O servidor só devolve este bloco a quem pode conceder.
+  const sec=ctxN.secretaria;
+  const blocoSec=campus&&sec?el('div',{class:'gn-nomeacao-bloco'},[
+    el('h3',{text:'Secretaria autorizada a nomear'}),
+    el('p',{class:'muted',text:'Integrantes da Secretaria deste campus nomeiam liderança somente com esta permissão. Ela não concede acesso de Gestor ou Master e deixa de valer se a pessoa sair da Secretaria.'}),
+    ...((sec.permitidas||[]).length?sec.permitidas.map(p=>linha(p.nome,[p.na_secretaria?null:'Fora da Secretaria: permissão sem efeito',desde(p.desde)],
+      button('Revogar',()=>executar('Revogar a permissão de '+p.nome+' para nomear liderança em '+local+'? O histórico será preservado.',
+        'secretaria_nomeacao_definir',{campus,pessoa:p.pessoa_id,ativo:false},'Permissão revogada. O histórico foi preservado.'))))
+      :[el('p',{class:'muted',text:'Nenhuma pessoa da Secretaria com permissão neste campus.'})]),
+    (sec.elegiveis||[]).length?form([sel('Integrante da Secretaria','pessoa',[['','Selecione a ficha'],...sec.elegiveis.map(p=>[p.pessoa_id,p.nome])])],
+      'Conceder permissão',async({pessoa})=>{
+        if(!pessoa)throw Error('Selecione a ficha.');
+        const nome=sec.elegiveis.find(p=>p.pessoa_id===pessoa)?.nome||'a pessoa';
+        await executar('Conceder a '+nome+' permissão para nomear liderança em '+local+'? Será pedido o código do autenticador.',
+          'secretaria_nomeacao_definir',{campus,pessoa,ativo:true},'Permissão concedida.');
+      }):el('p',{class:'muted',text:'Para conceder, a pessoa precisa integrar a Secretaria deste campus (Equipes ministeriais).'})
+  ]):null;
   return panel('Nomear liderança',[
     el('p',{class:'muted',text:'Selecione uma ficha existente. A nomeação é validada no servidor, auditada e não altera permissões administrativas.'}),
-    blocoEixo,blocoMin]);
+    blocoEixo,blocoMin,blocoSec]);
 };
