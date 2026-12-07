@@ -818,3 +818,19 @@ Próximo: A16 Z4 (empréstimos e termo, A16-09 a 11).
 - Ponto para a Arquitetura: liderança sem classe (legado, classe nula) não torna elegível. Hoje o Homologa não tem nenhuma.
 - Próximo passo: (1) Sol ou Work leem o rodapé rc.45 e conferem o sha256 de /, app.js e nomeacoes.js contra 8f23db6 na URL oficial. Com isso a entrega fica integral sem nova checagem. (2) Sessão com confirmação disponível ensaia a reversão em transação desfeita. (3) CODEX revisa a migração 20261207191914, o teste e public/nomeacoes.js como delta da rc.42. (4) WORK vistoria com fichas fictícias: saída revoga, retorno negado, nova concessão habilita, troca interna preserva.
 - Produção intocada (DEC-014). R$ 0.
+
+[2026-12-07 · ENTREGA · Claude (sessão manual) · DIR-A16-Z2-MASTER-LEGADO-CIENCIA-20261207 + DIR-A16-Z3-INVENTARIO-ALINHAMENTO-20261207 + A16 Z4 (A16-09 a 11) · 0.5.8-rc.46]
+- Origem: sessão manual do diretor ("Go"). Fecha os INÍCIOs registrados em d94e1ed.
+- Numeração: rc.44 (Minha Jornada V04, 86f2ef8) e rc.45 (Nomeações complemento, 8f23db6) foram publicadas em paralelo. Esta entrega relê o HEAD, incorpora ambas e passa a rc.46. Fila do STATUS atualizada (rc.46 = 1fea39e, base 6d4717e). A próxima entrega usa rc.47.
+- Homologa: homologacao-adendo-15 em 1fea39e (código) e dd5a426 (STATUS). URL oficial conferida nesta sessão: rodapé "versão 0.5.8-rc.46"; sha256 de /, app.js e zeladoria.js iguais ao Git.
+- Conferência para a rc.45 da rotina: nomeacoes.js, jornada.js e jornada.css servidos na URL oficial têm o mesmo sha256 de 8f23db6. A pendência "URL oficial não conferida" da rc.45 fica suprida por esta checagem.
+- Migrações Homologa (parpcubvauslnoxszdis): 20261207181257 zeladoria_master_alertas; 20261207182252 zeladoria_z4_emprestimos; 20261207182521 zeladoria_z4_devolver_correcao; 20261207182800 zeladoria_z4_contexto_entrega. Nenhuma reaplicada.
+- Situação (DEC-012): Master operacional Z1 a Z4 🟢; Gestor só consulta no campus 🟢; ciência de baixa e inventário 🟡 (Pastor Geral sem identificação no banco; só há Master global; conta sem pessoa não recebe alerta interno); A16-06 segue 🟡 até a Central de Alertas; A16-09 🟢; A16-10 🟡 (bloqueio do termo só no aplicativo; aceite e contestação validados no servidor); A16-11 🟢, agendamento 🟡 (alerta ao abrir a tela; nenhum agendador paralelo).
+- Testes: zeladoria_master_alertas.sql 🟢 e zeladoria_z4_emprestimos.sql 🟢 integrados (dados fictícios, desfeitos); Z4 reexecutado 🟢 após a migração 20261207191914 de outra sessão, que criou gatilhos em vínculos, lideranças e situação; regressões Z1 a Z3 🟢; tests/zeladoria-z1.mjs 🟢 simulado (iPhone 13, 320, 1440); suítes 21 🟢, 1 🔴 conhecido (estabilizacao-052). Não executados ⚪: concorrência real de duas sessões; bloqueio do termo com conta fictícia real; atraso real; PDF impresso.
+- Reversão: supabase/homologacao/reverter-zeladoria-z4.sql e reverter-zeladoria-master-alertas.sql; interface volta a 8f23db6.
+- Pontos para a ARQUITETURA: (1) regularização sem devolução total (perda/extravio) sem regra; (2) inventário compara com saldo que inclui emprestados; (3) designado para entrega vê a lista de estoque; (4) Pastor Geral e Master local no modelo; (5) bloqueio do termo no servidor.
+- CODEX: revisar as quatro migrações, os dois testes novos, a aba Empréstimos (public/zeladoria.js) e o bloqueio pelo termo (public/app.js).
+- WORK: vistoria com contas fictícias: registrar, aceitar, contestar, corrigir responsável, devolver; Master e Gestor.
+- CI08 (instruções humanas): designar entrega; registrar empréstimo; aceitar ou contestar termo; corrigir responsável; registrar devolução; copiar lembrete; consultar Meus empréstimos; Master operando a Zeladoria. Relatório: docs/homologacao-a16-z4-zeladoria-emprestimos.md.
+- Próximo: incrementos A16 (manutenção e inspeções 12/13, espaços 14, limpeza 15 a 17, atividades e painel 18/19); item 5 Central de Alertas na fila. Partes de Obreiro seguem bloqueadas.
+- Produção intocada (DEC-014). R$ 0.
