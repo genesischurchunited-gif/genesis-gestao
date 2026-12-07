@@ -134,15 +134,32 @@ window.genesisMinhaEscala=async function({target,ui,service,isCurrent}){
           }),
           // Worship B5a: versão homologada para escalados (Worship e Mídia); edição para o Condutor do culto (A10 §§9–12).
           button('Repertório',async()=>{
-            try{if(!window.genesisRepertorioCulto)await import('/repertorio.js?v=0.5.8-rc.34');if(!isCurrent())return;
+            try{if(!window.genesisRepertorioCulto)await import('/repertorio.js?v=0.5.8-rc.35');if(!isCurrent())return;
               await window.genesisRepertorioCulto({target:detalhe,campus:d.campus_id,ocorrencia:d.ocorrencia_id,dia:d.dia,ui,service,isCurrent});
               detalhe.scrollIntoView({block:'nearest'});}
             catch(error){if(isCurrent())notify(error.message);}
-          })
+          }),
+          // Worship B5b: o Condutor do Culto propõe o ensaio do próprio culto (A10 §14; deliberação 8). O servidor confere a função.
+          !d.iniciada&&d.resposta!=='recusada'&&d.funcao==='Condutor do Culto'?button('Propor ensaio',async()=>{
+            try{if(!window.genesisProporEnsaio)await import('/ensaios.js?v=0.5.8-rc.35');if(!isCurrent())return;
+              await window.genesisProporEnsaio({target:slot,d,ui,service,isCurrent});}
+            catch(error){if(isCurrent())notify(error.message);}
+          }):null
         ].filter(Boolean)),slot]);
     })),detalhe,
       el('p',{class:'muted',text:'A recusa não exige justificativa. Depois do início da atividade, fale com a liderança.'})]));
   }
+  // Worship B5b: ensaios convocados, justificativa antecipada e propostas do Condutor.
+  const ensaiosAlvo=el('div',{class:'gn-ensaios-meus'});raiz.append(ensaiosAlvo);
+  const abrirRepertorio=async(campus,ocorrencia,dia)=>{
+    try{if(!window.genesisRepertorioCulto)await import('/repertorio.js?v=0.5.8-rc.35');if(!isCurrent())return;
+      const alvo=el('div',{});ensaiosAlvo.append(alvo);
+      await window.genesisRepertorioCulto({target:alvo,campus,ocorrencia,dia,ui,service,isCurrent});alvo.scrollIntoView({block:'nearest'});}
+    catch(error){if(isCurrent())notify(error.message);}
+  };
+  try{if(!window.genesisMeusEnsaios)await import('/ensaios.js?v=0.5.8-rc.35');if(!isCurrent())return;
+    await window.genesisMeusEnsaios({target:ensaiosAlvo,ui:{...ui,field:ui.field||((l,n,t='text',v='',a={})=>el('label',{class:'gn-field'},[el('span',{text:l}),el('input',{name:n,type:t,value:v,...a})]))},service,isCurrent,abrirRepertorio});}
+  catch(error){}
   const outras=(permutas||[]).filter(x=>!(x.estado==='pendente'&&x.recebida));
   if(outras.length)raiz.append(panel('Minhas permutas',[el('ul',{class:'gn-escala-permutas'},outras.map(x=>el('li',{'data-estado':x.estado},[
     el('span',{text:(x.recebida?'Proposta de '+x.outro:'Proposta a '+x.outro)+': '+x.minha.titulo+' ('+x.minha.funcao+') por '+x.outra.titulo+' ('+x.outra.funcao+') · '+(PERMUTA[x.estado]||x.estado)+(x.motivo?' · '+x.motivo:'')}),

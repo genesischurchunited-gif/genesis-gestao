@@ -789,3 +789,10 @@ body.dashboard:not(.dark) {
 .gn-repertorio-escolha input,.gn-repertorio-escolha select{flex:1 1 180px;min-width:0;max-width:100%;min-height:44px}
 .gn-repertorio-nova,.gn-repertorio-historico{margin:8px 0}
 .gn-repertorio-nova summary,.gn-repertorio-historico summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+/* Worship B5b · Ensaios */
+.gn-ensaio-ministerios{border:1px solid var(--gn-borda,#d9d9d9);border-radius:8px;padding:8px 12px;margin:0 0 8px;display:grid;gap:4px;min-width:0}
+.gn-ensaio-data{margin:6px 0}
+.gn-ensaio-data summary{min-height:44px;display:flex;align-items:center;cursor:pointer;overflow-wrap:anywhere}
+.gn-ensaio-pessoas{margin:0;padding-left:18px;display:grid;gap:8px}
+.gn-ensaio-pessoas li{overflow-wrap:anywhere}
+.gn-ensaio-pessoas select{min-height:44px;max-width:100%}
