@@ -50,7 +50,7 @@ O texto está pronto para a futura Central de Instruções (DIR-CENTRAL-INSTRUCO
 | Bloco "Secretaria autorizada a nomear": validação, confirmação, concessão, revogação, ausência para a Secretaria e no United; 320/390/1440/iPhone 13 | `tests/nomeacoes-gestao.mjs` | Simulado (Chromium) | 🟢 |
 | Suítes de navegador | 21 de 22 OK | Simulado | 🟢 |
 | `tests/estabilizacao-052.mjs` | Falha conhecida desde a rc.37 | Simulado | 🔴 pré-existente |
-| Ensaio do script de reversão | Não executado: o servidor Supabase pediu confirmação e a rodada automática não tinha quem respondesse | — | ⚪ |
+| Ensaio do script de reversão | Bloco com exceção forçada (desfeito) no Homologa, sessão manual de 07/12 ~14h: a cláusula da Secretaria sai da elegibilidade ao Modo Gestão, a do Pastor local permanece, as 4 funções `secretaria_*` e a tabela são removidas; estado conferido intacto depois | Integrado | 🟢 |
 | Rodapé rc.42 e sha256 na URL oficial | O proxy da sessão automática recusa `*.pages.dev` (HTTP 403) | — | ⚪ |
 | Clique real com contas fictícias (Gestor concede com autenticador; Secretaria nomeia) | — | — | ⚪ Work |
 
