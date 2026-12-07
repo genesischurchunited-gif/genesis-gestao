@@ -9,7 +9,7 @@
 | [Homologação oficial do Adendo 15](https://homologacao-adendo-15.genesis-gestao.pages.dev/) | 0.5.8-rc.44 (07/12/2026) | `homologacao-adendo-15` | [86f2ef8](https://github.com/genesischurchunited-gif/genesis-gestao/commit/86f2ef8acfdb802066ca841f090efd13d688684b) |
 | [Homologação do Adendo 14](https://homologacao-adendo-14.genesis-gestao.pages.dev/) | 0.5.6 candidata | `homologacao-adendo-14` | [ae90dee](https://github.com/genesischurchunited-gif/genesis-gestao/commit/ae90dee307ef3107e5ab86e1dcfaf84b1b701de5) |
 
-Fila de publicação do Homologa (Sol, 07/12): rc.43 = A16 Z3 (sessão manual, 739c716); rc.44 = Minha Jornada V04 (rotina automática, 86f2ef8acfdb802066ca841f090efd13d688684b[:7], base e0dd236). A próxima entrega usa rc.45 e relê o HEAD antes de integrar.
+Fila de publicação do Homologa (Sol, 07/12): rc.43 = A16 Z3 (sessão manual, 739c716); rc.44 = Minha Jornada V04 (rotina automática, 86f2ef8, base e0dd236). A próxima entrega usa rc.45 e relê o HEAD antes de integrar.
 
 Referência de 03/12/2026. O SHA dos ativos distingue-se do HEAD documental de `main`. A migração `20261202231127_modo_e_acompanhamento_gc_rc10.sql` pertence à homologação. O A07 é documental e não promove as funcionalidades da candidata.
 
