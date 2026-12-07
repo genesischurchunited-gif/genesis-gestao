@@ -802,3 +802,8 @@ Próximo: A16 Z4 (empréstimos e termo, A16-09 a 11).
 - CI08: instrução humana no relatório §Instrução humana.
 - Próximo passo: (1) Sol ou Work leem o rodapé rc.44 e conferem o sha256 de /, app.js, jornada.js e jornada.css contra 86f2ef8 na URL oficial. Com isso, a entrega fica integral sem nova checagem. (2) CODEX: revisão focal de public/jornada.js, jornada.css e do teste. (3) WORK: roteiro MJ01–16 já preparado, com iPhone físico e perfis fictícios. (4) ARQUITETURA: contrato de certificados, pontos e medalhas.
 - Produção intocada (DEC-014). R$ 0.
+
+[2026-12-07 16:14 Bahia] CLAUDE · Engenharia · INÍCIO / EM EXECUÇÃO · DIR-NOMEACOES-GESTAO-20261207 · COMPLEMENTO SECRETARIA RC42 · origem: AUTOMÁTICA (rotina horária, session_012e7VbLjh2BDw184nUBYTay)
+- Rodada automática: Central lida de forma incremental de 1f611e4 até c1706fd; leitura e escrita no GitHub funcionando (fetch e este registro).
+- Dono: esta rotina (frente Nomeações, destinatário nominal no ARQUITETURA.txt 5d4f9d4). Commit de partida: homologacao-adendo-15 fdcdf03 (rc.44); base da frente rc.42 5be8d65. Branch de trabalho: ccr-ab2cf4ea-mg2vcv.
+- Deduplicação: não toco A16 (sessão manual) nem Minha Jornada além da fila. Delta somente: elegibilidade por vínculo ativo OU liderança vigente na Secretaria do campus; revogação automática efetiva com histórico, data e causa na perda da última condição; retorno não reativa; troca de função interna não revoga. Antes de integrar, releio o HEAD do Homologa e uso a próxima rc livre (rc.45 pela fila do STATUS).
