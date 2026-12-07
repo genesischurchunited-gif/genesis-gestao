@@ -1,4 +1,4 @@
-// A16 Z1 a Z4 · tela da Zeladoria (módulo isolado, RPCs simulados, dados fictícios, sem rede).
+// A16 Z1 a Z5 · tela da Zeladoria (módulo isolado, RPCs simulados, dados fictícios, sem rede).
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
@@ -33,7 +33,7 @@ const ctx={perfil:{gestor:perfil==='gestor',contagem:perfil==='contagem',entrega
   historico_conferencias:perfil==='contagem'?[]:[{id:'h1',competencia:'2026-11-01',estado:'concluida',concluida_em:'2026-11-30T15:00:00Z',divergencias:2}],
   integrantes:perfil==='gestor'?[{pessoa:'p1',nome:'Integrante fictício 1',contagem:true},{pessoa:'p2',nome:'Integrante fictício 2',contagem:false}]:null};
 const rpc=async(nome,args)=>{window.chamadas.push([nome,args]);
-  if(nome==='zeladoria_contexto')return perfil==='nenhum'?{perfil:{gestor:false,contagem:false,supervisor:false}}:ctx;
+  if(nome==='zeladoria_contexto')return perfil==='nenhum'?{perfil:{gestor:false,contagem:false,supervisor:false}}:perfil==='solicitante'?{perfil:{gestor:false,contagem:false,entrega:false,supervisor:false,solicitante:true}}:ctx;
   if(nome==='zeladoria_patrimonio')return {perfil:{gestor:perfil==='gestor',supervisor:perfil==='supervisor'},espacos:[{id:'e1',nome:'Sala fictícia 1'},{id:'e2',nome:'Sala fictícia 2'}],
     bens:[{id:'b1',codigo:'PAT-000001',descricao:'Cadeira plástica fictícia branca com descrição longa para quebra',valor_aquisicao:null,novo:false,origem:'legado',total:7,
       saldos:[{espaco:'e1',local:'Sala fictícia 1',estado:'bom',quantidade:5},{espaco:null,local:'Templo',estado:'regular',quantidade:2}]}],
@@ -59,6 +59,14 @@ const rpc=async(nome,args)=>{window.chamadas.push([nome,args]);
     disponiveis:perfil==='supervisor'?null:[{bem:'b1',codigo:'PAT-000001',descricao:'Cadeira fictícia',espaco:null,local:'Templo',estado:'bom',disponivel:4}],
     ministerios:perfil==='supervisor'?null:[{id:'c1',nome:'Ministério fictício'}],gcs:perfil==='supervisor'?null:[{id:'g1',nome:'GC fictício'}]};
   if(nome==='zeladoria_emp_pessoas')return [{id:'r9',nome:'Pessoa fictícia Busca'}];
+  if(nome==='zeladoria_manutencoes')return {perfil:{gestor:perfil==='gestor',supervisor:perfil==='supervisor',solicitante:perfil==='solicitante'},hoje:'2026-12-07',
+    espacos:[{id:'e1',nome:'Sala fictícia 1'}],
+    manutencoes:[{id:'m1',codigo:'MAN-000001',origem:'solicitacao',titulo:'Lâmpada queimada',descricao:'Sala sem luz (fictício)',espaco:'e1',local:'Sala fictícia 1',
+      equipamento:'Luminária 2',prioridade:'critica',estado:'encaminhada',responsavel:'Eletricista fictício',solicitante:'Líder fictício de outro ministério',resolucao:null,
+      criado_em:'2026-12-06T12:00:00Z',encerrado_em:null,eventos:[
+        {estado_anterior:null,estado:'pendente',prioridade_anterior:null,prioridade:'urgente',responsavel:null,observacao:'Registro de solicitação.',autor:'Líder fictício de outro ministério',em:'2026-12-06T12:00:00Z'},
+        {estado_anterior:'pendente',estado:'encaminhada',prioridade_anterior:'urgente',prioridade:'critica',responsavel:'Eletricista fictício',observacao:null,autor:'Líder fictício',em:'2026-12-06T13:00:00Z'}]}],
+    preventivas:perfil==='solicitante'?null:[{id:'pv1',servico:'Filtros fictícios do ar',espaco:'e1',local:'Sala fictícia 1',recorrencia:'mensal',inicio:'2026-12-07',proxima_data:'2027-01-07'}]};
   return null;};
 window.montaTermo=()=>window.genesisZeladoriaTermo({target:document.getElementById('alvo'),
   pendentes:[{termo:'t9',codigo:'EMP-000009',campus:'Campus fictício',texto:'GÊNESIS CHURCH — TERMO DE RESPONSABILIDADE POR EMPRÉSTIMO DE BENS. Eu, Pessoa fictícia, declaro assumir a responsabilidade pelos bens.'}],
@@ -93,7 +101,7 @@ for(const [nome,opts] of cenarios){
     let texto=await page.textContent('#alvo');
     assert.match(texto,/Alerta de estoque mínimo/);
     assert.match(texto,/No mínimo ou abaixo2/);
-    assert.equal(await page.$$eval('.gn-module-tabs button',b=>b.map(x=>x.textContent).join()),'Estoque,Conferência,Inventário,Patrimônio,Empréstimos,Designações');
+    assert.equal(await page.$$eval('.gn-module-tabs button',b=>b.map(x=>x.textContent).join()),'Estoque,Conferência,Inventário,Patrimônio,Empréstimos,Manutenção,Designações');
     await semOverflow(page,'estoque');
     await page.click('button:text-is("Movimentar")');
     assert.equal(await page.inputValue('select[name=tipo]'),'entrada','tipo com padrão');
@@ -220,6 +228,35 @@ for(const [nome,opts] of cenarios){
     const dv=(await chamou(page,'zeladoria_emprestimo_devolver'))[0];
     assert.deepEqual([dv.item,dv.quantidade,dv.estado,dv.observacao],['it1',2,'regular',null]);
     await semOverflow(page,'empréstimos');
+    // Z5 · Manutenção: triagem, conclusão com resolução, inspeção e recorrência preventiva.
+    await page.click('.gn-module-tabs button:text-is("Manutenção")');
+    await page.waitForSelector('text=MAN-000001');
+    assert.match(await page.textContent('#alvo'),/Críticas1/);
+    await page.click('button:text-is("Detalhes")');
+    await page.waitForSelector('text=Pendente → Encaminhada');
+    assert.match(await page.textContent('#alvo'),/Urgente → Crítica/);
+    await page.selectOption('select[name=estado]','concluida');
+    await page.fill('input[name=observacao]','Lâmpada trocada');
+    await page.click('form button[type=submit]:text-is("Salvar atualização")');
+    const at=(await chamou(page,'zeladoria_manutencao_atualizar'))[0];
+    assert.deepEqual([at.manutencao,at.estado,at.prioridade,at.responsavel,at.observacao],['m1','concluida','critica','Eletricista fictício','Lâmpada trocada']);
+    const ins=page.locator('form:has(button:text-is("Registrar inspeção"))');
+    await ins.locator('input[name=titulo]').fill('Fiação exposta');
+    await ins.locator('select[name=espaco]').selectOption('e1');
+    await ins.locator('select[name=prioridade]').selectOption('urgente');
+    await ins.locator('input[name=descricao]').fill('Tomada solta (fictício)');
+    await ins.locator('button[type=submit]').click();
+    const rg=(await chamou(page,'zeladoria_manutencao_registrar'))[0];
+    assert.deepEqual([rg.espaco,rg.equipamento,rg.titulo,rg.descricao,rg.prioridade],['e1',null,'Fiação exposta','Tomada solta (fictício)','urgente']);
+    const pf=page.locator('form:has(button:text-is("Programar recorrência"))');
+    await pf.locator('input[name=servico]').fill('Revisão elétrica fictícia');
+    await pf.locator('select[name=recorrencia]').selectOption('trimestral');
+    await pf.locator('button[type=submit]').click();
+    const pv=(await chamou(page,'zeladoria_preventiva_salvar'))[0];
+    assert.deepEqual([pv.preventiva,pv.servico,pv.espaco,pv.recorrencia,pv.inicio],[null,'Revisão elétrica fictícia',null,'trimestral','2026-12-07']);
+    await page.click('button:text-is("Encerrar")');
+    assert.equal((await chamou(page,'zeladoria_preventiva_encerrar'))[0].preventiva,'pv1');
+    await semOverflow(page,'manutenção');
     await page.close();
 
     // Integrante designado para entrega: só Empréstimos, registra e não corrige responsável.
@@ -286,9 +323,29 @@ for(const [nome,opts] of cenarios){
     await page.click('.gn-module-tabs button:text-is("Empréstimos")');
     await page.waitForSelector('text=Consulta. Empréstimos');
     assert.equal((await page.$$('form')).length,0,'empréstimos só consulta');
+    await page.click('.gn-module-tabs button:text-is("Manutenção")');
+    await page.waitForSelector('text=MAN-000001');
+    assert.equal((await page.$$('form')).length,0,'manutenção só consulta');
+    await page.waitForSelector('text=Filtros fictícios do ar');
+    assert.equal((await page.$$('button:text-is("Encerrar")')).length,0);
     await page.click('.gn-module-tabs button:text-is("Conferência")');
     await page.waitForSelector('text=A liderança ainda não iniciou');
     assert.equal((await page.$$('button:text-is("Iniciar conferência")')).length,0);
+    await page.close();
+
+    // Liderança de outro ministério (A10 §20): só as próprias solicitações, sem estoque, triagem nem preventiva.
+    page=await abrir('solicitante');
+    await page.waitForSelector('text=Minhas solicitações de manutenção');
+    assert.equal((await page.$$('.gn-module-tabs')).length,0,'uma única área');
+    assert.equal((await page.$$('text=Manutenção preventiva')).length,0);
+    await page.click('button:text-is("Detalhes")');
+    assert.equal((await page.$$('button:text-is("Salvar atualização")')).length,0,'sem triagem');
+    await page.fill('input[name=titulo]','Porta emperrada');
+    await page.fill('input[name=descricao]','Porta lateral não fecha (fictício)');
+    await page.click('form button[type=submit]:text-is("Enviar solicitação")');
+    const so=(await chamou(page,'zeladoria_manutencao_registrar'))[0];
+    assert.deepEqual([so.espaco,so.titulo,so.prioridade],[null,'Porta emperrada','normal']);
+    await semOverflow(page,'solicitante');
     await page.close();
 
     // Sem perfil: mensagem, nada mais.
@@ -304,4 +361,4 @@ for(const [nome,opts] of cenarios){
 }
 await browser.close();server.close();
 if(failures.length){console.error(failures.join('\n'));process.exit(1);}
-console.log('Zeladoria · A16 Z1 a Z4: OK');
+console.log('Zeladoria · A16 Z1 a Z5: OK');

@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 0.5.8-rc.47 · homologação · A16 Z5 Zeladoria: inspeções, solicitações e manutenção preventiva
+
+- A16-12/13: aba **Manutenção**. Liderança da Zeladoria e Master registram inspeções; lideranças dos demais ministérios do campus solicitam e acompanham as próprias (A10 §20). Prioridade Normal/Urgente/Crítica, triagem, encaminhamento, situações Pendente/Encaminhada/Em execução/Concluída/Cancelada com histórico permanente e aviso ao solicitante no encerramento. Recorrências preventivas geram manutenção e alerta na data, uma vez por data.
+- Migração de homologação `20261207200536`. Teste integrado `zeladoria_z5_manutencao.sql` 🟢; `tests/zeladoria-z1.mjs` 🟢 (simulado).
+- Limitações: Obreiro sem identificação no banco; alerta avaliado ao abrir a tela até a Central de Alertas; ocupação na Agenda vem com A16-14. Relatório: `docs/homologacao-a16-z5-zeladoria-manutencao.md`.
+
 ## 0.5.8-rc.46 · homologação · A16 alinhamento Master/alertas e Z4 empréstimos, termo e devoluções
 
 - Master (`united_gestao`, Modo Gestão) opera integralmente a Zeladoria (Z1 a Z4) em qualquer campus; Gestor consulta no próprio campus. Ciência de baixa e inventário para pastor responsável, pastor do eixo Administração, Gestor e Master, deduplicada (DIR-A16-Z2/Z3).

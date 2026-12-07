@@ -459,7 +459,7 @@ const batismoStates=new Map();
  if(termosZeladoria===null){try{termosZeladoria=(await rpc('zeladoria_meus_emprestimos'))?.pendentes||[];}catch{termosZeladoria=[];}if(token!==serial)return;}
  if(termosZeladoria.length){
    if(!document.getElementById('connect-css'))document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.16'}));
-   if(!window.genesisZeladoriaTermo)await import('/zeladoria.js?v=0.5.8-rc.46');
+   if(!window.genesisZeladoriaTermo)await import('/zeladoria.js?v=0.5.8-rc.47');
    if(token!==serial)return;
    window.genesisZeladoriaTermo({target:content,pendentes:termosZeladoria,ui:{el,button,panel,field,form},service:{rpc,notify,op},
      concluir:()=>{termosZeladoria=null;render();},sair:()=>document.getElementById('logout')?.click()});
@@ -628,7 +628,7 @@ const batismoStates=new Map();
    if(!document.getElementById('connect-css')){
      document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.16'}));
    }
-   if(!window.genesisZeladoria)await import('/zeladoria.js?v=0.5.8-rc.46');
+   if(!window.genesisZeladoria)await import('/zeladoria.js?v=0.5.8-rc.47');
    if(token!==serial)return;
    if(!zeladoriaStates.has(c))zeladoriaStates.set(c,{});
    content.replaceChildren();
@@ -772,7 +772,7 @@ const batismoStates=new Map();
    const quick=el('div',{class:'gn-gen-quick'},tiles);
    // A16 Z1: atalho da contagem só para quem o servidor reconhece como designado (ou liderança) da Zeladoria no campus.
    if(site?.campus_id&&allowedPage('zeladoria'))rpc('zeladoria_contexto',{campus:site.campus_id}).then(z=>{
-     if(token===serial&&(z?.perfil?.contagem||z?.perfil?.entrega||z?.perfil?.gestor))quick.append(el('button',{type:'button',class:'gn-gen-tile',onclick:()=>go('zeladoria')},[icon('missao'),el('span',{text:'Zeladoria'})]));
+     if(token===serial&&(z?.perfil?.contagem||z?.perfil?.entrega||z?.perfil?.gestor||z?.perfil?.solicitante))quick.append(el('button',{type:'button',class:'gn-gen-tile',onclick:()=>go('zeladoria')},[icon('missao'),el('span',{text:'Zeladoria'})]));
    }).catch(()=>{});
    // A16 Z4: consulta pessoal dos empréstimos sob a própria responsabilidade (aparece só quando houver).
    const meusEmprestimos=el('div',{});

@@ -1,5 +1,5 @@
 'use strict';
-// A16 Z1 · Zeladoria: estoque de consumo (A16-02), conferência mensal (A16-03) e extrato de necessidade de compra (A16-04),
+// A16 Z1 a Z5 · Zeladoria: estoque de consumo (A16-02), conferência mensal (A16-03) e extrato de necessidade de compra (A16-04),
 // com designação de integrante para a contagem (A16 §perfis). O servidor decide o perfil (zeladoria_contexto): a liderança
 // gere no Modo Gestão; o integrante designado conta na área pessoal; a supervisão só consulta. A tela reflete o que ele devolve.
 (()=>{
@@ -45,7 +45,7 @@ window.genesisZeladoria=async function({target,campus,local,ui,service,isCurrent
   const raiz=el('div',{class:'gn-equipe gn-zeladoria'});
   target.replaceChildren(el('div',{class:'gn-connect-title'},[el('h1',{text:'Zeladoria'}),el('p',{class:'muted',text:local})]),raiz);
   const pf=ctx?.perfil||{};
-  if(!pf.gestor&&!pf.contagem&&!pf.entrega&&!pf.supervisor){
+  if(!pf.gestor&&!pf.contagem&&!pf.entrega&&!pf.supervisor&&!pf.solicitante){
     raiz.append(panel('Zeladoria',[el('p',{class:'muted',text:'Você não tem liderança, designação ou supervisão da Zeladoria neste campus.'})]));
     return;
   }
@@ -64,13 +64,15 @@ window.genesisZeladoria=async function({target,campus,local,ui,service,isCurrent
   const abas=estoque?[['estoque','Estoque','missao'],['conferencia','Conferência','agenda'],['inventario','Inventário','agenda']]:[];
   if(pf.gestor||pf.supervisor)abas.push(['patrimonio','Patrimônio','estrutura']);
   if(pf.gestor||pf.entrega||pf.supervisor)abas.push(['emprestimos','Empréstimos','pessoas']);
+  if(pf.gestor||pf.supervisor||pf.solicitante)abas.push(['manutencao','Manutenção','producao']);
   if(pf.gestor)abas.push(['equipe','Designações','pessoas']);
-  const aba=abas.some(([id])=>id===state.aba)?state.aba:(pf.gestor||pf.supervisor?'estoque':pf.contagem?'conferencia':'emprestimos');
+  const aba=abas.some(([id])=>id===state.aba)?state.aba:(pf.gestor||pf.supervisor?'estoque':pf.contagem?'conferencia':pf.entrega?'emprestimos':'manutencao');
+  const outraArea=['emprestimos','manutencao'].includes(aba);
   if(abas.length>1)raiz.append(moduleTabs('Zeladoria',aba,abas,id=>{state.aba=id;reload();}));
-  if(estoque&&aba!=='emprestimos')raiz.append(metrics([['Materiais',materiais.length],['No mínimo ou abaixo',abaixo.length,abaixo.length?undefined:'success'],
+  if(estoque&&!outraArea)raiz.append(metrics([['Materiais',materiais.length],['No mínimo ou abaixo',abaixo.length,abaixo.length?undefined:'success'],
     ['Conferência de '+mes(ctx.competencia),conf?.estado==='concluida'?'Concluída':conf?'Em andamento':ctx.conferencia_pendente?'Pendente':'Não iniciada',
       ctx.conferencia_pendente?undefined:conf?.estado==='concluida'?'success':'neutral']]));
-  if(ctx.conferencia_pendente&&pf.gestor&&aba!=='emprestimos')raiz.append(el('p',{class:'gn-alerta',role:'status',
+  if(ctx.conferencia_pendente&&pf.gestor&&!outraArea)raiz.append(el('p',{class:'gn-alerta',role:'status',
     text:'A conferência mensal está pendente desde o dia '+ctx.dia_efetivo+'. O aviso permanece até a conclusão.'}));
 
   if(aba==='estoque'){
@@ -372,6 +374,82 @@ window.genesisZeladoria=async function({target,campus,local,ui,service,isCurrent
         el('p',{class:'muted',text:'O responsável assume o termo; quem registra é o responsável pela entrega. O termo só pode ser aceito pelo próprio responsável.'})];
       raiz.append(panel('Novo empréstimo',passos));
     } else raiz.append(el('p',{class:'muted',text:'Consulta. Empréstimos e devoluções são registrados pela liderança da Zeladoria ou por integrante designado.'}));
+  }
+
+  if(aba==='manutencao'&&(pf.gestor||pf.supervisor||pf.solicitante)){
+    // A16 Z5 · Inspeções, solicitações e manutenção preventiva (A16-12, A16-13). Triagem e fluxo só pela liderança ou Master;
+    // lideranças dos demais ministérios registram e acompanham as próprias solicitações (A10 §20); a supervisão consulta.
+    const man=await rpc('zeladoria_manutencoes',{campus});
+    if(!isCurrent())return;
+    const mp=man?.perfil||{};
+    const lista=man?.manutencoes||[];
+    const prioridades=[['normal','Normal'],['urgente','Urgente'],['critica','Crítica']];
+    const situacoes=[['pendente','Pendente'],['encaminhada','Encaminhada'],['em_execucao','Em execução'],['concluida','Concluída'],['cancelada','Cancelada']];
+    const recorrencias=[['mensal','Mensal'],['trimestral','Trimestral'],['semestral','Semestral'],['anual','Anual']];
+    const nome=(l,v)=>(l.find(x=>x[0]===v)||[,v||'—'])[1];
+    const origens={inspecao:'Inspeção',solicitacao:'Solicitação',preventiva:'Preventiva'};
+    const locais=[['','Templo'],...(man?.espacos||[]).map(e=>[e.id,e.nome])];
+    const abertas=lista.filter(m=>!['concluida','cancelada'].includes(m.estado));
+    const slotM=el('div',{});
+    const abrirM=(titulo,filhos)=>{slotM.replaceChildren(panel(titulo,filhos));slotM.scrollIntoView({block:'nearest'});};
+    raiz.append(metrics([['Manutenções pendentes',abertas.length,abertas.length?undefined:'success'],
+      ['Críticas',abertas.filter(m=>m.prioridade==='critica').length,abertas.some(m=>m.prioridade==='critica')?undefined:'success'],
+      ['Urgentes',abertas.filter(m=>m.prioridade==='urgente').length,'neutral'],
+      ['Encaminhadas ou em execução',abertas.filter(m=>['encaminhada','em_execucao'].includes(m.estado)).length,'neutral']]));
+    function historico(m){
+      return table(['Data','Situação','Prioridade','Responsável','Descrição','Por'],(m.eventos||[]).map(v=>[dataHora(v.em),
+        (v.estado_anterior&&v.estado_anterior!==v.estado?nome(situacoes,v.estado_anterior)+' → ':'')+nome(situacoes,v.estado),
+        (v.prioridade_anterior&&v.prioridade_anterior!==v.prioridade?nome(prioridades,v.prioridade_anterior)+' → ':'')+nome(prioridades,v.prioridade),
+        v.responsavel||'—',v.observacao||'—',v.autor||'—']));
+    }
+    function detalheM(m){
+      const blocos=[el('p',{},[el('strong',{text:origens[m.origem]||m.origem}),' · '+m.local+(m.equipamento?' · '+m.equipamento:'')+(m.solicitante?' · por '+m.solicitante:''),el('br'),m.descricao]),
+        m.resolucao?el('p',{},[el('strong',{text:(m.estado==='cancelada'?'Motivo do cancelamento: ':'Resolução: ')}),m.resolucao]):null,
+        el('h3',{text:'Histórico'}),historico(m)];
+      if(mp.gestor&&!['concluida','cancelada'].includes(m.estado))blocos.push(el('h3',{text:'Atualizar'}),form([
+        sel('Situação','estado',situacoes,m.estado),sel('Prioridade','prioridade',prioridades,m.prioridade),
+        field('Responsável pelo encaminhamento','responsavel','text',m.responsavel||'',{maxlength:'160',placeholder:'Ex.: equipe técnica, eletricista'}),
+        field('Descrição da atualização (obrigatória para concluir ou cancelar)','observacao','text','',{maxlength:'500'})],'Salvar atualização',async v=>{
+          await mudar('zeladoria_manutencao_atualizar',{manutencao:m.id,estado:v.estado,prioridade:v.prioridade,responsavel:v.responsavel||null,observacao:v.observacao||null},
+            ['concluida','cancelada'].includes(v.estado)?'Manutenção encerrada. O solicitante foi avisado.':'Manutenção atualizada.');}),
+        el('p',{class:'muted',text:'Concluída e Cancelada encerram a manutenção; o histórico não é reaberto. Registro não equivale a aprovação financeira.'}));
+      return blocos.filter(Boolean);
+    }
+    const linhas=lista.map(m=>[m.codigo,el('span',{},[el('strong',{text:m.titulo}),el('small',{class:'muted',text:' · '+m.local+(m.equipamento?' · '+m.equipamento:'')})]),
+      origens[m.origem]||m.origem,
+      el('span',{class:m.prioridade==='critica'&&!['concluida','cancelada'].includes(m.estado)?'gn-zel-baixo':'',text:nome(prioridades,m.prioridade)}),
+      nome(situacoes,m.estado)+(m.responsavel?' · '+m.responsavel:''),dataCurta(m.criado_em),
+      acao('Detalhes',async()=>abrirM('Manutenção '+m.codigo,detalheM(m)))]);
+    raiz.append(panel(mp.gestor||mp.supervisor?'Inspeções e manutenção':'Minhas solicitações de manutenção',[
+      table(['Código','Problema · local','Origem','Prioridade','Situação','Registro','Ações'],linhas),slotM,
+      lista.length?null:el('p',{class:'muted',text:mp.gestor||mp.supervisor?'Nenhuma manutenção registrada neste campus.':'Você ainda não registrou solicitações neste campus.'})].filter(Boolean)));
+    if(mp.gestor||mp.solicitante)raiz.append(panel(mp.gestor?'Registrar inspeção':'Solicitar manutenção à Zeladoria',[form([
+      field('Problema identificado','titulo','text','',{required:'',minlength:'3',maxlength:'160',placeholder:'Ex.: ar-condicionado não refrigera'}),
+      sel('Ambiente','espaco',locais,''),
+      field('Equipamento (opcional)','equipamento','text','',{maxlength:'160'}),
+      sel('Prioridade','prioridade',prioridades,'normal'),
+      field('Descrição objetiva','descricao','text','',{required:'',minlength:'3',maxlength:'2000'})],mp.gestor?'Registrar inspeção':'Enviar solicitação',async v=>{
+        await mudar('zeladoria_manutencao_registrar',{espaco:v.espaco||null,equipamento:v.equipamento||null,titulo:v.titulo,descricao:v.descricao,prioridade:v.prioridade},
+          mp.gestor?'Inspeção registrada.':'Solicitação enviada à Zeladoria.');}),
+      el('p',{class:'muted',text:'Sem fotos nesta etapa. A Zeladoria faz a triagem, pode reclassificar a prioridade e avisa quando resolver.'})]));
+    if(mp.gestor||mp.supervisor){
+      const prev=man?.preventivas||[];
+      const slotP=el('div',{});
+      const formPrev=(p)=>form([field('Serviço','servico','text',p?.servico||'',{required:'',minlength:'3',maxlength:'160',placeholder:'Ex.: revisão do ar-condicionado'}),
+        sel('Ambiente','espaco',locais,p?.espaco||''),sel('Recorrência','recorrencia',recorrencias,p?.recorrencia||'mensal'),
+        field('Data da primeira execução','inicio','date',p?.inicio||man?.hoje||'',{required:''})],p?'Salvar recorrência':'Programar recorrência',async v=>{
+          await mudar('zeladoria_preventiva_salvar',{preventiva:p?.id||null,servico:v.servico,espaco:v.espaco||null,recorrencia:v.recorrencia,inicio:v.inicio},
+            p?'Recorrência atualizada.':'Recorrência programada.');});
+      raiz.append(panel('Manutenção preventiva',[
+        table(['Serviço','Ambiente','Recorrência','Próxima data',mp.gestor?'Ações':''],prev.map(p=>[p.servico,p.local,nome(recorrencias,p.recorrencia),dataCurta(p.proxima_data),
+          mp.gestor?el('div',{class:'gn-actions'},[acao('Editar',async()=>{slotP.replaceChildren(formPrev(p));}),
+            acao('Encerrar',async()=>{if(!confirm('Encerrar a recorrência "'+p.servico+'"? O histórico das manutenções geradas permanece.'))return;
+              await mudar('zeladoria_preventiva_encerrar',{preventiva:p.id},'Recorrência encerrada.');})]):''])),
+        prev.length?null:el('p',{class:'muted',text:'Nenhuma recorrência programada.'}),slotP,
+        mp.gestor?formPrev(null):null,
+        el('p',{class:'muted',text:'Na data, o sistema cria uma manutenção pendente e avisa a liderança, uma única vez. A ocupação do ambiente na Agenda virá com Ambientes.'})].filter(Boolean)));
+    }
+    if(!mp.gestor)raiz.append(el('p',{class:'muted',text:mp.supervisor?'Consulta. A triagem e o encaminhamento são feitos pela liderança da Zeladoria.':'A Zeladoria conduz a resolução; acompanhe a situação aqui.'}));
   }
 
   if(aba==='equipe'&&pf.gestor){
