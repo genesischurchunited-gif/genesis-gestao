@@ -28,12 +28,16 @@ const materiais=[{id:'m1',nome:'Papel toalha fictício com nome longo para testa
   {id:'m2',nome:'Desinfetante fictício',descricao:null,unidade:'litro',saldo:0,minimo:0,abaixo:true}];
 const conferencia=perfil==='supervisor'?null:{id:'cf',estado:'em_andamento',iniciada_em:'2026-12-01T12:00:00Z',concluida_em:null,
   itens:[{material:'m1',nome:'Papel toalha fictício',unidade:'pacote',saldo_sistema:2,contagem:1,divergencia:-1},{material:'m2',nome:'Desinfetante fictício',unidade:'litro',saldo_sistema:0,contagem:null,divergencia:null}]};
-const ctx={perfil:{gestor:perfil==='gestor',contagem:perfil==='contagem',entrega:perfil==='entrega',supervisor:perfil==='supervisor'},hoje:'2026-12-07',competencia:'2026-12-01',
+const ctx={perfil:{gestor:perfil==='gestor',contagem:perfil==='contagem',entrega:perfil==='entrega',supervisor:perfil==='supervisor',designa_obreiro:perfil==='gestor'},hoje:'2026-12-07',competencia:'2026-12-01',
   dia_conferencia:31,dia_efetivo:31,conferencia_pendente:false,materiais,conferencia,
   historico_conferencias:perfil==='contagem'?[]:[{id:'h1',competencia:'2026-11-01',estado:'concluida',concluida_em:'2026-11-30T15:00:00Z',divergencias:2}],
   integrantes:perfil==='gestor'?[{pessoa:'p1',nome:'Integrante fictício 1',contagem:true},{pessoa:'p2',nome:'Integrante fictício 2',contagem:false}]:null};
 const rpc=async(nome,args)=>{window.chamadas.push([nome,args]);
-  if(nome==='zeladoria_contexto')return perfil==='nenhum'?{perfil:{gestor:false,contagem:false,supervisor:false}}:perfil==='solicitante'?{perfil:{gestor:false,contagem:false,entrega:false,supervisor:false,solicitante:true}}:ctx;
+  if(nome==='zeladoria_contexto')return perfil==='nenhum'?{perfil:{gestor:false,contagem:false,supervisor:false}}:perfil==='solicitante'?{perfil:{gestor:false,contagem:false,entrega:false,supervisor:false,solicitante:true}}
+    :perfil==='obreiro'?{perfil:{gestor:false,contagem:false,entrega:false,supervisor:false,solicitante:false,obreiro:true,designa_obreiro:false},hoje:'2026-12-07',materiais}:ctx;
+  if(nome==='zeladoria_obreiros')return {obreiros:[{pessoa:'o1',nome:'Obreiro fictício 1',inicio:'2026-12-01T12:00:00Z',autor:'Pastor fictício',vinculo:true}],
+    historico:[{nome:'Obreiro fictício antigo',inicio:'2026-10-01T12:00:00Z',fim:'2026-11-01T12:00:00Z',autor:'Pastor fictício',encerrado_por:'Gestor fictício'}]};
+  if(nome==='zeladoria_obreiro_pessoas')return [{id:'o1',nome:'Obreiro fictício 1'},{id:'o2',nome:'Genesiano fictício 2'}];
   if(nome==='zeladoria_patrimonio')return {perfil:{gestor:perfil==='gestor',supervisor:perfil==='supervisor'},espacos:[{id:'e1',nome:'Sala fictícia 1'},{id:'e2',nome:'Sala fictícia 2'}],
     bens:[{id:'b1',codigo:'PAT-000001',descricao:'Cadeira plástica fictícia branca com descrição longa para quebra',valor_aquisicao:null,novo:false,origem:'legado',total:7,
       saldos:[{espaco:'e1',local:'Sala fictícia 1',estado:'bom',quantidade:5},{espaco:null,local:'Templo',estado:'regular',quantidade:2}]}],
@@ -59,13 +63,15 @@ const rpc=async(nome,args)=>{window.chamadas.push([nome,args]);
     disponiveis:perfil==='supervisor'?null:[{bem:'b1',codigo:'PAT-000001',descricao:'Cadeira fictícia',espaco:null,local:'Templo',estado:'bom',disponivel:4}],
     ministerios:perfil==='supervisor'?null:[{id:'c1',nome:'Ministério fictício'}],gcs:perfil==='supervisor'?null:[{id:'g1',nome:'GC fictício'}]};
   if(nome==='zeladoria_emp_pessoas')return [{id:'r9',nome:'Pessoa fictícia Busca'}];
-  if(nome==='zeladoria_manutencoes')return {perfil:{gestor:perfil==='gestor',supervisor:perfil==='supervisor',solicitante:perfil==='solicitante'},hoje:'2026-12-07',
+  if(nome==='zeladoria_manutencoes')return {perfil:{gestor:perfil==='gestor',supervisor:perfil==='supervisor',solicitante:perfil==='solicitante',obreiro:perfil==='obreiro'},hoje:'2026-12-07',
     espacos:[{id:'e1',nome:'Sala fictícia 1'}],
     manutencoes:[{id:'m1',codigo:'MAN-000001',origem:'solicitacao',titulo:'Lâmpada queimada',descricao:'Sala sem luz (fictício)',espaco:'e1',local:'Sala fictícia 1',
       equipamento:'Luminária 2',prioridade:'critica',estado:'encaminhada',responsavel:'Eletricista fictício',solicitante:'Líder fictício de outro ministério',resolucao:null,
       criado_em:'2026-12-06T12:00:00Z',encerrado_em:null,eventos:[
         {estado_anterior:null,estado:'pendente',prioridade_anterior:null,prioridade:'urgente',responsavel:null,observacao:'Registro de solicitação.',autor:'Líder fictício de outro ministério',em:'2026-12-06T12:00:00Z'},
-        {estado_anterior:'pendente',estado:'encaminhada',prioridade_anterior:'urgente',prioridade:'critica',responsavel:'Eletricista fictício',observacao:null,autor:'Líder fictício',em:'2026-12-06T13:00:00Z'}]}],
+        {estado_anterior:'pendente',estado:'encaminhada',prioridade_anterior:'urgente',prioridade:'critica',responsavel:'Eletricista fictício',observacao:null,autor:'Líder fictício',em:'2026-12-06T13:00:00Z'}]},
+      {id:'m2',codigo:'MAN-000002',origem:'inspecao',titulo:'Porta emperrada',descricao:'Porta lateral (fictício)',espaco:null,local:'Templo',equipamento:null,prioridade:'normal',
+        estado:'concluida',responsavel:null,solicitante:'Líder fictício',anterior:null,resolucao:'Dobradiça ajustada',criado_em:'2026-11-20T12:00:00Z',encerrado_em:'2026-11-21T12:00:00Z',eventos:[]}],
     preventivas:perfil==='solicitante'?null:[{id:'pv1',servico:'Filtros fictícios do ar',espaco:'e1',local:'Sala fictícia 1',recorrencia:'mensal',inicio:'2026-12-07',proxima_data:'2027-01-07'}]};
   return null;};
 window.montaTermo=()=>window.genesisZeladoriaTermo({target:document.getElementById('alvo'),
@@ -101,7 +107,7 @@ for(const [nome,opts] of cenarios){
     let texto=await page.textContent('#alvo');
     assert.match(texto,/Alerta de estoque mínimo/);
     assert.match(texto,/No mínimo ou abaixo2/);
-    assert.equal(await page.$$eval('.gn-module-tabs button',b=>b.map(x=>x.textContent).join()),'Estoque,Conferência,Inventário,Patrimônio,Empréstimos,Manutenção,Designações');
+    assert.equal(await page.$$eval('.gn-module-tabs button',b=>b.map(x=>x.textContent).join()),'Estoque,Conferência,Inventário,Patrimônio,Empréstimos,Manutenção,Designações,Obreiros');
     await semOverflow(page,'estoque');
     await page.click('button:text-is("Movimentar")');
     assert.equal(await page.inputValue('select[name=tipo]'),'entrada','tipo com padrão');
@@ -257,6 +263,52 @@ for(const [nome,opts] of cenarios){
     await page.click('button:text-is("Encerrar")');
     assert.equal((await chamou(page,'zeladoria_preventiva_encerrar'))[0].preventiva,'pv1');
     await semOverflow(page,'manutenção');
+    // Reincidência: novo registro ligado à manutenção encerrada; sem atualização do encerrado.
+    await page.click('button:text-is("Detalhes") >> nth=1');
+    await page.waitForSelector('text=O problema voltou?');
+    assert.equal((await page.$$('button:text-is("Salvar atualização")')).length,0,'encerrada não reabre');
+    const ri=page.locator('form:has(button:text-is("Registrar reincidência"))');
+    assert.equal(await ri.locator('input[name=titulo]').inputValue(),'Porta emperrada');
+    await ri.locator('input[name=descricao]').fill('Voltou a travar (fictício)');
+    await ri.locator('button[type=submit]').click();
+    const rr=(await chamou(page,'zeladoria_manutencao_registrar')).at(-1);
+    assert.deepEqual([rr.anterior,rr.titulo,rr.espaco],['m2','Porta emperrada',null]);
+    // Obreiros: lista, destituição, busca e designação (2FA pedido pelo serviço); histórico.
+    await page.click('.gn-module-tabs button:text-is("Obreiros")');
+    await page.waitForSelector('text=Obreiro fictício 1');
+    assert.match(await page.textContent('#alvo'),/Obreiro fictício antigo/);
+    await page.click('button:text-is("Destituir")');
+    const ox=(await chamou(page,'zeladoria_obreiro_definir'))[0];
+    assert.deepEqual([ox.campus,ox.pessoa,ox.ativo],['b','o1',false]);
+    await page.fill('input[name=busca]','fictício');
+    await page.click('form button[type=submit]:text-is("Buscar")');
+    await page.waitForSelector('text=Genesiano fictício 2');
+    assert.equal((await page.$$('text=Já é Obreiro')).length,1);
+    await page.click('button:text-is("Designar")');
+    const od=(await chamou(page,'zeladoria_obreiro_definir')).at(-1);
+    assert.deepEqual([od.pessoa,od.ativo],['o2',true]);
+    await semOverflow(page,'obreiros');
+    await page.close();
+
+    // Obreiro (COMPLEMENTO OBREIRO): estoque só consulta e manutenção do campus; sem conferência, triagem ou preventiva.
+    page=await abrir('obreiro');
+    assert.equal(await page.$$eval('.gn-module-tabs button',b=>b.map(x=>x.textContent).join()),'Estoque,Manutenção');
+    await page.waitForSelector('text=Consulta de Obreiro');
+    assert.equal((await page.$$('button:text-is("Movimentar"), button:text-is("Histórico"), form')).length,0,'estoque só consulta');
+    assert.ok(!/Conferência de/.test(await page.textContent('#alvo')));
+    await page.click('.gn-module-tabs button:text-is("Manutenção")');
+    await page.waitForSelector('text=Inspeções e manutenção');
+    await page.waitForSelector('text=Filtros fictícios do ar');
+    assert.equal((await page.$$('button:text-is("Encerrar"), button:text-is("Programar recorrência")')).length,0,'preventiva só consulta');
+    await page.click('button:text-is("Detalhes")');
+    assert.equal((await page.$$('button:text-is("Salvar atualização")')).length,0,'sem triagem');
+    const io=page.locator('form:has(button:text-is("Registrar inspeção"))');
+    await io.locator('input[name=titulo]').fill('Vazamento');
+    await io.locator('input[name=descricao]').fill('Bebedouro pingando (fictício)');
+    await io.locator('button[type=submit]').click();
+    const ro=(await chamou(page,'zeladoria_manutencao_registrar'))[0];
+    assert.deepEqual([ro.titulo,ro.anterior],['Vazamento',null]);
+    await semOverflow(page,'obreiro');
     await page.close();
 
     // Integrante designado para entrega: só Empréstimos, registra e não corrige responsável.
@@ -361,4 +413,4 @@ for(const [nome,opts] of cenarios){
 }
 await browser.close();server.close();
 if(failures.length){console.error(failures.join('\n'));process.exit(1);}
-console.log('Zeladoria · A16 Z1 a Z5: OK');
+console.log('Zeladoria · A16 Z1 a Z5 e Obreiro: OK');

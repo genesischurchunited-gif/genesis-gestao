@@ -43,7 +43,7 @@ begin
   perform set_config('request.jwt.claims',claims[2],true);
   perform public.alternar_modo_sessao(gen_random_uuid(),false);
   ctx:=public.zeladoria_contexto(b);
-  assert (ctx->'perfil'->>'solicitante')::boolean and not (ctx->'perfil'->>'gestor')::boolean and ctx->'materiais' is null, 'solicitante sem estoque';
+  assert (ctx->'perfil'->>'solicitante')::boolean and not (ctx->'perfil'->>'gestor')::boolean and coalesce(ctx->'materiais','null'::jsonb)='null'::jsonb, 'solicitante sem estoque';
   begin perform public.zeladoria_manutencao_registrar(gen_random_uuid(),b,espr,null,'Lâmpada queimada','Sala sem luz','normal'); raise exception 'ambiente de outro campus';
   exception when invalid_parameter_value then null; end;
   begin perform public.zeladoria_manutencao_registrar(gen_random_uuid(),b,esp,null,'Lâmpada queimada','Sala sem luz','baixa'); raise exception 'prioridade inválida';

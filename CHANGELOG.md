@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## 0.5.8-rc.48 · homologação · A16 Z5 alinhamento e Obreiro
+
+- COMPLEMENTO OBREIRO: atribuição institucional por campus (função `obreiro` em `campus_responsaveis`), designada e destituída pelo pastor responsável local, pelo Gestor ou pelo Master, sem autodesignação, com 2FA, vigência, histórico e auditoria. O Obreiro consulta o estoque, recebe o alerta de mínimo, vê a manutenção do campus, registra inspeção e recebe os alertas de manutenção, em qualquer modo. Destituição revoga na hora. Aba **Obreiros** na Zeladoria.
+- DIR-A16-Z5-MANUTENCAO-RC47: reincidência como novo registro ligado ao encerrado; preventiva vencida após intervalo sem acesso gera uma pendência representativa com as datas vencidas, sem mudar a âncora; Master opera integralmente.
+- Cadastro Base: a lista "Pastor responsável e Tesouraria" deixa de mostrar designações de Obreiro.
+- Migração de homologação `20261207203715`. Testes integrados `zeladoria_z5_alinhamento_obreiro.sql` 🟢 e regressão `zeladoria_z5_manutencao.sql` 🟢; ensaio da reversão 🟡 parcial; `tests/zeladoria-z1.mjs` 🟢 (simulado). Relatório: `docs/homologacao-a16-z5-alinhamento-obreiro.md`.
+
 ## 0.5.8-rc.47 · homologação · A16 Z5 Zeladoria: inspeções, solicitações e manutenção preventiva
 
 - A16-12/13: aba **Manutenção**. Liderança da Zeladoria e Master registram inspeções; lideranças dos demais ministérios do campus solicitam e acompanham as próprias (A10 §20). Prioridade Normal/Urgente/Crítica, triagem, encaminhamento, situações Pendente/Encaminhada/Em execução/Concluída/Cancelada com histórico permanente e aviso ao solicitante no encerramento. Recorrências preventivas geram manutenção e alerta na data, uma vez por data.

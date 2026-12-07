@@ -76,7 +76,8 @@ window.genesisCadastroBase=async function({target,campus,local,ui,service,isCurr
   }
 
   if(active==='responsaveis'){
-    const list=data.responsaveis||[];
+    // Obreiro é designado na Zeladoria (A16 · COMPLEMENTO OBREIRO); aqui só pastor responsável e Tesouraria.
+    const list=(data.responsaveis||[]).filter(r=>roles.some(x=>x[0]===r.funcao));
     body.append(panel('Pastor responsável e Tesouraria',[
       el('p',{class:'muted',text:'Recebem os alertas internos de alteração das formas de contribuição. A designação exige confirmação em dois fatores.'}),
       ...(list.length?list.map(r=>line(r.nome,label(roles,r.funcao),perm.admin?[act('Encerrar',()=>{
