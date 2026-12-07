@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## Homologação · piloto Worship: cenário fictício populado e relatório W01–W24 (cliente rc.37)
+
+- Cenário TESTE/FICTÍCIO da Bahia populado com o roteiro oficial da rc.37: nove fichas (Pedro no Vocal e na bateria) e Mariana como líder fictícia de Comunicação, sem conta de acesso. Teste integrado com exclusão seletiva aprovado. Um segundo marcador criado em paralelo (`20261207110523`) foi removido pela corretiva `20261207110847`. As fichas não são elegíveis à escala até decisão sobre o Termo do Genesiano em homologação. Rodapé e hashes da rc.37 conferidos na URL oficial. Relatório em `docs/homologacao-piloto-worship-cenario-e-matriz.md`.
+
 ## 0.5.8-rc.37 · homologação · Selo TESTE/FICTÍCIO em Equipes e Escala
 
 - Selo visível "TESTE · FICTÍCIO" nas fichas marcadas no registro estruturado `genesis_private.registros_ficticios` (DIR-PILOTO-WORSHIP-DADOS-TESTE-E-MIGRACAO). A marca vem do ID consultado em `pessoas_ficticias(campus)`, não do nome. Aparece em Equipes ministeriais (integrantes e seleção para vínculo) e na Escala do culto (designações, seleção, pendentes e extrato do WhatsApp com `[TESTE]`). Se a consulta falhar, a tela segue sem o selo.
