@@ -30,7 +30,7 @@ Fontes: A10 §§7 e 12, A09 §§19–21 e matriz W19. Ordem: DIR-PILOTO-WORSHIP-
 
 ## Publicação
 
-Ver STATUS e `central-operacional/CLAUDE.txt` (SHA, rodapé e hashes).
+Homologa oficial `homologacao-adendo-15` em `3de03d7`. O deploy do Cloudflare terminou com sucesso e o rodapé mostra 0.5.8-rc.36. Os hashes de `/`, `app.js`, `escala.js`, `repertorio.js`, `whatsapp.js` e `app.css` na URL oficial são iguais aos do commit.
 
 ## Reversão
 
