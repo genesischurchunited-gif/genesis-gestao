@@ -91,6 +91,7 @@ for(const [nome,opts] of cenarios){
     assert.ok(!(await page.$$eval('#alvo a',a=>a.some(x=>/^javascript:/i.test(x.getAttribute('href'))))),'sem link javascript:');
     assert.match(t,/Proposta 2 · aguardando homologação/);assert.match(t,/A versão homologada anterior continua válida/);
     assert.match(t,/Histórico de versões \(2\)/);
+    assert.equal(await page.$$eval('#alvo button',b=>b.filter(x=>x.textContent==='Compartilhar repertório no WhatsApp').length),1);
     await page.click('text=Homologar proposta 2');
     await page.waitForFunction(()=>window.chamadas.some(c=>c[0]==='repertorio_homologar'&&c[1].versao==='v2'&&c[1].campus==='b'));
     // Catálogo: retirada visível ao líder, editar, retirar e reativar.
@@ -149,7 +150,7 @@ for(const [nome,opts] of cenarios){
     await page.goto(origin+'/teste.html?perfil=integrante&modo=culto');
     await page.waitForSelector('[data-versao=homologada]');
     const ti=await page.textContent('#alvo');
-    assert.ok(!/Proposta|Histórico|Alterar|Homologar/.test(ti),'integrante só lê a homologada');
+    assert.ok(!/Proposta|Histórico|Alterar|Homologar|Compartilhar/.test(ti),'integrante só lê a homologada');
     await layout('integrante');
     await page.goto(origin+'/teste.html?perfil=vazio&modo=culto');
     await page.waitForFunction(()=>document.getElementById('alvo').textContent.includes('Ainda não há repertório homologado'));

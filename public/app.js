@@ -610,9 +610,9 @@ const batismoStates=new Map();
    if(!document.getElementById('connect-css')){
      document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.16'}));
    }
-   if(!window.genesisEscala)await import('/escala.js?v=0.5.8-rc.35');
-   if(page==='repertorio'&&!window.genesisRepertorio)await import('/repertorio.js?v=0.5.8-rc.35');
-   if(page==='ensaios'&&!window.genesisEnsaios)await import('/ensaios.js?v=0.5.8-rc.35');
+   if(!window.genesisEscala)await import('/escala.js?v=0.5.8-rc.36');
+   if(page==='repertorio'&&!window.genesisRepertorio)await import('/repertorio.js?v=0.5.8-rc.36');
+   if(page==='ensaios'&&!window.genesisEnsaios)await import('/ensaios.js?v=0.5.8-rc.36');
    if(token!==serial)return;
    content.replaceChildren();
    const isCurrent=()=>token===serial&&shell.isConnected;

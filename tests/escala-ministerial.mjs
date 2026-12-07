@@ -114,6 +114,12 @@ for(const [nome,opts] of cenarios){
     await page.click('#alvo button:has-text("Publicar escala do")');
     await page.waitForFunction(()=>window.chamadas.some(c=>c[0]==='escala_publicar'));
     assert.equal(await page.evaluate(()=>window.chamadas.find(c=>c[0]==='escala_publicar')[1].componente),'cV');
+    // B6: extrato para WhatsApp só no ministério editável, sem a parte do outro ministério.
+    assert.equal(await page.$$eval('#alvo button',b=>b.filter(x=>x.textContent==='Compartilhar no WhatsApp').length),1);
+    await page.click('#alvo button:text-is("Compartilhar no WhatsApp")');
+    await page.waitForSelector('.gn-whatsapp-texto');
+    const wt=await page.inputValue('.gn-whatsapp-texto');
+    assert.match(wt,/WORSHIP VOCAL FICTÍCIO/);assert.ok(!wt.includes('Tecladista fictício')&&!wt.includes('Integrante fictício em rascunho'),'sem outro ministério nem rascunho');
     // Retirada: rascunho direto; publicada pede motivo.
     await page.click('.gn-equipe-item[data-resposta=rascunho] >> text=Retirar');
     await page.waitForFunction(()=>window.chamadas.some(c=>c[0]==='escala_remover'&&c[1].designacao==='d2'&&c[1].motivo===null));
@@ -129,7 +135,7 @@ for(const [nome,opts] of cenarios){
     // Leitura: sem ações.
     await page.goto(origin+'/teste.html?perfil=leitor');
     await page.waitForSelector('.gn-escala-estado');
-    assert.equal(await page.$$eval('#alvo button',b=>b.filter(x=>/Designar|Publicar|Retirar/.test(x.textContent)).length),0);
+    assert.equal(await page.$$eval('#alvo button',b=>b.filter(x=>/Designar|Publicar|Retirar|Compartilhar/.test(x.textContent)).length),0);
     await page.goto(origin+'/teste.html?perfil=vazio');
     await page.waitForFunction(()=>document.getElementById('alvo').textContent.includes('Nenhuma ocorrência na Agenda'));
     // Minha escala: confirmar ou recusar; visão do culto integrada.

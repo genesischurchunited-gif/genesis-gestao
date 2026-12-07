@@ -99,10 +99,10 @@ function editor({ui,service,isCurrent,campus,ocorrencia,dia,base,podeHomologar,c
 }
 
 // Repertório de uma ocorrência: versão homologada para leitores; proposta, edição, homologação e histórico para quem edita.
-window.genesisRepertorioCulto=async function({target,campus,ocorrencia,dia,ui,service,isCurrent}){
+window.genesisRepertorioCulto=async function({target,campus,ocorrencia,dia,ui,service,isCurrent,local}){
   const {el,button,panel}=ui;
   const {rpc,notify,op}=service;
-  const recarregar=()=>window.genesisRepertorioCulto({target,campus,ocorrencia,dia,ui,service,isCurrent});
+  const recarregar=()=>window.genesisRepertorioCulto({target,campus,ocorrencia,dia,ui,service,isCurrent,local});
   let r;
   try{r=await rpc('repertorio_culto',{campus,ocorrencia,dia});}
   catch(error){if(isCurrent())target.replaceChildren(panel('Repertório',[el('p',{class:'muted',text:error.message})]));return;}
@@ -130,6 +130,12 @@ window.genesisRepertorioCulto=async function({target,campus,ocorrencia,dia,ui,se
       slot.replaceChildren(editor({ui,service,isCurrent,campus,ocorrencia,dia,base:(r.proposta||r.homologada)?.itens||[],podeHomologar:r.pode_homologar,catalogo,recarregar}));}
     catch(error){if(isCurrent())notify(error.message);}
   },false)]),slot);
+  // Worship B6: extrato do repertório homologado para WhatsApp, por quem edita o repertório (A10 §12). Sem API paga.
+  if(r.homologada&&r.pode_editar)corpo.push(el('div',{class:'gn-actions'},[button('Compartilhar repertório no WhatsApp',async()=>{
+    try{if(!window.genesisWhatsapp)await import('/whatsapp.js?v=0.5.8-rc.36');if(!isCurrent())return;
+      slot.replaceChildren(window.genesisWhatsapp.repertorio({ui,notify,repertorio:r,campus:local||''}));}
+    catch(error){if(isCurrent())notify(error.message);}
+  })]),slot);
   if((r.historico||[]).length)corpo.push(el('details',{class:'gn-repertorio-historico'},[el('summary',{text:'Histórico de versões ('+r.historico.length+')'}),
     el('ul',{},r.historico.map(h=>el('li',{text:'Versão '+h.versao+' · '+momento(h.criada_em)+' · '+(h.autor||'—')+' · '+(h.homologada?'homologada':'não homologada')}))) ]));
   target.replaceChildren(panel('Repertório · '+titulo,corpo.filter(Boolean)));
@@ -153,7 +159,7 @@ window.genesisRepertorio=async function({target,campus,local,ui,service,isCurren
     const seletor=sel('Ocorrência da Agenda','ocorrencia',ocorrencias.map(o=>[o.id,quando(o)+' · '+o.titulo]),atual.id);
     seletor.querySelector('select').addEventListener('change',e=>{state.ocorrencia=e.target.value;reload();});
     raiz.append(seletor,area);
-    await window.genesisRepertorioCulto({target:area,campus,ocorrencia:atual.id,dia:String(atual.inicio_local).slice(0,10),ui,service,isCurrent});
+    await window.genesisRepertorioCulto({target:area,campus,ocorrencia:atual.id,dia:String(atual.inicio_local).slice(0,10),ui,service,isCurrent,local});
     if(!isCurrent())return;
   }else raiz.append(panel('Repertório do culto',[el('p',{class:'muted',text:'Nenhuma ocorrência na Agenda nos próximos 60 dias.'})]));
   if(!catalogo.pode_gerir)return;

@@ -73,6 +73,11 @@ window.genesisEscala=async function({target,campus,local,ui,service,isCurrent,st
       const rascunhos=(m.designacoes||[]).filter(d=>!d.publicada).length;
       if(rascunhos)corpo.push(el('div',{class:'gn-actions'},[acao('Publicar escala do '+m.nome,()=>mudar('escala_publicar',{ocorrencia:atual.id,dia,componente:m.componente_id},
         'Escala publicada. A equipe confirma em Minha escala.'),false)]));
+      // Worship B6: extrato manual para WhatsApp só do próprio ministério (A10 §7; A09 §§19–21). Sem API paga.
+      corpo.push(el('div',{class:'gn-actions'},[acao('Compartilhar no WhatsApp',async()=>{
+        if(!window.genesisWhatsapp)await import('/whatsapp.js?v=0.5.8-rc.36');if(!isCurrent())return;
+        slot.replaceChildren(window.genesisWhatsapp.escala({ui,notify,ministerio:m,culto:culto.ocorrencia,campus:local}));slot.scrollIntoView({block:'nearest'});
+      })]));
     }else corpo.push(el('p',{class:'muted',text:'Somente leitura: parte publicada pela liderança deste ministério.'}));
     corpo.push(slot);
     raiz.append(panel(m.nome,corpo.filter(Boolean)));
@@ -134,14 +139,14 @@ window.genesisMinhaEscala=async function({target,ui,service,isCurrent}){
           }),
           // Worship B5a: versão homologada para escalados (Worship e Mídia); edição para o Condutor do culto (A10 §§9–12).
           button('Repertório',async()=>{
-            try{if(!window.genesisRepertorioCulto)await import('/repertorio.js?v=0.5.8-rc.35');if(!isCurrent())return;
+            try{if(!window.genesisRepertorioCulto)await import('/repertorio.js?v=0.5.8-rc.36');if(!isCurrent())return;
               await window.genesisRepertorioCulto({target:detalhe,campus:d.campus_id,ocorrencia:d.ocorrencia_id,dia:d.dia,ui,service,isCurrent});
               detalhe.scrollIntoView({block:'nearest'});}
             catch(error){if(isCurrent())notify(error.message);}
           }),
           // Worship B5b: o Condutor do Culto propõe o ensaio do próprio culto (A10 §14; deliberação 8). O servidor confere a função.
           !d.iniciada&&d.resposta!=='recusada'&&d.funcao==='Condutor do Culto'?button('Propor ensaio',async()=>{
-            try{if(!window.genesisProporEnsaio)await import('/ensaios.js?v=0.5.8-rc.35');if(!isCurrent())return;
+            try{if(!window.genesisProporEnsaio)await import('/ensaios.js?v=0.5.8-rc.36');if(!isCurrent())return;
               await window.genesisProporEnsaio({target:slot,d,ui,service,isCurrent});}
             catch(error){if(isCurrent())notify(error.message);}
           }):null
@@ -152,12 +157,12 @@ window.genesisMinhaEscala=async function({target,ui,service,isCurrent}){
   // Worship B5b: ensaios convocados, justificativa antecipada e propostas do Condutor.
   const ensaiosAlvo=el('div',{class:'gn-ensaios-meus'});raiz.append(ensaiosAlvo);
   const abrirRepertorio=async(campus,ocorrencia,dia)=>{
-    try{if(!window.genesisRepertorioCulto)await import('/repertorio.js?v=0.5.8-rc.35');if(!isCurrent())return;
+    try{if(!window.genesisRepertorioCulto)await import('/repertorio.js?v=0.5.8-rc.36');if(!isCurrent())return;
       const alvo=el('div',{});ensaiosAlvo.append(alvo);
       await window.genesisRepertorioCulto({target:alvo,campus,ocorrencia,dia,ui,service,isCurrent});alvo.scrollIntoView({block:'nearest'});}
     catch(error){if(isCurrent())notify(error.message);}
   };
-  try{if(!window.genesisMeusEnsaios)await import('/ensaios.js?v=0.5.8-rc.35');if(!isCurrent())return;
+  try{if(!window.genesisMeusEnsaios)await import('/ensaios.js?v=0.5.8-rc.36');if(!isCurrent())return;
     await window.genesisMeusEnsaios({target:ensaiosAlvo,ui:{...ui,field:ui.field||((l,n,t='text',v='',a={})=>el('label',{class:'gn-field'},[el('span',{text:l}),el('input',{name:n,type:t,value:v,...a})]))},service,isCurrent,abrirRepertorio});}
   catch(error){}
   const outras=(permutas||[]).filter(x=>!(x.estado==='pendente'&&x.recebida));
