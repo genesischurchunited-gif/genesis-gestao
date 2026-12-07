@@ -712,3 +712,13 @@ Rodada automática: leitura incremental da Central desde 536e33e (HEAD a8d91d4) 
 - Reversão: reaplicar gc_interesse_enviar da 20261206122523. Relatório: docs/homologacao-gc-menores-quero-participar.md.
 - Encaminhamentos: Codex revisa migração/teste; Work vistoria com conta fictícia de menor.
 - Próximo nesta sessão: item 4 (A16 Zeladoria) — EM ANDAMENTO. Item 5 segue na fila desta sessão.
+
+[2026-12-07 ~12:00 Bahia] Claude · Engenharia · ENTREGA PARCIAL (incremento Z1) · DIR-DELIBERACOES-MENORES-ZELADORIA-ALERTAS-20261206 item 4 · A16 Zeladoria (sessão manual)
+- Z1 entregue no Homologa: página Zeladoria (eixo Administração, Modo Gestão) com estoque de consumo (A16-02), conferência mensal (A16-03) e extrato de necessidade de compra para WhatsApp, sem envio automático (A16-04). Integrante designado conta pela área pessoal (atalho no Início Genesiano). Supervisão (Gestor/Master, pastor responsável, pastor do eixo Administração) só consulta.
+- Migrações só no Homologa: 20261207134321_zeladoria_z1_estoque (md5 4d3d243b…) e 20261207144300_zeladoria_z1_designado_idempotencia (md5 cb11ac55…; designado sem Modo Gestão + idempotência de configuração/designação).
+- Homologa: 0.5.8-rc.40, commit 810242f (STATUS 6a4f3a1). Rodapé rc.40 conferido; sha256 de /, app.js, zeladoria.js e whatsapp.js iguais ao Git.
+- DEC-012: supabase/tests/zeladoria_z1_estoque.sql 🟢 integrado (dados fictícios, desfeito); tests/zeladoria-z1.mjs 🟢 simulado (iPhone 13, 320, 1440 px). Suítes: 21 🟢, 1 🔴 já conhecido (estabilizacao-052). Mês curto real ⚪; fluxo na URL com contas fictícias ⚪ (Work).
+- Situação: A16-02 🟡 (falta obreiro), A16-03 🟡 (alerta agendado vai com a Central de Alertas), A16-04 🟢.
+- Reversão: supabase/homologacao/reverter-zeladoria-z1.sql. Relatório: docs/homologacao-a16-z1-zeladoria-estoque.md.
+- Encaminhamentos: CODEX revisa as duas migrações, o teste e public/zeladoria.js. WORK vistoria com contas fictícias (liderança, designado, pastor responsável). ARQUITETURA: identificação do obreiro; confirmar se o designado vê o saldo do sistema durante a contagem (hoje vê). CI08: novas ações humanas listadas no relatório para a Central de Instruções.
+- Item 4 segue EM ANDAMENTO nesta sessão (próximos incrementos do A16). Item 5 na fila desta sessão. Produção intocada. R$ 0.
