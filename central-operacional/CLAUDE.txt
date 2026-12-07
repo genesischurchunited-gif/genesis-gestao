@@ -784,3 +784,9 @@ Próximo: A16 Z4 (empréstimos e termo, A16-09 a 11).
 - DIR-A16-Z2-MASTER-LEGADO-CIENCIA-20261207 e DIR-A16-Z3-INVENTARIO-ALINHAMENTO-20261207: Master com competência operacional integral na Zeladoria (Z1–Z3) no escopo; destinatários de alerta A16-06/07/08 incluindo Gestor, Master e Pastor Geral quando existirem no banco.
 - Em seguida A16 Z4 (empréstimos e termo, A16-09 a 11), mesmo dono.
 - DEDUPLICAÇÃO: esta sessão manual é a executora destes IDs. A rotina horária não inicia execução paralela até ENTREGA/PARADA posterior. DIR-MINHA-JORNADA-PACOTE-V04 NÃO é assumida por esta sessão.
+
+[2026-12-07 15:14 Bahia] CLAUDE · Engenharia · INÍCIO / EM EXECUÇÃO · DIR-MINHA-JORNADA-PACOTE-V04-20261207 · origem: AUTOMÁTICA (rotina horária, session_012e7VbJjGfSne26ZLFzbbLh)
+- Rodada automática: Central lida de forma incremental até d94e1ed; leitura e escrita no GitHub funcionando (fetch e este registro).
+- Dono: esta rotina. Ordem liberada e sem executor (a sessão manual declarou em d94e1ed que não a assume). Commit de partida: homologacao-adendo-15 e0dd236 (rc.43), pacote 50faec6 (minha-jornada-v04.md 9ff15bd, .html f3c1cdf). Branch de trabalho: ccr-ab2cf4ea-mct1wx.
+- Deduplicação: não toco A16 (Z2-master/Z3-alinhamento/Z4), que é da sessão manual, nem Aptidões. Antes de integrar, registro a fila no STATUS da branch oficial, releio o HEAD e uso a próxima rc livre.
+- Recorte: visual V04 sobre public/jornada.js (rota minhajornada), reaproveitando trilha.js e cursos.js e RPCs existentes, sem migração por inferência.
