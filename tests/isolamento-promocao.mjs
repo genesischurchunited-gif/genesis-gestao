@@ -2,7 +2,7 @@
 // Execução: node tests/isolamento-promocao.mjs
 import assert from 'node:assert/strict';
 import {readFileSync, readdirSync} from 'node:fs';
-import {verificar, nivelSuperior, SOMENTE_HOMOLOGACAO} from '../supabase/promocao/verificar-isolamento.mjs';
+import {verificar, nivelSuperior, SOMENTE_HOMOLOGACAO} from '../supabase/isolamento/verificar-pacote.mjs';
 
 const mig = readdirSync('supabase/migrations').filter(f => f.endsWith('.sql')).sort();
 const bloqueadas = mig.filter(f => verificar('supabase/migrations/' + f).achados.length).map(f => f.slice(0, 14));

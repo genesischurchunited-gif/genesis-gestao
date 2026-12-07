@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 // DIR-ISOLAMENTO-DADOS-FICTICIOS-PRODUCAO-20261207 · verificador estático do pacote de promoção.
 // Regra do Diretor: migram as funcionalidades, não os dados fictícios usados nos testes.
-// Uso: node supabase/promocao/verificar-isolamento.mjs [arquivo.sql ...]
+// Uso: node supabase/isolamento/verificar-pacote.mjs [arquivo.sql ...]
 //   Sem argumentos: classifica todas as migrações versionadas de supabase/migrations.
 //   Com argumentos: verifica os arquivos do pacote (migrações ou forward.sql de supabase/releases/<versão>/).
+// Complementa verificar-migracoes.py (que classifica supabase/migrations): este verifica qualquer arquivo de pacote, inclusive
+// forward.sql e cópias renomeadas de roteiros do Homologa, e o saneamento destrutivo pelo marcador.
 // Saída 0: nenhum arquivo do pacote transfere registro fictício. Saída 1: há bloqueio; a promoção afetada não segue.
 // Não conecta a banco algum; lê só arquivos do repositório.
 import {readFileSync, readdirSync} from 'node:fs';
@@ -12,12 +14,9 @@ import {fileURLToPath} from 'node:url';
 
 const raiz = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
 
-// Migrações exclusivas do Homologa. Nunca entram em pacote de promoção.
-export const SOMENTE_HOMOLOGACAO = new Map([
-  ['20261207110523', 'Executa a carga fictícia do piloto Worship ao ser aplicada (select cenario_worship_bahia_aplicar()).'],
-  ['20261207110847', 'Remove a carga da 20261207110523 e a estrutura duplicada; par de efeito líquido zero no esquema.'],
-  ['20261207115052', 'Cria a tabela de credenciais das contas temporárias de teste; nenhum código depende dela.'],
-]);
+// Migrações exclusivas do Homologa: fonte única em supabase/isolamento/lista-somente-homologacao.txt (também usada por verificar-migracoes.py).
+export const SOMENTE_HOMOLOGACAO = new Map(readFileSync(join(raiz, 'supabase', 'isolamento', 'lista-somente-homologacao.txt'), 'utf8')
+  .split('\n').filter(l => l.trim() && !l.startsWith('#')).map(l => { const [v, ...m] = l.trim().split(/\s+/); return [v, m.join(' ')]; }));
 
 // Retira comentários de linha e o conteúdo de blocos com cifrão ($$ ... $$), deixando só os comandos executados na aplicação.
 export function nivelSuperior(sql) {
