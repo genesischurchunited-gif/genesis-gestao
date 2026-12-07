@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 0.5.8-rc.35 · homologação · Worship B5b: ensaios
+
+- "Ensaios do Worship" em Ministérios (A10 §§14–15 e 17, W16–W17). A liderança cadastra ensaios já homologados, únicos ou semanais, com culto vinculado, local e observações. Ensaio conjunto gera um só evento interno na Agenda e uma só reserva, com verificação de conflito. O Condutor escalado propõe o ensaio do próprio culto em Minha escala; a liderança do Vocal homologa ou recusa com motivo. Convocação sem duplicidade em "Meus ensaios", com justificativa antecipada e acesso ao repertório. A liderança registra presença a partir do dia do ensaio. A ausência não altera a escala.
+- Migração `20261206165906_worship_b5b_ensaios` (homologação). Detalhes em `docs/homologacao-rc35-worship-b5b-ensaios.md`.
+
 ## 0.5.8-rc.34 · homologação · Worship B5a: catálogo musical e repertório
 
 - Catálogo musical por campus (A10 §8, W12) e "Repertório do culto" em Ministérios (A10 §§10–13, W13–W15, W18). A liderança do Vocal gere o catálogo e monta repertórios com antecedência. O Condutor do Culto escalado propõe o repertório e acrescenta músicas. Medley com repetição e ordem interna, tom de execução por item e versões com histórico. Só a liderança principal do Vocal homologa; a versão anterior vale até nova homologação. Escalados do Worship e da Mídia veem a versão homologada pelo botão "Repertório" em Minha escala. Selo de urgência a 24 horas. Ordem por botões, sem arraste (🟡).
