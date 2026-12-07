@@ -796,3 +796,8 @@ body.dashboard:not(.dark) {
 .gn-ensaio-pessoas{margin:0;padding-left:18px;display:grid;gap:8px}
 .gn-ensaio-pessoas li{overflow-wrap:anywhere}
 .gn-ensaio-pessoas select{min-height:44px;max-width:100%}
+/* Worship B6 · Extrato para WhatsApp */
+.gn-whatsapp{margin:8px 0;display:grid;gap:8px}
+.gn-whatsapp-texto{width:100%;max-width:100%;box-sizing:border-box;font:inherit;font-size:.92em;line-height:1.4;white-space:pre-wrap;padding:8px;border:1px solid var(--gn-borda,#d9d9d9);border-radius:8px}
+.gn-whatsapp-abrir{min-height:44px;display:inline-flex;align-items:center;padding:0 14px;border-radius:8px;border:1px solid currentColor;text-decoration:none;font-weight:600}
+.gn-whatsapp-form{display:grid;gap:6px}

@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 0.5.8-rc.36 · homologação · Worship B6: extrato para WhatsApp
+
+- "Compartilhar no WhatsApp" na Escala do culto e no Repertório (A10 §§7 e 12, W19). A liderança gera o texto do próprio ministério: cabeçalho institucional, campus, situação parcial, definitiva ou atualizada, culto, data e horário, funções agrupadas com nomes, EM ABERTO só nas funções marcadas e link para Minha escala. O repertório homologado sai numerado, com medleys, tons e links. Compartilhamento pelo menu do aparelho, pelo WhatsApp com mensagem preenchida ou por cópia, sem API paga. Escala Geral do pastor (🔴) e extrato por período (🟡) pendentes.
+- Sem migração. Detalhes em `docs/homologacao-rc36-worship-b6-whatsapp.md`.
+
 ## 0.5.8-rc.35 · homologação · Worship B5b: ensaios
 
 - "Ensaios do Worship" em Ministérios (A10 §§14–15 e 17, W16–W17). A liderança cadastra ensaios já homologados, únicos ou semanais, com culto vinculado, local e observações. Ensaio conjunto gera um só evento interno na Agenda e uma só reserva, com verificação de conflito. O Condutor escalado propõe o ensaio do próprio culto em Minha escala; a liderança do Vocal homologa ou recusa com motivo. Convocação sem duplicidade em "Meus ensaios", com justificativa antecipada e acesso ao repertório. A liderança registra presença a partir do dia do ensaio. A ausência não altera a escala.
