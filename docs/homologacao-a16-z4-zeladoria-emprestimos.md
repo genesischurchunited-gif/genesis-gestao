@@ -1,4 +1,4 @@
-# Homologação · A16 Z4 · Zeladoria: empréstimos, termo e devoluções, com alinhamento do Master (0.5.8-rc.44)
+# Homologação · A16 Z4 · Zeladoria: empréstimos, termo e devoluções, com alinhamento do Master (0.5.8-rc.45)
 
 Ordens: DIR-DELIBERACOES-MENORES-ZELADORIA-ALERTAS-20261206 item 4 (A16 incremental), DIR-A16-Z2-MASTER-LEGADO-CIENCIA-20261207 e DIR-A16-Z3-INVENTARIO-ALINHAMENTO-20261207. Ambiente: Homologa (`parpcubvauslnoxszdis`). Sem dados reais. Produção intocada.
 

@@ -1,11 +1,17 @@
 # Histórico de versões
 
-## 0.5.8-rc.44 · homologação · A16 alinhamento Master/alertas e Z4 empréstimos, termo e devoluções
+## 0.5.8-rc.45 · homologação · A16 alinhamento Master/alertas e Z4 empréstimos, termo e devoluções
 
 - Master (`united_gestao`, Modo Gestão) opera integralmente a Zeladoria (Z1 a Z4) em qualquer campus; Gestor consulta no próprio campus. Ciência de baixa e inventário para pastor responsável, pastor do eixo Administração, Gestor e Master, deduplicada (DIR-A16-Z2/Z3).
 - Z4 (A16-09 a 11): empréstimos para Ministério, GC ou Externo; responsável do Cadastro Único; bens por local e conservação; designação "entrega"; termo versionado e imutável com aceite ou contestação; bloqueio de navegação por termo pendente; correção de responsável; devoluções parciais com transferência informacional; alerta único de atraso; lembrete para copiar; "Meus empréstimos" no Início Genesiano.
 - Migrações de homologação: `20261207181257`, `20261207182252`, `20261207182521`, `20261207182800`. Testes integrados `zeladoria_master_alertas.sql` e `zeladoria_z4_emprestimos.sql` 🟢; regressões Z1 a Z3 🟢; `tests/zeladoria-z1.mjs` 🟢 (simulado).
 - Limitações: bloqueio do termo só no aplicativo (🟡); alertas avaliados ao abrir a tela até a Central de Alertas; Pastor Geral sem identificação no banco; regularização sem devolução sem regra aprovada. Relatório: `docs/homologacao-a16-z4-zeladoria-emprestimos.md`.
+- Numeração: a rc.44 foi usada em paralelo por outra sessão (Minha Jornada V04); esta entrega passa a rc.45 e incorpora a rc.44.
+
+## 0.5.8-rc.44 · homologação · Minha Jornada V04: caminhada e Minha Formação
+
+- DIR-MINHA-JORNADA-PACOTE-V04-20261207: **Minha jornada** passa a ter as abas **Minha caminhada**, com o percurso V04 em zigue-zague, e **Minha Formação**. A caminhada vai do Cadastro Único à conclusão (Termo antes do Gabinete), mostra o momento atual e abre o detalhe por toque ou teclado. O Termo continua pelo fluxo existente da Trilha. Formação mostra cursos, atuações e turmas abertas; inscrições seguem em Meus cursos. Erro com nova tentativa e "sem ficha" passam a ser estados distintos. Certificados, pontos e medalhas aparecem como ainda sem registro.
+- Sem migração. Navegador `tests/navegador-estabilizacao.mjs` 🟢 (simulado, 320/390/768/1440 px). Relatório e instrução humana: `docs/homologacao-minha-jornada-v04.md`. Reversão: `git revert` do recorte.
 
 ## 0.5.8-rc.43 · homologação · A16 Z3 Zeladoria: inventário semestral e PDF
 
