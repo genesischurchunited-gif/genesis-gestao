@@ -34,7 +34,7 @@ Fontes: A10 §§14, 15 e 17, Complemento Worship integrado v1.0 (deliberação 8
 
 ## Publicação
 
-PENDENTE
+Homologa oficial `homologacao-adendo-15` em `da5f2d7`. O deploy do Cloudflare terminou com sucesso e o rodapé mostra 0.5.8-rc.35. Os hashes de `/`, `app.js`, `escala.js`, `repertorio.js`, `ensaios.js` e `app.css` na URL oficial são iguais aos do commit. O fluxo autenticado não foi verificado a partir do contêiner, que não tem acesso ao Supabase.
 
 ## Reversão
 
