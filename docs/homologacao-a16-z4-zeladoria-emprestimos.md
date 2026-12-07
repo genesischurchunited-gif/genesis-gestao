@@ -1,4 +1,4 @@
-# Homologação · A16 Z4 · Zeladoria: empréstimos, termo e devoluções, com alinhamento do Master (0.5.8-rc.45)
+# Homologação · A16 Z4 · Zeladoria: empréstimos, termo e devoluções, com alinhamento do Master (0.5.8-rc.46)
 
 Ordens: DIR-DELIBERACOES-MENORES-ZELADORIA-ALERTAS-20261206 item 4 (A16 incremental), DIR-A16-Z2-MASTER-LEGADO-CIENCIA-20261207 e DIR-A16-Z3-INVENTARIO-ALINHAMENTO-20261207. Ambiente: Homologa (`parpcubvauslnoxszdis`). Sem dados reais. Produção intocada.
 
@@ -57,6 +57,7 @@ A `20261207182521` corrige uma referência ambígua na devolução, encontrada p
 | `supabase/tests/zeladoria_master_alertas.sql`: Master opera Z1, Z2 e Z3 em outro campus; cadastro legado sem valor; baixa justificada e idempotente; Master no Modo Genesiano barrado; Gestor só consulta e fora do campus nada vê; ciência a Master, Gestor e pastor sem duplicidade; Gestor de outro campus fora | Integrado no Homologa, dados fictícios, desfeito ao fim | 🟢 TESTE_OK |
 | `supabase/tests/zeladoria_z4_emprestimos.sql`: responsável de outro campus e externo sem destinatário recusados; registro idempotente; duplo comprometimento recusado; designado registra; não designado barrado; transferência e baixa respeitam o emprestado; texto aprovado; liderança não aceita por terceiro; aceite único; contestação exige motivo e libera; integrante não corrige; correção gera v2 e o novo responsável aceita; termo aceito não troca de responsável; supervisão consulta e não devolve; alerta de atraso único; indeterminado não atrasa; avisos de termo e de contestação; termo imutável e permanente; devolução parcial com nova condição, acima do pendente recusada, total encerra; patrimônio preservado; transferência informacional; sem baixa | Integrado no Homologa, dados fictícios, desfeito ao fim | 🟢 TESTE_OK |
 | Regressão `zeladoria_z1_estoque.sql`, `zeladoria_z2_patrimonio.sql` (duas vezes, após cada mudança na retirada de saldo) e `zeladoria_z3_inventario.sql` | Integrado | 🟢 |
+| Reexecução de `zeladoria_z4_emprestimos.sql` após a migração `20261207191914` de outra sessão (gatilhos de revogação em vínculos, lideranças e situação) | Integrado | 🟢 TESTE_OK |
 | `tests/zeladoria-z1.mjs` (Z1 a Z4: designações, empréstimo completo, lembrete, devolução, perfil de entrega, tela do termo com aceite, contestação e saída; iPhone 13, 320 px, 1440 px) | Simulado | 🟢 |
 | Demais suítes | Simulado/estático | 21 🟢 · 1 🔴 já conhecido (`estabilizacao-052`) |
 | Concorrência real de duas sessões (duas baixas ou dois empréstimos ao mesmo tempo) | Não executado; há bloqueio de linha e trava de operação no servidor | ⚪ |
@@ -67,7 +68,7 @@ A `20261207182521` corrige uma referência ambígua na devolução, encontrada p
 
 - Z4: `supabase/homologacao/reverter-zeladoria-z4.sql` (mantém Z1 a Z3).
 - Alinhamento: `supabase/homologacao/reverter-zeladoria-master-alertas.sql`.
-- Interface: voltar ao commit da rc.43 (`739c716`).
+- Interface: voltar ao estado da rc.45 (`8f23db6`), que já contém a rc.43 e a rc.44.
 
 ## Encaminhamentos
 

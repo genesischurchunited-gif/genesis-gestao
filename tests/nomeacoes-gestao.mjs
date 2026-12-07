@@ -28,7 +28,9 @@ const ctxN={pode_nomear:true,pode_global:united,campus:united?null:'b',
   secretaria:united||new URLSearchParams(location.search).get('perfil')==='secretaria'?null:{
     permitidas:[{pessoa_id:'s1',nome:'Secretária fictícia',desde:'2026-12-01T12:00:00Z',na_secretaria:true},
       {pessoa_id:'s2',nome:'Ex-secretária fictícia',desde:'2026-11-20T12:00:00Z',na_secretaria:false}],
-    elegiveis:[{pessoa_id:'s3',nome:'Integrante da Secretaria fictícia'}]}};
+    elegiveis:[{pessoa_id:'s3',nome:'Integrante da Secretaria fictícia'}],
+    historico:[{pessoa_id:'s4',nome:'Ex-integrante fictícia',desde:'2026-11-01T12:00:00Z',revogado_em:'2026-12-05T12:00:00Z',causa:'perda_elegibilidade'},
+      {pessoa_id:'s5',nome:'Ex-líder fictício',desde:'2026-10-01T12:00:00Z',revogado_em:'2026-11-05T12:00:00Z',causa:'manual'}]}};
 const rpc=async(nome,args)=>{window.chamadas.push([nome,args]);if(args.pessoa==='p2')throw Error('A pessoa precisa possuir vínculo ativo neste campus');return 'id';};
 window.monta=()=>{const alvo=document.getElementById('alvo');alvo.replaceChildren(window.genesisNomeacoes({axis:{eixo_id:'e1',nome:'Eixo fictício'},ctxN,
   campus:united?null:'b',local:'Campus fictício',ui:{el,button,panel,form,sel},service:{rpc,notify,op:()=>'op-'+window.chamadas.length,reload:async()=>window.monta()}}))};`;
@@ -104,6 +106,13 @@ for(const [nome,opts] of cenarios){
     await page.click('.gn-nomeacao-bloco:nth-of-type(3) .gn-nomeacao-linha button:text-is("Revogar")');
     await page.waitForFunction(()=>window.chamadas.length===5);
     assert.deepEqual(await page.evaluate(()=>{const a=window.chamadas[4];return [a[0],a[1].pessoa,a[1].ativo];}),['secretaria_nomeacao_definir','s1',false]);
+    // Complemento rc.42: histórico com data e causa, sem ação de reativar.
+    const hist=await page.textContent('.gn-nomeacao-bloco:nth-of-type(3)');
+    assert.match(hist,/Histórico recente/);
+    assert.match(hist,/Revogada automaticamente: saiu da Secretaria/);
+    assert.match(hist,/Revogada por Master ou Gestor/);
+    assert.match(hist,/retorno exige nova concessão/);
+    assert.equal(await page.$$eval('.gn-nomeacao-bloco:nth-of-type(3) .gn-nomeacao-linha button',x=>x.map(b=>b.textContent).filter(t=>t!=='Revogar').length),0,'histórico sem botão');
     // Sem rolagem horizontal e sem rede externa.
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),'sem rolagem horizontal');
     assert.equal(externos.length,0);

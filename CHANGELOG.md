@@ -1,12 +1,17 @@
 # Histórico de versões
 
-## 0.5.8-rc.45 · homologação · A16 alinhamento Master/alertas e Z4 empréstimos, termo e devoluções
+## 0.5.8-rc.46 · homologação · A16 alinhamento Master/alertas e Z4 empréstimos, termo e devoluções
 
 - Master (`united_gestao`, Modo Gestão) opera integralmente a Zeladoria (Z1 a Z4) em qualquer campus; Gestor consulta no próprio campus. Ciência de baixa e inventário para pastor responsável, pastor do eixo Administração, Gestor e Master, deduplicada (DIR-A16-Z2/Z3).
 - Z4 (A16-09 a 11): empréstimos para Ministério, GC ou Externo; responsável do Cadastro Único; bens por local e conservação; designação "entrega"; termo versionado e imutável com aceite ou contestação; bloqueio de navegação por termo pendente; correção de responsável; devoluções parciais com transferência informacional; alerta único de atraso; lembrete para copiar; "Meus empréstimos" no Início Genesiano.
 - Migrações de homologação: `20261207181257`, `20261207182252`, `20261207182521`, `20261207182800`. Testes integrados `zeladoria_master_alertas.sql` e `zeladoria_z4_emprestimos.sql` 🟢; regressões Z1 a Z3 🟢; `tests/zeladoria-z1.mjs` 🟢 (simulado).
 - Limitações: bloqueio do termo só no aplicativo (🟡); alertas avaliados ao abrir a tela até a Central de Alertas; Pastor Geral sem identificação no banco; regularização sem devolução sem regra aprovada. Relatório: `docs/homologacao-a16-z4-zeladoria-emprestimos.md`.
-- Numeração: a rc.44 foi usada em paralelo por outra sessão (Minha Jornada V04); esta entrega passa a rc.45 e incorpora a rc.44.
+- Numeração: a rc.44 foi usada em paralelo por outra sessão (Minha Jornada V04) e a rc.45 por outra (Nomeações · complemento da Secretaria); esta entrega passa a rc.46 e incorpora ambas.
+
+## 0.5.8-rc.45 · homologação · Nomeações: complemento da Secretaria (elegibilidade e revogação automática)
+
+- DIR-NOMEACOES-GESTAO-20261207, complemento aprovado pelo Diretor (ARQUITETURA.txt 5d4f9d4). Podem receber a permissão específica quem tem vínculo ativo **ou** liderança vigente (principal ou compartilhada) na Secretaria do campus; nenhuma das duas condições nomeia sozinha. Perder a última condição revoga a permissão automaticamente, com data e causa. O retorno não reativa: exige nova concessão por Master ou Gestor com autenticador. Troca de função interna não revoga. A tela mostra o histórico recente com a causa.
+- Servidor: migração `20261207191914` (Homologa). Testes integrados `supabase/tests/nomeacoes_secretaria_revogacao.sql` 🟢, regressões `nomeacoes_secretaria.sql` e `nomeacoes_gestao.sql` 🟢; navegador `tests/nomeacoes-gestao.mjs` 🟢 (simulado). Reversão: `supabase/homologacao/reverter-nomeacoes-secretaria-revogacao.sql`. Relatório: `docs/homologacao-rc45-nomeacoes-secretaria-complemento.md`.
 
 ## 0.5.8-rc.44 · homologação · Minha Jornada V04: caminhada e Minha Formação
 

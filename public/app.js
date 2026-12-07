@@ -459,7 +459,7 @@ const batismoStates=new Map();
  if(termosZeladoria===null){try{termosZeladoria=(await rpc('zeladoria_meus_emprestimos'))?.pendentes||[];}catch{termosZeladoria=[];}if(token!==serial)return;}
  if(termosZeladoria.length){
    if(!document.getElementById('connect-css'))document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.16'}));
-   if(!window.genesisZeladoriaTermo)await import('/zeladoria.js?v=0.5.8-rc.45');
+   if(!window.genesisZeladoriaTermo)await import('/zeladoria.js?v=0.5.8-rc.46');
    if(token!==serial)return;
    window.genesisZeladoriaTermo({target:content,pendentes:termosZeladoria,ui:{el,button,panel,field,form},service:{rpc,notify,op},
      concluir:()=>{termosZeladoria=null;render();},sair:()=>document.getElementById('logout')?.click()});
@@ -628,7 +628,7 @@ const batismoStates=new Map();
    if(!document.getElementById('connect-css')){
      document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.16'}));
    }
-   if(!window.genesisZeladoria)await import('/zeladoria.js?v=0.5.8-rc.45');
+   if(!window.genesisZeladoria)await import('/zeladoria.js?v=0.5.8-rc.46');
    if(token!==serial)return;
    if(!zeladoriaStates.has(c))zeladoriaStates.set(c,{});
    content.replaceChildren();
@@ -1145,7 +1145,7 @@ const batismoStates=new Map();
    const nomeacoes=await rpc('nomeacoes_contexto',{eixo:axis.eixo_id,campus:c==='united'?null:c}).catch(()=>null);
    if(token!==serial)return;
    if(nomeacoes?.pode_nomear){
-     if(!window.genesisNomeacoes)await import('/nomeacoes.js?v=0.5.8-rc.42');
+     if(!window.genesisNomeacoes)await import('/nomeacoes.js?v=0.5.8-rc.45');
      if(token!==serial)return;
      content.append(window.genesisNomeacoes({axis,ctxN:nomeacoes,campus:c==='united'?null:c,local,
        ui:{el,button,panel,form,sel},service:{rpc,op,notify,reload:render}}));
