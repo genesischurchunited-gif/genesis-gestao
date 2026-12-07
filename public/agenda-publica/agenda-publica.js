@@ -107,7 +107,7 @@ async function load(){
     if(!params.get('campus')){
       const names=[...new Set(events.map(e=>e.campus))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
       const select=$('campus'), chosen=select.value;
-      select.replaceChildren(el('option',{value:'',text:'Todos os campus'}),...names.map(n=>el('option',{value:n,text:n})));
+      select.replaceChildren(el('option',{value:'',text:'Todos os campos'}),...names.map(n=>el('option',{value:n,text:n})));
       select.value=names.includes(chosen)?chosen:'';
       select.hidden=names.length<2;
     }
@@ -137,7 +137,7 @@ $('next').onclick=()=>{date=view==='semana'?new Date(date.getFullYear(),date.get
 $('today').onclick=()=>{date=new Date();load();};
 $('views').addEventListener('click',event=>{const b=event.target.closest('button[data-view]');if(!b)return;view=b.dataset.view;load();});
 $('search').addEventListener('input',render);
-$('campus').addEventListener('change',()=>{campusFilter=$('campus').value;$('campusName').textContent=campusFilter||'Todos os campus';render();});
+$('campus').addEventListener('change',()=>{campusFilter=$('campus').value;$('campusName').textContent=campusFilter||'Todos os campos';render();});
 try{
   client=window.supabase.createClient(window.genesisConfig.endpoint,window.genesisConfig.key,{
     auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}

@@ -29,7 +29,14 @@ const storage={
   if(saved&&/^[^\s@]+@[^\s@]+$/.test(saved)){$('email').value=saved;$('rememberEmail').checked=true;}
   else if(saved)storage.clear();
 }
-$('rememberEmail').addEventListener('change',()=>{if(!$('rememberEmail').checked)storage.clear();});
+// DIR-ARQ-MENU-GESTAO-E-LOGIN (reaberto): ao marcar, confere se o navegador permite guardar; se não, avisa de modo discreto.
+// No iPhone, Safari e o atalho da Tela de Início guardam dados separados: marcar em cada um.
+storage.works=()=>{try{const k=rememberKey+'.teste';localStorage.setItem(k,'1');const ok=localStorage.getItem(k)==='1';localStorage.removeItem(k);return ok;}catch{return false;}};
+$('rememberEmail').addEventListener('change',()=>{
+  const note=$('rememberNote');note.hidden=true;note.textContent='';
+  if(!$('rememberEmail').checked){storage.clear();return;}
+  if(!storage.works()){$('rememberEmail').checked=false;note.textContent='Este navegador não permitiu guardar o e-mail neste dispositivo.';note.hidden=false;}
+});
 // A15-C01-R008 · Carregamento com progresso real: cada etapa avança quando concluída.
 const loadingSteps=['Validando sua sessão','Carregando permissões','Preparando seu ambiente'];
 function loading(step){

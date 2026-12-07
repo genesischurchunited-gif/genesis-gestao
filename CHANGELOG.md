@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 0.5.8-rc.39 · homologação · Login, autocadastro e recuperação de senha
+
+- DIR-LOGIN-CADASTRE-SE: botão secundário **Cadastre-se** no login. DIR-AUTOCADASTRO-ENTRADA-LOGIN: faixa **Já sou cadastrado · Entrar** abaixo de Continuar; **Trocar igreja** só após a escolha; faixa **Voltar ao login** na recuperação; Agenda Pública com "Todos os campos". DIR-ARQ-MENU-GESTAO-E-LOGIN: "Lembrar meu e-mail" testa a gravação e avisa quando o navegador recusa. Sem migração. Catálogo de habilidades pendente de itens (Arquitetura). Relatório em `docs/homologacao-rc39-login-autocadastro.md`.
+
 ## 0.5.8-rc.38 · homologação · Nomeações na Gestão (DIR-NOMEACOES-GESTAO-20261207)
 
 - Painel **Nomear liderança** na visão do eixo (Modo Gestão): pastor(a) de eixo (campus ou United) e liderança de ministério, com ficha existente, confirmação e encerramento com histórico. Painel **Liderados** leva a Equipes ministeriais.

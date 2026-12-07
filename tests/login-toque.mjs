@@ -91,7 +91,10 @@ try{
     // Armazenamento bloqueado: o login continua.
     await pg.reload();await pg.waitForSelector('#enter:not([disabled])');
     await pg.evaluate(()=>{Object.defineProperty(window,'localStorage',{get(){throw Error('bloqueado')}});});
-    await pg.check('#rememberEmail');
+    // rc.39 (DIR-ARQ-MENU-GESTAO-E-LOGIN reaberto): sem armazenamento, a opção desmarca e avisa de modo discreto.
+    await pg.click('#rememberEmail');
+    assert.equal(await pg.isChecked('#rememberEmail'),false,'desmarca quando não pode guardar');
+    assert.match(await pg.textContent('#rememberNote'),/não permitiu guardar/);
     await entrar('pessoa.ficticia@example.invalid','senha-ficticia-4');
     assert.equal(await pg.evaluate(()=>document.getElementById('message').textContent.includes('Não foi possível entrar')),false);
     assert.equal(await pg.evaluate(()=>document.documentElement.scrollWidth===document.documentElement.clientWidth),true);

@@ -53,3 +53,9 @@
 .gp-form .gp-invalido.gp-check, .gp-form .gp-aceite:has(.gp-invalido) { border-color:#b00020; }
 .gp-form .gp-erro { display:block; margin-top:.3rem; color:#b00020; font-weight:650; }
 .gp-form .gp-falha { color:#b00020; font-weight:650; }
+
+/* DIR-AUTOCADASTRO-ENTRADA-LOGIN-20261206 · faixa secundária abaixo da ação principal (autocadastro e recuperação) */
+.gp-faixa { display: flex; align-items: center; justify-content: center; min-height: 44px; max-width: 760px; margin: 1rem auto 0;
+  padding: .6rem 1rem; border: 1px solid var(--line, #c9c6c2); border-radius: 8px; color: inherit; font-weight: 600;
+  text-decoration: none; text-align: center; overflow-wrap: anywhere; box-sizing: border-box; }
+.gp-faixa:hover, .gp-faixa:focus-visible { border-color: #e98236; }

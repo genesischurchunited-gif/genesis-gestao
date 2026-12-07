@@ -16,14 +16,20 @@
     campus.append(element('option', name, { value: code }));
   }
   selector.append(label, campus, element('button', 'Continuar', { type: 'submit' }));
-  root.replaceChildren(selector);
+  // DIR-AUTOCADASTRO-ENTRADA-LOGIN-20261206: na escolha da igreja, a entrada no sistema fica numa faixa secundária abaixo
+  // de "Continuar"; "Trocar igreja" só aparece depois da escolha, quando leva de fato de volta à seleção.
+  const entrar = element('a', 'Já sou cadastrado · Entrar', { class: 'gp-faixa', href: '/' });
+  const trocar = document.getElementById('gp-trocar');
+  root.replaceChildren(selector, entrar);
   selector.addEventListener('submit', event => {
     event.preventDefault();
     if (!Object.hasOwn(campuses, campus.value)) return;
     root.replaceChildren();
+    trocar.hidden = false;
     openCampus(campus.value).catch(() => {
       status.textContent = 'Não foi possível carregar o autocadastro. Volte e tente novamente.';
-      root.replaceChildren(selector);
+      trocar.hidden = true;
+      root.replaceChildren(selector, entrar);
     });
   });
 
@@ -44,7 +50,8 @@
       config = result.data;
     } catch {
       status.textContent = 'Não foi possível consultar o cadastro deste campus. Selecione a igreja para tentar novamente.';
-      root.replaceChildren(selector);
+      trocar.hidden = true;
+      root.replaceChildren(selector, entrar);
       return;
     }
 

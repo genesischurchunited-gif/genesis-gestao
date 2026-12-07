@@ -1433,8 +1433,8 @@ window.supabase={
   console.log('Histórico pessoal de visitas · visualização em modo restrito: OK');
   await open('/');
   await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");
-  // CO-0006 · tela de login: "Cadastro de Pessoas" (não "Cadastro Único"), Agenda pública e mostrar/ocultar senha preservados.
-  assert.equal(await evaluate("[...document.querySelectorAll('.gl-links a')].map(a=>a.textContent+'='+a.getAttribute('href')).join('|')"),'Agenda pública=/agenda-publica/|Cadastro de Pessoas=/autocadastro/');
+  // CO-0006 · tela de login: "Cadastre-se" (DIR-LOGIN-CADASTRE-SE; antes "Cadastro de Pessoas"), Agenda pública e mostrar/ocultar senha preservados.
+  assert.equal(await evaluate("[...document.querySelectorAll('.gl-links a')].map(a=>a.textContent+'='+a.getAttribute('href')).join('|')"),'Agenda pública=/agenda-publica/|Cadastre-se=/autocadastro/');
   assert.equal(await evaluate("!!document.getElementById('togglePassword')"),true);
   await evaluate("window.modoRestrito=true;window.semAtribuicao=true;document.getElementById('email').value='pessoa@example.invalid';document.getElementById('password').value='teste123';document.getElementById('loginForm').requestSubmit()");
   await until("document.querySelector('.gn-gen-hero')");
