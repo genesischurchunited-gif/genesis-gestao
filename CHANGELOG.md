@@ -1,6 +1,6 @@
 # Histórico de versões
 
-## 0.5.8-rc.51 · candidata · A16-16 Mutirões da Zeladoria
+## 0.5.8-rc.51 · homologação · A16-16 Mutirões da Zeladoria
 
 - A liderança organiza mutirões em Zeladoria → Mutirões, com ocorrência única na Agenda, horário, ambientes, convite de WhatsApp e registro de presença.
 - O convite autenticado abre a inscrição no Modo Genesiano. A inscrição fica vinculada à pessoa e ao campus e aparece no histórico pessoal.
