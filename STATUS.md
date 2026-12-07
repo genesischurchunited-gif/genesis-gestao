@@ -118,3 +118,7 @@ A candidata do Adendo 14 está no Cloudflare Pages com Supabase de homologação
 ## Adendo 15 · 0.5.8-rc.2
 
 Frente coordenada em `integracao/adendo-15`. [Reconciliação, testes por requisito e reversão](docs/homologacao-adendo-15-rc2.md). Referência de produção permanece 0.5.6.
+
+## A16-16 · Mutirões da Zeladoria
+
+Em execução pelo Work 2, executor único, na branch `work2/a16-16`. Base de código RC 50 `1557f2aa1e3ab1cc58b56d1127d29427e5245668`. Origem: ordem direta do Diretor e SOL-PASSAGEM-WORK2-A16-16-20261207, com correção `6448aae`. Homologa conferido em `3d0cb54`. Custo adicional R$ 0.
