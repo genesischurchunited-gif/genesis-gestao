@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## Preparação · isolamento de dados fictícios na promoção (sem nova versão de cliente)
+
+- DIR-ISOLAMENTO-DADOS-FICTICIOS-PRODUCAO-20261207: inventário do marcador no Homologa (117 marcas, 16 tabelas, derivados todos marcados). Achado crítico: a migração `20261207110523` executa carga fictícia e a `20261207110847` a remove; as duas e a `20261207115052` (credenciais de teste) ficam fora de todo pacote de promoção. Ensaio em transação desfeita confirmou efeito líquido zero e risco de dados fictícios em produção caso a promoção pare entre as duas. Novo verificador `supabase/promocao/verificar-isolamento.mjs` (teste `tests/isolamento-promocao.mjs`) e conferência somente leitura `supabase/promocao/conferir-isolamento-pos-promocao.sql`. Seis contas antigas de domínio de teste fora do marcador encaminhadas à Arquitetura. Relatório em `docs/isolamento-dados-ficticios-producao.md`. Produção não lida nem alterada.
+
 ## 0.5.8-rc.39 · homologação · Login, autocadastro e recuperação de senha
 
 - DIR-LOGIN-CADASTRE-SE: botão secundário **Cadastre-se** no login. DIR-AUTOCADASTRO-ENTRADA-LOGIN: faixa **Já sou cadastrado · Entrar** abaixo de Continuar; **Trocar igreja** só após a escolha; faixa **Voltar ao login** na recuperação; Agenda Pública com "Todos os campos". DIR-ARQ-MENU-GESTAO-E-LOGIN: "Lembrar meu e-mail" testa a gravação e avisa quando o navegador recusa. Sem migração. Catálogo de habilidades pendente de itens (Arquitetura). Relatório em `docs/homologacao-rc39-login-autocadastro.md`.
