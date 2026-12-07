@@ -217,7 +217,7 @@ window.genesisZeladoria=async function({target,campus,local,ui,service,isCurrent
         gere&&b.total>0?acao('Baixar',async()=>abrir('Baixa definitiva · '+b.codigo,[form([
           sel('Origem (local · conservação)','origem',origens(b),origens(b)[0]?.[0]),field('Quantidade','quantidade','number','',{min:'1',step:'1',required:''}),
           field('Justificativa (obrigatória)','justificativa','text','',{required:'',minlength:'3',maxlength:'500'})],'Registrar baixa',async v=>{
-          if(!confirm('Registrar a baixa definitiva? O pastor responsável e o pastor do eixo recebem ciência.'))return;const o=partir(v.origem);
+          if(!confirm('Registrar a baixa definitiva? Pastor responsável, pastor do eixo Administração, Gestor e Master recebem ciência.'))return;const o=partir(v.origem);
           await mudar('zeladoria_bem_baixar',{bem:b.id,quantidade:Number(v.quantidade),espaco:o.espaco,estado:o.estado,justificativa:v.justificativa},'Baixa registrada.');}),
           el('p',{class:'muted',text:'Baixa não é empréstimo. Fica no registro permanente, sem aprovação prévia.'})])):null,
         gere?acao('Editar',async()=>abrir('Editar · '+b.codigo,[form([field('Descrição','descricao','text',b.descricao,{required:'',maxlength:'300'}),
