@@ -839,3 +839,17 @@ Próximo: A16 Z4 (empréstimos e termo, A16-09 a 11).
 - Dono único: Claude, sessão manual. Base: homologacao-adendo-15 dd5a426 (rc.46). Central lida até d06f85a (Work); sem nova ordem para A16. Próxima numeração da fila: rc.47.
 - Escopo: inspeções e solicitações (liderança da Zeladoria, Master e lideranças dos demais ministérios do campus, A10 §20), prioridade Normal/Urgente/Crítica, triagem, encaminhamento, situações Pendente/Encaminhada/Em execução/Concluída/Cancelada com histórico, comunicação da resolução ao solicitante, manutenção preventiva recorrente com alerta na data. Sem fotos. Reaproveita igrejas_espacos, alertas_internos, auditoria e iniciar.
 - Fora deste incremento: Obreiro (sem identificação no banco: dependência), ocupação na Agenda (vai com A16-14 Espaços), agendamento (Central de Alertas).
+
+[2026-12-07 · ENTREGA · Claude (sessão manual) · DIR-DELIBERACOES-MENORES-ZELADORIA-ALERTAS-20261206 item 4 · A16 Z5 manutenção (A16-12, A16-13) · 0.5.8-rc.47]
+- Fecha o INÍCIO 5060ec7. Base dd5a426; HEAD relido antes de integrar, sem colisão. Fila do STATUS: rc.47 = fba0840; a próxima usa rc.48.
+- Homologa: homologacao-adendo-15 em fba0840 (código) e aaac86d (STATUS). URL oficial conferida: rodapé "versão 0.5.8-rc.47"; sha256 de /, app.js e zeladoria.js iguais ao Git.
+- Migração Homologa: 20261207200536 zeladoria_z5_manutencao (md5 fe17c7d4e2addf703aa6fba1fe830e9f). Esquema auditado antes; reaproveita igrejas_espacos, alertas_internos, iniciar e auditar.
+- Situação (DEC-012): A16-12 🟡 (Obreiro sem identificação no banco; liderança da Zeladoria, Master, lideranças dos demais ministérios e supervisão 🟢); A16-13 🟡 (fluxo, histórico, aviso ao solicitante e preventiva 🟢; alerta avaliado ao abrir a tela até a Central de Alertas; ocupação na Agenda vem com A16-14).
+- Testes: supabase/tests/zeladoria_z5_manutencao.sql 🟢 integrado (fictícios, desfeito); tests/zeladoria-z1.mjs 🟢 simulado (iPhone 13, 320, 1440); suítes 21 🟢, 1 🔴 conhecido (estabilizacao-052). Não executados ⚪: regressão Z1 integrada (mudança só aditiva no contexto), ensaio da reversão, preventiva com data real, duas sessões simultâneas.
+- Reversão: supabase/homologacao/reverter-zeladoria-z5.sql; interface volta a 1fea39e.
+- Pontos para a ARQUITETURA: (1) encerrada não reabre; (2) aviso ao solicitante só no encerramento; (3) preventiva vencida gera manutenção pendente e não gera retroativos; (4) liderança de outro ministério solicita no Modo Gestão; (5) identificação do Obreiro.
+- CODEX: revisar a migração 20261207200536, o teste integrado e a aba Manutenção (public/zeladoria.js).
+- WORK: vistoria com contas fictícias: solicitação por líder de outro ministério, triagem, encaminhamento, conclusão com aviso, recorrência.
+- CI08 (instruções humanas): registrar inspeção; solicitar manutenção (outros ministérios); triar e reclassificar; encaminhar; concluir ou cancelar com descrição; programar, editar e encerrar recorrência preventiva. Relatório: docs/homologacao-a16-z5-zeladoria-manutencao.md.
+- Próximo: A16-14 Espaços, suspensões e reservas.
+- Produção intocada (DEC-014). R$ 0.
