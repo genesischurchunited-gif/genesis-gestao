@@ -1,5 +1,5 @@
 'use strict';
-// A16 Z1 a Z5, A16-14 (e Obreiro) · Zeladoria: estoque de consumo (A16-02), conferência mensal (A16-03) e extrato de necessidade de compra (A16-04),
+// A16 Z1 a Z5, A16-14, A16-15 (e Obreiro) · Zeladoria: estoque de consumo (A16-02), conferência mensal (A16-03) e extrato de necessidade de compra (A16-04),
 // com designação de integrante para a contagem (A16 §perfis). O servidor decide o perfil (zeladoria_contexto): a liderança
 // gere no Modo Gestão; o integrante designado conta na área pessoal; a supervisão só consulta. A tela reflete o que ele devolve.
 (()=>{
@@ -67,11 +67,12 @@ window.genesisZeladoria=async function({target,campus,local,ui,service,isCurrent
   if(pf.gestor||pf.supervisor)abas.push(['patrimonio','Patrimônio','estrutura']);
   if(pf.gestor||pf.entrega||pf.supervisor)abas.push(['emprestimos','Empréstimos','pessoas']);
   if(pf.gestor||pf.supervisor||pf.solicitante||pf.obreiro)abas.push(['manutencao','Manutenção','producao']);
+  if(pf.gestor||pf.supervisor||pf.obreiro)abas.push(['limpeza','Limpeza','agenda']);
   if(pf.gestor||pf.supervisor||pf.obreiro)abas.push(['ambientes','Ambientes','estrutura']);
   if(pf.gestor)abas.push(['equipe','Designações','pessoas']);
   if(pf.designa_obreiro)abas.push(['obreiros','Obreiros','usuario']);
   const aba=abas.some(([id])=>id===state.aba)?state.aba:(pf.gestor||pf.supervisor||soObreiro?'estoque':pf.contagem?'conferencia':pf.entrega?'emprestimos':pf.solicitante?'manutencao':abas[0]?.[0]);
-  const outraArea=['emprestimos','manutencao','ambientes','obreiros'].includes(aba);
+  const outraArea=['emprestimos','manutencao','limpeza','ambientes','obreiros'].includes(aba);
   if(abas.length>1)raiz.append(moduleTabs('Zeladoria',aba,abas,id=>{state.aba=id;reload();}));
   if(soObreiro&&!outraArea)raiz.append(metrics([['Materiais',materiais.length],['No mínimo ou abaixo',abaixo.length,abaixo.length?undefined:'success']]));
   if(estoque&&!outraArea)raiz.append(metrics([['Materiais',materiais.length],['No mínimo ou abaixo',abaixo.length,abaixo.length?undefined:'success'],
@@ -468,6 +469,95 @@ window.genesisZeladoria=async function({target,campus,local,ui,service,isCurrent
     }
     if(!mp.gestor)raiz.append(el('p',{class:'muted',text:mp.obreiro?'Obreiro: registra inspeções e acompanha. A triagem e o encaminhamento são feitos pela liderança da Zeladoria.'
       :mp.supervisor?'Consulta. A triagem e o encaminhamento são feitos pela liderança da Zeladoria.':'A Zeladoria conduz a resolução; acompanhe a situação aqui.'}));
+  }
+
+  if(aba==='limpeza'&&(pf.gestor||pf.supervisor||pf.obreiro)){
+    // A16-15 · Limpeza ordinária. Equipes recorrentes com composição editável, líder funcional e ambientes; datas na Agenda
+    // institucional (série + revisão por ocorrência, sem reescrever o passado). Sem escala de serviço nem vínculo ministerial.
+    const lp=await rpc('zeladoria_limpeza',{campus});
+    if(!isCurrent())return;
+    const g=lp?.perfil?.gestor;
+    const equipes=lp?.equipes||[];
+    const ocs=lp?.ocorrencias||[];
+    const quando=v=>v?String(v).slice(0,10).split('-').reverse().join('/'):'—';
+    const hora=v=>v?String(v).slice(11,16):'';
+    const freq=[['semanal','Semanal'],['quinzenal','Quinzenal'],['mensal','Mensal (mesmo dia do mês)'],['diaria','Diária'],['personalizada','A cada N dias'],['unica','Única']];
+    const freqNome=(f,n)=>f==='personalizada'?'A cada '+n+' dias':(freq.find(x=>x[0]===f)||[,f])[1];
+    const slotL=el('div',{});
+    const abrirL=(titulo,filhos)=>{slotL.replaceChildren(panel(titulo,filhos));slotL.scrollIntoView({block:'nearest'});};
+    raiz.append(metrics([['Equipes de limpeza',equipes.length],['Próximas limpezas',ocs.filter(o=>!o.cancelada).length,'neutral'],
+      ['Equipes sem líder',equipes.filter(e=>!e.integrantes.some(i=>i.lider)).length,equipes.some(e=>!e.integrantes.some(i=>i.lider))?undefined:'success']]));
+    function alterar(o){
+      abrirL('Alterar ocorrência · '+o.nome+' · '+quando(o.inicio),[
+        form([field('Novo início','inicio','datetime-local',o.inicio,{required:''}),field('Novo fim','fim','datetime-local',o.fim,{required:''}),
+          field('Motivo','motivo','text','',{required:'',minlength:'3',maxlength:'300'})],'Salvar novo horário',async v=>{
+          await mudar('zeladoria_limpeza_ocorrencia',{equipe:o.equipe,atividade:o.atividade,data_original:o.data_original,inicio:v.inicio,fim:v.fim,cancelar:false,motivo:v.motivo},'Horário alterado só nesta ocorrência.');}),
+        form([field('Motivo do cancelamento','motivo','text','',{required:'',minlength:'3',maxlength:'300'})],'Cancelar esta ocorrência',async v=>{
+          if(!confirm('Cancelar somente esta ocorrência? As demais seguem a programação.'))return;
+          await mudar('zeladoria_limpeza_ocorrencia',{equipe:o.equipe,atividade:o.atividade,data_original:o.data_original,inicio:null,fim:null,cancelar:true,motivo:v.motivo},'Ocorrência cancelada.');}),
+        el('p',{class:'muted',text:'A alteração vale só para esta data; as ocorrências passadas não mudam.'})]);
+    }
+    const extrato=el('div',{});
+    raiz.append(panel('Próximas limpezas',[ocs.length?table(['Data','Horário','Equipe','Ambientes','Líder','Participantes','Situação',g?'Ações':''],ocs.map(o=>[
+      quando(o.inicio),hora(o.inicio)+'–'+hora(o.fim),o.nome,o.ambientes||'—',o.lider||'—',(o.participantes||[]).join(', ')||'—',
+      el('span',{class:o.cancelada?'gn-zel-baixo':'',text:o.cancelada?'Cancelada':o.alterada?'Horário alterado':'Programada'}),
+      g&&!o.cancelada?acao('Alterar',async()=>alterar(o)):'']))
+      :el('p',{class:'muted',text:'Nenhuma limpeza programada nas próximas seis semanas.'}),slotL,
+      acao('Extrato para WhatsApp',async()=>{if(!window.genesisWhatsapp?.limpeza)await import('/whatsapp.js?v=0.5.8-rc.50');if(!isCurrent())return;
+        extrato.replaceChildren(window.genesisWhatsapp.limpeza({ui,notify,campus:lp.campus||local,ocorrencias:ocs}));extrato.scrollIntoView({block:'nearest'});}),extrato]));
+    function formEquipe(e){
+      const caixas=el('fieldset',{},[el('legend',{text:'Ambientes'}),...(lp.espacos||[]).map(s=>el('label',{class:'gn-agenda-checkbox'},[
+        el('input',{type:'checkbox',name:'espaco',value:s.id,...((e?.ambientes||[]).some(a=>a.id===s.id)?{checked:''}:{})}),s.nome]))]);
+      const f=form([field('Nome da equipe','nome','text',e?.nome||'',{required:'',minlength:'2',maxlength:'80',placeholder:'Ex.: Equipe de sábado'}),caixas],e?'Salvar equipe':'Criar equipe',async v=>{
+        const espacos=[...f.querySelectorAll('input[name=espaco]:checked')].map(i=>i.value);
+        await mudar('zeladoria_limpeza_equipe_salvar',{equipe:e?.id||null,nome:v.nome,espacos},e?'Equipe atualizada.':'Equipe criada. Programe as datas e adicione integrantes.');});
+      return f;
+    }
+    function gerenciar(e){
+      const busca=el('div',{});
+      const pr=e.programacao;
+      abrirL('Equipe · '+e.nome,[
+        el('h3',{text:'Integrantes'}),
+        e.integrantes.length?table(['Integrante','Desde','Ações'],e.integrantes.map(i=>[
+          el('span',{},[el('strong',{text:i.nome}),i.lider?el('small',{class:'muted',text:' · líder da equipe'}):null,i.vinculo?null:el('small',{class:'gn-zel-baixo',text:' · sem vínculo ativo no campus'})].filter(Boolean)),
+          dataHora(i.desde),el('div',{class:'gn-actions'},[
+            i.lider?acao('Retirar liderança',async()=>{await mudar('zeladoria_limpeza_lider',{equipe:e.id,pessoa:null},'Líder da equipe retirado.');})
+              :acao('Tornar líder',async()=>{await mudar('zeladoria_limpeza_lider',{equipe:e.id,pessoa:i.pessoa},'Líder da equipe definido.');}),
+            acao('Remover',async()=>{if(!confirm('Remover '+i.nome+' da equipe? As limpezas passadas permanecem no histórico.'))return;
+              await mudar('zeladoria_limpeza_participante',{equipe:e.id,pessoa:i.pessoa,ativo:false},'Integrante removido.');})])]))
+          :el('p',{class:'muted',text:'Nenhum integrante.'}),
+        form([field('Buscar Genesiano do campus','busca','search','',{required:'',minlength:'2'})],'Buscar',async v=>{
+          const r=await rpc('zeladoria_limpeza_pessoas',{campus,busca:v.busca});if(!isCurrent())return;
+          const ja=new Set(e.integrantes.map(i=>i.pessoa));
+          busca.replaceChildren(r.length?table(['Genesiano',''],r.map(x=>[x.nome,ja.has(x.id)?el('span',{class:'muted',text:'Já integra'}):
+            x.menor?el('span',{class:'muted',text:'Menor de 18 anos · não incluído nesta etapa'}):
+            acao('Adicionar',async()=>{await mudar('zeladoria_limpeza_participante',{equipe:e.id,pessoa:x.id,ativo:true},'Integrante adicionado.');},false)]))
+            :el('p',{class:'muted',text:'Nenhum Genesiano com vínculo ativo neste campus encontrado.'}));
+        }),busca,
+        el('p',{class:'muted',text:'Qualquer Genesiano do campus pode participar, inclusive sem batismo ou Trilha. Participar não cria vínculo ministerial.'}),
+        el('h3',{text:'Programação'}),
+        el('p',{text:pr?freqNome(pr.frequencia,pr.intervalo)+' · desde '+quando(pr.inicio)+' · '+hora(pr.inicio)+'–'+hora(pr.fim)+(pr.limite?' · até '+quando(pr.limite):''):'Sem programação.'}),
+        form([field('Início da primeira limpeza','inicio','datetime-local','',{required:''}),field('Fim da primeira limpeza','fim','datetime-local','',{required:''}),
+          sel('Recorrência','frequencia',freq,pr?.frequencia||'semanal'),field('Intervalo em dias (só para "A cada N dias")','intervalo','number',pr?.intervalo||'',{min:'1',max:'366'}),
+          field('Última data (opcional)','limite','date','',{})],pr?'Reprogramar a partir desta data':'Programar',async v=>{
+          await mudar('zeladoria_limpeza_programar',{equipe:e.id,inicio:v.inicio,fim:v.fim,frequencia:v.frequencia,intervalo:v.intervalo?Number(v.intervalo):null,limite:v.limite||null},
+            'Programação salva na Agenda.');}),
+        el('p',{class:'muted',text:'Reprogramar encerra a programação anterior na véspera da nova data; as limpezas passadas não mudam. Sem autoescala.'}),
+        el('h3',{text:'Equipe e ambientes'}),formEquipe(e),
+        el('h3',{text:'Encerrar equipe'}),
+        form([field('Motivo do encerramento','motivo','text','',{required:'',minlength:'3',maxlength:'500'})],'Encerrar equipe',async v=>{
+          if(!confirm('Encerrar a equipe '+e.nome+'? As próximas limpezas dela deixam a Agenda; o histórico permanece.'))return;
+          await mudar('zeladoria_limpeza_encerrar',{equipe:e.id,motivo:v.motivo},'Equipe encerrada.');})]);
+    }
+    raiz.append(panel('Equipes de limpeza',[equipes.length?table(['Equipe','Ambientes','Programação','Líder','Integrantes',g?'Ações':''],equipes.map(e=>[
+      e.nome,(e.ambientes||[]).map(a=>a.nome).join(', ')||'—',
+      e.programacao?freqNome(e.programacao.frequencia,e.programacao.intervalo)+' · '+hora(e.programacao.inicio)+'–'+hora(e.programacao.fim):'Sem programação',
+      (e.integrantes.find(i=>i.lider)||{}).nome||'—',String(e.integrantes.length),g?acao('Gerenciar',async()=>gerenciar(e)):'']))
+      :el('p',{class:'muted',text:'Nenhuma equipe de limpeza neste campus.'})]));
+    if(g)raiz.append(panel('Nova equipe de limpeza',[formEquipe(null),el('p',{class:'muted',text:'Sem quantitativo mínimo ou periodicidade obrigatória. A liderança define a composição e as datas.'})]));
+    const enc=lp?.encerradas;
+    if(enc&&enc.length)raiz.append(panel('Equipes encerradas',[table(['Equipe','Encerrada em','Motivo','Por'],enc.map(e=>[e.nome,dataHora(e.encerrada_em),e.motivo,e.por||'—']))]));
+    if(!g)raiz.append(el('p',{class:'muted',text:lp?.perfil?.obreiro?'Obreiro: consulta a escala de limpeza. A organização é da liderança da Zeladoria.':'Consulta. A organização é da liderança da Zeladoria.'}));
   }
 
   if(aba==='ambientes'&&(pf.gestor||pf.supervisor||pf.obreiro)){

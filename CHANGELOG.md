@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## 0.5.8-rc.50 · homologação · A16-15 Limpeza ordinária
+
+- Zeladoria → **Limpeza**: equipes de limpeza recorrentes com ambientes, integrantes com vigência e líder funcional escolhido entre eles. Programação na Agenda institucional (única, diária, semanal, quinzenal, mensal ou a cada N dias); reprogramar não reescreve o passado; alterar ou cancelar uma única data com motivo.
+- Qualquer Genesiano do campus participa, sem vínculo ministerial, batismo ou Trilha; sem escala de serviço nem autoescala. Menores com nascimento informado ficam fora nesta etapa (ponto para a Arquitetura).
+- Participante vê "Minha escala de limpeza" no Início Genesiano; Obreiro e supervisão consultam; extrato para WhatsApp com compartilhamento manual.
+- Migração de homologação `20261207215944`. Teste integrado `zeladoria_a16_15_limpeza.sql` 🟢; ensaio da reversão 🟢; `tests/zeladoria-z1.mjs` 🟢 (simulado). Relatório: `docs/homologacao-a16-15-zeladoria-limpeza.md`.
+
 ## 0.5.8-rc.49 · homologação · A16-14 Espaços, suspensões e reservas
 
 - Zeladoria → **Ambientes**: a liderança da Zeladoria e o Master suspendem ambiente com justificativa e período (fim opcional) e liberam com motivo, mantendo o histórico. O Obreiro solicita suspensão e acompanha os próprios pedidos; a liderança atende ou recusa com motivo. A supervisão consulta.

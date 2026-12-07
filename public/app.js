@@ -459,7 +459,7 @@ const batismoStates=new Map();
  if(termosZeladoria===null){try{termosZeladoria=(await rpc('zeladoria_meus_emprestimos'))?.pendentes||[];}catch{termosZeladoria=[];}if(token!==serial)return;}
  if(termosZeladoria.length){
    if(!document.getElementById('connect-css'))document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.16'}));
-   if(!window.genesisZeladoriaTermo)await import('/zeladoria.js?v=0.5.8-rc.49');
+   if(!window.genesisZeladoriaTermo)await import('/zeladoria.js?v=0.5.8-rc.50');
    if(token!==serial)return;
    window.genesisZeladoriaTermo({target:content,pendentes:termosZeladoria,ui:{el,button,panel,field,form},service:{rpc,notify,op},
      concluir:()=>{termosZeladoria=null;render();},sair:()=>document.getElementById('logout')?.click()});
@@ -628,7 +628,7 @@ const batismoStates=new Map();
    if(!document.getElementById('connect-css')){
      document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.16'}));
    }
-   if(!window.genesisZeladoria)await import('/zeladoria.js?v=0.5.8-rc.49');
+   if(!window.genesisZeladoria)await import('/zeladoria.js?v=0.5.8-rc.50');
    if(token!==serial)return;
    if(!zeladoriaStates.has(c))zeladoriaStates.set(c,{});
    content.replaceChildren();
@@ -782,7 +782,14 @@ const batismoStates=new Map();
        ' — '+(e.itens||[]).filter(i=>i.pendente>0).map(i=>i.descricao+': '+i.pendente).join('; ')+' · devolução: '+d(e.previsao)
        +(e.aceite_em?' · termo aceito':e.estado==='contestado'?' · contestado, em apuração':'')]))));
    }).catch(()=>{});
-   content.append(hero,el('h2',{class:'gn-gen-title',text:'Acesso rápido'}),quick,meusEmprestimos,
+   // A16-15: as próprias escalas de limpeza (aparece só quando houver), em qualquer modo.
+   const minhaLimpeza=el('div',{});
+   rpc('zeladoria_limpeza_minha').then(m=>{const l=(m?.ocorrencias||[]).slice(0,6);if(token!==serial||!l.length)return;
+     const d=v=>String(v).slice(0,10).split('-').reverse().join('/')+' · '+String(v).slice(11,16);
+     minhaLimpeza.replaceChildren(panel('Minha escala de limpeza',l.map(o=>el('p',{},[el('strong',{text:d(o.inicio)+'–'+String(o.fim).slice(11,16)+' · '+o.equipe}),
+       ' — '+(o.cancelada?'cancelada':(o.ambientes||'ambientes a definir')+(o.sou_lider?' · você é o líder da equipe':o.lider?' · líder: '+o.lider:''))+(o.campus?' · '+o.campus:'')]))));
+   }).catch(()=>{});
+   content.append(hero,el('h2',{class:'gn-gen-title',text:'Acesso rápido'}),quick,meusEmprestimos,minhaLimpeza,
      panel('Próximas atividades',[
        ...(upcoming.length?upcoming.map(e=>{const d=new Date(String(e.inicio).slice(0,19)+'Z');
          return el('p',{},[el('strong',{text:fmtDay.format(d).replace('.','')+' · '+String(e.inicio).slice(11,16)}),' — '+e.titulo]);})

@@ -1,5 +1,5 @@
 'use strict';
-// Worship B6 · extrato para WhatsApp (A10 §§7 e 12; A09 §§19–21; W19). Compartilhamento iniciado pela pessoa:
+// Worship B6 e A16-15 · extrato para WhatsApp (A10 §§7 e 12; A09 §§19–21; W19). Compartilhamento iniciado pela pessoa:
 // menu nativo do aparelho, WhatsApp com a mensagem preenchida (wa.me) ou cópia do texto. Sem API paga, sem disparo
 // automático e sem número de WhatsApp no cadastro. O texto usa só o que o servidor já entregou à pessoa.
 (()=>{
@@ -85,5 +85,22 @@ function textoNecessidade({campus,competencia,necessidade}){
   return linhas.join('\n');
 }
 
-window.genesisWhatsapp={textoEscala,textoRepertorio,textoNecessidade,necessidade:({ui,notify,...d})=>painel(ui,textoNecessidade(d),notify),escala,repertorio:({ui,notify,repertorio,campus})=>painel(ui,textoRepertorio({repertorio,campus}),notify)};
+// A16-15 · Escala de limpeza: próximas ocorrências com equipe, ambientes, líder e participantes; canceladas sinalizadas.
+function textoLimpeza({campus,ocorrencias}){
+  const linhas=['*GÊNESIS | ZELADORIA*',campus,'','*ESCALA DE LIMPEZA*',''];
+  for(const o of ocorrencias||[]){
+    linhas.push('*'+fmtData(o.inicio)+' · '+hora(o.inicio)+'–'+hora(o.fim)+'*'+(o.cancelada?' · *CANCELADA*':''));
+    linhas.push(o.nome+(o.ambientes?' · '+o.ambientes:''));
+    if(!o.cancelada){
+      if(o.lider)linhas.push('Líder: '+o.lider);
+      linhas.push('Participantes: '+((o.participantes||[]).join(', ')||'a definir'));
+    }
+    linhas.push('');
+  }
+  if(!(ocorrencias||[]).length)linhas.push('Nenhuma limpeza programada no período.','');
+  linhas.push('Consulte sua escala no Gênesis | Gestão:',location.origin+'/');
+  return linhas.join('\n');
+}
+
+window.genesisWhatsapp={textoEscala,textoRepertorio,textoNecessidade,textoLimpeza,limpeza:({ui,notify,...d})=>painel(ui,textoLimpeza(d),notify),necessidade:({ui,notify,...d})=>painel(ui,textoNecessidade(d),notify),escala,repertorio:({ui,notify,repertorio,campus})=>painel(ui,textoRepertorio({repertorio,campus}),notify)};
 })();

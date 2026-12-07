@@ -45,6 +45,15 @@ const rpc=async(nome,args)=>{window.chamadas.push([nome,args]);
     pedidos:[{id:'pd1',espaco:'e2',nome:'Sala fictícia 2',inicio:'2026-12-12T08:00',fim:'2026-12-13T08:00',motivo:'Infiltração fictícia',estado:'pendente',resposta:null,solicitante:'Obreiro fictício 1',criado_em:'2026-12-07T09:00:00Z'},
       {id:'pd2',espaco:'e1',nome:'Sala fictícia 1',inicio:'2026-12-15T08:00',fim:null,motivo:'Piso solto fictício',estado:'recusado',resposta:'Piso seguro (fictício)',solicitante:'Obreiro fictício 1',criado_em:'2026-12-06T09:00:00Z'}],
     historico:det?[{id:'s0',nome:'Sala fictícia 1',inicio:'2026-11-01T08:00',fim:'2026-11-05T18:00',motivo:'Pintura fictícia',autor:'Líder fictício',liberado_em:'2026-11-03T12:00:00Z',liberado_por:'Líder fictício',liberacao_motivo:'Concluída antes (fictício)'}]:null};}
+  if(nome==='zeladoria_limpeza'){const g=perfil==='gestor';return {perfil:{gestor:g,supervisor:perfil==='supervisor',obreiro:perfil==='obreiro'},campus:'Campus fictício',agora:'2026-12-07T10:00',
+    espacos:g?[{id:'e1',nome:'Sala fictícia 1'},{id:'e2',nome:'Sala fictícia 2'}]:null,
+    equipes:[{id:'q1',nome:'Equipe fictícia de sábado',ambientes:[{id:'e1',nome:'Sala fictícia 1'}],
+      integrantes:[{pessoa:'g1',nome:'Genesiano fictício 1',desde:'2026-12-01T12:00:00Z',lider:true,vinculo:true},{pessoa:'g2',nome:'Genesiano fictício 2',desde:'2026-12-01T12:00:00Z',lider:false,vinculo:true}],
+      programacao:{atividade:'a1',inicio:'2026-12-12T08:00',fim:'2026-12-12T10:00',frequencia:'semanal',intervalo:1,limite:null}}],
+    ocorrencias:[{equipe:'q1',nome:'Equipe fictícia de sábado',atividade:'a1',data_original:'2026-12-12',inicio:'2026-12-12T08:00',fim:'2026-12-12T10:00',cancelada:false,alterada:false,ambientes:'Sala fictícia 1',participantes:['Genesiano fictício 1','Genesiano fictício 2'],lider:'Genesiano fictício 1'},
+      {equipe:'q1',nome:'Equipe fictícia de sábado',atividade:'a1',data_original:'2026-12-19',inicio:'2026-12-19T08:00',fim:'2026-12-19T10:00',cancelada:true,alterada:true,ambientes:'Sala fictícia 1',participantes:['Genesiano fictício 1'],lider:'Genesiano fictício 1'}],
+    encerradas:g?[{id:'q0',nome:'Equipe fictícia antiga',encerrada_em:'2026-11-30T12:00:00Z',motivo:'Reorganização fictícia',por:'Líder fictício'}]:null};}
+  if(nome==='zeladoria_limpeza_pessoas')return [{id:'g1',nome:'Genesiano fictício 1',menor:false},{id:'g3',nome:'Genesiano fictício 3',menor:false},{id:'g4',nome:'Menor fictício',menor:true}];
   if(nome==='zeladoria_obreiro_pessoas')return [{id:'o1',nome:'Obreiro fictício 1'},{id:'o2',nome:'Genesiano fictício 2'}];
   if(nome==='zeladoria_patrimonio')return {perfil:{gestor:perfil==='gestor',supervisor:perfil==='supervisor'},espacos:[{id:'e1',nome:'Sala fictícia 1'},{id:'e2',nome:'Sala fictícia 2'}],
     bens:[{id:'b1',codigo:'PAT-000001',descricao:'Cadeira plástica fictícia branca com descrição longa para quebra',valor_aquisicao:null,novo:false,origem:'legado',total:7,
@@ -115,7 +124,7 @@ for(const [nome,opts] of cenarios){
     let texto=await page.textContent('#alvo');
     assert.match(texto,/Alerta de estoque mínimo/);
     assert.match(texto,/No mínimo ou abaixo2/);
-    assert.equal(await page.$$eval('.gn-module-tabs button',b=>b.map(x=>x.textContent).join()),'Estoque,Conferência,Inventário,Patrimônio,Empréstimos,Manutenção,Ambientes,Designações,Obreiros');
+    assert.equal(await page.$$eval('.gn-module-tabs button',b=>b.map(x=>x.textContent).join()),'Estoque,Conferência,Inventário,Patrimônio,Empréstimos,Manutenção,Limpeza,Ambientes,Designações,Obreiros');
     await semOverflow(page,'estoque');
     await page.click('button:text-is("Movimentar")');
     assert.equal(await page.inputValue('select[name=tipo]'),'entrada','tipo com padrão');
@@ -281,6 +290,51 @@ for(const [nome,opts] of cenarios){
     await ri.locator('button[type=submit]').click();
     const rr=(await chamou(page,'zeladoria_manutencao_registrar')).at(-1);
     assert.deepEqual([rr.anterior,rr.titulo,rr.espaco],['m2','Porta emperrada',null]);
+    // A16-15 Limpeza: próximas limpezas, alteração de uma ocorrência, extrato, equipe (integrantes, líder, busca com menor), programação, encerramento.
+    await page.click('.gn-module-tabs button:text-is("Limpeza")');
+    await page.waitForSelector('text=Próximas limpezas');
+    texto=await page.textContent('#alvo');
+    assert.match(texto,/Equipe fictícia de sábado/);assert.match(texto,/Cancelada/);assert.match(texto,/Equipe fictícia antiga/);assert.match(texto,/Semanal · 08:00–10:00/);
+    await page.click('button:text-is("Alterar")');
+    const ao=page.locator('form:has(button:text-is("Salvar novo horário"))');
+    await ao.locator('input[name=fim]').fill('2026-12-12T11:00');
+    await ao.locator('input[name=motivo]').fill('Ajuste fictício');
+    await ao.locator('button[type=submit]').click();
+    const lo=(await chamou(page,'zeladoria_limpeza_ocorrencia'))[0];
+    assert.deepEqual([lo.equipe,lo.atividade,lo.data_original,lo.inicio,lo.fim,lo.cancelar],['q1','a1','2026-12-12','2026-12-12T08:00','2026-12-12T11:00',false]);
+    await page.click('button:text-is("Extrato para WhatsApp")');
+    await page.waitForSelector('.gn-whatsapp-texto');
+    const wz=await page.inputValue('.gn-whatsapp-texto');
+    assert.match(wz,/ESCALA DE LIMPEZA/);assert.match(wz,/Participantes: Genesiano fictício 1, Genesiano fictício 2/);assert.match(wz,/\*CANCELADA\*/);
+    await page.click('button:text-is("Gerenciar")');
+    await page.waitForSelector('text=Equipe · Equipe fictícia de sábado');
+    await page.click('button:text-is("Tornar líder")');
+    assert.deepEqual((await chamou(page,'zeladoria_limpeza_lider'))[0].pessoa,'g2');
+    await page.click('button:text-is("Gerenciar")');
+    await page.waitForSelector('text=Equipe · Equipe fictícia de sábado');
+    await page.fill('input[name=busca]','fictício');
+    await page.click('form button[type=submit]:text-is("Buscar")');
+    await page.waitForSelector('text=Menor de 18 anos');
+    assert.equal((await page.$$('text=Já integra')).length,1);
+    await page.click('button:text-is("Adicionar")');
+    const la=(await chamou(page,'zeladoria_limpeza_participante')).at(-1);
+    assert.deepEqual([la.equipe,la.pessoa,la.ativo],['q1','g3',true]);
+    await page.click('button:text-is("Gerenciar")');
+    await page.waitForSelector('text=Equipe · Equipe fictícia de sábado');
+    const pg=page.locator('form:has(button:text-is("Reprogramar a partir desta data"))');
+    await pg.locator('input[name=inicio]').fill('2026-12-26T09:00');
+    await pg.locator('input[name=fim]').fill('2026-12-26T11:00');
+    await pg.locator('select[name=frequencia]').selectOption('quinzenal');
+    await pg.locator('button[type=submit]').click();
+    const lpg=(await chamou(page,'zeladoria_limpeza_programar'))[0];
+    assert.deepEqual([lpg.equipe,lpg.inicio,lpg.fim,lpg.frequencia,lpg.intervalo,lpg.limite],['q1','2026-12-26T09:00','2026-12-26T11:00','quinzenal',1,null]);
+    const nf=page.locator('form:has(button:text-is("Criar equipe"))');
+    await nf.locator('input[name=nome]').fill('Equipe fictícia de quarta');
+    await nf.locator('input[value=e2]').check();
+    await nf.locator('button[type=submit]').click();
+    const le=(await chamou(page,'zeladoria_limpeza_equipe_salvar')).at(-1);
+    assert.deepEqual([le.equipe,le.nome,le.espacos],[null,'Equipe fictícia de quarta',['e2']]);
+    await semOverflow(page,'limpeza');
     // A16-14 Ambientes: situação, remanejamentos, suspensão com confirmação, liberação com motivo, decisão de pedido, histórico.
     await page.click('.gn-module-tabs button:text-is("Ambientes")');
     await page.waitForSelector('text=Suspensões vigentes e programadas');
@@ -327,7 +381,7 @@ for(const [nome,opts] of cenarios){
 
     // Obreiro (COMPLEMENTO OBREIRO): estoque só consulta e manutenção do campus; sem conferência, triagem ou preventiva.
     page=await abrir('obreiro');
-    assert.equal(await page.$$eval('.gn-module-tabs button',b=>b.map(x=>x.textContent).join()),'Estoque,Manutenção,Ambientes');
+    assert.equal(await page.$$eval('.gn-module-tabs button',b=>b.map(x=>x.textContent).join()),'Estoque,Manutenção,Limpeza,Ambientes');
     await page.waitForSelector('text=Consulta de Obreiro');
     assert.equal((await page.$$('button:text-is("Movimentar"), button:text-is("Histórico"), form')).length,0,'estoque só consulta');
     assert.ok(!/Conferência de/.test(await page.textContent('#alvo')));
@@ -343,6 +397,11 @@ for(const [nome,opts] of cenarios){
     await io.locator('button[type=submit]').click();
     const ro=(await chamou(page,'zeladoria_manutencao_registrar'))[0];
     assert.deepEqual([ro.titulo,ro.anterior],['Vazamento',null]);
+    // A16-15: Obreiro consulta a escala de limpeza; não organiza.
+    await page.click('.gn-module-tabs button:text-is("Limpeza")');
+    await page.waitForSelector('text=Obreiro: consulta a escala de limpeza');
+    assert.equal((await page.$$('button:text-is("Alterar"), button:text-is("Gerenciar"), button:text-is("Criar equipe")')).length,0,'Obreiro não organiza');
+    assert.equal((await page.$$('button:text-is("Extrato para WhatsApp")')).length,1);
     // A16-14: Obreiro consulta e solicita; não suspende, não libera, não decide.
     await page.click('.gn-module-tabs button:text-is("Ambientes")');
     await page.waitForSelector('text=Meus pedidos de suspensão');
@@ -458,4 +517,4 @@ for(const [nome,opts] of cenarios){
 }
 await browser.close();server.close();
 if(failures.length){console.error(failures.join('\n'));process.exit(1);}
-console.log('Zeladoria · A16 Z1 a Z5, A16-14 e Obreiro: OK');
+console.log('Zeladoria · A16 Z1 a Z5, A16-14, A16-15 e Obreiro: OK');
