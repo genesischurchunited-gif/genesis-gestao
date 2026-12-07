@@ -766,3 +766,16 @@ Rodada automática: leitura incremental da Central desde 536e33e (HEAD a8d91d4) 
 - Pendência: parecer do Codex sobre o SHA e a migração 20261207161939; Arquitetura confirma o critério do vínculo ministerial e CO-0006/LIDERADOS; vistoria do Work em seguida.
 - Modo de execução: ciente de DIR-RODAPE-ENGENHARIA-SEM-RETRABALHO-20261207 (601d197), aplicado desde já. Leitura incremental, um executor por ordem, reaproveitamento de evidências e resumo único por publicação no Homologa.
 - Próximo passo: preparação de Aptidões (SOL-RC42-URL-OFICIAL-E-APTIDOES-20261207), sem carregar os 35 itens como catálogo utilizável e sem expor a seleção. Será assumida em registro próprio antes de editar.
+
+[2026-12-07] ENTREGA · A16 Z3 Zeladoria: inventário semestral e PDF · 0.5.8-rc.43
+Origem: DIR-DELIBERACOES-MENORES-ZELADORIA-ALERTAS-20261206, item 4 (A16 incremental). Sessão manual do diretor ("Go").
+Homologa: https://homologacao-adendo-15.genesis-gestao.pages.dev/ · rodapé 0.5.8-rc.43 · SHA 739c716 (STATUS e0dd236). sha256 de /, app.js, zeladoria.js e nomeacoes.js servidos = git.
+Migração (Homologa parpcubvauslnoxszdis): 20261207175050_zeladoria_z3_inventario, md5 cf6f10ba54f38967766f6bad1fdd5783. Produção intocada.
+Requisitos: A16-06 inventário semestral 🟡 (alertas avaliados ao abrir a tela; agendamento vem com a Central de Alertas, item 5). A16-07 fechamento, diferenças e PDF 🟢.
+Testes: supabase/tests/zeladoria_z3_inventario.sql integrado 🟢 TESTE_OK (rollback, dados fictícios); tests/zeladoria-z1.mjs simulado 🟢; suíte 21 🟢 · 1 🔴 já conhecido (estabilizacao-052). Atraso real e PDF impresso: ⚪.
+Reversão: supabase/homologacao/reverter-zeladoria-z3.sql (mantém Z1 e Z2); interface: voltar a 5be8d65.
+Relatório: docs/homologacao-a16-z3-zeladoria-inventario.md.
+ALERTA DE DEDUPLICAÇÃO/VERSÃO: outra sessão Claude publicou rc.42 (Nomeações · Secretaria, 5be8d65) direto no homologacao-adendo-15 enquanto o Z3 estava como rc.42 na minha branch. Incorporei o trabalho dela sem descartar nada e renumerei o Z3 para rc.43. Pedido: registrar frentes e versões no STATUS antes de publicar no Homologa.
+Encaminhamentos: Codex — revisão da migração 20261207175050, do teste e da aba Inventário. Work — vistoria com contas fictícias, inclusive PDF impresso. Arquitetura — confirmar que o encerramento não ajusta saldos; destinatários por papel (Pastor Geral, Gestor, Master: só consulta); agendamento na Central.
+CI08 (ações humanas novas): iniciar inventário; contar por item; incluir bem em outro local; encerrar; exportar PDF.
+Próximo: A16 Z4 (empréstimos e termo, A16-09 a 11).
