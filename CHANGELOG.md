@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## Homologação · piloto Worship: cenário fictício e ensaio de reversão (sem nova versão de cliente)
+
+- Marcador estruturado de dados fictícios e cenário Gênesis Bahia: nove pessoas "Teste" no Worship Vocal e Instrumental (Pedro nos dois), Mariana como líder fictícia de Comunicação, sem conta de acesso. Repetível sem duplicação, derivados identificados e remoção ensaiada. Migração `20261207110523_piloto_worship_cenario_ficticio`. Relatório pelos 24 critérios em `docs/homologacao-piloto-worship-cenario-e-matriz.md`.
+
 ## 0.5.8-rc.36 · homologação · Worship B6: extrato para WhatsApp
 
 - "Compartilhar no WhatsApp" na Escala do culto e no Repertório (A10 §§7 e 12, W19). A liderança gera o texto do próprio ministério: cabeçalho institucional, campus, situação parcial, definitiva ou atualizada, culto, data e horário, funções agrupadas com nomes, EM ABERTO só nas funções marcadas e link para Minha escala. O repertório homologado sai numerado, com medleys, tons e links. Compartilhamento pelo menu do aparelho, pelo WhatsApp com mensagem preenchida ou por cópia, sem API paga. Escala Geral do pastor (🔴) e extrato por período (🟡) pendentes.
