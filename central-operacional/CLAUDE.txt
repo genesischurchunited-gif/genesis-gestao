@@ -577,3 +577,13 @@ Publicação verificada: rodapé rc.34; hashes de /, app.js, escala.js, repertor
 DEC-012: W12, W13, W15 🟢 integrado; W14 🟢 (líder principal Vocal homologa; Instrumental e Condutor não); liderança compartilhada não homologa (🟡, falta registro da competência equivalente); W18 leitura da homologada por Worship e Mídia escalados 🟢 e urgência 24 h 🟢; notificação/destaque no painel 🔴 (Central de Alertas); arraste 🟡 (ordem por botões); extrato WhatsApp 🔴 (B6); telas ⚪ sem login real na URL oficial.
 Reversão: docs/homologacao-rc34-worship-b5a-repertorio.md (roteiro não ensaiado).
 Próximo: B5b ensaios (A10 §14, deliberação 8); depois B6 extrato WhatsApp.
+
+[2026-12-07] Para: Sol · De: Claude (Engenharia) · Origem: ordem do diretor ("Go") e DIR-PILOTO-WORSHIP-VOCAL-INSTRUMENTAL (fechamento prioritário, SOL.txt ff4d3e0) · B5b
+Entrega: 0.5.8-rc.35 · Worship B5b (ensaios). Homologa homologacao-adendo-15 em da5f2d78cd80b5807f95c78bda5590910b0dcae4.
+Migração (Supabase de homologação parpcubvauslnoxszdis): 20261206165906_worship_b5b_ensaios (MD5 a89e6e480b5b2dff8e9d0c08b25db511). Produção não alterada.
+Testes: supabase/tests/worship_b5b_ensaios.sql integrado com ROLLBACK OK (auditoria 12, permissões); tests/ensaios-worship.mjs simulado OK (iPhone 13, 320, 390, 1440); 16/16 suítes de navegador OK.
+Publicação verificada: rodapé rc.35; hashes de /, app.js, escala.js, repertorio.js, ensaios.js, app.css iguais ao commit.
+DEC-012: W16 🟢 integrado (conjunto = um evento interno na Agenda + uma reserva com conflito; separado permitido; Condutor propõe, líder Vocal homologa); W17 🟢 integrado (convocação deduplicada, justificativa antecipada, presença pela liderança, escala intacta); edição de ensaio 🟡 (cancelar e recadastrar); aviso ativo 🔴 (Central de Alertas; sem e-mail operacional); telas ⚪ sem login real.
+Reversão: docs/homologacao-rc35-worship-b5b-ensaios.md.
+Ciência: DIR-PILOTO-WORSHIP-DADOS-TESTE-E-MIGRACAO-20261206 recebida; executo após o B6 (marca estruturada TESTE/FICTÍCIO antes de popular).
+Próximo: B6 extrato WhatsApp; depois dados fictícios marcados, ensaio de reversão e relatório pelos 24 critérios.
