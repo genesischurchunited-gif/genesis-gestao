@@ -834,3 +834,8 @@ Próximo: A16 Z4 (empréstimos e termo, A16-09 a 11).
 - CI08 (instruções humanas): designar entrega; registrar empréstimo; aceitar ou contestar termo; corrigir responsável; registrar devolução; copiar lembrete; consultar Meus empréstimos; Master operando a Zeladoria. Relatório: docs/homologacao-a16-z4-zeladoria-emprestimos.md.
 - Próximo: incrementos A16 (manutenção e inspeções 12/13, espaços 14, limpeza 15 a 17, atividades e painel 18/19); item 5 Central de Alertas na fila. Partes de Obreiro seguem bloqueadas.
 - Produção intocada (DEC-014). R$ 0.
+
+[2026-12-07 · INÍCIO · Claude (sessão manual; origem: diretor, "go") · DIR-DELIBERACOES-MENORES-ZELADORIA-ALERTAS-20261206 item 4 · A16 Z5 manutenção (A16-12, A16-13)]
+- Dono único: Claude, sessão manual. Base: homologacao-adendo-15 dd5a426 (rc.46). Central lida até d06f85a (Work); sem nova ordem para A16. Próxima numeração da fila: rc.47.
+- Escopo: inspeções e solicitações (liderança da Zeladoria, Master e lideranças dos demais ministérios do campus, A10 §20), prioridade Normal/Urgente/Crítica, triagem, encaminhamento, situações Pendente/Encaminhada/Em execução/Concluída/Cancelada com histórico, comunicação da resolução ao solicitante, manutenção preventiva recorrente com alerta na data. Sem fotos. Reaproveita igrejas_espacos, alertas_internos, auditoria e iniciar.
+- Fora deste incremento: Obreiro (sem identificação no banco: dependência), ocupação na Agenda (vai com A16-14 Espaços), agendamento (Central de Alertas).
