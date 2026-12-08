@@ -128,3 +128,7 @@ Frente coordenada em `integracao/adendo-15`. [Reconciliação, testes por requis
 - [Homologa oficial](https://homologacao-adendo-15.genesis-gestao.pages.dev/): versão 0.5.8-rc.51. HTML, `app.js` e `zeladoria.js` servidos conferidos byte a byte com o Git.
 - Pendências: vistoria autenticada no navegador e revisão independente. Inscrição habilitada com maioridade confirmada. Menores e idade desconhecida ficam bloqueados até existir regra operacional validada para a autorização neste fluxo. A concorrência de inscrições foi protegida no banco e não foi exercitada com sessões paralelas. Os conflitos são checados na operação do mutirão e da inscrição, sem criar uma reserva automática.
 - Reversão ensaiada em transação: voltar os ativos à RC 50 e executar `supabase/homologacao/reverter-zeladoria-a16-16.sql`, que revoga acesso às operações de mutirão e preserva histórico. Próxima ordem aguarda confirmação da Sol. Produção sem alteração. R$ 0 adicional.
+
+## A16-19 · Painel e indicadores da Zeladoria
+
+Em execução pelo Work 2 em `work2/a16-19`, base `dfd45e85a56a58854d4f0363ebaed22f72792878` (RC 51). Ordem SOL-FILA-EXCLUSIVA-WORK2-20261208 (`5d812f0`). Integração condicionada à publicação da RC 52 do A16-17, releitura do HEAD e conferência da fila. Homologa apenas, R$ 0 adicional.
