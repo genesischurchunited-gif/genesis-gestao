@@ -1213,7 +1213,9 @@ window.supabase={
     assert.equal(await sub('Área Pastoral'),'Equipe Pastoral=#pastoral|Trilha e Gabinete=#trilha');
     assert.equal(await sub('Grupos de Crescimento'),'Painel de GCs=#gcpainel|Organograma de GCs=#gcorganograma|Cadastro e relação de GCs=#gcs|Buscar GCs=#gcdiretorio');
     assert.equal(await sub('Acolhimento e Integração'),'Visão geral=#eixo/acol|Batismo=#batismo|Connect=#connect|Trilha=#trilha','eixo com entradas autorizadas, sem GC duplicado');
-    assert.equal(await sub('Adoração & Presença'),'Visão geral=#eixo/axis','componente sem rota não aparece na Gestão');
+    assert.equal(await sub('Adoração & Presença'),'Visão geral=#eixo/axis','componente sem rota não vira link na Gestão');
+    // DIR-ARQ-NAVEGACAO-EQUIPES §2: componente do catálogo sem área implantada aparece como texto, sem ação.
+    assert.equal(await evaluate("[...document.querySelectorAll('.gn-nav .gn-nav-pending')].map(x=>x.textContent.trim()+'|'+x.tagName).join(',')"),'Genesis Worship|SPAN','componente sem área visível sem link');
     // Worship B1: Equipes ministeriais dentro de Ministérios (sem novo item no primeiro nível).
     assert.equal(await evaluate("(()=>{const d=document.querySelector('.gn-nav-ministerios > details');return [...d.querySelectorAll(':scope > .gn-nav-sub > a')].map(x=>x.textContent.trim()+'='+x.getAttribute('href')).join('|')})()"),'Equipes ministeriais=#equipes|Escala do culto=#escalaculto|Repertório do culto=#repertorio|Ensaios do Worship=#ensaios');
     // Navegar pelo submenu usa a mesma rota e guarda.

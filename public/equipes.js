@@ -57,6 +57,9 @@ window.genesisEquipes=async function({target,campus,local,ui,service,isCurrent,s
           el('p',{class:'gn-equipe-sem',text:'Sem função atribuída: ainda não pode ser escalado.'})]),
       el('div',{class:'gn-actions'},acoes.filter(Boolean)),slot]));
   }
+  // DIR-ARQ-NAVEGACAO-EQUIPES §1: atalho visível para o mesmo fluxo de vínculo (sem cadastro paralelo nem nomeação de liderança).
+  if(gere)raiz.append(el('div',{class:'gn-actions'},[button('Adicionar integrante',()=>{const alvo=raiz.querySelector('.gn-equipe-adicionar');
+    if(!alvo)return;alvo.scrollIntoView({block:'start'});alvo.querySelector('select,input')?.focus();},false)]));
   raiz.append(panel(eq.componente?.nome+' · equipe',[
     el('p',{class:'muted',text:integrantes.length+(integrantes.length===1?' integrante com vínculo ativo.':' integrantes com vínculo ativo.')+' Escala formal exige vínculo e função atribuída; habilidade declarada não basta.'}),
     integrantes.length?lista:el('p',{class:'muted',text:'Nenhum integrante com vínculo ativo.'}),
@@ -65,19 +68,20 @@ window.genesisEquipes=async function({target,campus,local,ui,service,isCurrent,s
   if(gere){
     const batizados=(eq.candidatos||[]).filter(c=>c.batismo);
     const sem=(eq.candidatos||[]).length-batizados.length;
-    const box=panel('Vincular integrante',[
+    const box=panel('Adicionar integrante',[
       el('p',{class:'muted',text:'Vinculação pela liderança competente, após alinhamento pastoral e registro da concordância do Genesiano (A01 §15). Não há candidatura nem vínculo automático.'}),
       batizados.length?form([
         sel('Genesiano','pessoa',[['','Selecione'],...batizados.map(c=>[c.pessoa_id,rot(c.pessoa_id,c.nome)])]),
         el('label',{class:'gn-equipe-check'},[el('input',{type:'checkbox',name:'alinhamento',value:'1'}),el('span',{text:'Alinhamento pastoral realizado'})]),
         el('label',{class:'gn-equipe-check'},[el('input',{type:'checkbox',name:'concordancia',value:'1'}),el('span',{text:'Concordância do Genesiano registrada'})])
-      ],'Vincular',({pessoa,alinhamento,concordancia})=>{
+      ],'Adicionar integrante',({pessoa,alinhamento,concordancia})=>{
         if(!pessoa)throw Error('Selecione o Genesiano.');
         if(!alinhamento||!concordancia)throw Error('Confirme o alinhamento pastoral e a concordância do Genesiano.');
         return mudar('ministerio_vinculo_definir',{pessoa,ativo:true,concordancia:true,alinhamento:true},'Integrante vinculado. Atribua as funções.');
       }):el('p',{class:'muted',text:'Nenhum Genesiano disponível para vínculo neste campus.'}),
       sem?el('p',{class:'gn-equipe-sem',text:sem+(sem===1?' Genesiano sem batismo reconhecido não pode':' Genesianos sem batismo reconhecido não podem')+' receber vínculo ministerial (A05 §24). Serviço pontual não usa esta tela.'}):null
     ].filter(Boolean));
+    box.classList.add('gn-equipe-adicionar');
     raiz.append(box);
     if((eq.historico||[]).length)raiz.append(panel('Histórico de vínculos encerrados',[el('ul',{class:'gn-equipe-hist'},
       eq.historico.map(h=>el('li',{text:h.nome+' · '+data(h.inicio)+' a '+data(h.fim)+(h.motivo?' · '+h.motivo:'')})))]));

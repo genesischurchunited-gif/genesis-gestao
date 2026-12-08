@@ -1,5 +1,13 @@
 # Histórico de versões
 
+## 0.5.8-rc.54 · homologação · Navegação de Equipes e Eixos
+
+- Equipes ministeriais: botão **Adicionar integrante** no topo para quem gere a equipe, levando ao mesmo formulário de vínculo (Genesiano batizado do campus, alinhamento e concordância).
+- Gestão → Ministérios → eixo: todos os componentes ativos do catálogo aparecem; sem área implantada, o nome aparece sem ação. Worship Vocal e Instrumental abrem Equipes ministeriais.
+- Adoração & Presença com seis ministérios, na ordem aprovada: Worship Vocal, Worship Instrumental, Arte Profética, Dança, Teatro e Intercessão (Dança e Teatro incluídos no catálogo de homologação).
+- Visão geral do eixo mostra a liderança ministerial de cada componente.
+- Migração de homologação `20261208034145`. Teste integrado `navegacao_equipes_master.sql` 🟢; ensaio da reversão 🟢; testes de navegador 🟢 (simulado). Relatório: `docs/homologacao-navegacao-equipes.md`.
+
 ## 0.5.8-rc.53 · homologação · A16-19 Painel e indicadores da Zeladoria
 
 - Visão geral com seis indicadores para a liderança e quatro operacionais para o Obreiro, com atalhos do campus e atividades consultadas pela Agenda.

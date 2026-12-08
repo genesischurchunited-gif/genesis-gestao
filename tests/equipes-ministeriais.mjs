@@ -72,13 +72,16 @@ for(const [nome,opts] of cenarios){
     assert.equal(await page.getAttribute('.gn-equipe-item:nth-child(2)','data-ficticio'),'1');
     assert.ok(await page.evaluate(()=>window.chamadas.some(c=>c[0]==='pessoas_ficticias'&&c[1].campus==='b')));
     assert.match(texto,/1 Genesiano sem batismo reconhecido não pode receber vínculo/);
+    // DIR-ARQ-NAVEGACAO-EQUIPES §1: atalho "Adicionar integrante" no topo leva ao mesmo formulário de vínculo.
+    await page.click('.gn-actions button:text-is("Adicionar integrante")');
+    assert.ok(await page.evaluate(()=>document.querySelector('.gn-equipe-adicionar').contains(document.activeElement)),'foco no formulário');
     // Vincular sem as confirmações: bloqueado na tela, sem chamada ao servidor.
     await page.selectOption('select[name=pessoa]','p3');
-    await page.click('form button[type=submit]:text-is("Vincular")');
+    await page.click('form button[type=submit]:text-is("Adicionar integrante")');
     assert.match(await page.textContent('#aviso'),/alinhamento pastoral e a concordância/);
     assert.ok(!(await page.evaluate(()=>window.chamadas.some(c=>c[0]==='ministerio_vinculo_definir'))));
     await page.check('input[name=alinhamento]');await page.check('input[name=concordancia]');
-    await page.click('form button[type=submit]:text-is("Vincular")');
+    await page.click('form button[type=submit]:text-is("Adicionar integrante")');
     await page.waitForFunction(()=>window.chamadas.some(c=>c[0]==='ministerio_vinculo_definir'));
     const v=await page.evaluate(()=>window.chamadas.find(c=>c[0]==='ministerio_vinculo_definir')[1]);
     assert.equal(v.pessoa,'p3');assert.equal(v.ativo,true);assert.equal(v.concordancia,true);assert.equal(v.alinhamento,true);assert.equal(v.componente,'c2');
@@ -99,7 +102,7 @@ for(const [nome,opts] of cenarios){
     // Liderança que só consulta: sem ações de gestão.
     await page.goto(origin+'/teste.html?perfil=leitor');
     await page.waitForSelector('.gn-equipe-lista');
-    assert.equal(await page.$$eval('#alvo button',b=>b.filter(x=>/Vincular|Atribuir|Encerrar|Retirar|requisitos/.test(x.textContent)).length),0);
+    assert.equal(await page.$$eval('#alvo button',b=>b.filter(x=>/Adicionar|Vincular|Atribuir|Encerrar|Retirar|requisitos/.test(x.textContent)).length),0);
     assert.match(await page.textContent('#alvo'),/Consulta da equipe/);
     assert.equal(await page.$$eval('.gn-selo-ficticio',x=>x.length),0,'falha da marca não quebra a tela');
     // Sem liderança vigente.

@@ -69,6 +69,8 @@ IDs conferidos em homologação. A CO-0005 confirmou que coincidem com a produç
 
 **Aliases.** "Escola do Batismo" é o nome do módulo do componente `batismo`. "Comunicação" é o nome do módulo do componente `midia`. Não houve renomeação nem novo ID. 18 dos 24 componentes têm `tipo` NI. O dicionário não preenche esse campo por inferência.
 
+**Homologação (pendente de conferência documental e de produção).** O Homologa tem também `worship_vocal` e `worship_instrumental` (Worship B4) e `danca` (`8a24f816-dd65-4dbd-b6da-632823fd86d1`) e `teatro` (`249b3975-e043-4216-a1c3-96edbef06bac`), da rc.54 (DIR-FECHAMENTO-ADORACAO-PRESENCA §1). Adoração & Presença tem seis ministérios ativos; `worship` fica inativo como legado. Tipo e idade mínima de Dança e Teatro: NI.
+
 ## 4. Natureza da designação
 
 | Natureza | Significado | Concede liderança? |

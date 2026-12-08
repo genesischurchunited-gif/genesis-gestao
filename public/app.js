@@ -293,7 +293,9 @@ const batismoStates=new Map();
  const componentPages=new Map([['connect',['connect','Abrir Connect']],['gc',['gcpainel','Abrir Grupos de Crescimento']],['secretaria',['pessoas','Abrir Genesianos']],['kids',['legacykids','Configurar turmas']],['voluntarios',['voluntario','Abrir Serviço Voluntário']],['midia',['comunicacao','Abrir Comunicação']],['comunicacao',['comunicacao','Abrir Comunicação']],
    // ML03: Trilha e Batismo no contexto ministerial do eixo, com as mesmas rotas e guardas já existentes.
    ['trilha',['trilha','Abrir Trilha e Gabinete']],['batismo',['batismo','Abrir Escola do Batismo']],
-   ['zeladoria',['zeladoria','Abrir Zeladoria']]]);
+   ['zeladoria',['zeladoria','Abrir Zeladoria']],
+   // DIR-ARQ-NAVEGACAO-EQUIPES §2: Worship Vocal e Instrumental já têm área própria (equipe, escala, repertório e ensaios).
+   ['worship_vocal',['equipes','Abrir Equipes ministeriais']],['worship_instrumental',['equipes','Abrir Equipes ministeriais']]]);
  const componentName=entry=>({gc:'Grupos de Crescimento',midia:'Comunicação',voluntarios:'Serviço Voluntário'})[entry.codigo]||entry.nome;
  function currentRoute(){
    return page==='eixo'?'#eixo/'+axisId:'#'+page;
@@ -337,7 +339,10 @@ const batismoStates=new Map();
      ]).then(([axes,components])=>{
        if(axes.error||components.error)throw Error('Não foi possível consultar a estrutura institucional.');
        // Worship B4: componente preservado só para histórico (ativo=false) não é oferecido em novas operações.
-       return {axes:axes.data||[],components:(components.data||[]).filter(c=>c.ativo!==false)};
+       // DIR-FECHAMENTO-ADORACAO-PRESENCA §1: ordem aprovada dos seis ministérios de Adoração & Presença; os demais seguem por nome.
+       const ordem=['worship_vocal','worship_instrumental','arte','danca','teatro','intercessao'];
+       const pos=c=>{const i=ordem.indexOf(c.codigo);return i<0?ordem.length:i;};
+       return {axes:axes.data||[],components:(components.data||[]).filter(c=>c.ativo!==false).sort((x,y)=>pos(x)-pos(y))};
      }).catch(error=>{catalogRequest=null;throw error;});
    }
    return catalogRequest;
@@ -403,11 +408,14 @@ const batismoStates=new Map();
        if(token!==navSerial||!shell.isConnected)return;
        const axisIcons=['musica','producao','estrutura','pessoas','missao','culto'];
        const axisGroups=axes.map((axis,index)=>{
-         const entries=components.filter(x=>x.eixo_id===axis.eixo_id&&x.codigo!=='gc').map(entry=>[entry,componentPages.get(entry.codigo)])
-           .filter(([,destination])=>destination&&allowedPage(destination[0]));
+         // DIR-ARQ-NAVEGACAO-EQUIPES §2: o eixo lista todos os componentes ativos do catálogo (GC fica no próprio grupo).
+         // Com área implantada e autorizada: link; sem área: nome sem ação, sem simular funcionalidade nem ampliar acesso.
+         const entries=components.filter(x=>x.eixo_id===axis.eixo_id&&x.codigo!=='gc').map(entry=>[entry,componentPages.get(entry.codigo)]);
+         const usable=([,destination])=>destination&&allowedPage(destination[0]);
          return navGroup('ministerio-'+axis.eixo_id,axis.nome,axisIcons[index]||'estrutura',
-           [navItem('Visão geral','eixo',axis.eixo_id),...entries.map(([entry,destination])=>navItem(componentName(entry),destination[0]))],
-           axisId===axis.eixo_id||entries.some(([,destination])=>destination[0]===page));
+           [navItem('Visão geral','eixo',axis.eixo_id),...entries.map(item=>usable(item)?navItem(componentName(item[0]),item[1][0]):
+             el('span',{class:'gn-nav-pending',title:'Área ministerial ainda não implantada',text:componentName(item[0])}))],
+           axisId===axis.eixo_id||entries.some(item=>usable(item)&&item[1][0]===page));
        });
        // Worship B1/B2: Equipes ministeriais e Escala do culto dentro de Ministérios, sem novo item no primeiro nível (ML01–ML03).
        const equipes=allowedPage('equipes')?[navItem('Equipes ministeriais','equipes'),navItem('Escala do culto','escalaculto'),navItem('Repertório do culto','repertorio'),navItem('Ensaios do Worship','ensaios')]:[];
@@ -614,7 +622,7 @@ const batismoStates=new Map();
    if(!document.getElementById('connect-css')){
      document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=a16-19'}));
    }
-   if(!window.genesisEquipes)await import('/equipes.js?v=0.5.8-rc.37');
+   if(!window.genesisEquipes)await import('/equipes.js?v=0.5.8-rc.54');
    if(token!==serial)return;
    if(!equipesStates.has(c))equipesStates.set(c,{});
    content.replaceChildren();
@@ -1178,12 +1186,19 @@ const batismoStates=new Map();
      ['Componentes',entries.length],['Implantados',null,'neutral'],
      ['Lideranças',leaders?.length||null,'neutral'],['Integrantes',null,'neutral']
    ]));
+   // DIR-ARQ-NAVEGACAO-EQUIPES §2: liderança ministerial por componente, pela mesma consulta autorizada do Mapa institucional.
+   const mapaEixo=c==='united'?null:await rpc('mapa_institucional',{campus_alvo:c}).catch(()=>null);
+   if(token!==serial)return;
+   const lideresDe=codigo=>mapaEixo?.eixos?.find(x=>x.eixo_id===axis.eixo_id)?.componentes?.find(x=>x.codigo===codigo)?.liderancas;
+   const nomeLider=l=>l.classe==='principal'?l.nome+' · Líder principal':l.classe==='compartilhada'?l.nome+' · Liderança compartilhada':l.nome;
    const cards=entries.map(entry=>{
      const destination=componentPages.get(entry.codigo);
      const available=destination&&allowedPage(destination[0]);
+     const lideres=lideresDe(entry.codigo);
      const body=el('div',{},[
-       el('strong',{text:entry.nome}),
-       el('p',{class:'muted',text:'Implantação sem registro'}),
+       el('strong',{text:componentName(entry)}),
+       el('p',{class:'muted',text:destination?'Área ministerial disponível':'Área ministerial ainda não implantada'}),
+       c==='united'?null:el('p',{class:'gn-component-lideres',text:'Liderança ministerial: '+(lideres?.length?lideres.map(nomeLider).join(', '):mapaEixo?'sem registro':'não disponível')}),
        entry.idade_minima_servico==null?null:el('p',{class:'muted',text:'Serviço a partir de '+entry.idade_minima_servico+' anos'})
      ]);
      if(!available)return el('li',{class:'gn-component-card'},[body]);
