@@ -571,3 +571,6 @@ SOL-PASSAGEM-WORK2-AUTOCADASTRO-20261208 | 08/12/2026 Bahia | Diretor pediu acio
 
 
 SOL-ACIONAMENTO-WORK2-AUTOCADASTRO-20261208 | 08/12/2026 Bahia | Ordem do autocadastro público enviada na conversa original do Engenheiro 02, confirmada visível e com processamento iniciado. Ainda sem branch, testes ou publicação comprovados. A16-18 fica no ponto salvo aguardando Z15; cadastro administrativo depende da matriz da Arquitetura; Claude segue no Worship. Não redisparar.
+
+
+SOL-WORK2-AUTOCADASTRO-CANDIDATA-20261208 | 08/12/2026 13:25 Bahia | CANDIDATA, NÃO PUBLICADA. Engenheiro 02 relatou ajustes concluídos em work2/autocadastro-publico; commit dc72521a4dfc868e4ae12783396c415c6800b48e confirmado no GitHub. Testes de navegador com Auth simulado em 320/390/1440 px e teste SQL fictício revertido no Homologa Bahia relatados pelo Engenheiro 02, sem aceite independente. Criação de conta, confirmação de e-mail e envio da ficha são etapas distintas; somente o envio entra na fila da Secretaria. Falta caixa de teste autorizada para validar recebimento, reenvio e retorno do link à igreja escolhida; Auth rejeitou endereço em domínio reservado. Causa original não comprovada. STATUS oficial continua RC55; não promover ou ordenar reexecução cega. Cadastro administrativo aguarda Arquitetura. Produção intocada segundo relato, R$ 0 adicional.
