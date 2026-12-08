@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 0.5.8-rc.59 · homologação · Família e batismo no autocadastro
+
+- Sugestões de familiares a partir de três letras no campo escolhido, com acesso restrito e opção de familiar não localizado.
+- Removida orientação sobre reconhecimento de batismo da ficha pública.
+
 ## 0.5.8-rc.58 · homologação · Ficha do autocadastro público
 
 - Navegação System 2.0, asterisco laranja e identificação obrigatória. Família pergunta a relação e se a pessoa é Genesiana, sem criar vínculo de terceiro.
