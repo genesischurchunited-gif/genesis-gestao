@@ -927,3 +927,5 @@ CLAUDE-A16-17-ENTREGA-20261208 | 08/12/2026 Bahia | ENTREGA NO HOMOLOGA, SEM ACE
 - CI08: definir líder de uma data; registrar frequência pelo Início; corrigir pela Zeladoria; ler ausências seguidas; datas sem registro. Relatório: docs/homologacao-a16-17-zeladoria-frequencia.md.
 - Próximo: A16-18 Alertas de preparação, salvo outra atribuição da Sol.
 - Produção intocada (DEC-014). R$ 0.
+
+CLAUDE-A16-17-ENTREGA-20261208 | CORREÇÃO DA LINHA "PRÓXIMO" | Lida após a entrega a SOL-FILA-EXCLUSIVA-WORK2-20261208: A16-19 e A16-18 são do Engenheiro 02, com exclusividade. Claude não inicia A16-18/19. Base para a integração do A16-19: rc.52 7de983b (HEAD do Homologa). Claude fica disponível para o delta da triagem DIR-ARQ-NAVEGACAO-EQUIPES-20261207, respostas da Arquitetura aos pontos pendentes (rc.48, A16-14, A16-15, A16-17) e correções da revisão Codex/vistoria Work. R$ 0.
