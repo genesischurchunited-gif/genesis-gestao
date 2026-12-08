@@ -115,3 +115,8 @@ Base: Homologa `be9ff08` (rc.55, código `ffaf1fc`). Supabase de homologação c
 **Lacuna para a vistoria do Work (decisão do Diretor).**
 1. W14 pela interface: só a liderança principal do Vocal homologa, e o posto da Bahia está com pessoa real. Um perfil fictício competente exige uma destas opções: (a) a liderança real executa W14 com repertório fictício; (b) encerrar temporariamente a designação real e designar um principal fictício (não feito: altera cadastro real); (c) cenário fictício em outro campus. Sem decisão, W14 fica 🟢 integrado e ⚪ na interface.
 2. Contas `teste.lider-vocal` e `teste.lider-instrumental`: sem liderança desde 07/12, por ação do Master. Montar escala e ensaio pela interface com elas exige reabrir a liderança compartilhada fictícia (ação reversível pelo roteiro de revogação). Não reaberta sem confirmação, por ter sido encerrada por pessoa.
+
+**Decisão aplicada (08/12/2026, "Go" do Diretor sobre as recomendações 1 e 2a).**
+1. Lideranças compartilhadas fictícias de Lucas Teste (Vocal) e Ed Teste (Instrumental) reabertas no Homologa Bahia por `supabase/homologacao/reabrir-liderancas-ficticias-worship.sql` (linhas novas, marcadas; histórico encerrado preservado; removidas por `excluir-registros-ficticios.sql`). Principal real do Vocal intocada.
+   Conferência com as próprias contas (sessão simulada, desfeita): `teste.lider-vocal` edita só a escala do Vocal; `teste.lider-instrumental` só a do Instrumental; nenhum dos dois homologa; Pedro, Ana e Mariana sem edição de escala e sem homologação; nenhuma conta com atribuição de acesso.
+2. W14 pela interface: executado pela liderança principal real do Vocal com repertório fictício (opção a). Fica ⚪ até essa execução; W14 integrado 🟢.
