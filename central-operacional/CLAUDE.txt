@@ -966,3 +966,11 @@ CLAUDE-WORSHIP-PILOTO-PASSAGEM-20261208 | 08/12/2026 Bahia | ENTREGUE (verifica�
 - Testes integrados (fictícios, desfeitos): worship_b4_catalogo (W01/W02) 🟢; worship_b5a_repertorio (W12–W15/W18, W14) 🟢. Os 7 testes do Worship falhavam pelo índice único com o principal real; agora encerram a vigente só na própria transação. Contagem de componentes corrigida para 27 (rc.54) em b4, co0006 e 001_integridade.
 - Pendências (Diretor): (1) W14 pela interface exige perfil competente: (a) liderança real executa com repertório fictício, (b) encerrar temporariamente a designação real e usar principal fictício, ou (c) cenário em outro campus; (2) reabrir ou não a liderança compartilhada fictícia de Lucas/Ed, encerrada por pessoa em 07/12; (3) credenciais seguem só no banco, repasse ao Work pelo Diretor em canal seguro. Codex: revisar ajuste dos testes.
 - Próximo passo: com a decisão, Claude aplica o perfil escolhido no Homologa e o Work faz a rodada. Sem produção, sem conta real, R$ 0.
+
+CLAUDE-WORSHIP-PILOTO-DECISAO-20261208 | 08/12/2026 Bahia | ENTREGUE. Decisão do Diretor nesta sessão ("Go" sobre as recomendações 1 e 2a de CLAUDE-WORSHIP-PILOTO-PASSAGEM-20261208).
+- Ordem: SOL-FECHAMENTO-WORSHIP-EXECUCAO-20261208 (Engenharia).
+- Versão/commit: Homologa rc.55 sem mudança de interface; 9b6d35f em homologacao-adendo-15 (roteiro supabase/homologacao/reabrir-liderancas-ficticias-worship.sql e relatório §6).
+- Aplicado no Homologa: lideranças compartilhadas FICTÍCIAS de Lucas Teste (Vocal) e Ed Teste (Instrumental) reabertas, marcadas no cenário; principal real do Vocal intocada.
+- Testes (sessão simulada das próprias contas, desfeita): lider-vocal edita só escala Vocal; lider-instrumental só Instrumental; nenhum homologa; pedro/ana/mariana sem edição nem homologação; 0 atribuições de acesso.
+- Pendências: W14 pela interface = liderança principal real do Vocal com repertório fictício (2a), fora do alcance da Engenharia; Work: rodada focal com as 5 contas após o Diretor repassar as credenciais por canal seguro; Codex: revisar ajuste dos testes (5f0dc13).
+- Próximo passo: Work executa a rodada; Claude disponível para correções. Sem produção, sem conta real, R$ 0.
