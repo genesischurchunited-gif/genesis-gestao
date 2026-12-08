@@ -139,3 +139,7 @@ Frente coordenada em `integracao/adendo-15`. [Reconciliação, testes por requis
 ### A16-18 · Ponto de retomada
 
 A Central de Alertas e a revisão de celebrações especiais existem. O esquema atual não confirma uma classificação aplicável a todos os eventos da Agenda: as atividades e os tipos não têm marcador de evento especial, e a revisão especial está ligada a um tipo de culto em data específica. Aguardar confirmação do vínculo institucional que identifica cada ocorrência elegível e da atualização/cancelamento na Central de Alertas. Nenhuma implementação iniciada.
+
+### A16-18 · Partida da verificação técnica
+
+Work 2, executor único, branch `work2/a16-18`, base `70708b765bfa814634b4e36b78b1264074cbf1f2` (RC 54), passagem `505e435`, decisão DIR-A16-18-CLASSIFICACAO-20261208. Verificação focal da Agenda e da Central de Alertas Z15 antes de implementar. R$ 0 adicional.
