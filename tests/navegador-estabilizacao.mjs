@@ -222,7 +222,9 @@ window.supabase={
         if(name==='cadastro_base')return {data:{permissoes:{admin:true,redes:true,financeiro:true},
           pendencias:[{codigo:'instagram',nivel:'obrigatorio',titulo:'Instagram institucional',destino:'redes'},
             {codigo:'contribuicoes',nivel:'complementar',titulo:'Formas de contribuição',destino:'contribuicoes'}],
-          dados:{endereco:'Rua Fictícia, 100',bairro:null,cidade:'Feira de Santana',cep:null,versao:2},
+          campus:{nome:'Gênesis Bahia',pais:'BR'},
+          dados:{endereco:'Rua Fictícia, 100',bairro:null,cidade:'Feira de Santana',cep:null,razao_social:null,identificador_tipo:null,identificador_rotulo:null,identificador:null,email_institucional:null,privacidade_canal:'secretaria',versao:2},
+          dados_historico:[{versao:2,antes:{endereco:null},depois:{endereco:'Rua Fictícia, 100'},autor:'Gestor fictício',em:'2026-12-05T12:00:00Z'}],
           responsaveis:[{pessoa:'pp',nome:'Pastor fictício',funcao:'pastor_responsavel'}],cultos:2,espacos:1,
           redes:[{id:'r1',plataforma:'youtube',rotulo:null,url:'https://www.youtube.com/@ficticio',ativo:false,versao:1}],
           canais:[{id:'k1',nome:'Secretaria fictícia',finalidade:'secretaria',telefone:'5575999990000',ativo:true,versao:1}],
@@ -1133,6 +1135,24 @@ window.supabase={
   await evaluate("(()=>{const f=document.querySelector('.gn-connect-body [name=banco]').form;f.elements.banco.value='Banco Fictício';f.elements.agencia.value='0001';f.elements.conta.value='12345-6';f.elements.divulgar.value='false';f.requestSubmit()})()");
   await until("testRequests.some(([name,args])=>name==='cadastro_contribuicao_salvar'&&args.contribuicao===null&&args.dados.modalidade==='conta'&&args.dados.banco==='Banco Fictício'&&args.dados.divulgar===false)");
   assert.equal(await evaluate("testRequests.filter(([name])=>name==='mfa-verify').length"),mfaBefore,'contribuição sem 2FA');
+  // DIR-CAMPUS-DADOS-JURIDICOS-20261208 · dados institucionais: nome/país fixos, privacidade na Secretaria, CNPJ validado, e-mail opcional.
+  await evaluate("[...document.querySelectorAll('.gn-module-tabs button')].find(b=>b.textContent==='Dados institucionais').click()");
+  await until("document.querySelector('.gn-connect-body [name=razao_social]')");
+  const dadosTxt=await evaluate("document.querySelector('.gn-connect-body').textContent");
+  assert.ok(dadosTxt.includes('Gênesis Bahia')&&dadosTxt.includes('Secretaria da igreja')&&dadosTxt.includes('Gestor fictício'),'nome, privacidade e histórico');
+  assert.equal(await evaluate("!!document.querySelector('.gn-connect-body [name=identificador_rotulo]')"),false,'Brasil usa CNPJ');
+  await evaluate("(()=>{const f=document.querySelector('.gn-connect-body [name=razao_social]').form;f.elements.razao_social.value='Igreja Fictícia';f.elements.identificador.value='11.222.333/0001-82';f.requestSubmit()})()");
+  await until("document.querySelector('.gn-main>.gn-notice')?.textContent.includes('CNPJ inválido')");
+  assert.equal(await evaluate("testRequests.some(([name])=>name==='cadastro_dados_salvar')"),false,'CNPJ inválido não enviado');
+  await evaluate("(()=>{const f=document.querySelector('.gn-connect-body [name=razao_social]').form;f.elements.identificador.value='11.222.333/0001-81';f.requestSubmit()})()");
+  await until("testRequests.some(([name,args])=>name==='cadastro_dados_salvar'&&args.versao===2&&args.dados.identificador==='11.222.333/0001-81'&&args.dados.razao_social==='Igreja Fictícia'&&args.dados.email_institucional==='')");
+  for(const [width,height] of [[320,700],[390,844],[1440,900]]){
+    await setViewport(width,height);
+    await until("innerWidth==="+width);
+    const l=await evaluate("({scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth,form:document.querySelector('.gn-connect-body form').getBoundingClientRect().right<=innerWidth})");
+    assert.ok(l.scroll===l.client&&l.form,'dados institucionais sem rolagem lateral em '+width+' px');
+  }
+  console.log('DIR-CAMPUS-DADOS-JURIDICOS · dados institucionais no Cadastro Base: OK');
   await evaluate("[...document.querySelectorAll('.gn-module-tabs button')].find(b=>b.textContent==='Histórico financeiro').click()");
   await until("document.querySelector('.gn-connect-body').textContent.includes('Chave Pix: 000.000.000-00 → pix@example.invalid')");
   await evaluate("[...document.querySelectorAll('button')].find(b=>b.textContent==='Marcar como lido').click()");

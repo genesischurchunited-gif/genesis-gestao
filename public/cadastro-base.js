@@ -60,18 +60,44 @@ window.genesisCadastroBase=async function({target,campus,local,ui,service,isCurr
   const editor=el('div');
 
   if(active==='dados'){
-    const d=data.dados||{};
+    // DIR-CAMPUS-DADOS-JURIDICOS-20261208: dados jurídicos no mesmo cadastro; o servidor valida CNPJ, país, e-mail e escopo.
+    const d=data.dados||{}, cp=data.campus||{}, br=cp.pais==='BR';
+    const digits=v=>String(v||'').replace(/\D/g,'');
+    const cnpjMask=v=>{const x=digits(v);return x.length===14?x.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,'$1.$2.$3/$4-$5'):String(v||'');};
+    const cnpjOk=v=>{const x=digits(v);if(x.length!==14||/^(\d)\1{13}$/.test(x))return false;
+      const dv=n=>{let s=0,p=n-7;for(let i=0;i<n;i++){s+=Number(x[i])*p--;if(p<2)p=9;}const r=s%11;return r<2?0:11-r;};
+      return dv(12)===Number(x[12])&&dv(13)===Number(x[13]);};
+    const fixed=(label,value)=>el('div',{class:'gn-field'},[el('span',{text:label}),el('strong',{text:value||'—'})]);
+    const idFields=br
+      ?[field('CNPJ','identificador','text',d.identificador_tipo==='cnpj'?cnpjMask(d.identificador):'',{maxlength:18,inputmode:'numeric',placeholder:'00.000.000/0000-00',autocomplete:'off'})]
+      :[field('Identificador jurídico do país (ex.: CUIT, RUC)','identificador_rotulo','text',d.identificador_rotulo||'',{maxlength:40}),
+        field('Número do identificador','identificador','text',d.identificador_tipo==='outro'?d.identificador||'':'',{maxlength:40,autocomplete:'off'})];
     const fields=[
-      field('Endereço','endereco','text',d.endereco||'',{maxlength:200}),
+      field('Razão social','razao_social','text',d.razao_social||'',{maxlength:200}),
+      ...idFields,
+      field('Endereço institucional','endereco','text',d.endereco||'',{maxlength:200}),
       field('Bairro','bairro','text',d.bairro||'',{maxlength:100}),
       field('Cidade','cidade','text',d.cidade||'',{maxlength:100}),
-      field('CEP / código postal','cep','text',d.cep||'',{maxlength:12})
+      field('CEP / código postal','cep','text',d.cep||'',{maxlength:12}),
+      field('E-mail institucional (opcional)','email_institucional','email',d.email_institucional||'',{maxlength:254,autocomplete:'off'})
     ];
     if(!perm.admin)fields.forEach(f=>f.querySelector('input').disabled=true);
+    const save=values=>{
+      if(br&&values.identificador&&!cnpjOk(values.identificador))throw Error('CNPJ inválido. Confira os 14 dígitos.');
+      if(!br&&values.identificador&&!values.identificador_rotulo?.trim())throw Error('Informe o nome do identificador jurídico do país.');
+      return mutate('cadastro_dados_salvar',{versao:d.versao??null,dados:values},'Dados salvos.');
+    };
+    const names={razao_social:'Razão social',identificador:'Identificador',identificador_rotulo:'Tipo de identificador',endereco:'Endereço',
+      bairro:'Bairro',cidade:'Cidade',cep:'CEP',email_institucional:'E-mail institucional'};
+    const changed=h=>Object.keys(names).filter(k=>(h.antes?.[k]??null)!==(h.depois?.[k]??null)).map(k=>names[k]).join(', ')||'Sem alteração de campo';
     body.append(panel('Dados institucionais',[
-      el('p',{class:'muted',text:'Campos vazios não aparecem nas telas públicas.'}),
-      perm.admin?form(fields,'Salvar dados',values=>mutate('cadastro_dados_salvar',{versao:d.versao??null,dados:values},'Dados salvos.')):el('div',{},fields)
+      el('div',{class:'gn-form'},[fixed('Nome da igreja',cp.nome),fixed('País',cp.pais),
+        fixed('Atendimento à privacidade','Secretaria da igreja')]),
+      el('p',{class:'muted',text:'Nome e país vêm do cadastro do campus. Preencha somente dados oficiais; campos vazios ficam em branco e não aparecem nas telas públicas.'}),
+      perm.admin?form(fields,'Salvar dados',save):el('div',{},fields)
     ]));
+    if(perm.admin&&data.dados_historico?.length)body.append(panel('Histórico dos dados institucionais',
+      data.dados_historico.map(h=>line(changed(h),[h.autor+' · '+stamp(h.em),'Versão '+h.versao]))));
     return;
   }
 

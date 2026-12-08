@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## 0.5.8-rc.61 · homologação · Dados institucionais da igreja
+
+- Cadastro Base → Dados institucionais: razão social, CNPJ (Brasil, com validação dos dígitos) ou identificador jurídico do país (exterior, com o nome do identificador), endereço institucional e e-mail institucional opcional. Nome da igreja e país vêm do cadastro do campus. Atendimento à privacidade: Secretaria da igreja.
+- Edição por Master e Gestor competente do campus, com controle de versão, histórico antes/depois com autoria e data, e auditoria. Chaves não enviadas por versões antigas da tela preservam os dados já gravados.
+- Fonte única interna para documentos futuros (Termo de Uso e Privacidade), sem publicar termo nem alterar aceite, Auth ou autocadastro.
+- Migração de homologação `20261208190605`. Teste integrado `campus_dados_juridicos.sql` 🟢; teste de navegador do Cadastro Base 🟢 (simulado, inclui 320/390/1440 px).
+
 ## 0.5.8-rc.59 · homologação · Família e batismo no autocadastro
 
 - Sugestões de familiares a partir de três letras no campo escolhido, com acesso restrito e opção de familiar não localizado.
