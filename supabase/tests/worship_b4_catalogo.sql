@@ -17,8 +17,8 @@ begin
   assert vocal='ff160b88-232a-4970-a56a-5ec810261b32' and instr='32ef9f62-8617-43ba-8fb0-b909ef2c6685', 'IDs estáveis';
   assert (select count(*) from public.componentes_institucionais where eixo_id=adoracao and componente_id in (vocal,instr) and ativo)=2, 'mesmo eixo, ativos';
   assert (select nome='Genesis Worship' and not ativo from public.componentes_institucionais where componente_id=legado), 'legado preservado e inativo';
-  assert (select count(*) from public.componentes_institucionais where ativo)=25, '25 componentes operacionais';
-  assert (select count(*) from public.componentes_institucionais)=26, 'nenhum registro apagado';
+  assert (select count(*) from public.componentes_institucionais where ativo)=27, '27 componentes operacionais (rc.54: Dança e Teatro)';
+  assert (select count(*) from public.componentes_institucionais)=28, 'nenhum registro apagado';
   assert (select count(*) from public.eixos)=6, 'seis eixos';
   assert (select count(*) from public.componentes_institucionais where codigo in ('worship_vocal','worship_instrumental') and idade_minima_servico=12)=2, 'idade herdada do legado';
 
@@ -45,6 +45,8 @@ begin
   insert into genesis_private.agenda_atividades(campus_id,tipo_id,titulo,descricao,modalidade,inicio_local,fim_local,fuso,frequencia,estado,visibilidade,autor)
     values(b,tipo,'Culto fictício WB4','','presencial',hoje+1+time '19:00',hoje+1+time '21:00',fuso,'unica','confirmada','campus',us[1]) returning atividade_id into atividade;
 
+  -- Isolamento: o Homologa pode ter liderança principal real vigente; encerrada só nesta transação (ROLLBACK desfaz).
+  update genesis_private.ministerio_liderancas set fim_em=statement_timestamp() where campus_id=b and componente_id in (vocal,instr) and fim_em is null;
   execute 'set local role authenticated';
   perform set_config('request.jwt.claims',claims[1],true); perform public.alternar_modo_sessao(gen_random_uuid(),false);
   -- Deliberação 1: mesma pessoa lidera os dois ministérios, com designações independentes.
@@ -68,10 +70,10 @@ begin
   execute 'reset role';
   assert (select count(*) from genesis_private.ministerio_liderancas where componente_id=legado and campus_id=b)=1, 'histórico do legado preservado';
   execute 'set local role authenticated';
-  -- Mapa: 25 componentes ativos, Vocal e Instrumental com o mesmo líder, sem o legado.
+  -- Mapa: 27 componentes ativos, Vocal e Instrumental com o mesmo líder, sem o legado.
   mapa:=public.mapa_institucional(b);
   select count(*) into n from jsonb_array_elements(mapa->'eixos') e, jsonb_array_elements(e->'componentes') c;
-  assert n=25, 'mapa com 25 componentes';
+  assert n=27, 'mapa com 27 componentes';
   assert not exists(select 1 from jsonb_array_elements(mapa->'eixos') e, jsonb_array_elements(e->'componentes') c where c->>'codigo'='worship'), 'mapa sem legado';
   assert (select count(*) from jsonb_array_elements(mapa->'eixos') e, jsonb_array_elements(e->'componentes') c
     where c->>'codigo' in ('worship_vocal','worship_instrumental') and jsonb_array_length(c->'liderancas')=1)=2, 'líder nos dois ministérios';

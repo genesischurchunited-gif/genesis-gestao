@@ -103,8 +103,8 @@ begin
   assert lids=jsonb_build_array(jsonb_build_object('nome','Pessoa fictícia CO6 05','classe',null)), 'organograma connect: '||lids::text;
   select c->'liderancas' into lids from jsonb_array_elements(mapa->'eixos') e, jsonb_array_elements(e->'componentes') c where (c->>'componente_id')::uuid=batismo;
   assert lids=jsonb_build_array(jsonb_build_object('nome','Pessoa fictícia CO6 10','classe',null)), 'organograma batismo: '||lids::text;
-  assert (select count(*) from jsonb_array_elements(mapa->'eixos') e, jsonb_array_elements(e->'componentes') c)=25, '25 componentes ativos (Worship Vocal e Instrumental; legado fora)';
-  assert (select count(distinct c->>'componente_id') from jsonb_array_elements(mapa->'eixos') e, jsonb_array_elements(e->'componentes') c)=25, 'IDs únicos';
+  assert (select count(*) from jsonb_array_elements(mapa->'eixos') e, jsonb_array_elements(e->'componentes') c)=27, '27 componentes ativos (Worship Vocal e Instrumental, Dança e Teatro; legado fora)';
+  assert (select count(distinct c->>'componente_id') from jsonb_array_elements(mapa->'eixos') e, jsonb_array_elements(e->'componentes') c)=27, 'IDs únicos';
   assert jsonb_array_length(mapa->'eixos')=6, '6 eixos';
   assert mapa::text not like '%CO6 09%' and mapa::text not like '%CO6 12%' and mapa::text not like '%CO6 06%'
     and mapa::text not like '%CO6 07%' and mapa::text not like '%CO6 08%', 'organograma sem encerrados, operacionais, integrantes ou outro campus';

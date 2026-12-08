@@ -91,3 +91,27 @@ Migração `20261207115052_contas_teste_credenciais` (MD5 `e5d04cd0b4e66a85ad591
 - **Revogação seletiva** (`supabase/homologacao/revogar-contas-teste.sql`): remove login, identidades, sessões e credenciais; desativa o usuário interno e preserva o histórico que ele gerou (auditoria, escalas, ensaios). A exclusão total do cenário continua abortando se houver derivado não marcado, como trava.
 - Teste `supabase/tests/contas_teste_worship.sql` (ROLLBACK, 🟢 integrado no Homologa): duas rodadas sem duplicar; senha confere com o hash sem ser lida; Lucas edita escala do Vocal e não a do Instrumental nem homologa repertório; Pedro sem edição; revogação remove logins e credenciais, mantém auditoria e não toca pessoas reais.
 - ⚪ Login pela URL de homologação ainda não verificado por pessoa (2FA, quando exigido, segue a regra normal).
+
+## 6. Verificação na rc.55 (08/12/2026 · SOL-FECHAMENTO-WORSHIP-EXECUCAO-20261208)
+
+Base: Homologa `be9ff08` (rc.55, código `ffaf1fc`). Supabase de homologação consultado diretamente; nenhum nome real registrado aqui.
+
+| Item | Estado no Homologa | Evidência |
+| --- | --- | --- |
+| Migrações do Worship (B1–B5b, cenário, contas) | Presentes; nenhuma alteração desde a rc.37 | `schema_migrations` |
+| Liderança principal do Vocal Bahia | **Real**, vigente desde 07/12 12:58 UTC, designada por usuário Master (`united_gestao` global), sem autodesignação | `ministerio_liderancas`, sem marcador fictício |
+| Lideranças compartilhadas fictícias (Lucas Teste, Ed Teste) | **Encerradas** em 07/12 12:58–12:59 UTC pelo mesmo perfil Master | `fim_em`/`encerrado_por` |
+| Liderança do Instrumental Bahia | Nenhuma vigente (real ou fictícia) | — |
+| Contas temporárias | 5 contas, 5 credenciais (só no banco), 0 atribuições de acesso, nenhum login feito | `contas_teste_credenciais`, `auth.users.last_sign_in_at` nulo |
+| Cenário fictício | 117 marcas, inalterado | `registros_ficticios` |
+
+| Teste integrado (fictícios, desfeito) | Resultado |
+| --- | --- |
+| `worship_b4_catalogo.sql` · W01/W02: designação pela autoridade competente, designações independentes, autodesignação e sem competência recusadas, legado fora | 🟢 TESTE_OK |
+| `worship_b5a_repertorio.sql` · W12–W15/W18: só a liderança principal do Vocal homologa; Instrumental, compartilhada e Condutor não homologam; histórico e urgência | 🟢 TESTE_OK |
+
+**Ajuste de testes.** Com a liderança principal real vigente, os sete testes do Worship que criam um principal fictício na Bahia falhavam pelo índice único. Cada um agora encerra a liderança vigente do Vocal/Instrumental **somente dentro da própria transação** (o ROLLBACK desfaz). `worship_b4_catalogo.sql`, `co0006_liderancas.sql` e `001_integridade.sql` passam a contar 27 componentes ativos (Dança e Teatro, rc.54).
+
+**Lacuna para a vistoria do Work (decisão do Diretor).**
+1. W14 pela interface: só a liderança principal do Vocal homologa, e o posto da Bahia está com pessoa real. Um perfil fictício competente exige uma destas opções: (a) a liderança real executa W14 com repertório fictício; (b) encerrar temporariamente a designação real e designar um principal fictício (não feito: altera cadastro real); (c) cenário fictício em outro campus. Sem decisão, W14 fica 🟢 integrado e ⚪ na interface.
+2. Contas `teste.lider-vocal` e `teste.lider-instrumental`: sem liderança desde 07/12, por ação do Master. Montar escala e ensaio pela interface com elas exige reabrir a liderança compartilhada fictícia (ação reversível pelo roteiro de revogação). Não reaberta sem confirmação, por ter sido encerrada por pessoa.

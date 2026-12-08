@@ -205,6 +205,8 @@ begin
   insert into genesis_private.usuarios(auth_user_id,ativo,pessoa_id) values(conta,true,lider) returning usuario_id into us;
   insert into genesis_private.vinculos_pessoa_campus(pessoa_id,campus_id,inicio_em) values(lider,b,now()-interval '30 days');
   insert into genesis_private.historico_situacao_eclesiastica(pessoa_id,situacao_codigo,registrada_por_usuario_id,campus_contexto_id,sequencia) values(lider,'genesiano',us,b,1);
+  -- Isolamento: o Homologa pode ter liderança principal real vigente; encerrada só nesta transação (ROLLBACK desfaz).
+  update genesis_private.ministerio_liderancas set fim_em=statement_timestamp() where campus_id=b and componente_id in (vocal,instr) and fim_em is null;
   insert into genesis_private.ministerio_liderancas(campus_id,componente_id,pessoa_id,autor,classe) values(b,vocal,lider,us,'principal'),(b,instr,lider,us,'principal');
   insert into genesis_private.agenda_tipos(campus_id,nome) values(b,'Tipo fictício desbloqueio') returning tipo_id into tipo;
   insert into genesis_private.agenda_atividades(campus_id,tipo_id,titulo,descricao,modalidade,inicio_local,fim_local,fuso,frequencia,estado,visibilidade,autor)
