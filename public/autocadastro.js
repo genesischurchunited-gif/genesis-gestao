@@ -61,6 +61,7 @@
     }
 
     async function openForm(user) {
+      title.textContent = 'Autocadastro · ' + campuses[code];
       status.textContent = 'Complete as etapas. A secretaria vai revisar sua solicitação.';
       const body = element('div');
       const history = element('ul', '', { 'aria-label': 'Minhas solicitações' });
@@ -92,7 +93,6 @@
       const response = await fetch(endpoint + '/auth/v1/settings', { headers: { apikey: key } });
       if (response.ok) signupAllowed = (await response.json()).disable_signup === false;
     } catch { /* A conta existente continua disponível. */ }
-    status.textContent = signupAllowed ? 'Use seu e-mail para entrar ou criar uma conta.' : 'Entre com uma conta já habilitada pela secretaria.';
     const form = element('form', '', { class: 'gp-form' });
     const email = element('input', '', { type: 'email', required: '', autocomplete: 'username', maxlength: 254 });
     const password = element('input', '', { type: 'password', required: '', autocomplete: 'current-password' });
@@ -102,16 +102,14 @@
       return group;
     }
     const login = element('button', 'Entrar', { type: 'submit' });
-    const signup = button('Criar conta', () => authenticate(true));
+
     const visibility = element('input', '', { type: 'checkbox' });
     const showPassword = element('label', '', { class: 'gp-check' });
     showPassword.append(visibility, document.createTextNode('Mostrar senha'));
     visibility.addEventListener('change', () => { password.type = visibility.checked ? 'text' : 'password'; });
     form.append(label('E-mail', email), label('Senha', password), showPassword, login);
-    if (signupAllowed) form.append(signup);
     form.append(element('a', 'Esqueci minha senha', { href: '/recuperar-senha/' }));
-    root.replaceChildren(form);
-    form.addEventListener('submit', event => { event.preventDefault(); authenticate(false); });
+    form.addEventListener('submit', event => { event.preventDefault(); enterExisting(); });
 
     // AC01–AC05 (REQ-AUTOCADASTRO-ORIENTAR-CONFIRMACAO-20261206): conta Auth, confirmação de e-mail, Cadastro Único e
     // aprovação continuam etapas distintas. Mensagens neutras: nada revela se um e-mail já tem conta. O reenvio só ocorre
@@ -139,41 +137,101 @@
         } finally { resend.disabled = false; }
       });
       const back = button('Voltar para Entrar', () => {
+        title.textContent = 'Acesse sua ficha';
         root.replaceChildren(form);
-        status.textContent = signupAllowed ? 'Use seu e-mail para entrar ou criar uma conta.' : 'Entre com uma conta já habilitada pela secretaria.';
+        status.textContent = 'Entre com o e-mail confirmado para acessar sua ficha.';
         email.value = address;
         password.focus();
       });
+      title.textContent = 'Confirme seu e-mail';
       root.replaceChildren(element('div', '', { class: 'gp-confirmacao-bloco' }));
       root.firstChild.append(note, resend, feedback, back);
     }
 
-    async function authenticate(create) {
-      if (!form.reportValidity()) return;
-      if (create && password.value.length < 8) {
-        status.textContent = 'Use uma senha com pelo menos oito caracteres.';
-        return;
-      }
-      login.disabled = signup.disabled = true;
+    async function enterExisting() {
+      if (login.disabled || !form.reportValidity()) return;
+      login.disabled = true;
       const address = email.value.trim();
       try {
-        const credentials = { email: address, password: password.value };
-        const { data, error } = create ? await client.auth.signUp({ ...credentials, options: { emailRedirectTo: redirect } }) :
-          await client.auth.signInWithPassword(credentials);
-        if (create) {
-          if (rateLimited(error)) { confirmation(address, 'Pedido recebido há pouco.'); return; }
-          if (error) { status.textContent = 'Não foi possível criar a conta agora. Tente novamente mais tarde ou procure a secretaria.'; return; }
-          if (data.session && data.user?.email_confirmed_at) { await openForm(data.user); return; }
-          confirmation(address, 'Falta confirmar o e-mail.');
-          return;
-        }
+        const { data, error } = await client.auth.signInWithPassword({ email: address, password: password.value });
         if (error?.code === 'email_not_confirmed') { confirmation(address, 'Seu e-mail ainda não foi confirmado.'); return; }
         if (error) throw Error();
         if (data.session && data.user?.email_confirmed_at) await openForm(data.user);
         else confirmation(address, 'Seu e-mail ainda não foi confirmado.');
       } catch {
         status.textContent = 'Não foi possível entrar. Confira o e-mail, a senha e a confirmação da conta.';
-      } finally { login.disabled = signup.disabled = false; password.value = ''; }
+      } finally { login.disabled = false; password.value = ''; }
+    }
+
+    function showCreateAccount() {
+      title.textContent = 'Criar conta';
+      status.textContent = campuses[code] + ' · Use pelo menos oito caracteres na senha.';
+      const registration = element('form', '', { class: 'gp-form gp-create-account' });
+      const address = element('input', '', {
+        type: 'email', required: '', autocomplete: 'username', maxlength: 254,
+        inputmode: 'email', autocapitalize: 'none', spellcheck: 'false'
+      });
+      const secret = element('input', '', { type: 'password', required: '', minlength: 8, autocomplete: 'new-password' });
+      const repeated = element('input', '', {
+        type: 'password', required: '', minlength: 8, autocomplete: 'new-password', 'aria-describedby': 'gp-password-match'
+      });
+      const mismatch = element('p', '', { id: 'gp-password-match', class: 'gp-create-error', 'aria-live': 'polite' });
+      const feedback = element('p', '', { class: 'gp-create-error', role: 'status' });
+      const submit = element('button', 'Criar conta', { type: 'submit' });
+      registration.append(label('Cadastre seu e-mail', address), label('Cadastre sua senha', secret),
+        label('Confirme sua senha', repeated), mismatch, submit, feedback);
+      root.replaceChildren(registration);
+
+      function checkPasswords() {
+        const error = repeated.value && repeated.value !== secret.value ? 'As senhas precisam ser iguais.' : '';
+        repeated.setCustomValidity(error);
+        repeated.setAttribute('aria-invalid', String(Boolean(error)));
+        mismatch.textContent = error;
+        return !error;
+      }
+
+      secret.addEventListener('input', checkPasswords);
+      repeated.addEventListener('input', checkPasswords);
+      registration.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (submit.disabled || !checkPasswords() || !registration.reportValidity()) return;
+        if (secret.value.length < 8) {
+          feedback.textContent = 'Use uma senha com pelo menos oito caracteres.';
+          return;
+        }
+        submit.disabled = true;
+        submit.textContent = 'Criando conta…';
+        feedback.textContent = '';
+        const emailAddress = address.value.trim();
+        try {
+          const { data, error } = await client.auth.signUp({
+            email: emailAddress, password: secret.value, options: { emailRedirectTo: redirect }
+          });
+          if (rateLimited(error)) { confirmation(emailAddress, 'Aguarde antes de solicitar outro envio. Confira sua caixa de entrada.'); return; }
+          if (['email_exists','user_already_exists','user_already_registered'].includes(error?.code)) {
+            confirmation(emailAddress, 'Confira sua caixa de entrada para confirmar o e-mail.'); return;
+          }
+          if (error?.code === 'email_address_invalid') {
+            feedback.textContent = 'O e-mail informado não foi aceito. Confira o endereço.';
+            return;
+          }
+          if (error || !data?.user) throw Error();
+          if (data.session && data.user.email_confirmed_at) { await openForm(data.user); return; }
+          confirmation(emailAddress, 'Confira sua caixa de entrada para confirmar o e-mail.');
+        } catch {
+          feedback.textContent = 'Não foi possível confirmar a criação da conta. Confira seu e-mail antes de tentar novamente.';
+        } finally {
+          submit.disabled = false;
+          submit.textContent = 'Criar conta';
+        }
+      });
+    }
+
+    if (signupAllowed) showCreateAccount();
+    else {
+      title.textContent = 'Acesse sua ficha';
+      status.textContent = 'A criação de contas está indisponível agora. Quem já tem conta pode acessar a ficha.';
+      root.replaceChildren(form);
     }
   }
 })();

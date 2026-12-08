@@ -77,3 +77,25 @@
   .gp-public:has(#gp-campus) .gp-wrap { padding: 14px; }
   .gp-public:has(#gp-campus) section { padding: 20px; }
 }
+
+/* A criação de conta é uma etapa própria do autocadastro. */
+.gp-public:has(.gp-create-account) .gp-wrap {
+  width: min(100%, 488px);
+  padding: 24px;
+}
+.gp-public:has(.gp-create-account) section {
+  border: 1px solid #d9d9d9;
+  border-top: 3px solid #e98236;
+  border-radius: 14px;
+  padding: 24px;
+}
+.gp-create-account > label { display: block; margin: 12px 0 6px; font-weight: 600; }
+.gp-public .gp-create-account input { min-height: 46px; border-radius: 9px; font-size: 16px; }
+.gp-public .gp-create-account > button { display: block; width: 100%; min-height: 46px; border-radius: 9px; }
+.gp-create-account .gp-create-error { margin: 4px 0 0; color: #b00020; font-size: 14px; }
+.gp-create-account .gp-create-error:empty { display: none; }
+.gp-create-account input[aria-invalid=true] { border-color: #b00020; }
+@media (max-width: 480px) {
+  .gp-public:has(.gp-create-account) .gp-wrap { padding: 14px; }
+  .gp-public:has(.gp-create-account) section { padding: 20px; }
+}
