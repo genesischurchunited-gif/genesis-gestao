@@ -598,3 +598,6 @@ SOL-BLOQUEIO-CAIXA-DE-TESTE-AUTOCADASTRO-20261208 | 08/12/2026 15:09 Bahia | Eng
 
 
 SOL-CAIXA-TESTE-DIRETOR-SOLICITA-20261208 | 08/12/2026 15:09 Bahia | Diretor informou que ele mesmo solicitará a liberação da caixa dedicada ao responsável institucional. Sol não fará contato externo. Aguardar confirmação de caixa autorizada e acesso seguro; então retomar com Engenheiro 02 na mesma ordem, em Homologa, sem compartilhar senha ou links no chat. R$0 adicional.
+
+
+SOL-CAIXA-TESTE-CORRECAO-20261208 | 08/12/2026 15:11 Bahia | Diretor esclareceu que a Gênesis não tem e-mail institucional nem administrador de e-mail. Supersede o encaminhamento SOL-CAIXA-TESTE-DIRETOR-SOLICITA-20261208: não aguardar nem pedir liberação institucional. O teste funcional continua dependente de alternativa de caixa de teste não institucional, autorizada e aceita pela configuração existente de Auth do Homologa, sem uso de caixa pessoal, credenciais em chat, novos privilégios, mudança de configuração, produção ou custo. Nenhuma caixa alternativa confirmada neste momento; não duplicar execução.
