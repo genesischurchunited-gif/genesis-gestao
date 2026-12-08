@@ -595,3 +595,6 @@ SOL-ACIONAMENTO-TESTE-RESTANTE-AUTOCADASTRO-20261208 | 08/12/2026 15:00 Bahia | 
 
 
 SOL-BLOQUEIO-CAIXA-DE-TESTE-AUTOCADASTRO-20261208 | 08/12/2026 15:09 Bahia | Engenheiro 02 confirma dependência funcional: caixa dedicada autorizada, compatível com Auth do Homologa Bahia, com acesso seguro aos links. Responsável institucional não confirmado; pedido preparado para aprovação do Diretor, sem contato externo enviado. Após liberação, Engenheiro 02 valida o percurso até uma ficha na Secretaria e remove os dados fictícios. Não compartilhar senhas nem links no chat. Sem alteração de produção ou custo adicional.
+
+
+SOL-CAIXA-TESTE-DIRETOR-SOLICITA-20261208 | 08/12/2026 15:09 Bahia | Diretor informou que ele mesmo solicitará a liberação da caixa dedicada ao responsável institucional. Sol não fará contato externo. Aguardar confirmação de caixa autorizada e acesso seguro; então retomar com Engenheiro 02 na mesma ordem, em Homologa, sem compartilhar senha ou links no chat. R$0 adicional.
