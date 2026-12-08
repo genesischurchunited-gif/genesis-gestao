@@ -124,7 +124,7 @@ window.exibirMapaInstitucional = function ({target, data, campus, el, panel, but
     openDetail(panel(item.nome,[
       el('p',{class:'muted',text:eixo.nome+' · '+campus}),
       item.tipo?el('p',{text:'Natureza · '+item.tipo.replaceAll('_',' ')}):null,
-      item.idade_minima_servico==null?null:el('p',{text:'Idade mínima para servir · '+item.idade_minima_servico+' anos'}),
+      el('p',{text:item.idade_minima_servico==null?'Idade mínima para servir · sem idade mínima específica (a liderança avalia)':'Idade mínima para servir · '+item.idade_minima_servico+' anos'}),
       el('h3',{text:'Pastor responsável'}),leaderList(eixo),
       el('h3',{text:'Liderança ministerial'}),
       item.liderancas?.length?el('ul',{},item.liderancas.map(lider=>el('li',{text:liderNome(lider)}))):

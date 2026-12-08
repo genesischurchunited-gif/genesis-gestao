@@ -34,7 +34,7 @@ Insere Dança (`8a24f816-dd65-4dbd-b6da-632823fd86d1`) e Teatro (`249b3975-e043-
 
 ## Pontos para a Arquitetura
 
-1. Dança e Teatro sem `tipo` e sem idade mínima de serviço no catálogo. Idade: **resolvida** por DIR-DANCA-TEATRO-IDADE-20261208 (sem idade mínima própria; nulo intencional; liderança avalia; menor só com autorização do responsável). `tipo` = ministério já decidido (DIR-FECHAMENTO-ADORACAO-PRESENCA); preenchimento no catálogo pendente de migração no Homologa.
+1. Dança e Teatro sem `tipo` e sem idade mínima de serviço no catálogo. Idade: **resolvida** por DIR-DANCA-TEATRO-IDADE-20261208 (sem idade mínima própria; nulo intencional; liderança avalia; menor só com autorização do responsável). `tipo`: **resolvido** na rc.55 (migração `20261208151622`, `ministerio` nos seis ministérios ativos do eixo). Ver seção rc.55 abaixo.
 2. Worship Vocal e Instrumental abrem Equipes ministeriais sem pré-selecionar o ministério. Confirmar se basta.
 3. Catálogo: Adoração & Presença com seis ministérios ativos; total de componentes ativos passa a 25 + legado inativo (26 registros com GC). O dicionário institucional (§3, 24 componentes) precisa de atualização documental e conferência com a produção antes de qualquer promoção.
 4. Teatro, Intercessão e ensaios seletivos (DIR-FECHAMENTO-ADORACAO-PRESENCA §2–§6) não foram implementados nesta entrega.
@@ -50,3 +50,16 @@ Insere Dança (`8a24f816-dd65-4dbd-b6da-632823fd86d1`) e Teatro (`249b3975-e043-
 - **Work:** vistoria com contas fictícias: Master no Modo Gestão adiciona integrante em Dança; liderança compartilhada vê só o próprio ministério; menu de cada eixo com todos os componentes; liderança ministerial na Visão geral.
 - **Arquitetura:** responder os quatro pontos acima.
 - **Instruções operacionais (CI08):** onde adicionar integrante; requisitos (batismo, alinhamento, concordância); significado de "ainda não implantada"; onde ver a liderança ministerial do eixo.
+
+
+## Complemento rc.55 · natureza e idade (08/12/2026)
+
+| Item | Resultado |
+| --- | --- |
+| Decisões | DIR-FECHAMENTO-ADORACAO-PRESENCA-20261207 §1 (seis ministérios); DIR-DANCA-TEATRO-IDADE-20261208 (sem idade mínima própria) |
+| Migração | `20261208151622_catalogo_adoracao_natureza_ministerio.sql`: `tipo='ministerio'` nos seis componentes ativos do eixo que estavam sem tipo; idade intocada; legado `worship` intocado |
+| Interface | Idade nula aparece como "Sem idade mínima específica" (Estrutura, eixo e Mapa) |
+| Teste integrado | `supabase/tests/catalogo_adoracao_natureza.sql` 🟢 TESTE_OK (somente leitura) |
+| Regressão integrada | `navegacao_equipes_master.sql` 🟢 TESTE_OK (fictícios, desfeito) |
+| Reversão | `supabase/homologacao/reverter-catalogo-adoracao-natureza.sql`; ensaio 🟢 (6 linhas, desfeito) |
+| Navegador | 21 🟢; `estabilizacao-052` 🔴 conhecido; sessão real ⚪ |

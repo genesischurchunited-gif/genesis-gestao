@@ -1171,7 +1171,7 @@ const batismoStates=new Map();
      title('Estrutura institucional','Catálogo oficial da Gênesis');
      for(const axis of axes)content.append(panel(axis.nome,[
        button('Abrir visão do eixo',()=>go('eixo',axis.eixo_id)),
-       table(['Componente','Tipo','Idade mínima para servir'],components.filter(entry=>entry.eixo_id===axis.eixo_id).map(entry=>[entry.nome,entry.tipo,entry.idade_minima_servico==null?null:entry.idade_minima_servico+' anos']))
+       table(['Componente','Tipo','Idade mínima para servir'],components.filter(entry=>entry.eixo_id===axis.eixo_id).map(entry=>[entry.nome,entry.tipo,entry.idade_minima_servico==null?'Sem idade mínima específica':entry.idade_minima_servico+' anos']))
      ]));
      return;
    }
@@ -1199,7 +1199,7 @@ const batismoStates=new Map();
        el('strong',{text:componentName(entry)}),
        el('p',{class:'muted',text:destination?'Área ministerial disponível':'Área ministerial ainda não implantada'}),
        c==='united'?null:el('p',{class:'gn-component-lideres',text:'Liderança ministerial: '+(lideres?.length?lideres.map(nomeLider).join(', '):mapaEixo?'sem registro':'não disponível')}),
-       entry.idade_minima_servico==null?null:el('p',{class:'muted',text:'Serviço a partir de '+entry.idade_minima_servico+' anos'})
+       el('p',{class:'muted',text:entry.idade_minima_servico==null?'Sem idade mínima específica · a liderança avalia':'Serviço a partir de '+entry.idade_minima_servico+' anos'})
      ]);
      if(!available)return el('li',{class:'gn-component-card'},[body]);
      return el('li',{},[el('button',{type:'button',class:'gn-component-card',onclick:()=>go(destination[0])},

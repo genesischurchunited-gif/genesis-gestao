@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 0.5.8-rc.55 · homologação · Natureza e idade dos ministérios de Adoração & Presença
+
+- Os seis ministérios ativos de Adoração & Presença (Worship Vocal, Worship Instrumental, Arte Profética, Dança, Teatro e Intercessão) passam a ter natureza **ministério** no catálogo (DIR-FECHAMENTO-ADORACAO-PRESENCA-20261207 §1).
+- Dança e Teatro continuam sem idade mínima própria, por decisão expressa (DIR-DANCA-TEATRO-IDADE-20261208). A interface mostra "Sem idade mínima específica" em Estrutura institucional, no eixo e no Mapa, em vez de deixar o campo vazio.
+- Migração de homologação `20261208151622`. Teste integrado `catalogo_adoracao_natureza.sql` 🟢; regressão `navegacao_equipes_master.sql` 🟢; ensaio da reversão 🟢; testes de navegador 21 🟢 e `estabilizacao-052` 🔴 conhecido.
+
 ## 0.5.8-rc.54 · homologação · Navegação de Equipes e Eixos
 
 - Equipes ministeriais: botão **Adicionar integrante** no topo para quem gere a equipe, levando ao mesmo formulário de vínculo (Genesiano batizado do campus, alinhamento e concordância).
