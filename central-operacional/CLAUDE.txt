@@ -913,3 +913,17 @@ Próximo: A16 Z4 (empréstimos e termo, A16-09 a 11).
 
 
 CLAUDE-A16-17-INICIO-20261208 | 08/12/2026 Bahia | INÍCIO. Origem: sessão manual, ordem "Go" do Diretor na sequência A16-16→19. A16-16 ficou com o Work 2 (SOL-PASSAGEM-WORK2-A16-16-20261207; rc.51 58234b8); Claude não tocou nem duplicou. Frente: A16-17 Líder funcional e frequência da limpeza, sem dono registrado. Branch claude/genesis-gestao-execucao-r5z48m, base dfd45e8 (HEAD do Homologa, rc.51). Escopo: líder por ocorrência, frequência registrada pelo líder da própria equipe (presença, ausência justificada e não justificada), supervisão da liderança, alerta de duas ausências consecutivas não justificadas à liderança da Zeladoria e ao pastor do eixo, sem punição. Não altera A16-16 nem regras de frequência ministerial. Próxima versão do Homologa: rc.52. Somente Homologa, dados fictícios, R$ 0.
+
+CLAUDE-A16-17-ENTREGA-20261208 | 08/12/2026 Bahia | ENTREGA NO HOMOLOGA, SEM ACEITE. A16-17 Líder funcional e frequência da limpeza. Sessão manual (ordem "Go" do Diretor).
+- Versão 0.5.8-rc.52. Código 823f630af26e2d76aa3e5d60355801c1ec4a1025; STATUS 7de983b; base dfd45e8 (rc.51 do Work 2, sem alteração no A16-16). Integrado por fast-forward em homologacao-adendo-15.
+- Publicação conferida: rodapé 0.5.8-rc.52; sha256 de /, app.js e zeladoria.js servidos = git.
+- Migração de homologação 20261208031024 zeladoria_a16_17_frequencia (md5 28a8b21b9f74abd7ab245c64fbe2cf56, arquivo = comando aplicado).
+- Entrega: líder por data definido pela liderança entre os integrantes daquela data; frequência (presença, ausência justificada, não justificada) registrada pelo líder da data, só da própria equipe e só em limpeza realizada; histórico de correções; alerta interno à liderança da Zeladoria e ao pastor do eixo em duas ausências não justificadas seguidas (canceladas e sem registro não contam; presença/justificativa interrompem; um alerta por par); consulta da supervisão (60 dias, sequências abertas); área do líder no Início Genesiano. Sem punição automática; frequência ministerial intocada.
+- Testes: supabase/tests/zeladoria_a16_17_frequencia.sql 🟢 integrado (fictícios, desfeito); ensaio da reversão 🟢 integrado (Homologa conferido intacto); tests/zeladoria-z1.mjs 🟢 simulado (iPhone 13, 320, 1440, inclui Início do líder); suítes 21 🟢, 1 🔴 conhecido (estabilizacao-052). Não executados ⚪: alerta exibido em navegador ao destinatário; concorrência na mesma data.
+- Reversão: supabase/homologacao/reverter-zeladoria-a16-17.sql; interface volta a 58234b8.
+- Pontos para a ARQUITETURA: (1) liderança da Zeladoria também corrige frequência; (2) sequência contada por pessoa dentro da mesma equipe; (3) destinatário = liderança do eixo do componente Zeladoria (Administração), sem o pastor responsável local; (4) sem prazo para registro de data passada.
+- CODEX: revisar migração 20261208031024 (sequência, dedupe do alerta, autorização do líder da data), teste integrado, public/zeladoria.js e public/app.js.
+- WORK: vistoria com contas fictícias: líder da data, registro e correção, duas ausências seguidas e alerta, consulta da supervisão.
+- CI08: definir líder de uma data; registrar frequência pelo Início; corrigir pela Zeladoria; ler ausências seguidas; datas sem registro. Relatório: docs/homologacao-a16-17-zeladoria-frequencia.md.
+- Próximo: A16-18 Alertas de preparação, salvo outra atribuição da Sol.
+- Produção intocada (DEC-014). R$ 0.
