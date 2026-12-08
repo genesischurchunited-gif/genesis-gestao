@@ -3,7 +3,7 @@ do $teste$
 declare
   ba uuid; rio uuid; id uuid; u uuid; s uuid; ator uuid; pessoa uuid;
   prefixo text := 'TesteParente' || left(replace(gen_random_uuid()::text,'-',''),8);
-  campus_ref uuid; res jsonb; nomes text[] := array['Titular','Zelia','Ana','Rita','Menor','Visitante','Homônimo','Homônimo'];
+  campus_ref uuid; res jsonb; nomes text[] := array['Titular','Zélia Sobrenome','Ana','Rita','Menor','Visitante','Homônimo','Homônimo'];
 begin
   select campus_id into strict ba from public.campus where codigo='bahia';
   select campus_id into strict rio from public.campus where codigo='rio';
@@ -17,7 +17,7 @@ begin
     values(pessoa,'genesiano',ator,ba,1);
   for k in 2..8 loop
     campus_ref:=case when k=4 then rio else ba end;
-    insert into public.pessoas(nome) values(prefixo || ' ' || nomes[k]) returning pessoa_id into id;
+    insert into public.pessoas(nome) values(prefixo || ' ' || nomes[k] || case when k=2 then prefixo else '' end) returning pessoa_id into id;
     insert into genesis_private.vinculos_pessoa_campus(pessoa_id,campus_id,inicio_em) values(id,campus_ref,now()-interval '1 day');
     if k<>6 then
       insert into genesis_private.historico_situacao_eclesiastica(pessoa_id,situacao_codigo,registrada_por_usuario_id,campus_contexto_id,sequencia)
@@ -32,8 +32,12 @@ begin
   assert public.autocadastro_sugerir_familiar('bahia','Te')->'nomes'='[]'::jsonb;
   assert public.autocadastro_sugerir_familiar('rio',prefixo)->>'habilitada'='false';
   res:=public.autocadastro_sugerir_familiar('bahia',prefixo);
-  assert res->'nomes'=jsonb_build_array(prefixo||' Ana',prefixo||' Zelia'), 'ordenado, sem próprio, menor, visitante, homônimo ou outro campo';
-  for k in 1..19 loop perform public.autocadastro_sugerir_familiar('bahia',prefixo); end loop;
+  assert res->'nomes'=jsonb_build_array(prefixo||' Ana',prefixo||' Zélia Sobrenome'||prefixo), 'ordenado, sem próprio, menor, visitante, homônimo ou outro campo';
+  res:=public.autocadastro_sugerir_familiar('bahia','zel');
+  assert res->'nomes' @> jsonb_build_array(prefixo||' Zélia Sobrenome'||prefixo), 'primeiras letras de um nome do meio sem acento';
+  res:=public.autocadastro_sugerir_familiar('bahia','sobrenome'||lower(prefixo));
+  assert res->'nomes' @> jsonb_build_array(prefixo||' Zélia Sobrenome'||prefixo), 'prefixo de sobrenome';
+  for k in 1..17 loop perform public.autocadastro_sugerir_familiar('bahia',prefixo); end loop;
   assert public.autocadastro_sugerir_familiar('bahia',prefixo)->>'aguarde'='true';
   execute 'reset role';
 end $teste$;

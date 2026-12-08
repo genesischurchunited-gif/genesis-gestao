@@ -251,7 +251,7 @@ window.GenesisPessoas = (() => {
         resetSuggestions();
         const prefix = search.value.trim();
         if ((prefix.match(/\p{L}/gu) || []).length < 3) {
-          familyHint.textContent = 'Digite pelo menos três letras.';
+          familyHint.textContent = 'Digite pelo menos três letras do nome ou sobrenome.';
           return;
         }
         familyHint.textContent = 'Buscando…';
@@ -289,17 +289,29 @@ window.GenesisPessoas = (() => {
         control.required = visible && required;
         if (!visible) control.value = '';
       };
-      const updateFamily = () => {
+      let familyAccess;
+      const updateFamily = async () => {
         toggle(membership, Boolean(familyRelation.value), true);
         toggle(name, membership.value === 'nao', true);
         const looking = membership.value === 'sim' && typeof suggestFamily === 'function';
-        toggle(search, looking);
+        toggle(search, false);
         toggle(pending, membership.value === 'sim');
         familyHint.hidden = !looking;
         clearTimeout(timer);
-        request++;
+        const sequence = ++request;
         resetSuggestions();
-        familyHint.textContent = 'Digite pelo menos três letras.';
+        if (!looking) return;
+        familyHint.textContent = 'Verificando acesso à busca…';
+        try {
+          familyAccess ??= suggestFamily('').catch(error => { familyAccess = null; throw error; });
+          const access = await familyAccess;
+          if (sequence !== request) return;
+          toggle(search, access.habilitada);
+          familyHint.textContent = access.habilitada ? 'Digite pelo menos três letras do nome ou sobrenome.'
+            : 'A busca está disponível após a aprovação da sua ficha neste campo. Você pode continuar com “Não encontrei meu familiar”.';
+        } catch {
+          if (sequence === request) familyHint.textContent = 'Busca temporariamente indisponível. Você pode continuar sem selecionar um nome.';
+        }
       };
       familyRelation.addEventListener('change', updateFamily);
       membership.addEventListener('change', updateFamily);
