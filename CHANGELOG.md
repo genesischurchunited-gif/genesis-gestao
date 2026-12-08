@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 0.5.8-rc.58 · homologação · Ficha do autocadastro público
+
+- Navegação System 2.0, asterisco laranja e identificação obrigatória. Família pergunta a relação e se a pessoa é Genesiana, sem criar vínculo de terceiro.
+
 ## 0.5.8-rc.57 · homologação · Tela de criação de conta
 
 - No autocadastro, após a escolha da igreja, a criação de conta pede e-mail, senha e confirmação da senha, com validação antes do envio.
