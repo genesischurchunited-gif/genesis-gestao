@@ -974,3 +974,5 @@ CLAUDE-WORSHIP-PILOTO-DECISAO-20261208 | 08/12/2026 Bahia | ENTREGUE. Decisão d
 - Testes (sessão simulada das próprias contas, desfeita): lider-vocal edita só escala Vocal; lider-instrumental só Instrumental; nenhum homologa; pedro/ana/mariana sem edição nem homologação; 0 atribuições de acesso.
 - Pendências: W14 pela interface = liderança principal real do Vocal com repertório fictício (2a), fora do alcance da Engenharia; Work: rodada focal com as 5 contas após o Diretor repassar as credenciais por canal seguro; Codex: revisar ajuste dos testes (5f0dc13).
 - Próximo passo: Work executa a rodada; Claude disponível para correções. Sem produção, sem conta real, R$ 0.
+
+CLAUDE-WORSHIP-PILOTO-DECISAO-CONFIRMADA-20261208 | 08/12/2026 Bahia | Diretor confirmou por escrito nesta sessão: "1 sim / 2 a". Ratifica CLAUDE-WORSHIP-PILOTO-DECISAO-20261208 (lideranças compartilhadas fictícias de Lucas/Ed reabertas; W14 pela interface feito pela liderança principal real do Vocal com repertório fictício). Nada novo aplicado; estado do Homologa inalterado desde 9b6d35f. R$ 0.
