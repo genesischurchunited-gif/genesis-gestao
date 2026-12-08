@@ -459,7 +459,7 @@ const batismoStates=new Map();
  if(termosZeladoria===null){try{termosZeladoria=(await rpc('zeladoria_meus_emprestimos'))?.pendentes||[];}catch{termosZeladoria=[];}if(token!==serial)return;}
  if(termosZeladoria.length){
    if(!document.getElementById('connect-css'))document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.16'}));
-   if(!window.genesisZeladoriaTermo)await import('/zeladoria.js?v=0.5.8-rc.51');
+   if(!window.genesisZeladoriaTermo)await import('/zeladoria.js?v=0.5.8-rc.52');
    if(token!==serial)return;
    window.genesisZeladoriaTermo({target:content,pendentes:termosZeladoria,ui:{el,button,panel,field,form},service:{rpc,notify,op},
      concluir:()=>{termosZeladoria=null;render();},sair:()=>document.getElementById('logout')?.click()});
@@ -628,7 +628,7 @@ const batismoStates=new Map();
    if(!document.getElementById('connect-css')){
      document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.16'}));
    }
-   if(!window.genesisZeladoria)await import('/zeladoria.js?v=0.5.8-rc.51');
+   if(!window.genesisZeladoria)await import('/zeladoria.js?v=0.5.8-rc.52');
    if(token!==serial)return;
    if(!zeladoriaStates.has(c))zeladoriaStates.set(c,{});
    content.replaceChildren();
@@ -787,8 +787,33 @@ const batismoStates=new Map();
    rpc('zeladoria_limpeza_minha').then(m=>{const l=(m?.ocorrencias||[]).slice(0,6);if(token!==serial||!l.length)return;
      const d=v=>String(v).slice(0,10).split('-').reverse().join('/')+' · '+String(v).slice(11,16);
      minhaLimpeza.replaceChildren(panel('Minha escala de limpeza',l.map(o=>el('p',{},[el('strong',{text:d(o.inicio)+'–'+String(o.fim).slice(11,16)+' · '+o.equipe}),
-       ' — '+(o.cancelada?'cancelada':(o.ambientes||'ambientes a definir')+(o.sou_lider?' · você é o líder da equipe':o.lider?' · líder: '+o.lider:''))+(o.campus?' · '+o.campus:'')]))));
+       ' — '+(o.cancelada?'cancelada':(o.ambientes||'ambientes a definir')+(o.sou_lider?' · você é o líder desta limpeza':o.lider?' · líder: '+o.lider:''))+(o.campus?' · '+o.campus:'')]))));
    }).catch(()=>{});
+   // A16-17: o líder da data registra a frequência das limpezas realizadas (aparece só quando houver).
+   const minhasLideradas=el('div',{});
+   const situacoesLimpeza=[['','Sem registro'],['presente','Presente'],['ausencia_justificada','Ausência justificada'],['ausencia_nao_justificada','Ausência não justificada']];
+   const carregarLideradas=()=>rpc('zeladoria_limpeza_lideradas').then(m=>{const l=(m?.ocorrencias||[]).slice(0,8);if(token!==serial)return;
+     if(!l.length){minhasLideradas.replaceChildren();return;}
+     const d=v=>String(v).slice(0,10).split('-').reverse().join('/')+' · '+String(v).slice(11,16);
+     const area=el('div',{});
+     const abrir=async o=>{
+       const f=await rpc('zeladoria_limpeza_frequencia',{campus:o.campus_id,equipe:o.equipe,atividade:o.atividade,data_original:o.data_original});
+       if(token!==serial)return;
+       const integ=f.integrantes||[];
+       area.replaceChildren(el('h3',{text:f.equipe+' · '+d(f.inicio)}),f.pode_registrar?form(integ.flatMap(i=>[sel(i.nome,'s_'+i.pessoa,situacoesLimpeza,i.situacao||''),
+         field('Justificativa (opcional)','j_'+i.pessoa,'text',i.justificativa||'',{maxlength:'300'})]),'Salvar frequência',async v=>{
+         const registros=integ.filter(i=>v['s_'+i.pessoa]).map(i=>({pessoa:i.pessoa,situacao:v['s_'+i.pessoa],justificativa:v['j_'+i.pessoa]||null}));
+         if(!registros.length)throw new Error('Marque a situação de pelo menos um integrante.');
+         await rpc('zeladoria_limpeza_frequencia_registrar',{op:op(),campus:o.campus_id,equipe:o.equipe,atividade:o.atividade,data_original:o.data_original,registros});
+         if(token!==serial)return;notify('Frequência registrada.');await carregarLideradas();
+       }):el('p',{class:'muted',text:'Registro indisponível para esta data.'}),
+         el('p',{class:'muted',text:'Sem registro não conta como falta. Não há punição automática.'}));
+     };
+     minhasLideradas.replaceChildren(panel('Frequência das limpezas que você lidera',[...l.map(o=>el('p',{},[el('strong',{text:d(o.inicio)+' · '+o.nome}),
+       ' — '+o.registrados+' de '+o.total+' registrados'+(o.campus?' · '+o.campus:'')+' ',
+       button(Number(o.registrados)<Number(o.total)?'Registrar frequência':'Revisar frequência',()=>abrir(o).catch(error=>notify(error.message)))])),area]));
+   }).catch(()=>{});
+   carregarLideradas();
    const meusMutiroes=el('div',{});
    const apresentarMutirao=m=>el('div',{},[
      el('strong',{text:m.nome}),
@@ -824,7 +849,7 @@ const batismoStates=new Map();
        }).catch(()=>{});
      }
    }
-   content.append(hero,meusMutiroes,el('h2',{class:'gn-gen-title',text:'Acesso rápido'}),quick,meusEmprestimos,minhaLimpeza,
+   content.append(hero,meusMutiroes,el('h2',{class:'gn-gen-title',text:'Acesso rápido'}),quick,meusEmprestimos,minhaLimpeza,minhasLideradas,
      panel('Próximas atividades',[
        ...(upcoming.length?upcoming.map(e=>{const d=new Date(String(e.inicio).slice(0,19)+'Z');
          return el('p',{},[el('strong',{text:fmtDay.format(d).replace('.','')+' · '+String(e.inicio).slice(11,16)}),' — '+e.titulo]);})

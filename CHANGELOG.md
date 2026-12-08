@@ -1,5 +1,13 @@
 # Histórico de versões
 
+## 0.5.8-rc.52 · homologação · A16-17 Líder funcional e frequência da limpeza
+
+- Zeladoria → Limpeza: a liderança define o **líder de uma data** entre os integrantes daquela data (ou volta ao líder da equipe). Escala, extrato e Início mostram o líder da data.
+- O líder da data registra presença, ausência justificada ou ausência não justificada no Início Genesiano ("Frequência das limpezas que você lidera"), só da própria equipe e só em limpeza realizada. Correções ficam no histórico.
+- Duas ausências não justificadas seguidas geram alerta interno à liderança da Zeladoria e ao pastor do eixo. Datas canceladas ou sem registro não contam; presença ou justificativa interrompem. Sem punição automática.
+- Liderança e supervisão consultam "Frequência · últimos 60 dias" e as sequências abertas.
+- Migração de homologação `20261208031024`. Teste integrado `zeladoria_a16_17_frequencia.sql` 🟢; ensaio da reversão 🟢; `tests/zeladoria-z1.mjs` 🟢 (simulado). Relatório: `docs/homologacao-a16-17-zeladoria-frequencia.md`.
+
 ## 0.5.8-rc.51 · homologação · A16-16 Mutirões da Zeladoria
 
 - A liderança organiza mutirões em Zeladoria → Mutirões, com ocorrência única na Agenda, horário, ambientes, convite de WhatsApp e registro de presença.

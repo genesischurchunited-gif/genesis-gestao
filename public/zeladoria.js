@@ -560,14 +560,56 @@ window.genesisZeladoria=async function({target,campus,local,ui,service,isCurrent
           await mudar('zeladoria_limpeza_ocorrencia',{equipe:o.equipe,atividade:o.atividade,data_original:o.data_original,inicio:null,fim:null,cancelar:true,motivo:v.motivo},'Ocorrência cancelada.');}),
         el('p',{class:'muted',text:'A alteração vale só para esta data; as ocorrências passadas não mudam.'})]);
     }
+    // A16-17 · Líder funcional e frequência: líder por data (liderança), frequência registrada pelo líder da data
+    // (presença, ausência justificada, ausência não justificada) e supervisão. Sem punição automática.
+    const situacoes=[['','Sem registro'],['presente','Presente'],['ausencia_justificada','Ausência justificada'],['ausencia_nao_justificada','Ausência não justificada']];
+    const situacaoNome=v=>(situacoes.find(x=>x[0]===v)||[,'Sem registro'])[1];
+    async function abrirFrequencia(o){
+      const f=await rpc('zeladoria_limpeza_frequencia',{campus,equipe:o.equipe,atividade:o.atividade,data_original:o.data_original});
+      if(!isCurrent())return;
+      const integ=f.integrantes||[];
+      const filhos=[el('p',{text:quando(f.inicio)+' · '+hora(f.inicio)+'–'+hora(f.fim)+' · líder desta data: '+(f.lider||'não definido')
+        +(f.lider_ocorrencia?' (designado para esta data)':'')+(f.cancelada?' · cancelada':'')})];
+      if(f.pode_designar)filhos.push(el('h3',{text:'Líder desta data'}),
+        form([sel('Líder','pessoa',[['','Líder da equipe (padrão)'],...integ.map(i=>[i.pessoa,i.nome])],f.lider_ocorrencia?f.lider_pessoa:'')],'Definir líder desta data',async v=>{
+          await mudar('zeladoria_limpeza_lider_ocorrencia',{equipe:f.equipe_id,atividade:f.atividade,data_original:f.data_original,pessoa:v.pessoa||null},
+            v.pessoa?'Líder definido somente para esta data.':'Esta data volta ao líder da equipe.');}),
+        el('p',{class:'muted',text:'Vale só para esta data. Qualquer integrante pode ser o líder, sem vínculo com a Zeladoria.'}));
+      filhos.push(el('h3',{text:'Frequência'}));
+      if(f.pode_registrar)filhos.push(form(integ.flatMap(i=>[sel(i.nome+(i.lider?' · líder':''),'s_'+i.pessoa,situacoes,i.situacao||''),
+          field('Justificativa (opcional)','j_'+i.pessoa,'text',i.justificativa||'',{maxlength:'300'})]),'Salvar frequência',async v=>{
+        const registros=integ.filter(i=>v['s_'+i.pessoa]).map(i=>({pessoa:i.pessoa,situacao:v['s_'+i.pessoa],justificativa:v['j_'+i.pessoa]||null}));
+        if(!registros.length)throw new Error('Marque a situação de pelo menos um integrante.');
+        await mudar('zeladoria_limpeza_frequencia_registrar',{equipe:f.equipe_id,atividade:f.atividade,data_original:f.data_original,registros},'Frequência registrada.');}),
+        el('p',{class:'muted',text:'Ocorrência sem registro não conta como falta. Duas ausências não justificadas seguidas alertam a liderança da Zeladoria e o pastor do eixo; não há punição automática.'}));
+      else filhos.push(integ.length?table(['Integrante','Situação','Justificativa','Registrado por'],integ.map(i=>[i.nome+(i.lider?' · líder':''),situacaoNome(i.situacao),i.justificativa||'—',i.por?i.por+' · '+dataHora(i.em):'—']))
+        :el('p',{class:'muted',text:'Sem integrantes nesta data.'}),
+        el('p',{class:'muted',text:f.realizada?'Consulta. O registro é do líder desta data.':'A frequência é registrada depois do início da limpeza.'}));
+      const hist=(f.historico||[]).filter(h=>h.substituido_em);
+      if(hist.length)filhos.push(el('h3',{text:'Correções anteriores'}),table(['Integrante','Situação','Por','Em','Substituído em'],hist.map(h=>[h.nome,situacaoNome(h.situacao),h.por||'—',dataHora(h.em),dataHora(h.substituido_em)])));
+      abrirL('Limpeza · '+f.equipe+' · '+quando(f.inicio),filhos);
+    }
     const extrato=el('div',{});
     raiz.append(panel('Próximas limpezas',[ocs.length?table(['Data','Horário','Equipe','Ambientes','Líder','Participantes','Situação',g?'Ações':''],ocs.map(o=>[
-      quando(o.inicio),hora(o.inicio)+'–'+hora(o.fim),o.nome,o.ambientes||'—',o.lider||'—',(o.participantes||[]).join(', ')||'—',
+      quando(o.inicio),hora(o.inicio)+'–'+hora(o.fim),o.nome,o.ambientes||'—',o.lider?o.lider+(o.lider_ocorrencia?' (nesta data)':''):'—',(o.participantes||[]).join(', ')||'—',
       el('span',{class:o.cancelada?'gn-zel-baixo':'',text:o.cancelada?'Cancelada':o.alterada?'Horário alterado':'Programada'}),
-      g&&!o.cancelada?acao('Alterar',async()=>alterar(o)):'']))
+      g&&!o.cancelada?el('div',{class:'gn-actions'},[acao('Alterar',async()=>alterar(o)),acao('Líder da data',async()=>abrirFrequencia(o))]):'']))
       :el('p',{class:'muted',text:'Nenhuma limpeza programada nas próximas seis semanas.'}),slotL,
-      acao('Extrato para WhatsApp',async()=>{if(!window.genesisWhatsapp?.limpeza)await import('/whatsapp.js?v=0.5.8-rc.50');if(!isCurrent())return;
+      acao('Extrato para WhatsApp',async()=>{if(!window.genesisWhatsapp?.limpeza)await import('/whatsapp.js?v=0.5.8-rc.52');if(!isCurrent())return;
         extrato.replaceChildren(window.genesisWhatsapp.limpeza({ui,notify,campus:lp.campus||local,ocorrencias:ocs}));extrato.scrollIntoView({block:'nearest'});}),extrato]));
+    if(g||lp?.perfil?.supervisor){
+      const re=await rpc('zeladoria_limpeza_realizadas',{campus});
+      if(!isCurrent())return;
+      const rs=re?.ocorrencias||[];const sq=re?.sequencias||[];
+      raiz.append(panel('Frequência · últimos 60 dias',[
+        rs.length?table(['Data','Equipe','Líder','Registrados','Presentes','Ausências não justificadas',''],rs.map(o=>[quando(o.inicio)+' · '+hora(o.inicio),o.nome,o.lider||'—',
+          o.registrados+' de '+o.total,String(o.presentes),String(o.nao_justificadas),acao('Frequência',async()=>abrirFrequencia(o))]))
+          :el('p',{class:'muted',text:'Nenhuma limpeza realizada nos últimos 60 dias.'}),
+        el('h3',{text:'Ausências não justificadas seguidas'}),
+        sq.length?table(['Integrante','Equipe','Seguidas','Desde'],sq.map(x=>[x.nome,x.equipe,String(x.quantidade),quando(x.desde)]))
+          :el('p',{class:'muted',text:'Nenhuma sequência de duas ou mais ausências não justificadas.'}),
+        el('p',{class:'muted',text:'Contam só as limpezas realizadas com frequência registrada para a pessoa. Presença ou justificativa interrompe a sequência.'})]));
+    }
     function formEquipe(e){
       const caixas=el('fieldset',{},[el('legend',{text:'Ambientes'}),...(lp.espacos||[]).map(s=>el('label',{class:'gn-agenda-checkbox'},[
         el('input',{type:'checkbox',name:'espaco',value:s.id,...((e?.ambientes||[]).some(a=>a.id===s.id)?{checked:''}:{})}),s.nome]))]);

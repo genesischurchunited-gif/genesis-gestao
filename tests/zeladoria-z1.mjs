@@ -57,6 +57,16 @@ const rpc=async(nome,args)=>{window.chamadas.push([nome,args]);
     ocorrencias:[{equipe:'q1',nome:'Equipe fictícia de sábado',atividade:'a1',data_original:'2026-12-12',inicio:'2026-12-12T08:00',fim:'2026-12-12T10:00',cancelada:false,alterada:false,ambientes:'Sala fictícia 1',participantes:['Genesiano fictício 1','Genesiano fictício 2'],lider:'Genesiano fictício 1'},
       {equipe:'q1',nome:'Equipe fictícia de sábado',atividade:'a1',data_original:'2026-12-19',inicio:'2026-12-19T08:00',fim:'2026-12-19T10:00',cancelada:true,alterada:true,ambientes:'Sala fictícia 1',participantes:['Genesiano fictício 1'],lider:'Genesiano fictício 1'}],
     encerradas:g?[{id:'q0',nome:'Equipe fictícia antiga',encerrada_em:'2026-11-30T12:00:00Z',motivo:'Reorganização fictícia',por:'Líder fictício'}]:null};}
+  if(nome==='zeladoria_limpeza_realizadas')return {ocorrencias:[{equipe:'q1',nome:'Equipe fictícia de sábado',atividade:'a1',data_original:'2026-12-05',inicio:'2026-12-05T08:00',fim:'2026-12-05T10:00',
+      lider:'Genesiano fictício 1',total:3,registrados:2,presentes:1,nao_justificadas:1}],
+    sequencias:[{nome:'Genesiano fictício 2',equipe:'Equipe fictícia de sábado',desde:'2026-11-28T08:00',quantidade:2}]};
+  if(nome==='zeladoria_limpeza_frequencia'){const g=perfil==='gestor';return {equipe:'Equipe fictícia de sábado',equipe_id:'q1',atividade:args.atividade,data_original:args.data_original,
+    inicio:args.data_original+'T08:00',fim:args.data_original+'T10:00',cancelada:false,realizada:args.data_original<'2026-12-07',lider:'Genesiano fictício 1',lider_pessoa:'g1',lider_ocorrencia:false,
+    pode_registrar:g&&args.data_original<'2026-12-07',pode_designar:g,
+    integrantes:[{pessoa:'g1',nome:'Genesiano fictício 1',lider:true,situacao:'presente',justificativa:null,por:'Líder fictício',em:'2026-12-05T12:00:00Z'},
+      {pessoa:'g2',nome:'Genesiano fictício 2',lider:false,situacao:null,justificativa:null,por:null,em:null}],
+    historico:[{nome:'Genesiano fictício 1',situacao:'ausencia_nao_justificada',por:'Líder fictício',em:'2026-12-05T11:00:00Z',substituido_em:'2026-12-05T12:00:00Z'},
+      {nome:'Genesiano fictício 1',situacao:'presente',por:'Líder fictício',em:'2026-12-05T12:00:00Z',substituido_em:null}]};}
   if(nome==='zeladoria_limpeza_pessoas')return [{id:'g1',nome:'Genesiano fictício 1',menor:false},{id:'g3',nome:'Genesiano fictício 3',menor:false},{id:'g4',nome:'Menor fictício',menor:true}];
   if(nome==='zeladoria_obreiro_pessoas')return [{id:'o1',nome:'Obreiro fictício 1'},{id:'o2',nome:'Genesiano fictício 2'}];
   if(nome==='zeladoria_patrimonio')return {perfil:{gestor:perfil==='gestor',supervisor:perfil==='supervisor'},espacos:[{id:'e1',nome:'Sala fictícia 1'},{id:'e2',nome:'Sala fictícia 2'}],
@@ -110,6 +120,11 @@ window.mountGenesis({async rpc(nome,args){
     [{...evento,inscrito:sessionStorage.inscrito===evento.id}]:[]};
   if(nome==='zeladoria_mutirao_inscrever'){sessionStorage.inscrito=args.alvo;return {data:args.alvo};}
   if(nome==='zeladoria_meus_emprestimos')return {data:{pendentes:[]}};
+  if(nome==='zeladoria_limpeza_lideradas')return {data:{ocorrencias:[{campus_id:'ficticio',campus:'Campus fictício',equipe:'q1',nome:'Equipe fictícia de sábado',atividade:'a1',
+    data_original:'2026-12-05',inicio:'2026-12-05T08:00',fim:'2026-12-05T10:00',total:2,registrados:sessionStorage.freq?2:0}]}};
+  if(nome==='zeladoria_limpeza_frequencia')return {data:{equipe:'Equipe fictícia de sábado',inicio:'2026-12-05T08:00',fim:'2026-12-05T10:00',pode_registrar:true,
+    integrantes:[{pessoa:'g1',nome:'Genesiano fictício 1',situacao:null},{pessoa:'g2',nome:'Genesiano fictício 2',situacao:null}]}};
+  if(nome==='zeladoria_limpeza_frequencia_registrar'){sessionStorage.freq=JSON.stringify(args);return {data:2};}
   return {data:[]};
 }},{modoSessao:{genesiano:true},campus:[campus],campusMapa:[campus],ficha:{campus_vinculo:'ficticio'}},document.querySelector('main'));
 `;
@@ -355,6 +370,28 @@ for(const [nome,opts] of cenarios){
     const le=(await chamou(page,'zeladoria_limpeza_equipe_salvar')).at(-1);
     assert.deepEqual([le.equipe,le.nome,le.espacos],[null,'Equipe fictícia de quarta',['e2']]);
     await semOverflow(page,'limpeza');
+    // A16-17: frequência das realizadas, sequências, registro e líder da data.
+    await page.waitForSelector('text=Frequência · últimos 60 dias');
+    texto=await page.textContent('#alvo');
+    assert.match(texto,/2 de 3/);assert.match(texto,/Ausências não justificadas seguidas/);assert.match(texto,/Genesiano fictício 2Equipe fictícia de sábado2/);
+    await page.click('button:text-is("Frequência")');
+    await page.waitForSelector('button:text-is("Salvar frequência")');
+    assert.match(await page.textContent('#alvo'),/Correções anteriores/);
+    await page.selectOption('select[name="s_g2"]','ausencia_justificada');
+    await page.fill('input[name="j_g2"]','Motivo fictício');
+    await page.click('button:text-is("Salvar frequência")');
+    const fr=(await chamou(page,'zeladoria_limpeza_frequencia_registrar')).at(-1);
+    assert.deepEqual([fr.equipe,fr.atividade,fr.data_original],['q1','a1','2026-12-05']);
+    assert.deepEqual(fr.registros,[{pessoa:'g1',situacao:'presente',justificativa:null},{pessoa:'g2',situacao:'ausencia_justificada',justificativa:'Motivo fictício'}]);
+    await page.click('button:text-is("Líder da data")');
+    const ld=page.locator('form:has(button:text-is("Definir líder desta data"))');
+    await ld.waitFor();
+    assert.equal(await page.$$eval('button:text-is("Salvar frequência")',b=>b.length),0,'data futura sem registro');
+    await ld.locator('select[name=pessoa]').selectOption('g2');
+    await ld.locator('button[type=submit]').click();
+    const lo2=(await chamou(page,'zeladoria_limpeza_lider_ocorrencia')).at(-1);
+    assert.deepEqual([lo2.equipe,lo2.atividade,lo2.data_original,lo2.pessoa],['q1','a1','2026-12-12','g2']);
+    await semOverflow(page,'frequência');
     // A16-14 Ambientes: situação, remanejamentos, suspensão com confirmação, liberação com motivo, decisão de pedido, histórico.
     await page.click('.gn-module-tabs button:text-is("Ambientes")');
     await page.waitForSelector('text=Suspensões vigentes e programadas');
@@ -420,6 +457,7 @@ for(const [nome,opts] of cenarios){
     // A16-15: Obreiro consulta a escala de limpeza; não organiza.
     await page.click('.gn-module-tabs button:text-is("Limpeza")');
     await page.waitForSelector('text=Obreiro: consulta a escala de limpeza');
+    assert.equal((await page.$$('text=Frequência · últimos 60 dias, button:text-is("Líder da data")')).length,0,'Obreiro sem frequência');
     assert.equal((await page.$$('button:text-is("Alterar"), button:text-is("Gerenciar"), button:text-is("Criar equipe")')).length,0,'Obreiro não organiza');
     assert.equal((await page.$$('button:text-is("Extrato para WhatsApp")')).length,1);
     // A16-14: Obreiro consulta e solicita; não suspende, não libera, não decide.
@@ -553,6 +591,17 @@ for(const [nome,opts] of cenarios){
     await page.goto(origin+'/convite.html');
     await page.getByRole('heading',{name:'Meus mutirões',exact:true}).waitFor({timeout:5000});
     await page.getByText('Inscrição confirmada',{exact:true}).waitFor({timeout:5000});
+    // A16-17: o líder da data registra a frequência pelo Início.
+    await page.getByRole('heading',{name:'Frequência das limpezas que você lidera',exact:true}).waitFor({timeout:5000});
+    await page.getByRole('button',{name:'Registrar frequência',exact:true}).click();
+    await page.locator('select[name="s_g1"]').selectOption('presente');
+    await page.locator('select[name="s_g2"]').selectOption('ausencia_nao_justificada');
+    await page.getByRole('button',{name:'Salvar frequência',exact:true}).click();
+    await page.getByRole('button',{name:'Revisar frequência',exact:true}).waitFor({timeout:5000});
+    const fi=JSON.parse(await page.evaluate(()=>sessionStorage.freq));
+    assert.deepEqual([fi.campus,fi.equipe,fi.atividade,fi.data_original],['ficticio','q1','a1','2026-12-05']);
+    assert.deepEqual(fi.registros,[{pessoa:'g1',situacao:'presente',justificativa:null},{pessoa:'g2',situacao:'ausencia_nao_justificada',justificativa:null}]);
+    await semOverflow(page,'início do líder');
     await page.close();
 
     // Sem perfil: mensagem, nada mais.
@@ -568,4 +617,4 @@ for(const [nome,opts] of cenarios){
 }
 await browser.close();server.close();
 if(failures.length){console.error(failures.join('\n'));process.exit(1);}
-console.log('Zeladoria · A16 Z1 a Z5, A16-14 a A16-16 e Obreiro: OK');
+console.log('Zeladoria · A16 Z1 a Z5, A16-14 a A16-17 e Obreiro: OK');
