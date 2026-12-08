@@ -1,0 +1,79 @@
+/* Autocadastro, escolha da igreja · System 2.0 aprovado. */
+.gp-public:has(#gp-campus) {
+  --gp-choice-accent: #e98236;
+}
+.gp-public:has(#gp-campus) .gp-wrap {
+  width: min(100%, 488px);
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 24px;
+}
+.gp-choice-brand { display: none; }
+.gp-public:has(#gp-campus) header {
+  border: 0;
+  padding: 0 0 18px;
+  text-align: center;
+}
+.gp-public:has(#gp-campus) .gp-choice-existing-brand { display: none; }
+.gp-public:has(#gp-campus) .gp-choice-brand { display: block; }
+.gp-choice-brand > span {
+  display: block;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -1px;
+  line-height: 1.1;
+}
+.gp-choice-brand strong { color: var(--gp-choice-accent); font-weight: 500; }
+.gp-choice-brand > small {
+  display: block;
+  margin: 6px 0 0;
+  font-size: 14px;
+  font-weight: 400;
+  color: #656565;
+}
+.gp-public:has(#gp-campus) section {
+  border: 1px solid #d9d9d9;
+  border-top: 3px solid var(--gp-choice-accent);
+  border-radius: 14px;
+  padding: 24px;
+}
+.gp-public:has(#gp-campus) h1 {
+  margin: 0 0 8px;
+  font-size: 24px;
+  line-height: 1.25;
+  letter-spacing: -.6px;
+}
+.gp-public:has(#gp-campus) #gp-status { margin: 0 0 16px; color: #656565; }
+.gp-public #gp-content > form:has(#gp-campus) > label {
+  display: block;
+  margin: 12px 0 6px;
+  font-weight: 600;
+}
+.gp-public #gp-campus { height: 46px; padding: 0 12px; border-radius: 9px; }
+.gp-public #gp-content > form:has(#gp-campus) > button[type=submit] {
+  display: block;
+  width: 100%;
+  margin: 12px 0 0;
+  padding: 13px 17px;
+  border-radius: 9px;
+}
+.gp-public #gp-content:has(#gp-campus) > a.gp-faixa {
+  width: fit-content;
+  max-width: 100%;
+  min-height: 44px;
+  margin: 16px auto 0;
+  padding: 0 22px;
+  border: 1px solid var(--gp-choice-accent);
+  border-radius: 10px;
+  color: inherit;
+  background: transparent;
+  font-size: 14px;
+  font-weight: 600;
+}
+@media (max-width: 480px) {
+  .gp-public:has(#gp-campus) .gp-wrap { padding: 14px; }
+  .gp-public:has(#gp-campus) section { padding: 20px; }
+}
