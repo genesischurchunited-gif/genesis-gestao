@@ -280,6 +280,10 @@ window.supabase={
         if(name==='edicao_processo_institucional')return {data:null};
         if(name==='listar_pessoas_campus'&&location.hash==='#gcpainel')return {data:[{pessoa_id:'gc10-p',nome:'Pessoa fictícia P',situacao:'genesiano'}]};
         // CO-0007 V03 · dados simulados da Visão geral (somente quando o teste pede).
+        // SOL-ENG01-BUSCA · nomes acentuados para a busca interna sem acento.
+        if(name==='listar_pessoas_campus'&&localStorage.getItem('teste-busca'))return {data:[
+          {pessoa_id:'b1',nome:'João Fictício ZBA',situacao:'genesiano'},{pessoa_id:'b2',nome:'Joaquim Fictício',situacao:'genesiano'},
+          {pessoa_id:'b3',nome:'Conceição Fictícia',situacao:'genesiano_membro'}]};
         if(name==='listar_pessoas_campus'&&localStorage.getItem('teste-visao'))return {data:[
           ...Array.from({length:6},(_,i)=>({pessoa_id:'v'+i,nome:'Pessoa fictícia V'+i,situacao:'genesiano_membro'})),
           ...Array.from({length:3},(_,i)=>({pessoa_id:'w'+i,nome:'Pessoa fictícia W'+i,situacao:'genesiano'})),
@@ -879,6 +883,17 @@ window.supabase={
   await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");
   await evaluate("document.getElementById('email').value='admin@example.invalid';document.getElementById('password').value='teste123';document.getElementById('loginForm').requestSubmit()");
   await until("document.querySelector('.gn-nav').textContent.includes('Relação de Genesianos')");
+  {await evaluate("localStorage.setItem('teste-busca','1')");
+  await evaluate(`(()=>{const cp=document.querySelector('.gn-head select');cp.value='bahia';cp.dispatchEvent(new Event('change'));})();`);
+  await until("document.querySelector('input[aria-label=\"Buscar Genesiano\"]')&&document.body.textContent.includes('Conceição Fictícia')");
+  const busca=async termo=>{await evaluate(`(()=>{const s=document.querySelector('input[aria-label="Buscar Genesiano"]');s.value=${JSON.stringify(termo)};s.dispatchEvent(new Event('input'));})()`);
+    return evaluate("[...document.querySelectorAll('input[aria-label=\"Buscar Genesiano\"] ~ div td:first-child')].map(td=>td.textContent)");};
+  for(const termo of ['Joao','JOAO fic','joão fictício','ficticio zba'])assert.deepEqual(await busca(termo),['João Fictício ZBA'],'busca sem acento: '+termo);
+  assert.deepEqual(await busca('conceicao'),['Conceição Fictícia'],'busca sem cedilha');
+  assert.deepEqual(await busca('Joaquim'),['Joaquim Fictício'],'sem falso positivo');
+  assert.equal((await busca('')).length,3,'busca vazia lista todos');
+  await evaluate("localStorage.removeItem('teste-busca')");
+  console.log('Busca interna de Genesianos sem acento (SOL-ENG01-BUSCA): OK');}
   console.log('Agenda · mês inicial no celular, calendário mensal/semanal/diário, campus, atividade, ICS e nomenclatura: OK');
   await open('/#agenda');
   await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");

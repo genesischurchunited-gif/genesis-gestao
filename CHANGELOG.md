@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 0.5.8-rc.63 · homologação · Busca interna sem acento
+
+- Busca interna da Gestão ignora acentos e cedilha: “Joao” encontra “João”; “conceicao” encontra “Conceição”. Vale para Genesianos do campus, consolidado United, fila de Autocadastros, contatos do Connect, lista de GC e, no servidor, para candidatos de Cursos, reposição e as buscas de pessoas da Zeladoria (empréstimo, limpeza e Obreiro).
+- Sem mudança de escopo por campus, permissões, nomes armazenados ou busca pública de familiares (Engenheiro 02).
+- Migração de homologação `20261208193947`. Teste integrado `busca_interna_sem_acento.sql` 🟢; regressão Limpeza 🟢, trechos de busca de Obreiro e Cursos 🟢; navegador (Genesianos) 🟢 simulado; reversão ensaiada 🟢.
+
 ## 0.5.8-rc.62 · homologação · Documento no autocadastro público
 
 - A ficha pública exibe “RG (Registro Geral)” no Brasil e “Cédula de Identidad” no Paraguai, preservando os valores gravados.

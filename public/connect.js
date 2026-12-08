@@ -1,6 +1,7 @@
 'use strict';
 
 window.genesisConnect=async function({target,campus,local,ui,service,isCurrent,state}) {
+  const buscaNorm=t=>String(t??'').toLocaleLowerCase('pt-BR').normalize('NFD').replace(/\p{Diacritic}/gu,'');
   const {el,button,panel,field,sel,form,moduleTabs,metrics}=ui;
   const {rpc,notify,op,reload,getPeople}=service;
   const data=await rpc('connect_painel',{campus});
@@ -261,8 +262,8 @@ window.genesisConnect=async function({target,campus,local,ui,service,isCurrent,s
     const roster=panel('Contatos',[toolbar,list]);
     const draw=()=>{
       state.situacao=situation.value;
-      const keyword=search.value.trim().toLocaleLowerCase('pt-BR');
-      const visible=data.contatos.filter(c=>[c.nome,c.cidade,c.bairro].some(v=>v.toLocaleLowerCase('pt-BR').includes(keyword)))
+      const keyword=buscaNorm(search.value.trim());
+      const visible=data.contatos.filter(c=>[c.nome,c.cidade,c.bairro].some(v=>buscaNorm(v).includes(keyword)))
         .filter(c=>({abertos:!c.encerrado_em,alerta:!!alertOf(c),sem:!c.encerrado_em&&!c.responsavel,encerrados:!!c.encerrado_em,todos:true})[situation.value]);
       list.replaceChildren(...visible.map(c=>{
         const pick=el('input',{type:'checkbox','aria-label':'Selecionar '+c.nome});
