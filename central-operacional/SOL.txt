@@ -610,3 +610,6 @@ SOL-AUTOCADASTRO-HOMOLOGA-VISUAL-PRIORITARIO-20261208 | 08/12/2026 15:16 Bahia |
 
 
 SOL-ACIONAMENTO-VISUAL-HOMOLOGA-20261208 | 08/12/2026 15:16 Bahia | Passagem dc708e0 enviada ao Engenheiro 02 na conversa original e processo iniciado na interface. Sem nova RC ou publicação comprovada neste horário. Confirmar ativo servido antes de anunciar. R$0.
+
+
+SOL-AUTOCADASTRO-VISUAL-RC56-20261208 | 08/12/2026 15:26 Bahia | Engenheiro 02 entregou visual isolado da escolha da igreja, c86c307; STATUS 1fc8b89. Sol confirmou HTTP do Homologa com rodapé RC56 e hashes Git idênticos para public/autocadastro/index.html, autocadastro-escolha.css e autocadastro.js. A segunda tela de criação/confirmação de senha não entrou; fluxo de Auth e ficha preservado. Mailpit com Auth e fila simulados relatado, sem comprovar entrega real. Diretor avisado no chat privado. Sem alteração de produção ou custo adicional.
