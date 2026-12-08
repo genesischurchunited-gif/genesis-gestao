@@ -196,7 +196,7 @@ window.GenesisPessoas = (() => {
         element('small', 'Considere o batismo realizado em igreja evangélica.', { id: 'gp-bapt-note' }),
         field('Igreja do batismo (se souber)', 'igreja_batismo', 'text', { maxlength: 160 }),
         field('Data do batismo (se souber)', 'data_batismo', 'date'),
-        element('p', 'O reconhecimento do batismo é registrado pela liderança.')
+        ...(administrative ? [element('p', 'O reconhecimento do batismo é registrado pela liderança.')] : [])
       ]],
       // DIR-WORSHIP-ESCALA-INTEGRADA-APTIDOES-20261206: o autocadastro não pede interesse ministerial (sem candidatura).
       // O cadastro administrativo e os registros já existentes ficam como estão.
