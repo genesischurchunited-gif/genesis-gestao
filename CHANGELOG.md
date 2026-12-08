@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 0.5.8-rc.56 · homologação · Visual da escolha da igreja no autocadastro
+
+- Seletor e ações passam ao padrão visual aprovado. Continuação e entrada mantêm os destinos vigentes.
+
 ## 0.5.8-rc.55 · homologação · Natureza e idade dos ministérios de Adoração & Presença
 
 - Os seis ministérios ativos de Adoração & Presença (Worship Vocal, Worship Instrumental, Arte Profética, Dança, Teatro e Intercessão) passam a ter natureza **ministério** no catálogo (DIR-FECHAMENTO-ADORACAO-PRESENCA-20261207 §1).
