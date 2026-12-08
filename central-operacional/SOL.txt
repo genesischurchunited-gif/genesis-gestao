@@ -580,3 +580,6 @@ SOL-ARQ-VISUAL-AUTOCADASTRO-IPHONE-20261208 | 08/12/2026 Bahia | Solicitação d
 
 
 SOL-ARQ-VISUAL-AUTOCADASTRO-ACIONADO-20261208 | 08/12/2026 Bahia | Ordem entregue na conversa original Arquitetura 02, visível com processamento iniciado: comparação Login vs. candidata dc72521 e HTML estático para aceite visual. Diff da candidata já dá 100% da largura ao “Continuar” e usa ação secundária compacta; equivalência visual ao login e iPhone físico não validadas pela Sol. Consulta HTTP ao Homologa oficial: /autocadastro.js ainda entrega botão sem ac-primary e link gp-faixa, compatível com captura. Não é evidência de falha de cache; candidata não integrada. Sem publicação, código ou banco pela Sol.
+
+
+SOL-ARQ-VISUAL-AUTOCADASTRO-ENTREGUE-20261208 | 08/12/2026 13:43 Bahia | Arquitetura entregou HTML estático conforme ARQ-VISUAL-AUTOCADASTRO-IPHONE-20261208 (407bb2c). Conferidos arquivo autocadastro-escolha-igreja.html, seletor demonstrativo e ausência de envio/autenticação; Arquitetura relatou Chromium 320/390 px sem rolagem horizontal. Arquivo anexado no chat privado do Diretor com pedido de aceite visual no iPhone, entrega confirmada. Não é publicação, não resolve o teste de e-mail e não substitui aceite do fluxo. Sem nova ordem, produto, deploy, banco ou custo adicional.
