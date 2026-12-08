@@ -71,10 +71,13 @@
       for (const entry of entries || []) {
         history.append(element('li', new Date(entry.enviado_em).toLocaleDateString('pt-BR-u-ca-gregory-nu-latn') + ' · ' + states[entry.estado]));
       }
-      root.replaceChildren(history, body, button('Sair', async () => {
+      body.classList.add('gp-public-wizard');
+      const exit = button('Sair', async () => {
         await client.auth.signOut({scope:'local'});
         location.reload();
-      }));
+      });
+      exit.classList.add('gp-action-secondary');
+      root.replaceChildren(history, body, exit);
       wizard(body, { terms: config.termos, country: config.pais, accountEmail: user.email, submit: async (data, _guardian, op) => {
         const { error } = await client.rpc('enviar_autocadastro', { op, codigo_campus: code, dados: data,
           sistema: config.termos.sistema.termo_id, genesiano: null, idioma_escolhido: language });
@@ -145,6 +148,8 @@
       });
       title.textContent = 'Confirme seu e-mail';
       root.replaceChildren(element('div', '', { class: 'gp-confirmacao-bloco' }));
+      resend.classList.add('gp-action-primary');
+      back.classList.add('gp-action-secondary');
       root.firstChild.append(note, resend, feedback, back);
     }
 

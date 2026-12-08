@@ -99,3 +99,23 @@
   .gp-public:has(.gp-create-account) .gp-wrap { padding: 14px; }
   .gp-public:has(.gp-create-account) section { padding: 20px; }
 }
+
+/* System 2.0 nas etapas públicas da ficha e nas ações auxiliares. */
+.gp-public .gp-public-wizard .gp-nav { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 16px; }
+.gp-public .gp-action-primary { width: 100%; min-height: 46px; border-radius: 9px; }
+.gp-public .gp-public-wizard .gp-nav .gp-action-primary { width: 100%; grid-row: 1; }
+.gp-public .gp-action-secondary, .gp-public #gp-trocar a {
+  display: flex; width: fit-content; max-width: 100%; min-height: 44px; align-items: center;
+  justify-content: center; margin: 10px auto 0; padding: 0 22px; color: #181818; background: transparent;
+  border: 1px solid #e98236; border-radius: 10px; text-decoration: none; font-size: 14px; font-weight: 600;
+}
+.gp-public .gp-public-wizard input:not([type=checkbox]), .gp-public .gp-public-wizard select {
+  min-width: 0; font-size: 16px; border-radius: 9px;
+}
+.gp-public .gp-public-wizard input[type=date] { max-width: 100%; }
+.gp-public .gp-required-mark { display: none; }
+.gp-public label:has(:required) > .gp-required-mark {
+  display: inline; color: #a74c16; margin-inline-start: 3px; font-size: .7em; vertical-align: super;
+}
+.gp-family-public { display: grid; gap: 8px; }
+.gp-family-public label, .gp-family-public small { min-width: 0; }

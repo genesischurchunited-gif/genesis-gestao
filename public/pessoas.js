@@ -126,6 +126,7 @@ window.GenesisPessoas = (() => {
     const administrative = Array.isArray(people);
     const form = element('form', '', { class: 'gp-form' });
     form.noValidate = true;
+    const publicRequired = administrative ? {} : { required: '' };
     const guardian = administrative ? field('Responsável legal', 'responsavel', 'select', {},
       [['','Selecione'], ...people.map(p => [p.pessoa_id, p.nome])]) : element('p',
       'Para menor de idade, o envio deve ser feito pela conta de um responsável com cadastro aprovado neste campus.');
@@ -140,15 +141,25 @@ window.GenesisPessoas = (() => {
     }) : [check('Confirmei a autorização para este cadastro administrativo, inclusive a do responsável legal quando aplicável.', 'autorizado')];
     const {box:professionsBox, chosen}=professionPicker();
 
+    const familyRelations = [['','Selecione'],'Cônjuge','Pai','Mãe','Filho(a)','Responsável legal'];
+    const familyName = field('Nome do familiar', 'familiar', 'text', { maxlength: 160 });
+    const relation = field('Relação familiar', 'vinculo_familiar', 'select', {}, familyRelations);
+    const familyMembership = field('É Genesiano?', 'familiar_genesiano', 'select', {}, [['','Selecione'],['sim','Sim'],['nao','Não']]);
+    const familyPending = field('Registro do familiar', 'familiar_registro', 'select', {},
+      [['','Selecione'],['nao_registrado','Ente não registrado']]);
+    const familyHint = element('small', 'A busca por Genesianos será disponibilizada quando a consulta autorizada estiver pronta.');
+    const publicFamily = element('div', '', { class: 'gp-family-public' });
+    publicFamily.append(relation, familyMembership, familyName, familyPending, familyHint);
+
     const sections = [
       ['Identificação', [
         field('Nome completo', 'nome', 'text', { required: '', maxlength: 160, minlength: 2, autocomplete: 'name' }),
         field('Data de nascimento', 'nascimento', 'date', { required: '' }),
         field('Apelido', 'apelido', 'text', { maxlength: 80 }),
-        field('Sexo', 'sexo', 'select', {}, [['','Selecione'],['feminino','Feminino'],['masculino','Masculino'],['nao_informado','Não informado']]),
-        field('Naturalidade', 'naturalidade', 'text', { maxlength: 120 }), field('Estado civil', 'estado_civil', 'select', {}, civil),
-        field('Tipo de documento', 'tipo_documento', 'select', {}, [['','Selecione'],'CPF','DNI','Cédula','Passaporte','Outro']),
-        field('Número do documento', 'documento', 'text', { maxlength: 40 })
+        field('Sexo', 'sexo', 'select', publicRequired, [['','Selecione'],['feminino','Feminino'],['masculino','Masculino'],['nao_informado','Não informado']]),
+        field('Naturalidade', 'naturalidade', 'text', { maxlength: 120 }), field('Estado civil', 'estado_civil', 'select', publicRequired, civil),
+        field('Tipo de documento', 'tipo_documento', 'select', publicRequired, [['','Selecione'],'CPF','DNI','Cédula','Passaporte','Outro']),
+        field('Número do documento', 'documento', 'text', { maxlength: 40, ...publicRequired })
       ]],
       ['Formação e profissões', [
         field('Escolaridade', 'escolaridade', 'select', administrative ? {} : { required: '' }, [['','Selecione'], ...schooling]),
@@ -168,8 +179,9 @@ window.GenesisPessoas = (() => {
         field('Cidade', 'cidade', 'text', { maxlength: 120 }),
         field('Estado / província', 'estado', 'text', { maxlength: 120 })
       ]],
-      ['Família', [guardian, field('Nome de familiar', 'familiar', 'text', { maxlength: 160 }),
-        field('Relação familiar', 'vinculo_familiar', 'select', {}, [['','Selecione'],'Cônjuge','Pai','Mãe','Filho(a)','Responsável legal'])]],
+      ['Família', administrative
+        ? [guardian, field('Nome de familiar', 'familiar', 'text', { maxlength: 160 }), relation]
+        : [guardian, publicFamily]],
       ['Vida eclesiástica', [
         field('Como conheceu a Gênesis?', 'como_conheceu', 'select', administrative ? {} : { required: '' },
           [['','Selecione'], ...origins]),
@@ -201,9 +213,41 @@ window.GenesisPessoas = (() => {
     const send = element('button', 'Enviar cadastro', { type: 'submit' });
     const nav = element('div', '', { class: 'gp-nav' });
     nav.append(back, next, send);
+    if (!administrative) {
+      back.classList.add('gp-action-secondary');
+      next.classList.add('gp-action-primary');
+      send.classList.add('gp-action-primary');
+    }
     form.append(progress, ...steps, note, nav);
     root.replaceChildren(form);
     form.elements.pais_residencia.value = country || '';
+    if (!administrative) {
+      for (const group of form.querySelectorAll('label:has(input,select)')) {
+        const control = group.querySelector('input,select');
+        if (control.type === 'checkbox') continue;
+        const marker = element('sup', '*', { class: 'gp-required-mark', 'aria-hidden': 'true' });
+        group.insertBefore(marker, control);
+      }
+      const membership = form.elements.familiar_genesiano;
+      const name = form.elements.familiar;
+      const pending = form.elements.familiar_registro;
+      const familyRelation = form.elements.vinculo_familiar;
+      const toggle = (control, visible, required = false) => {
+        control.closest('label').hidden = !visible;
+        control.disabled = !visible;
+        control.required = visible && required;
+        if (!visible) control.value = '';
+      };
+      const updateFamily = () => {
+        toggle(membership, Boolean(familyRelation.value), true);
+        toggle(name, membership.value === 'nao', true);
+        toggle(pending, membership.value === 'sim');
+        familyHint.hidden = membership.value !== 'sim';
+      };
+      familyRelation.addEventListener('change', updateFamily);
+      membership.addEventListener('change', updateFamily);
+      updateFamily();
+    }
 
     const origin = form.elements.como_conheceu;
     const originDetail = form.elements.origem_detalhe;
@@ -259,7 +303,10 @@ window.GenesisPessoas = (() => {
         ? (isBrazil ? 'Informe um CEP brasileiro válido com oito dígitos.' : 'Informe o código postal.')
         : '');
       const documentNumber = form.elements.documento;
-      documentNumber.setCustomValidity(Boolean(documentNumber.value) !== Boolean(form.elements.tipo_documento.value) ? 'Informe o tipo e o número do documento juntos.' : '');
+      documentNumber.setCustomValidity(!administrative && !documentNumber.value.trim() ? 'Informe o número do documento.'
+        : Boolean(documentNumber.value) !== Boolean(form.elements.tipo_documento.value) ? 'Informe o tipo e o número do documento juntos.' : '');
+      const name = form.elements.familiar;
+      if (!administrative) name.setCustomValidity(name.required && !name.value.trim() ? 'Informe o nome do familiar.' : '');
       const invalid = controls.find(control => {
         const hidden = control.closest('[hidden]');
         return !(hidden && hidden !== steps[index]) && !control.checkValidity();
