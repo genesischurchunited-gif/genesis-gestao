@@ -19,3 +19,23 @@
 .ac-public #gp-trocar { margin: 4px 0 0; }
 .ac-public .ac-show-password{min-height:44px;align-items:center;cursor:pointer}
 .ac-public .ac-show-password input{margin:0;accent-color:var(--ac-accent)}
+
+/* Escolha de igreja aprovada no System 2.0. */
+.ac-public:has(#gp-campus) .gp-wrap { padding: 24px; }
+.ac-public:has(#gp-campus) section { padding: 24px; }
+.ac-public:has(#gp-campus) header span { color: var(--ac-accent); }
+.ac-public #gp-campus { height: 46px; padding: 0 12px; }
+.ac-public #gp-content > form:has(#gp-campus) > .ac-primary {
+  display: block;
+  min-height: 50px;
+  margin-top: 12px;
+  padding: 13px 17px;
+}
+.ac-public #gp-content:has(#gp-campus) > a.ac-secondary {
+  margin-top: 16px;
+  padding: 0 22px;
+}
+@media (max-width: 480px) {
+  .ac-public:has(#gp-campus) .gp-wrap { padding: 14px; }
+  .ac-public:has(#gp-campus) section { padding: 20px; }
+}
