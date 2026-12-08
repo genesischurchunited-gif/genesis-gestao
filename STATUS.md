@@ -143,3 +143,10 @@ A Central de Alertas e a revisão de celebrações especiais existem. O esquema 
 ### Autocadastro público · Partida
 
 Work 2, executor único, branch `work2/autocadastro-publico`, base `be9ff0859901323209f2681be740dc863263e2b6` (RC 55). Ordem SOL-PASSAGEM-WORK2-AUTOCADASTRO-20261208, item 1. Teste fictício exclusivamente no Homologa Bahia, R$ 0.
+
+### Autocadastro público · Candidata testada, aguardando confirmação real de e-mail
+
+- Homologa Bahia isolado confirmado. Auth settings e config_autocadastro responderam HTTP 200, com signup habilitado, confirmação de e-mail obrigatória e termo de sistema publicado. Uma tentativa na API com endereço fictício de domínio reservado retornou HTTP 400 `email_address_invalid`, sem conta ou sessão. A causa da ocorrência original e a entrega real de e-mail ainda não estão comprovadas.
+- A versão anterior ocultava Criar conta quando a consulta de disponibilidade falhava e não sinalizava envio em curso. A candidata informa indisponibilidade e falhas, bloqueia duplo toque, valida confirmação de senha e separa a etapa Criar conta da tela de confirmação e do envio da ficha. O retorno de confirmação carrega a igreja escolhida. Entrada principal e recuperação preservadas; ficha existente pode ser retomada.
+- Navegador Chromium com Auth/API simulados: passou em 320/390/1440 px, incluindo resposta negativa, erro de rede, duplicidade neutra, reenvio, retorno, confirmação e envio da ficha. SQL no Homologa Bahia confirmou, em transação revertida, bloqueio sem confirmação, ausência de fila ao confirmar e-mail, inclusão na fila só após o envio da ficha, idempotência e escopo de campus.
+- Para considerar apta para publicação, validar entrega, reenvio e destino do link no Homologa com uma caixa dedicada fictícia autorizada. O destino com identificação da igreja ainda requer verificação no serviço real de Auth. Safari/iPhone real pendente. Sem publicação, sem migração, sem dados reais e R$ 0 adicional. Revalidar HEAD e fila antes de integrar. Cadastro administrativo e A16-18 permanecem nos pontos já registrados.

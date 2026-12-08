@@ -1,0 +1,21 @@
+.ac-public { --ac-accent: #e98236; }
+.ac-public .gp-wrap { width: min(100%, 488px); min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; }
+.ac-public header { border: 0; text-align: center; padding: 0 0 18px; font-size: 28px; line-height: 1.1; letter-spacing: -1px; }
+.ac-public header span { color: #a74c16; font-weight: 500; }
+.ac-public header p { margin: 6px 0 0; font-size: 14px; letter-spacing: 0; font-weight: 400; color: #656565; line-height: 1.5; }
+.ac-public section { border-top: 3px solid var(--ac-accent); padding: clamp(16px, 5vw, 24px); }
+.ac-public h1 { margin: 0 0 8px; font-size: 24px; line-height: 1.25; }
+.ac-public h1:focus { outline: none; }
+.ac-public #gp-status { color: #565656; margin: 0 0 16px; overflow-wrap: anywhere; }
+.ac-public #gp-content { min-width: 0; overflow-wrap: anywhere; }
+.ac-public #gp-content > .gp-form > label:not(.gp-check) { display: block; margin-block: 12px 6px; font-weight: 600; }
+.ac-public #gp-content > .gp-form input:not([type=checkbox]), .ac-public #gp-campus { min-height: 46px; border-radius: 9px; font-size: 16px; }
+.ac-public .ac-primary { width: 100%; min-height: 46px; margin-top: 12px; border-radius: 9px; }
+.ac-public .ac-secondary { display: flex; width: fit-content; max-width: 100%; min-height: 44px; align-items: center; justify-content: center; text-align: center; color: #181818; margin: 10px auto 0; padding: 6px 16px; background: transparent; border: 1px solid var(--ac-accent); border-radius: 10px; font-size: 14px; font-weight: 600; text-decoration: none; }
+.ac-public .ac-secondary:hover, .ac-public .ac-secondary:focus-visible { background: #fff2e7; }
+.ac-public .ac-error { color: #b00020; font-size: 14px; font-weight: 650; margin: 4px 0 0; }
+.ac-public .ac-error:empty { display: none; }
+.ac-public input[aria-invalid=true] { border-color: #b00020; }
+.ac-public #gp-trocar { margin: 4px 0 0; }
+.ac-public .ac-show-password{min-height:44px;align-items:center;cursor:pointer}
+.ac-public .ac-show-password input{margin:0;accent-color:var(--ac-accent)}
