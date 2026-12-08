@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 0.5.8-rc.62 · homologação · Documento no autocadastro público
+
+- A ficha pública exibe “RG (Registro Geral)” no Brasil e “Cédula de Identidad” no Paraguai, preservando os valores gravados.
+- A busca familiar antes da aprovação segue dependente de verificação independente de identidade e de autorização no campo escolhido.
+
 ## 0.5.8-rc.61 · homologação · Dados institucionais da igreja
 
 - Cadastro Base → Dados institucionais: razão social, CNPJ (Brasil, com validação dos dígitos) ou identificador jurídico do país (exterior, com o nome do identificador), endereço institucional e e-mail institucional opcional. Nome da igreja e país vêm do cadastro do campus. Atendimento à privacidade: Secretaria da igreja.
