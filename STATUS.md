@@ -143,3 +143,13 @@ A Central de Alertas e a revisão de celebrações especiais existem. O esquema 
 ### A16-18 · Partida da verificação técnica
 
 Work 2, executor único, branch `work2/a16-18`, base `70708b765bfa814634b4e36b78b1264074cbf1f2` (RC 54), passagem `505e435`, decisão DIR-A16-18-CLASSIFICACAO-20261208. Verificação focal da Agenda e da Central de Alertas Z15 antes de implementar. R$ 0 adicional.
+
+### A16-18 · Aguardando dependência técnica Z15
+
+Decisão de negócio confirmada em DIR-A16-18-CLASSIFICACAO-20261208. Em `70708b7` (RC 54), a matriz Z15 especifica o aviso, mas a Agenda e a Central de Alertas ainda não compartilham o ciclo de vida exigido:
+
+- Cadastro: `agenda_criar_atividade` não emite evento de preparação para a Central. `agenda_atividades` não possui gatilhos próprios de alerta.
+- Alteração e cancelamento: `agenda_notificar_ocorrencia` grava somente em `agenda_avisos`, por revisão e para seguidores da Agenda, não no fluxo pessoal de `alertas_internos` para Zeladoria/Obreiro.
+- Central: `alertas_meus` consulta `alertas_internos`; a interface atual do RPC retorna título/tipo e leitura, sem vínculo estruturado de preparação com a ocorrência. Os índices da tabela não estabelecem unicidade Z15 por ocorrência/destinatário.
+
+Dependência para retomar: integrar cadastro de ocorrência e revisões da Agenda à Central existente, com identidade estável da ocorrência e do destinatário, atualização e cancelamento preservando histórico e escopo do campus. A integração deve cobrir séries recorrentes, sem agendador novo nem alertas retroativos. O registro da regra de negócio segue válido. Verificação somente por código e metadados do Homologa, sem migração ou alteração de aplicação, sem produção, R$ 0 adicional.
