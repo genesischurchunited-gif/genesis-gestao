@@ -34,7 +34,7 @@ Insere Dança (`8a24f816-dd65-4dbd-b6da-632823fd86d1`) e Teatro (`249b3975-e043-
 
 ## Pontos para a Arquitetura
 
-1. Dança e Teatro sem `tipo` e sem idade mínima de serviço no catálogo. Definir, se houver regra.
+1. Dança e Teatro sem `tipo` e sem idade mínima de serviço no catálogo. Idade: **resolvida** por DIR-DANCA-TEATRO-IDADE-20261208 (sem idade mínima própria; nulo intencional; liderança avalia; menor só com autorização do responsável). `tipo` = ministério já decidido (DIR-FECHAMENTO-ADORACAO-PRESENCA); preenchimento no catálogo pendente de migração no Homologa.
 2. Worship Vocal e Instrumental abrem Equipes ministeriais sem pré-selecionar o ministério. Confirmar se basta.
 3. Catálogo: Adoração & Presença com seis ministérios ativos; total de componentes ativos passa a 25 + legado inativo (26 registros com GC). O dicionário institucional (§3, 24 componentes) precisa de atualização documental e conferência com a produção antes de qualquer promoção.
 4. Teatro, Intercessão e ensaios seletivos (DIR-FECHAMENTO-ADORACAO-PRESENCA §2–§6) não foram implementados nesta entrega.

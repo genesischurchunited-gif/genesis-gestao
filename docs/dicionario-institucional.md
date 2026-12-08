@@ -69,7 +69,7 @@ IDs conferidos em homologação. A CO-0005 confirmou que coincidem com a produç
 
 **Aliases.** "Escola do Batismo" é o nome do módulo do componente `batismo`. "Comunicação" é o nome do módulo do componente `midia`. Não houve renomeação nem novo ID. 18 dos 24 componentes têm `tipo` NI. O dicionário não preenche esse campo por inferência.
 
-**Homologação (pendente de conferência documental e de produção).** O Homologa tem também `worship_vocal` e `worship_instrumental` (Worship B4) e `danca` (`8a24f816-dd65-4dbd-b6da-632823fd86d1`) e `teatro` (`249b3975-e043-4216-a1c3-96edbef06bac`), da rc.54 (DIR-FECHAMENTO-ADORACAO-PRESENCA §1). Adoração & Presença tem seis ministérios ativos; `worship` fica inativo como legado. Tipo e idade mínima de Dança e Teatro: NI.
+**Homologação (pendente de conferência documental e de produção).** O Homologa tem também `worship_vocal` e `worship_instrumental` (Worship B4) e `danca` (`8a24f816-dd65-4dbd-b6da-632823fd86d1`) e `teatro` (`249b3975-e043-4216-a1c3-96edbef06bac`), da rc.54 (DIR-FECHAMENTO-ADORACAO-PRESENCA §1). Adoração & Presença tem seis ministérios ativos; `worship` fica inativo como legado. Idade mínima de Dança e Teatro: sem regra própria (DIR-DANCA-TEATRO-IDADE-20261208). O campo nulo é intencional, não lacuna. A liderança avalia a aptidão e decide a participação. Menor só serve com autorização dos pais ou responsáveis, conforme a regra geral, sem dispensa dos demais requisitos. Natureza: ministério (DIR-FECHAMENTO-ADORACAO-PRESENCA-20261207). O campo `tipo` continua nulo no Homologa até a migração do catálogo.
 
 ## 4. Natureza da designação
 
@@ -117,3 +117,4 @@ Resolvedor comum: `genesis_private.designacoes_vigentes(campus)` e `genesis_priv
 | Versão | Data | Alteração |
 | --- | --- | --- |
 | 1.0 | 05/12/2026 | Primeira versão (CO-0006) |
+| 1.1 | 08/12/2026 | Dança e Teatro: idade mínima nula intencional (DIR-DANCA-TEATRO-IDADE-20261208) |
