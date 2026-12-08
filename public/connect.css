@@ -36,3 +36,11 @@
   body.gn-print-indicadores .gn-panel, body.gn-print-indicadores .gn-stat { break-inside:avoid; border-color:#999; }
   body.gn-print-indicadores .gn-scroll { overflow:visible; }
 }
+
+/* A16-19: identidade da Zeladoria dentro do cabeçalho institucional. */
+.gn-connect-title.gn-zel-cabecalho{padding:14px 16px;background:#151515;color:#fff;border-bottom:3px solid #e98236;border-radius:10px}
+.gn-zel-cabecalho .muted{color:#e5e5e5}
+.gn-zel-indicadores{grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr))}
+.gn-zel-indicadores .gn-stat{min-width:0}
+.gn-zel-indicadores .gn-stat strong{overflow-wrap:anywhere}
+.gn-zel-indicadores .gn-stat button{max-width:100%;white-space:normal;margin:4px 4px 0 0}

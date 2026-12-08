@@ -132,3 +132,12 @@ Frente coordenada em `integracao/adendo-15`. [Reconciliação, testes por requis
 ## A16-19 · Painel e indicadores da Zeladoria
 
 Em execução pelo Work 2 em `work2/a16-19`, base `dfd45e85a56a58854d4f0363ebaed22f72792878` (RC 51). Ordem SOL-FILA-EXCLUSIVA-WORK2-20261208 (`5d812f0`). Integração condicionada à publicação da RC 52 do A16-17, releitura do HEAD e conferência da fila. Homologa apenas, R$ 0 adicional.
+
+### A16-19 · Candidata testada em isolamento
+
+Aguardando RC 52 do A16-17 e conferência de HEAD/fila. A versão de publicação será definida na integração. O checkout anterior é a RC 51. Nenhuma alteração persistente no banco do Homologa.
+
+- Visão geral da liderança com seis indicadores. Obreiro com quatro indicadores operacionais e consulta dos mutirões publicados na Agenda do campus. Atalhos usam as seções e permissões existentes. A área pessoal permanece regida pelas entregas de limpeza, mutirões, empréstimos e frequência.
+- A consulta de manutenção retorna o total pendente fora do limite de 300 itens, com as mesmas guardas. Ensaio de reversão SQL confirmou restauração exata do corpo e preservação dos privilégios. O arquivo de preparação deve receber versão de migração compatível com o HEAD aprovado na integração.
+- SQL focal e regressão Z5/Obreiro passaram com 301 registros e sessões fictícias, revertidos. A consulta do solicitante não recebe o total do campus. Navegador Chromium com RPCs simulados passou em iPhone 13 simulado, 320 px e 1440 px, com regressões de Zeladoria, convites, inscrição e histórico.
+- Pendentes: integração à RC 52, recarga da suíte na base integrada, conferência do Homologa servido, vistoria autenticada/Safari e revisão independente. A16-18 segue condicionado à passagem deste item e à confirmação das regras de integração e classificação.

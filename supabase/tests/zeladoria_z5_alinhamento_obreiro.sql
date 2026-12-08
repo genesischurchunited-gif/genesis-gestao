@@ -181,6 +181,20 @@ begin
     and registro_id in (select designacao_id from genesis_private.campus_responsaveis where pessoa_id=p[5]))>=4, 'auditoria';
   assert not has_function_privilege('anon','public.zeladoria_obreiro_definir(uuid,uuid,uuid,boolean)','execute'), 'anon sem acesso';
   assert not has_function_privilege('authenticated','genesis_private.zeladoria_obreiro(uuid)','execute'), 'função privada';
-  raise exception 'TESTE_OK zeladoria_z5_alinhamento_obreiro';
+  insert into genesis_private.zeladoria_manutencoes(campus_id,origem,titulo,descricao,prioridade,solicitante_pessoa_id,solicitante_usuario)
+    select b,'inspecao','Inspeção fictícia A16-19 '||g,'Apenas teste de contagem','normal',p[1],usuarios[1] from generate_series(1,301) g;
+  select count(*) into n from genesis_private.zeladoria_manutencoes y
+    where y.campus_id=b and y.estado not in ('concluida','cancelada');
+  execute 'set local role authenticated';
+  perform set_config('request.jwt.claims',c1[1],true);
+  ctx:=public.zeladoria_manutencoes(b);
+  assert jsonb_array_length(ctx->'manutencoes')=300 and (ctx->>'total_pendentes')::bigint=n, 'total após o limite da lista';
+  perform set_config('request.jwt.claims',c1[5],true);
+  assert (public.zeladoria_manutencoes(b)->>'total_pendentes')::bigint=n, 'mesmo total operacional para Obreiro';
+  perform set_config('request.jwt.claims',c1[8],true);
+  assert public.zeladoria_manutencoes(b)->>'total_pendentes' is null, 'solicitante sem total do campus';
+  execute 'reset role';
+
 end $test$;
+select 'TESTE_OK A16-19 e regressão Z5/Obreiro' as resultado;
 rollback;

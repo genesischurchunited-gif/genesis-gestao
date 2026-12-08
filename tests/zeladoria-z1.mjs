@@ -37,6 +37,14 @@ const rpc=async(nome,args)=>{window.chamadas.push([nome,args]);
     :perfil==='obreiro'?{perfil:{gestor:false,contagem:false,entrega:false,supervisor:false,solicitante:false,obreiro:true,designa_obreiro:false},hoje:'2026-12-07',materiais}:ctx;
   if(nome==='zeladoria_obreiros')return {obreiros:[{pessoa:'o1',nome:'Obreiro fictício 1',inicio:'2026-12-01T12:00:00Z',autor:'Pastor fictício',vinculo:true}],
     historico:[{nome:'Obreiro fictício antigo',inicio:'2026-10-01T12:00:00Z',fim:'2026-11-01T12:00:00Z',autor:'Pastor fictício',encerrado_por:'Gestor fictício'}]};
+  if(nome==='agenda_consultar')return {ocorrencias:[
+    {fonte:'agenda',tipo:'Mutirão da Zeladoria',estado:'confirmada',titulo:'Mutirão fictício na Agenda',
+      inicio_utc:new Date(Date.now()+86400000).toISOString(),inicio_local:'2026-12-19T08:00:00',descricao:'Sala fictícia'},
+    {fonte:'agenda',tipo:'Mutirão da Zeladoria',estado:'cancelada',titulo:'Mutirão cancelado',
+      inicio_utc:new Date(Date.now()+86400000).toISOString()},
+    {fonte:'agenda',tipo:'Celebração',estado:'confirmada',titulo:'Outro evento',
+      inicio_utc:new Date(Date.now()+86400000).toISOString()}
+  ]};
   if(nome==='zeladoria_ambientes'){const det=perfil==='gestor'||perfil==='supervisor';return {perfil:{gestor:perfil==='gestor',supervisor:perfil==='supervisor',obreiro:perfil==='obreiro'},agora:'2026-12-07T10:00',
     espacos:[{id:'e1',nome:'Sala fictícia 1',compartilhavel:false,suspenso:true,programada:false},{id:'e2',nome:'Sala fictícia 2',compartilhavel:true,suspenso:false,programada:true}],
     suspensoes:[{id:'s1',espaco:'e1',nome:'Sala fictícia 1',inicio:'2026-12-07T08:00',fim:'2026-12-10T18:00',motivo:'Reforma elétrica fictícia',vigente:true,autor:'Líder fictício',criado_em:'2026-12-07T11:00:00Z',
@@ -84,7 +92,7 @@ const rpc=async(nome,args)=>{window.chamadas.push([nome,args]);
     disponiveis:perfil==='supervisor'?null:[{bem:'b1',codigo:'PAT-000001',descricao:'Cadeira fictícia',espaco:null,local:'Templo',estado:'bom',disponivel:4}],
     ministerios:perfil==='supervisor'?null:[{id:'c1',nome:'Ministério fictício'}],gcs:perfil==='supervisor'?null:[{id:'g1',nome:'GC fictício'}]};
   if(nome==='zeladoria_emp_pessoas')return [{id:'r9',nome:'Pessoa fictícia Busca'}];
-  if(nome==='zeladoria_manutencoes')return {perfil:{gestor:perfil==='gestor',supervisor:perfil==='supervisor',solicitante:perfil==='solicitante',obreiro:perfil==='obreiro'},hoje:'2026-12-07',
+  if(nome==='zeladoria_manutencoes')return {total_pendentes:301,perfil:{gestor:perfil==='gestor',supervisor:perfil==='supervisor',solicitante:perfil==='solicitante',obreiro:perfil==='obreiro'},hoje:'2026-12-07',
     espacos:[{id:'e1',nome:'Sala fictícia 1'}],
     manutencoes:[{id:'m1',codigo:'MAN-000001',origem:'solicitacao',titulo:'Lâmpada queimada',descricao:'Sala sem luz (fictício)',espaco:'e1',local:'Sala fictícia 1',
       equipamento:'Luminária 2',prioridade:'critica',estado:'encaminhada',responsavel:'Eletricista fictício',solicitante:'Líder fictício de outro ministério',resolucao:null,
@@ -141,10 +149,24 @@ for(const [nome,opts] of cenarios){
 
     // Liderança: estoque com alerta, movimento recusado pelo servidor, cadastro, conferência e extrato.
     let page=await abrir('gestor');
+    await page.getByRole('heading',{name:'Visão geral da Zeladoria',exact:true}).waitFor();
+    const indicadores=page.locator('.gn-zel-indicadores .gn-stat');
+    assert.equal(await indicadores.count(),6);
+    assert.equal(await indicadores.filter({hasText:'Manutenções pendentes'}).locator('strong').textContent(),'301');
+    assert.equal(await indicadores.filter({hasText:'Materiais no mínimo ou abaixo'}).locator('strong').textContent(),'2');
+    assert.equal(await indicadores.filter({hasText:'Ambientes suspensos'}).locator('strong').textContent(),'1');
+    assert.equal(await indicadores.filter({hasText:'Empréstimos com saldo aberto'}).locator('strong').textContent(),'1');
+    assert.equal(await indicadores.filter({hasText:'Inventário semestral'}).locator('strong').textContent(),'Em andamento');
+    assert.equal(await indicadores.filter({hasText:'Próximas atividades de limpeza'}).locator('strong').textContent(),'2');
+    const requisicoes=await page.evaluate(()=>window.chamadas.map(x=>x[1]?.campus||x[1]?.campus_alvo).filter(Boolean));
+    assert.equal(new Set(requisicoes).size,1);
+    await semOverflow(page,'visão geral');
+    await page.getByRole('button',{name:'Abrir Estoque',exact:true}).click();
+    await page.getByText('Alerta de estoque mínimo',{exact:true}).waitFor();
     let texto=await page.textContent('#alvo');
     assert.match(texto,/Alerta de estoque mínimo/);
     assert.match(texto,/No mínimo ou abaixo2/);
-    assert.equal(await page.$$eval('.gn-module-tabs button',b=>b.map(x=>x.textContent).join()),'Estoque,Conferência,Inventário,Patrimônio,Empréstimos,Manutenção,Limpeza,Ambientes,Mutirões,Designações,Obreiros');
+    assert.equal(await page.$$eval('.gn-module-tabs button',b=>b.map(x=>x.textContent).join()),'Visão geral,Estoque,Conferência,Inventário,Patrimônio,Empréstimos,Manutenção,Limpeza,Ambientes,Atividades,Designações,Obreiros');
     await semOverflow(page,'estoque');
     await page.click('button:text-is("Movimentar")');
     assert.equal(await page.inputValue('select[name=tipo]'),'entrada','tipo com padrão');
@@ -401,7 +423,17 @@ for(const [nome,opts] of cenarios){
 
     // Obreiro (COMPLEMENTO OBREIRO): estoque só consulta e manutenção do campus; sem conferência, triagem ou preventiva.
     page=await abrir('obreiro');
-    assert.equal(await page.$$eval('.gn-module-tabs button',b=>b.map(x=>x.textContent).join()),'Estoque,Manutenção,Limpeza,Ambientes');
+    assert.equal(await page.$$eval('.gn-module-tabs button',b=>b.map(x=>x.textContent).join()),'Visão geral,Estoque,Manutenção,Limpeza,Ambientes,Atividades');
+    await page.getByRole('heading',{name:'Painel operacional do Obreiro',exact:true}).waitFor();
+    assert.equal(await page.locator('.gn-zel-indicadores .gn-stat').count(),4);
+    assert.ok(!/Empréstimos com saldo aberto|Inventário semestral/.test(await page.textContent('#alvo')));
+    assert.equal((await page.evaluate(()=>window.chamadas.filter(x=>/zeladoria_emprestimos|zeladoria_inventario/.test(x[0])).length)),0);
+    await page.getByRole('button',{name:'Abrir Atividades',exact:true}).click();
+    await page.getByText('Mutirão fictício na Agenda',{exact:true}).waitFor();
+    assert.equal(await page.getByText('Mutirão cancelado',{exact:true}).count(),0);
+    assert.equal(await page.getByText('Outro evento',{exact:true}).count(),0);
+    assert.equal(await page.getByRole('button',{name:'Novo mutirão',exact:true}).count(),0);
+    await page.getByRole('button',{name:'Estoque',exact:true}).click();
     await page.waitForSelector('text=Consulta de Obreiro');
     assert.equal((await page.$$('button:text-is("Movimentar"), button:text-is("Histórico"), form')).length,0,'estoque só consulta');
     assert.ok(!/Conferência de/.test(await page.textContent('#alvo')));
@@ -526,7 +558,7 @@ for(const [nome,opts] of cenarios){
 
     // A16-16: liderança abre o convite, seleciona local e envia a edição.
     page=await abrir('gestor');
-    await page.getByRole('button',{name:'Mutirões',exact:true}).click();
+    await page.getByRole('button',{name:'Atividades',exact:true}).click();
     await page.getByRole('button',{name:'Convite para WhatsApp',exact:true}).click();
     const convite=await page.locator('.gn-extract').last().textContent();
     assert.match(convite,/19\/12\/2026/);
