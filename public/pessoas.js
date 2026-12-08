@@ -127,6 +127,8 @@ window.GenesisPessoas = (() => {
     const form = element('form', '', { class: 'gp-form' });
     form.noValidate = true;
     const publicRequired = administrative ? {} : { required: '' };
+    const identityDocument = !administrative && country === 'BR' ? 'RG (Registro Geral)'
+      : !administrative && country === 'PY' ? 'Cédula de Identidad' : 'Cédula';
     const guardian = administrative ? field('Responsável legal', 'responsavel', 'select', {},
       [['','Selecione'], ...people.map(p => [p.pessoa_id, p.nome])]) : element('p',
       'Para menor de idade, o envio deve ser feito pela conta de um responsável com cadastro aprovado neste campus.');
@@ -163,7 +165,7 @@ window.GenesisPessoas = (() => {
         field('Apelido', 'apelido', 'text', { maxlength: 80 }),
         field('Sexo', 'sexo', 'select', publicRequired, [['','Selecione'],['feminino','Feminino'],['masculino','Masculino'],['nao_informado','Não informado']]),
         field('Naturalidade', 'naturalidade', 'text', { maxlength: 120 }), field('Estado civil', 'estado_civil', 'select', publicRequired, civil),
-        field('Tipo de documento', 'tipo_documento', 'select', publicRequired, [['','Selecione'],'CPF','DNI','Cédula','Passaporte','Outro']),
+        field('Tipo de documento', 'tipo_documento', 'select', publicRequired, [['','Selecione'],'CPF','DNI',['Cédula', identityDocument],'Passaporte','Outro']),
         field('Número do documento', 'documento', 'text', { maxlength: 40, ...publicRequired })
       ]],
       ['Formação e profissões', [
@@ -457,7 +459,8 @@ window.GenesisPessoas = (() => {
           return input ? [[input.name, label.firstChild.textContent]] : [];
         }));
         for (const [name, value] of Object.entries(data)) {
-          if (value.length) review.append(element('dt', labels[name] || 'Profissões'), element('dd', Array.isArray(value) ? value.join(', ') : value));
+          const displayed = name === 'tipo_documento' && value === 'Cédula' ? identityDocument : value;
+          if (value.length) review.append(element('dt', labels[name] || 'Profissões'), element('dd', Array.isArray(displayed) ? displayed.join(', ') : displayed));
         }
       }
       if (focus) {
