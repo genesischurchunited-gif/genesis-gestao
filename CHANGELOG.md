@@ -1,5 +1,9 @@
 # Histórico de versões
 
+## 0.5.8-rc.57 · homologação · Tela de criação de conta
+
+- No autocadastro, após a escolha da igreja, a criação de conta pede e-mail, senha e confirmação da senha, com validação antes do envio.
+
 ## 0.5.8-rc.56 · homologação · Visual da escolha da igreja no autocadastro
 
 - Seletor e ações passam ao padrão visual aprovado. Continuação e entrada mantêm os destinos vigentes.
