@@ -43,7 +43,7 @@ window.genesisZeladoria=async function({target,campus,local,ui,service,isCurrent
   const ctx=await rpc('zeladoria_contexto',{campus});
   if(!isCurrent())return;
   const raiz=el('div',{class:'gn-equipe gn-zeladoria'});
-  target.replaceChildren(el('div',{class:'gn-connect-title'},[el('h1',{text:'Zeladoria'}),el('p',{class:'muted',text:local})]),raiz);
+  target.replaceChildren(el('div',{class:'gn-connect-title gn-zel-cabecalho'},[el('h1',{text:'Zeladoria'}),el('p',{class:'muted',text:local})]),raiz);
   const pf=ctx?.perfil||{};
   if(!pf.gestor&&!pf.contagem&&!pf.entrega&&!pf.supervisor&&!pf.solicitante&&!pf.obreiro&&!pf.designa_obreiro){
     raiz.append(panel('Zeladoria',[el('p',{class:'muted',text:'Você não tem liderança, designação ou supervisão da Zeladoria neste campus.'})]));
@@ -69,11 +69,12 @@ window.genesisZeladoria=async function({target,campus,local,ui,service,isCurrent
   if(pf.gestor||pf.supervisor||pf.solicitante||pf.obreiro)abas.push(['manutencao','Manutenção','producao']);
   if(pf.gestor||pf.supervisor||pf.obreiro)abas.push(['limpeza','Limpeza','agenda']);
   if(pf.gestor||pf.supervisor||pf.obreiro)abas.push(['ambientes','Ambientes','estrutura']);
-  if(pf.gestor)abas.push(['mutiroes','Mutirões','agenda']);
+  if(pf.gestor||pf.obreiro)abas.push(['mutiroes','Atividades','agenda']);
+  if(pf.gestor||pf.obreiro)abas.unshift(['visao','Visão geral','geral']);
   if(pf.gestor)abas.push(['equipe','Designações','pessoas']);
   if(pf.designa_obreiro)abas.push(['obreiros','Obreiros','usuario']);
-  const aba=abas.some(([id])=>id===state.aba)?state.aba:(pf.gestor||pf.supervisor||soObreiro?'estoque':pf.contagem?'conferencia':pf.entrega?'emprestimos':pf.solicitante?'manutencao':abas[0]?.[0]);
-  const outraArea=['emprestimos','manutencao','limpeza','mutiroes','ambientes','obreiros'].includes(aba);
+  const aba=abas.some(([id])=>id===state.aba)?state.aba:(pf.gestor||pf.obreiro?'visao':pf.supervisor?'estoque':pf.contagem?'conferencia':pf.entrega?'emprestimos':pf.solicitante?'manutencao':abas[0]?.[0]);
+  const outraArea=['visao','emprestimos','manutencao','limpeza','mutiroes','ambientes','obreiros'].includes(aba);
   if(abas.length>1)raiz.append(moduleTabs('Zeladoria',aba,abas,id=>{state.aba=id;reload();}));
   if(soObreiro&&!outraArea)raiz.append(metrics([['Materiais',materiais.length],['No mínimo ou abaixo',abaixo.length,abaixo.length?undefined:'success']]));
   if(estoque&&!outraArea)raiz.append(metrics([['Materiais',materiais.length],['No mínimo ou abaixo',abaixo.length,abaixo.length?undefined:'success'],
@@ -81,6 +82,72 @@ window.genesisZeladoria=async function({target,campus,local,ui,service,isCurrent
       ctx.conferencia_pendente?undefined:conf?.estado==='concluida'?'success':'neutral']]));
   if(ctx.conferencia_pendente&&pf.gestor&&!outraArea)raiz.append(el('p',{class:'gn-alerta',role:'status',
     text:'A conferência mensal está pendente desde o dia '+ctx.dia_efetivo+'. O aviso permanece até a conclusão.'}));
+
+  // A Agenda já determina quais ocorrências o perfil pode consultar no campus.
+  async function consultarMutiroes(){
+    const data=ctx.hoje;
+    if(!data)return null;
+    const ate=new Date(data+'T00:00:00Z');
+    ate.setUTCDate(ate.getUTCDate()+41);
+    const agenda=await rpc('agenda_consultar',{campus_alvo:campus,de:data,ate:ate.toISOString().slice(0,10)});
+    const agora=new Date();
+    return agenda.ocorrencias.filter(o=>o.fonte==='agenda'&&o.tipo==='Mutirão da Zeladoria'
+      &&o.estado==='confirmada'&&new Date(o.inicio_utc)>=agora);
+  }
+
+  if(aba==='visao'){
+    const painel = el('div',{role:'status','aria-busy':'true'});
+    painel.textContent='Carregando indicadores…';
+    raiz.append(painel);
+
+    const consultas = [
+      rpc('zeladoria_manutencoes',{campus}),
+      rpc('zeladoria_ambientes',{campus}),
+      rpc('zeladoria_limpeza',{campus}),
+      consultarMutiroes()
+    ];
+    if(pf.gestor){
+      consultas.push(rpc('zeladoria_emprestimos',{campus}),rpc('zeladoria_inventario',{campus,inventario:null}));
+    }
+    const resultados=await Promise.allSettled(consultas);
+    if(!isCurrent())return;
+    const [man,amb,limpeza,mutiroes,emp,inv]=resultados.map(r=>r.status==='fulfilled'?r.value:null);
+    const manutencoes=man?.total_pendentes;
+    const suspensos=amb?.espacos?.filter(e=>e.suspenso).length;
+    const abertas=emp?.emprestimos?.filter(e=>e.estado!=='encerrado'&&e.itens?.some(i=>Number(i.pendente)>0)).length;
+    const ordinarias=limpeza?.ocorrencias?.filter(o=>!o.cancelada&&o.inicio>=limpeza.agora).length;
+    const inventario=({nao_iniciado:'Não iniciado',em_andamento:'Em andamento',encerrado:'Encerrado',atraso:'Em atraso'})[inv?.situacao];
+    const acesso=(id)=>{state.aba=id;if(id==='inventario')state.inventario=null;return reload();};
+    const cards=[
+      ['Materiais no mínimo ou abaixo',abaixo.length,'Estoque','estoque'],
+      ['Manutenções pendentes',manutencoes,'Manutenção','manutencao'],
+      ['Ambientes suspensos',suspensos,'Ambientes','ambientes'],
+      ...(pf.gestor?[
+        ['Empréstimos com saldo aberto',abertas,'Empréstimos','emprestimos'],
+        ['Inventário semestral',inventario,'Inventário','inventario']
+      ]:[]),
+      ['Próximas atividades de limpeza',ordinarias==null||mutiroes==null?null:ordinarias+mutiroes.length,'Limpeza','limpeza']
+    ];
+    const indicadores=el('div',{class:'gn-stats gn-zel-indicadores'},cards.map(([rotulo,valor,atalho,id])=>
+      el('div',{class:'gn-stat','data-tone':valor==null?'neutral':id==='limpeza'||id==='inventario'?'neutral':valor?'orange':'success'},[
+        el('span',{text:rotulo}),el('strong',{text:valor==null?'Indisponível':String(valor)}),
+        acao('Abrir '+atalho,()=>acesso(id)),
+        id==='limpeza'?acao('Abrir Atividades',()=>acesso('mutiroes')):null
+      ])));
+    const avisos=[
+      abaixo.length?'Há materiais no mínimo ou abaixo.':null,
+      suspensos?'Há ambientes suspensos. Consulte a situação antes de usá-los.':null,
+      pf.gestor&&ctx.conferencia_pendente?'A conferência mensal de estoque está pendente.':null,
+      pf.gestor&&inv?.situacao==='atraso'?'O inventário semestral está em atraso.':null
+    ].filter(Boolean);
+    painel.removeAttribute('aria-busy');
+    painel.removeAttribute('role');
+    painel.replaceChildren(panel(pf.gestor?'Visão geral da Zeladoria':'Painel operacional do Obreiro',[
+      indicadores,el('p',{class:'muted',text:'Próximas atividades nos próximos 42 dias, incluindo hoje.'}),
+      resultados.some(r=>r.status==='rejected')?el('p',{class:'gn-alerta',role:'status',text:'Alguns indicadores não puderam ser consultados.'}):null
+    ]));
+    if(avisos.length)raiz.append(panel('Atenção', [el('ul',{},avisos.map(text=>el('li',{text})))]));
+  }
 
   if(aba==='estoque'){
     if(abaixo.length)raiz.append(panel('Alerta de estoque mínimo',[el('ul',{},abaixo.map(m=>el('li',{text:m.nome+': '+qtd(m.saldo)+' '+m.unidade+' (mínimo '+qtd(m.minimo)+')'})))]));
@@ -470,6 +537,17 @@ window.genesisZeladoria=async function({target,campus,local,ui,service,isCurrent
     }
     if(!mp.gestor)raiz.append(el('p',{class:'muted',text:mp.obreiro?'Obreiro: registra inspeções e acompanha. A triagem e o encaminhamento são feitos pela liderança da Zeladoria.'
       :mp.supervisor?'Consulta. A triagem e o encaminhamento são feitos pela liderança da Zeladoria.':'A Zeladoria conduz a resolução; acompanhe a situação aqui.'}));
+  }
+
+  if(aba==='mutiroes'&&pf.obreiro&&!pf.gestor){
+    const atividades=await consultarMutiroes();
+    if(!isCurrent())return;
+    raiz.append(panel('Próximos mutirões',[
+      ...(atividades?.length?atividades.map(o=>el('div',{},[
+        el('strong',{text:o.titulo}),
+        el('p',{text:String(o.inicio_local).slice(0,16).replace('T',' · ')+' · '+o.descricao})
+      ])):[el('p',{class:'muted',text:atividades?'Nenhum mutirão no período.':'Consulta indisponível.'})])
+    ]));
   }
 
   if(aba==='mutiroes'&&pf.gestor){

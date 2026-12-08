@@ -458,8 +458,8 @@ const batismoStates=new Map();
  // A16 Z4 (A16-10): termo de empréstimo pendente bloqueia qualquer página até aceite ou contestação do próprio responsável.
  if(termosZeladoria===null){try{termosZeladoria=(await rpc('zeladoria_meus_emprestimos'))?.pendentes||[];}catch{termosZeladoria=[];}if(token!==serial)return;}
  if(termosZeladoria.length){
-   if(!document.getElementById('connect-css'))document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.16'}));
-   if(!window.genesisZeladoriaTermo)await import('/zeladoria.js?v=0.5.8-rc.52');
+   if(!document.getElementById('connect-css'))document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=a16-19'}));
+   if(!window.genesisZeladoriaTermo)await import('/zeladoria.js?v=0.5.8-rc.53');
    if(token!==serial)return;
    window.genesisZeladoriaTermo({target:content,pendentes:termosZeladoria,ui:{el,button,panel,field,form},service:{rpc,notify,op},
      concluir:()=>{termosZeladoria=null;render();},sair:()=>document.getElementById('logout')?.click()});
@@ -551,7 +551,7 @@ const batismoStates=new Map();
  }
  if(page==='connect'){
    if(!document.getElementById('connect-css')){
-     document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.16'}));
+     document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=a16-19'}));
    }
    if(!window.genesisConnect)await import('/connect.js?v=0.5.8-rc.17');
    if(token!==serial)return;
@@ -563,7 +563,7 @@ const batismoStates=new Map();
  }
  if(page==='pastoral'){
    if(!document.getElementById('connect-css')){
-     document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.16'}));
+     document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=a16-19'}));
    }
    if(!window.genesisPastoral)await import('/pastoral.js?v=0.5.8-rc.14');
    if(token!==serial)return;
@@ -575,7 +575,7 @@ const batismoStates=new Map();
  }
  if(page==='minhajornada'){
    if(!document.getElementById('connect-css')){
-     document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.16'}));
+     document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=a16-19'}));
    }
    if(!document.getElementById('jornada-css')){
      document.head.append(el('link',{id:'jornada-css',rel:'stylesheet',href:'/jornada.css?v=0.5.8-rc.44'}));
@@ -588,7 +588,7 @@ const batismoStates=new Map();
  }
  if(page==='cursos'||page==='meuscursos'){
    if(!document.getElementById('connect-css')){
-     document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.16'}));
+     document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=a16-19'}));
    }
    if(!window.genesisCursos)await import('/cursos.js?v=0.5.8-rc.30');
    if(token!==serial)return;
@@ -612,7 +612,7 @@ const batismoStates=new Map();
  if(page==='equipes'){
    // Worship B1: equipe e funções por ministério; autorização no servidor (ministerio_equipe).
    if(!document.getElementById('connect-css')){
-     document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.16'}));
+     document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=a16-19'}));
    }
    if(!window.genesisEquipes)await import('/equipes.js?v=0.5.8-rc.37');
    if(token!==serial)return;
@@ -626,9 +626,9 @@ const batismoStates=new Map();
  if(page==='zeladoria'){
    // A16 Z1: estoque, conferência mensal e extrato de necessidade; autorização no servidor (zeladoria_contexto).
    if(!document.getElementById('connect-css')){
-     document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.16'}));
+     document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=a16-19'}));
    }
-   if(!window.genesisZeladoria)await import('/zeladoria.js?v=0.5.8-rc.52');
+   if(!window.genesisZeladoria)await import('/zeladoria.js?v=0.5.8-rc.53');
    if(token!==serial)return;
    if(!zeladoriaStates.has(c))zeladoriaStates.set(c,{});
    content.replaceChildren();
@@ -640,7 +640,7 @@ const batismoStates=new Map();
  if(page==='escalaculto'||page==='minhaescala'||page==='repertorio'||page==='ensaios'){
    // Worship B2: escala por ministério e Minha escala; autorização no servidor (escala_culto, minha_escala).
    if(!document.getElementById('connect-css')){
-     document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.16'}));
+     document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=a16-19'}));
    }
    if(!window.genesisEscala)await import('/escala.js?v=0.5.8-rc.37');
    if(page==='repertorio'&&!window.genesisRepertorio)await import('/repertorio.js?v=0.5.8-rc.36');
@@ -659,7 +659,7 @@ const batismoStates=new Map();
  }
  if(page==='trilha'){
    if(!document.getElementById('connect-css')){
-     document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.16'}));
+     document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=a16-19'}));
    }
    if(!window.genesisTrilha)await import('/trilha.js?v=0.5.8-rc.14');
    if(token!==serial)return;
@@ -671,7 +671,7 @@ const batismoStates=new Map();
  }
  if(page==='batismo'){
    if(!document.getElementById('connect-css')){
-     document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.16'}));
+     document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=a16-19'}));
    }
    if(!window.genesisBatismo)await import('/batismo.js?v=0.5.8-rc.14');
    if(token!==serial)return;
@@ -683,7 +683,7 @@ const batismoStates=new Map();
  }
  if(page==='cadastrobase'){
    if(!document.getElementById('connect-css')){
-     document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=0.5.8-rc.16'}));
+     document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=a16-19'}));
    }
    if(!window.genesisCadastroBase)await import('/cadastro-base.js?v=0.5.8-rc.48');
    if(token!==serial)return;

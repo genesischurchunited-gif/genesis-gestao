@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 0.5.8-rc.53 · homologação · A16-19 Painel e indicadores da Zeladoria
+
+- Visão geral com seis indicadores para a liderança e quatro operacionais para o Obreiro, com atalhos do campus e atividades consultadas pela Agenda.
+- A manutenção informa o total de pendências além do limite da listagem, com as guardas existentes.
+
 ## 0.5.8-rc.52 · homologação · A16-17 Líder funcional e frequência da limpeza
 
 - Zeladoria → Limpeza: a liderança define o **líder de uma data** entre os integrantes daquela data (ou volta ao líder da equipe). Escala, extrato e Início mostram o líder da data.
