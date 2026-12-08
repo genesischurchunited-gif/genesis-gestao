@@ -122,7 +122,7 @@ window.GenesisPessoas = (() => {
     return {box:professionsBox, chosen};
   }
 
-  function wizard(root, { terms, people, country, accountEmail, submit }) {
+  function wizard(root, { terms, people, country, accountEmail, suggestFamily, submit }) {
     const administrative = Array.isArray(people);
     const form = element('form', '', { class: 'gp-form' });
     form.noValidate = true;
@@ -146,10 +146,15 @@ window.GenesisPessoas = (() => {
     const relation = field('Relação familiar', 'vinculo_familiar', 'select', {}, familyRelations);
     const familyMembership = field('É Genesiano?', 'familiar_genesiano', 'select', {}, [['','Selecione'],['sim','Sim'],['nao','Não']]);
     const familyPending = field('Registro do familiar', 'familiar_registro', 'select', {},
-      [['','Selecione'],['nao_registrado','Ente não registrado']]);
-    const familyHint = element('small', 'A busca por Genesianos será disponibilizada quando a consulta autorizada estiver pronta.');
+      [['','Selecione'],['nao_registrado','Não encontrei meu familiar']]);
+    const familySearch = field('Buscar familiar no campo escolhido', 'busca_familiar', 'search', {
+      maxlength: 160, autocomplete: 'off', 'aria-describedby': 'gp-family-search-status'
+    });
+    const familyHint = element('small', '', { id: 'gp-family-search-status', role: 'status' });
+    const familySuggestions = element('ul', '', { class: 'gp-family-suggestions', 'aria-label': 'Nomes sugeridos' });
+    familySuggestions.hidden = true;
     const publicFamily = element('div', '', { class: 'gp-family-public' });
-    publicFamily.append(relation, familyMembership, familyName, familyPending, familyHint);
+    publicFamily.append(relation, familyMembership, familyName, familySearch, familyHint, familySuggestions, familyPending);
 
     const sections = [
       ['Identificação', [
@@ -232,6 +237,52 @@ window.GenesisPessoas = (() => {
       const name = form.elements.familiar;
       const pending = form.elements.familiar_registro;
       const familyRelation = form.elements.vinculo_familiar;
+      const search = form.elements.busca_familiar;
+      let timer;
+      let request = 0;
+      const resetSuggestions = () => {
+        while (pending.options.length > 2) pending.remove(2);
+        familySuggestions.replaceChildren();
+        familySuggestions.hidden = true;
+      };
+      search.addEventListener('input', () => {
+        clearTimeout(timer);
+        const sequence = ++request;
+        resetSuggestions();
+        const prefix = search.value.trim();
+        if ((prefix.match(/\p{L}/gu) || []).length < 3) {
+          familyHint.textContent = 'Digite pelo menos três letras.';
+          return;
+        }
+        familyHint.textContent = 'Buscando…';
+        timer = setTimeout(async () => {
+          try {
+            const result = await suggestFamily(prefix);
+            if (sequence !== request) return;
+            if (!result.habilitada) familyHint.textContent = 'A busca está disponível para Genesianos com ficha aprovada neste campo.';
+            else if (result.aguarde) familyHint.textContent = 'Aguarde um momento para pesquisar novamente.';
+            else {
+              for (const person of result.nomes || []) {
+                const value = 'nome:' + person;
+                pending.append(element('option', person, { value }));
+                const item = element('li');
+                const suggestion = button(person, () => {
+                  pending.value = value;
+                  familySuggestions.hidden = true;
+                  familyHint.textContent = 'Familiar selecionado.';
+                  pending.focus();
+                });
+                item.append(suggestion);
+                familySuggestions.append(item);
+              }
+              familySuggestions.hidden = familySuggestions.children.length === 0;
+              familyHint.textContent = result.nomes?.length ? 'Selecione o nome na lista abaixo.' : 'Nenhum nome encontrado. Confira a grafia.';
+            }
+          } catch {
+            if (sequence === request) familyHint.textContent = 'Busca temporariamente indisponível.';
+          }
+        }, 300);
+      });
       const toggle = (control, visible, required = false) => {
         control.closest('label').hidden = !visible;
         control.disabled = !visible;
@@ -241,8 +292,14 @@ window.GenesisPessoas = (() => {
       const updateFamily = () => {
         toggle(membership, Boolean(familyRelation.value), true);
         toggle(name, membership.value === 'nao', true);
+        const looking = membership.value === 'sim' && typeof suggestFamily === 'function';
+        toggle(search, looking);
         toggle(pending, membership.value === 'sim');
-        familyHint.hidden = membership.value !== 'sim';
+        familyHint.hidden = !looking;
+        clearTimeout(timer);
+        request++;
+        resetSuggestions();
+        familyHint.textContent = 'Digite pelo menos três letras.';
       };
       familyRelation.addEventListener('change', updateFamily);
       membership.addEventListener('change', updateFamily);
@@ -348,7 +405,11 @@ window.GenesisPessoas = (() => {
     function values() {
       const entries = new FormData(form);
       const data = Object.fromEntries(entries);
-      for (const key of ['responsavel','autorizado','sistema','genesiano']) delete data[key];
+      for (const key of ['responsavel','autorizado','sistema','genesiano','busca_familiar']) delete data[key];
+      if (data.familiar_registro?.startsWith('nome:')) {
+        data.familiar = data.familiar_registro.slice(5);
+        data.familiar_registro = 'localizado';
+      }
       data.profissoes = [...chosen];
       for (const key of Object.keys(data)) if (typeof data[key] === 'string') data[key] = data[key].trim();
       return data;

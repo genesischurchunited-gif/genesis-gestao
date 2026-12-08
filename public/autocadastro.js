@@ -78,7 +78,13 @@
       });
       exit.classList.add('gp-action-secondary');
       root.replaceChildren(history, body, exit);
-      wizard(body, { terms: config.termos, country: config.pais, accountEmail: user.email, submit: async (data, _guardian, op) => {
+      wizard(body, { terms: config.termos, country: config.pais, accountEmail: user.email,
+        suggestFamily: async busca => {
+          const { data, error } = await client.rpc('autocadastro_sugerir_familiar', { codigo_campo: code, busca });
+          if (error) throw error;
+          return data;
+        },
+        submit: async (data, _guardian, op) => {
         const { error } = await client.rpc('enviar_autocadastro', { op, codigo_campus: code, dados: data,
           sistema: config.termos.sistema.termo_id, genesiano: null, idioma_escolhido: language });
         if (error) throw Error(error.message);

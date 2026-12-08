@@ -119,3 +119,9 @@
 }
 .gp-family-public { display: grid; gap: 8px; }
 .gp-family-public label, .gp-family-public small { min-width: 0; }
+
+.gp-family-suggestions { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+.gp-public .gp-family-suggestions button {
+  width: 100%; min-height: 44px; text-align: left; overflow-wrap: anywhere;
+  color: #181818; background: #fff; border: 1px solid #e98236;
+}
