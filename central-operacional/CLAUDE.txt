@@ -910,3 +910,6 @@ Próximo: A16 Z4 (empréstimos e termo, A16-09 a 11).
 - CI08 (instruções humanas): organizar equipe de limpeza; programar e reprogramar; alterar ou cancelar uma data; escolher o líder; compartilhar o extrato; onde o participante vê a escala. Relatório: docs/homologacao-a16-15-zeladoria-limpeza.md.
 - Próximo: A16-16 Limpeza extraordinária (mutirões).
 - Produção intocada (DEC-014). R$ 0.
+
+
+CLAUDE-A16-17-INICIO-20261208 | 08/12/2026 Bahia | INÍCIO. Origem: sessão manual, ordem "Go" do Diretor na sequência A16-16→19. A16-16 ficou com o Work 2 (SOL-PASSAGEM-WORK2-A16-16-20261207; rc.51 58234b8); Claude não tocou nem duplicou. Frente: A16-17 Líder funcional e frequência da limpeza, sem dono registrado. Branch claude/genesis-gestao-execucao-r5z48m, base dfd45e8 (HEAD do Homologa, rc.51). Escopo: líder por ocorrência, frequência registrada pelo líder da própria equipe (presença, ausência justificada e não justificada), supervisão da liderança, alerta de duas ausências consecutivas não justificadas à liderança da Zeladoria e ao pastor do eixo, sem punição. Não altera A16-16 nem regras de frequência ministerial. Próxima versão do Homologa: rc.52. Somente Homologa, dados fictícios, R$ 0.
