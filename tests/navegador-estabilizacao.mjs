@@ -313,8 +313,8 @@ window.supabase={
           aniversariantes:[{dia:1,nome:'Pessoa Fictícia Aniversário Com Nome Bem Longo Para Quebra'},{dia:15,nome:'Pessoa Fictícia Dezembro'}]}};
         // DIR-PAINEL-GENESIANOS-SERIE-MENSAL · série fictícia: 8 meses sem histórico (indisponível), cobertura parcial e mês aberto.
         if(name==='painel_genesianos_serie')return {data:{cobertura_inicio:'2026-09-03T12:00:00Z',fuso:'America/Bahia',referencia:'2026-12-09T12:00:00Z',
-          meses:Array.from({length:12},(_,i)=>{const mes='2026-'+String(i+1).padStart(2,'0');if(i<8)return {mes,parcial:false,disponivel:false,cobertura_parcial:false,ativos:null,novos:null,sem_data_comprovada:null};
-            return {mes,parcial:i===11,disponivel:true,cobertura_parcial:i===8,ativos:[100,110,118,124][i-8],novos:[3,5,4,2][i-8],sem_data_comprovada:[10,0,0,0][i-8]};})}};
+          meses:Array.from({length:12},(_,i)=>{const mes='2026-'+String(i+1).padStart(2,'0');if(i<8)return {mes,parcial:false,disponivel:false,cobertura_parcial:false,ativos:null,novos:null};
+            return {mes,parcial:i===11,disponivel:true,cobertura_parcial:i===8,ativos:[100,110,118,124][i-8],novos:[3,5,4,2][i-8]};})}};
         // DIR-PAINEL-GENESIANOS-CARDS-FILTROS · identificadores devolvidos pelo servidor para cada card.
         if(name==='painel_genesianos_relacao'){testRequests.push([name,args]);return {data:args.indicador==='batizados'?['b3']:args.indicador==='ativos'?['b1','b2','b3']:[]};}
         // SOL-ENG01-BUSCA · nomes acentuados para a busca interna sem acento.
@@ -940,7 +940,8 @@ window.supabase={
     ativosSerie:q('.gn-gp-serie[data-serie=ativos] .gn-gp-value').map(t=>t.textContent).join(','),
     novosSerie:q('.gn-gp-serie[data-serie=novos] .gn-gp-value').map(t=>t.textContent).join(','),
     parcial:q('.gn-gp-serie .gn-gp-hint').filter(t=>t.textContent==='parcial').length,
-    semData:document.querySelector('.gn-gp-evolucao').textContent.includes('10 cadastro(s) feito(s) já como Genesiano'),
+    semData:document.querySelector('.gn-gp-evolucao').textContent.includes('sem data de ingresso comprovada'),
+    cadastroDireto:document.querySelector('.gn-gp-evolucao').textContent.includes('inclusive cadastro feito já como Genesiano'),
     pendente:document.querySelector('.gn-gp-evolucao').textContent.includes('pendente'),
     aniversarios:q('.gn-gp-person').map(x=>x.textContent),
     abas:q('.gn-module-tabs button').map(b=>b.textContent.trim()),
@@ -956,7 +957,8 @@ window.supabase={
     assert.equal(r.ativosSerie,'—,—,—,—,—,—,—,—,100,110,118,124','série de ativos com rótulos; sem histórico = — '+w);
     assert.equal(r.novosSerie,'—,—,—,—,—,—,—,—,3,5,4,2','série de novos com rótulos '+w);
     assert.equal(r.parcial,2,'mês aberto identificado como parcial nas duas séries '+w);
-    assert.equal(r.semData,true,'cadastros sem data comprovada à parte '+w);
+    assert.equal(r.semData,false,'sem separação de cadastros sem data (decisão do Diretor) '+w);
+    assert.equal(r.cadastroDireto,true,'nota informa que cadastro direto conta como novo '+w);
     assert.equal(r.pendente,false,'sem aviso de série pendente '+w);
     assert.deepEqual(r.aniversarios,['01Pessoa Fictícia Aniversário Com Nome Bem Longo Para Quebra','15Pessoa Fictícia Dezembro'],'aniversariantes '+w);
     assert.deepEqual(r.abas,['Visão geral','Relação de Genesianos'],'abas '+w);

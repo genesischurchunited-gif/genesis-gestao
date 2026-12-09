@@ -1053,7 +1053,7 @@ const batismoStates=new Map();
        onclick:e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();go('pessoas',null,filtroDe[k]);}},kids);
    };
    const cartoes=(itens,classe)=>el('div',{class:'gn-gp-cards'+(classe?' '+classe:'')},itens.map(card));
-   // Série mensal: estoque no fechamento (linha) e novos ingressos comprovados (barras). Mês sem fonte = "—" (nunca zero).
+   // Série mensal: estoque no fechamento (linha) e novos ingressos (barras). Mês sem fonte = "—" (nunca zero).
    const nomesMes=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
    const rotuloMes=m=>nomesMes[Number(m.mes.slice(5,7))-1].slice(0,3);
    const meses=serie?.meses||[];
@@ -1084,7 +1084,6 @@ const batismoStates=new Map();
        ...meses.map((m,i)=>svgEl('text',{x:cx(i),y:188,'text-anchor':'middle',class:'gn-gp-axis'},[rotuloMes(m)])),
        ...meses.map((m,i)=>m.parcial?svgEl('text',{x:cx(i),y:202,'text-anchor':'middle',class:'gn-gp-hint'},['parcial']):null).filter(Boolean)]);
    };
-   const semData=meses.reduce((t,m)=>t+(m.disponivel?Number(m.sem_data_comprovada)||0:0),0);
    const inicioCobertura=serie?.cobertura_inicio?new Date(serie.cobertura_inicio).toLocaleDateString('pt-BR-u-ca-gregory-nu-latn',{timeZone:serie.fuso}):null;
    const notaCobertura=inicioCobertura?'Histórico registrado no sistema desde '+inicioCobertura+'. Meses sem histórico aparecem como "—" (indisponível, não zero).':'Sem histórico registrado.';
    const aniversarios=dados.aniversariantes.length?el('div',{class:'gn-gp-people'},dados.aniversariantes.map(a=>el('div',{class:'gn-gp-person'},[
@@ -1102,8 +1101,7 @@ const batismoStates=new Map();
          serie?el('div',{class:'gn-gp-chartwrap'},[grafico('ativos','linha','Genesianos ativos no fechamento do mês')]):el('p',{class:'muted',text:'Série indisponível no momento.'}),
          el('p',{class:'muted gn-gp-sub gn-gp-sub2',text:'Novos Genesianos por mês'}),
          serie?el('div',{class:'gn-gp-chartwrap'},[grafico('novos','barras','Novos Genesianos ingressantes no mês')]):null,
-         el('p',{class:'gn-gp-note',text:'Ativos: vínculo com o campus e situação Genesiano ou membro no fechamento do mês. Novos: pessoas distintas com a primeira passagem registrada para Genesiano no mês; transferências e reativações não contam. O mês atual é parcial até hoje. '+notaCobertura}),
-         semData?el('p',{class:'gn-gp-note',text:semData+' cadastro(s) feito(s) já como Genesiano no período, sem data de ingresso comprovada: não entram em "novos".'}):null]),
+         el('p',{class:'gn-gp-note',text:'Ativos: vínculo com o campus e situação Genesiano ou membro no fechamento do mês. Novos: pessoas distintas com o primeiro registro como Genesiano no mês, inclusive cadastro feito já como Genesiano; transferências e reativações não contam. O mês atual é parcial até hoje. '+notaCobertura})]),
        el('section',{class:'gn-panel gn-gp-aniversarios'},[el('div',{class:'gn-gp-paneltitle'},[el('h2',{text:'Aniversariantes do mês'}),el('small',{class:'muted',text:mesNome})]),aniversarios])
      ]),
      el('section',{class:'gn-panel gn-gp-qualidade'},[el('h2',{text:'Qualidade cadastral'}),

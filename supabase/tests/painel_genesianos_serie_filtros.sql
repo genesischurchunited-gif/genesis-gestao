@@ -1,5 +1,5 @@
 -- DIR-PAINEL-GENESIANOS-SERIE-MENSAL-20261209 e DIR-PAINEL-GENESIANOS-CARDS-FILTROS-20261209. Dados fictícios, rollback por exceção final.
--- Série: ingressos e saídas em meses distintos, transferência, reativação, registros duplicados, cadastro direto (data não comprovada),
+-- Série: ingressos e saídas em meses distintos, transferência, reativação, registros duplicados, cadastro direto já como Genesiano (conta como novo, decisão do Diretor 09/12/2026),
 -- mês fora da cobertura (indisponível) versus mês sem evento (zero), fechamento e mês parcial, campus, permissões negativas.
 -- Filtros: os seis indicadores coincidem com painel_genesianos; indicador inválido; permissão negativa.
 set plpgsql.check_asserts=on;
@@ -50,7 +50,7 @@ begin
   insert into genesis_private.historico_situacao_eclesiastica(pessoa_id,situacao_codigo,registrada_por_usuario_id,campus_contexto_id,sequencia,registrada_em) values
     -- P1: frequentador (M-3) → Genesiano (M-2): novo em M-2.
     (pessoas[1],'frequentador',usuarios[1],b,1,t3+interval '2 days'),(pessoas[1],'genesiano',usuarios[1],b,2,t2+interval '5 days'),
-    -- P2: cadastrado já Genesiano (M-3): data não comprovada; transferido ao RJ em M-1.
+    -- P2: cadastrado já Genesiano (M-3): novo ingresso em M-3 (decisão do Diretor); transferido ao RJ em M-1.
     (pessoas[2],'genesiano',usuarios[1],b,1,t3+interval '2 days'),
     -- P4: frequentador (M-2) → Genesiano (M-2) → membro (M-1): um ingresso só.
     (pessoas[4],'frequentador',usuarios[1],b,1,t2+interval '1 day'),(pessoas[4],'genesiano',usuarios[1],b,2,t2+interval '6 days'),
@@ -77,14 +77,13 @@ begin
   -- Cobertura: M-4 sem fonte (indisponível, null); M-3 disponível com cobertura parcial.
   assert not (depois->'meses'->7->>'disponivel')::boolean and depois->'meses'->7->'ativos'='null'::jsonb and depois->'meses'->7->'novos'='null'::jsonb, 'fora da cobertura = indisponível';
   assert (depois->'meses'->8->>'disponivel')::boolean and (depois->'meses'->8->>'cobertura_parcial')::boolean;
-  -- Deltas esperados por mês (índice 8 = M-3 ... 11 = M0): ativos, novos, sem data.
+  -- Deltas esperados por mês (índice 8 = M-3 ... 11 = M0): ativos e novos (M-3: P6 e P2 cadastro direto; M-2: P1 e P4).
   for idx in 8..11 loop
     assert (depois->'meses'->idx->>'ativos')::integer-coalesce((antes->'meses'->idx->>'ativos')::integer,0)
       =(array[2,3,3,3])[idx-7], format('ativos %s', idx);
     assert (depois->'meses'->idx->>'novos')::integer-coalesce((antes->'meses'->idx->>'novos')::integer,0)
-      =(array[1,2,0,0])[idx-7], format('novos %s', idx);
-    assert (depois->'meses'->idx->>'sem_data_comprovada')::integer-coalesce((antes->'meses'->idx->>'sem_data_comprovada')::integer,0)
-      =(array[1,0,0,0])[idx-7], format('sem data %s', idx);
+      =(array[2,2,0,0])[idx-7], format('novos %s', idx);
+    assert not (depois->'meses'->idx ? 'sem_data_comprovada'), 'campo sem_data_comprovada removido';
   end loop;
   -- Mês sem evento comprovado dentro da cobertura: zero, não null (M-1 e M0 sem novos).
   assert depois->'meses'->10->'novos' is not null and depois->'meses'->10->'novos'<>'null'::jsonb;
