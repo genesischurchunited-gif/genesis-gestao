@@ -1379,6 +1379,10 @@ const batismoStates=new Map();
    }));
    if(token!==serial)return;
    const submissions=results.flatMap(result=>result.data).sort((a,b)=>String(b.enviado_em).localeCompare(String(a.enviado_em)));
+   const hasAptitudes=submissions.some(item=>item.dados.aptidoes_ids?.length);
+   const catalog=hasAptitudes?await rpc('catalogo_aptidoes').catch(()=>[]):[];
+   if(token!==serial)return;
+   const aptitudeNames=new Map(catalog.map(({id,nome})=>[id,nome]));
    const count=key=>results.reduce((total,result)=>total+result.summary[key],0);
    const capped=count('pendentes')>submissions.length;
    content.append(metrics([
@@ -1404,7 +1408,10 @@ const batismoStates=new Map();
            icon('usuario'),el('div',{},[el('strong',{text:d.nome}),el('p',{class:'muted',text:identification}),
              el('span',{class:'gn-status',text:'Em aprovação'})])
          ]),
-         table(['Campo','Informação'],entries(d))
+         table(['Campo','Informação'],[
+           ...entries(d),
+           ...(d.aptidoes_ids?.length?[['Aptidões e Habilidades',d.aptidoes_ids.map(id=>aptitudeNames.get(id)||id).join(', ')]]:[])
+         ])
        ]);
        const falha=el('p',{class:'gn-fila-falha',role:'alert',hidden:''});
        const actions=[true,false].map(approve=>{

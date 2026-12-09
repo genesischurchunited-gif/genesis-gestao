@@ -122,8 +122,75 @@ window.GenesisPessoas = (() => {
     return {box:professionsBox, chosen};
   }
 
-  function wizard(root, { terms, people, country, accountEmail, suggestFamily, submit }) {
+  function aptitudePicker(catalog) {
+    const box = element('div', '', { class: 'gp-aptid' });
+    const choices = new Map();
+    const groups = new Map();
+    const search = element('input', '', { type: 'search', 'aria-label': 'Buscar aptidão' });
+    const count = element('p', '0 selecionadas', { role: 'status' });
+    const selected = element('ul', '', { 'aria-label': 'Aptidões selecionadas' });
+    const empty = element('p', 'Nenhuma aptidão encontrada.', { hidden: '' });
+    const normalize = text => text.toLocaleLowerCase('pt-BR').normalize('NFD').replace(/\p{Diacritic}/gu, '');
+    function update() {
+      const picked = [...choices.values()].filter(({ input }) => input.checked);
+      count.textContent = picked.length === 1 ? '1 selecionada' : picked.length + ' selecionadas';
+      selected.replaceChildren(...picked.map(({ input, name }) => {
+        const row = element('li');
+        const remove = button('Remover', () => {
+          input.checked = false;
+          update();
+          search.focus();
+        });
+        remove.setAttribute('aria-label', 'Remover ' + name);
+        row.append(element('span', name), remove);
+        return row;
+      }));
+    }
+    for (const { id, nome, categoria } of catalog) {
+      if (!groups.has(categoria)) {
+        const group = element('details');
+        group.append(element('summary', categoria));
+        groups.set(categoria, group);
+      }
+      const input = element('input', '', { type: 'checkbox' });
+      const label = element('label');
+      label.append(input, element('span', nome));
+      input.addEventListener('change', update);
+      const group = groups.get(categoria);
+      group.append(label);
+      choices.set(id, { input, label, name: nome, group });
+    }
+    search.addEventListener('keydown', event => {
+      if (event.key === 'Enter') event.preventDefault();
+    });
+    search.addEventListener('input', () => {
+      const term = normalize(search.value.trim());
+      const visible = new Set();
+      for (const { label, name, group } of choices.values()) {
+        label.hidden = !normalize(name + ' ' + group.firstChild.textContent).includes(term);
+        if (!label.hidden) visible.add(group);
+      }
+      for (const group of groups.values()) {
+        group.hidden = !visible.has(group);
+        if (!group.hidden && term) group.open = true;
+      }
+      empty.hidden = visible.size > 0;
+    });
+    const setOpen = open => {
+      for (const group of groups.values()) if (!group.hidden) group.open = open;
+    };
+    box.append(search, button('Expandir todas', () => setOpen(true)), button('Recolher todas', () => setOpen(false)),
+      count, selected, empty, ...groups.values());
+    return {
+      box,
+      ids: () => [...choices].filter(([, { input }]) => input.checked).map(([id]) => id).sort(),
+      labels: () => [...choices.values()].filter(({ input }) => input.checked).map(({ name }) => name)
+    };
+  }
+
+  function wizard(root, { terms, people, country, accountEmail, suggestFamily, aptitudeCatalog, submit }) {
     const administrative = Array.isArray(people);
+    const aptitudes = !administrative && Array.isArray(aptitudeCatalog) && aptitudeCatalog.length ? aptitudePicker(aptitudeCatalog) : null;
     const form = element('form', '', { class: 'gp-form' });
     form.noValidate = true;
     const publicRequired = administrative ? {} : { required: '' };
@@ -202,8 +269,8 @@ window.GenesisPessoas = (() => {
       ]],
       // DIR-WORSHIP-ESCALA-INTEGRADA-APTIDOES-20261206: o autocadastro não pede interesse ministerial (sem candidatura).
       // O cadastro administrativo e os registros já existentes ficam como estão.
-      [administrative ? 'Aptidões e interesses' : 'Aptidões', [
-        field('Aptidões que deseja declarar', 'aptidoes', 'text', { maxlength: 500 }),
+      [administrative ? 'Aptidões e interesses' : 'Aptidões e Habilidades', [
+        aptitudes?.box ?? field('Aptidões que deseja declarar', 'aptidoes', 'text', { maxlength: 500 }),
         administrative ? field('Ministérios de interesse', 'interesses', 'text', { maxlength: 500 }) : null
       ].filter(Boolean)],
       [terms ? 'Termos e revisão' : 'Autorização e revisão', [review, ...accept]]
@@ -425,6 +492,7 @@ window.GenesisPessoas = (() => {
         data.familiar_registro = 'localizado';
       }
       data.profissoes = [...chosen];
+      if (aptitudes) data.aptidoes_ids = aptitudes.ids();
       for (const key of Object.keys(data)) if (typeof data[key] === 'string') data[key] = data[key].trim();
       return data;
     }
@@ -460,7 +528,11 @@ window.GenesisPessoas = (() => {
         }));
         for (const [name, value] of Object.entries(data)) {
           const displayed = name === 'tipo_documento' && value === 'Cédula' ? identityDocument : value;
-          if (value.length) review.append(element('dt', labels[name] || 'Profissões'), element('dd', Array.isArray(displayed) ? displayed.join(', ') : displayed));
+          if (value.length && name === 'aptidoes_ids') {
+            review.append(element('dt', 'Aptidões e Habilidades'), element('dd', aptitudes.labels().join(', ')));
+          } else if (value.length) {
+            review.append(element('dt', labels[name] || 'Profissões'), element('dd', Array.isArray(displayed) ? displayed.join(', ') : displayed));
+          }
         }
       }
       if (focus) {

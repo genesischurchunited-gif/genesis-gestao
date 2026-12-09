@@ -59,3 +59,11 @@
   padding: .6rem 1rem; border: 1px solid var(--line, #c9c6c2); border-radius: 8px; color: inherit; font-weight: 600;
   text-decoration: none; text-align: center; overflow-wrap: anywhere; box-sizing: border-box; }
 .gp-faixa:hover, .gp-faixa:focus-visible { border-color: #e98236; }
+
+.gp-aptid { display:grid; gap:.6rem; min-width:0; }
+.gp-aptid [hidden] { display:none !important; }
+.gp-aptid details { border:1px solid #d4d4d4; border-radius:.4rem; padding:.5rem; }
+.gp-aptid summary { cursor:pointer; }
+.gp-aptid label { display:flex; align-items:center; gap:.5rem; }
+.gp-aptid input[type=checkbox] { width:auto; margin:0; }
+.gp-aptid li { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; }
