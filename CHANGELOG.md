@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 0.5.8-rc.71 · homologação · Divulgação da turma da Escola do Batismo
+
+- Divulgação única por turma, só pela liderança do Batismo no campus, por aviso interno: Genesianos com ficha aprovada e não batizados, menores somente pelo responsável legal, e pastores do campus; sem inscrição automática e sem envio externo (DIR-BATISMO-DIVULGACAO-FINAL-20261209).
+- Remarcação ou cancelamento da turma gera novo aviso aos inscritos, com a mesma regra para menores, preservando histórico. Conteúdo padrão: data, horário, campus, local detalhado e ministrante.
+- Aba Turmas na Escola do Batismo; avisos em Meus cursos. Migrações `20261209220353`, `20261209220519`, `20261209220644`. Teste `batismo_divulgacao.sql` 🟢; regressão `batismo_fechamento` 🟢 (arquivo corrigido); Chromium 🟢.
+
 ## 0.5.8-rc.70 · homologação · Fechamento da Trilha (servidor)
 
 - Inscrição na Trilha só para pessoa com ficha aprovada no campus; contato do Connect não é mais inscrito diretamente; inscrições antigas preservadas (DIR-TRILHA-FECHAMENTO-20261209, decisão 1).
