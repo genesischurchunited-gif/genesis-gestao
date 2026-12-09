@@ -3,6 +3,8 @@
 -- currículo versionado com equivalência e reposição em outra turma, celebração na Agenda com pastores da Equipe Pastoral,
 -- confirmação só após o início e com todas as aulas, proteção de menor (avaliação + responsável legal, revogação),
 -- transporte ao Cadastro Único, conflito de versão, isolamento entre campi e anônimo, auditoria.
+-- DIR-BATISMO-FECHAMENTO-20261209: inscrição pela Secretaria (pessoa 15) ou pelo próprio Genesiano; contato sem cadastro só como
+-- candidatura antiga preservada; seleção para a celebração e realização exigem duas aprovações (pastor 3 e líder 2).
 -- Dados fictícios; tudo dentro de transação com ROLLBACK.
 begin;
 set local plpgsql.check_asserts=on;
@@ -39,8 +41,8 @@ begin
 
   -- 1 admin Bahia, 2 líder do Batismo, 3 e 4 pastores (Equipe Pastoral), 5 adulto G, 6 menor M, 7 responsável legal de M,
   -- 8 admin Rio, 9 líder do Batismo no Rio, 10 batizado em outra igreja, 11 não batizado sem candidatura,
-  -- 12 e 13 cadastros que recebem contatos, 14 adulto Y (encerrado e recandidatado).
-  for i in 1..14 loop
+  -- 12 e 13 cadastros que recebem contatos, 14 adulto Y (encerrado e recandidatado), 15 Secretaria da Bahia.
+  for i in 1..15 loop
     conta:=gen_random_uuid(); sessao:=gen_random_uuid(); campus_alvo:=case when i in (8,9) then r else b end;
     nasc:=case when i=6 then (current_date-interval '14 years')::date else '1990-01-01'::date end;
     insert into auth.users(id,email,email_confirmed_at) values(conta,'bat-'||conta||'@example.invalid',now());
@@ -59,11 +61,13 @@ begin
   update genesis_private.cadastro_pessoal set responsavel_pessoa_id=pessoas[7] where pessoa_id=pessoas[6];
   insert into genesis_private.atribuicoes_acesso(usuario_id,escopo,campus_id,papel,concedido_por_usuario_id)
     select usuarios[i],'campus',case when i in (8,9) then r else b end,case when i in (1,8) then 'admin_campus' else 'visualizador' end,usuarios[1]
-    from generate_series(1,11) i;
+    from generate_series(1,15) i where i not in (12,13,14);
   insert into genesis_private.ministerio_liderancas(campus_id,componente_id,pessoa_id,autor) values
     (b,comp,pessoas[2],usuarios[1]),(r,comp,pessoas[9],usuarios[8]);
   insert into genesis_private.pastoral_equipe(campus_id,pessoa_id,papel,autor) values
     (b,pessoas[3],'pastor',usuarios[1]),(b,pessoas[4],'pastor',usuarios[1]),(b,pessoas[5],'participante',usuarios[1]);
+  insert into genesis_private.ministerio_vinculos(campus_id,componente_id,pessoa_id,autor,concordancia_registrada,alinhamento_pastoral)
+    select b,c.componente_id,pessoas[15],usuarios[1],true,true from public.componentes_institucionais c where c.codigo='secretaria';
 
   -- Motor de Cursos: curso do Batismo; T1 (3 aulas, referência v1), T2 (2 aulas próprias, referência v2), T3 (reposição: aula com a chave da aula 2).
   insert into genesis_private.cursos(componente_id,titulo,criado_por) values(comp,'Escola do Batismo fictícia BAT',usuarios[2]) returning curso_id into curso;
@@ -109,13 +113,22 @@ begin
 
   -- Candidatura antes do currículo; contato sem cadastro e sem Trilha; duplicidade; idempotência.
   perform set_config('request.jwt.claims',claims[2],true); perform public.alternar_modo_sessao(gen_random_uuid(),false);
+  begin perform public.batismo_candidato_definir(gen_random_uuid(),b,jsonb_build_object('pessoa_id',pessoas[5],'curso_id',curso));
+    raise exception 'Líder inscreveu sem ser Secretaria'; exception when insufficient_privilege then null; end;
+  perform set_config('request.jwt.claims',claims[15],true); perform public.alternar_modo_sessao(gen_random_uuid(),false);
   op:=gen_random_uuid();
   cand_g:=public.batismo_candidato_definir(op,b,jsonb_build_object('pessoa_id',pessoas[5],'curso_id',curso));
   assert public.batismo_candidato_definir(op,b,jsonb_build_object('pessoa_id',pessoas[5],'curso_id',curso))=cand_g, 'idempotência';
   begin perform public.batismo_candidato_definir(gen_random_uuid(),b,jsonb_build_object('pessoa_id',pessoas[5],'curso_id',curso));
     raise exception 'Candidatura duplicada'; exception when unique_violation then null; end;
-  cand_k:=public.batismo_candidato_definir(gen_random_uuid(),b,jsonb_build_object('contato_id',k,'curso_id',curso));
+  begin perform public.batismo_candidato_definir(gen_random_uuid(),b,jsonb_build_object('contato_id',k,'curso_id',curso));
+    raise exception 'Contato sem ficha aprovada inscrito'; exception when invalid_parameter_value then null; end;
   cand_m:=public.batismo_candidato_definir(gen_random_uuid(),b,jsonb_build_object('pessoa_id',pessoas[6],'curso_id',curso));
+  -- Candidatura antiga de contato sem cadastro (anterior à decisão) é preservada.
+  execute 'reset role';
+  insert into genesis_private.batismo_candidatos(campus_id,contato_id,curso_id,criado_por) values(b,k,curso,usuarios[2]) returning candidato_id into cand_k;
+  execute 'set local role authenticated';
+  perform set_config('request.jwt.claims',claims[2],true);
   painel:=public.batismo_painel(b);
   assert exists(select 1 from jsonb_array_elements(painel->'pessoas') e where (e->>'candidato_id')::uuid=cand_g
     and e->>'situacao_batismo'='nao_informado' and e->>'fase'='preparacao' and not (e->'progresso'->>'curriculo')::boolean), 'G inscrito, sem currículo, não informado';
@@ -135,8 +148,10 @@ begin
       'igreja','Igreja Fictícia','data',(current_date+1)::text,'forma','imersao')); raise exception 'Data futura aceita'; exception when invalid_parameter_value then null; end;
   perform public.batismo_situacao_informar(gen_random_uuid(),b,jsonb_build_object('pessoa_id',pessoas[10],'situacao','batizado_anterior',
     'igreja','Igreja Evangélica Fictícia','data','2010-03-14','forma','aspersao'));
+  perform set_config('request.jwt.claims',claims[15],true);
   begin perform public.batismo_candidato_definir(gen_random_uuid(),b,jsonb_build_object('pessoa_id',pessoas[10],'curso_id',curso));
     raise exception 'Novo batismo imposto'; exception when invalid_parameter_value then null; end;
+  perform set_config('request.jwt.claims',claims[2],true);
   begin perform public.batismo_situacao_informar(gen_random_uuid(),b,jsonb_build_object('pessoa_id',pessoas[5],'situacao','batizado_anterior',
       'igreja','Igreja Fictícia','data','2010-01-01','forma','imersao')); raise exception 'Batismo anterior com candidatura ativa'; exception when invalid_parameter_value then null; end;
   perform public.batismo_situacao_informar(gen_random_uuid(),b,jsonb_build_object('contato_id',ka,'situacao','batizado_anterior',
@@ -216,9 +231,10 @@ begin
   -- Segunda celebração cancelada com motivo: candidatos desassociados, atividade cancelada.
   cel2:=public.batismo_celebracao_salvar(gen_random_uuid(),b,jsonb_build_object('inicio',futuro,'fim',futuro_fim,'pastores',jsonb_build_array(pessoas[4])));
 
-  -- Agendamento antes de concluir as aulas é permitido (K); G e M na celebração.
+  -- Seleção para a celebração exige aulas concluídas e duas aprovações: K (aulas pendentes) é recusado.
   execute 'reset role'; select versao into v from genesis_private.batismo_candidatos where candidato_id=cand_k; execute 'set local role authenticated';
-  perform public.batismo_candidato_atualizar(gen_random_uuid(),b,cand_k,v,'celebracao',jsonb_build_object('celebracao_id',cel2));
+  begin perform public.batismo_candidato_atualizar(gen_random_uuid(),b,cand_k,v,'celebracao',jsonb_build_object('celebracao_id',cel2));
+    raise exception 'K selecionado com aulas pendentes'; exception when invalid_parameter_value then null; end;
   begin perform public.batismo_celebracao_cancelar(gen_random_uuid(),b,cel2,1,'x'); raise exception 'Cancelamento sem motivo'; exception when invalid_parameter_value then null; end;
   perform public.batismo_celebracao_cancelar(gen_random_uuid(),b,cel2,1,'Chuva forte prevista');
   execute 'reset role';
@@ -228,13 +244,29 @@ begin
   execute 'set local role authenticated';
   begin perform public.batismo_candidato_atualizar(gen_random_uuid(),b,cand_k,v,'celebracao',jsonb_build_object('celebracao_id',cel2));
     raise exception 'Celebração cancelada associada'; exception when invalid_parameter_value then null; end;
-  perform public.batismo_candidato_atualizar(gen_random_uuid(),b,cand_k,v,'celebracao',jsonb_build_object('celebracao_id',cel));
+  begin perform public.batismo_candidato_atualizar(gen_random_uuid(),b,cand_k,v,'celebracao',jsonb_build_object('celebracao_id',cel));
+    raise exception 'K selecionado sem aulas e aprovações'; exception when invalid_parameter_value then null; end;
+  -- G e M: aprovações do pastor 3 e do líder 2; só então a liderança seleciona.
+  execute 'reset role'; select versao into v from genesis_private.batismo_candidatos where candidato_id=cand_g; execute 'set local role authenticated';
+  begin perform public.batismo_candidato_atualizar(gen_random_uuid(),b,cand_g,v,'celebracao',jsonb_build_object('celebracao_id',cel));
+    raise exception 'G selecionado sem aprovações'; exception when invalid_parameter_value then null; end;
+  perform set_config('request.jwt.claims',claims[3],true); perform public.alternar_modo_sessao(gen_random_uuid(),false);
+  perform public.batismo_aprovar(gen_random_uuid(),b,cand_g,v,'pastor');
+  execute 'reset role'; select versao into v from genesis_private.batismo_candidatos where candidato_id=cand_m; execute 'set local role authenticated';
+  perform public.batismo_aprovar(gen_random_uuid(),b,cand_m,v,'pastor');
+  perform set_config('request.jwt.claims',claims[2],true);
+  execute 'reset role'; select versao into v from genesis_private.batismo_candidatos where candidato_id=cand_g; execute 'set local role authenticated';
+  perform public.batismo_aprovar(gen_random_uuid(),b,cand_g,v,'lider');
+  execute 'reset role'; select versao into v from genesis_private.batismo_candidatos where candidato_id=cand_m; execute 'set local role authenticated';
+  perform public.batismo_aprovar(gen_random_uuid(),b,cand_m,v,'lider');
   execute 'reset role'; select versao into v from genesis_private.batismo_candidatos where candidato_id=cand_g; execute 'set local role authenticated';
   perform public.batismo_candidato_atualizar(gen_random_uuid(),b,cand_g,v,'celebracao',jsonb_build_object('celebracao_id',cel));
   execute 'reset role'; select versao into v from genesis_private.batismo_candidatos where candidato_id=cand_m; execute 'set local role authenticated';
   perform public.batismo_candidato_atualizar(gen_random_uuid(),b,cand_m,v,'celebracao',jsonb_build_object('celebracao_id',cel));
   painel:=public.batismo_painel(b);
-  assert exists(select 1 from jsonb_array_elements(painel->'pessoas') e where (e->>'candidato_id')::uuid=cand_k and e->>'fase'='agendado'), 'K agendado com aulas pendentes';
+  assert exists(select 1 from jsonb_array_elements(painel->'pessoas') e where (e->>'candidato_id')::uuid=cand_k and e->>'fase'='preparacao'), 'K em preparação';
+  assert exists(select 1 from jsonb_array_elements(painel->'pessoas') e where (e->>'candidato_id')::uuid=cand_g and e->>'fase'='agendado'
+    and (e->>'liberado')::boolean and jsonb_array_length(e->'aprovacoes')=2), 'G liberado e agendado';
 
   -- Confirmação antes do início da celebração: recusada.
   execute 'reset role'; select versao into v from genesis_private.batismo_candidatos where candidato_id=cand_g; execute 'set local role authenticated';
@@ -267,6 +299,14 @@ begin
   insert into genesis_private.curso_presencas(aula_id,inscricao_id,contato_id,reposicao,registrado_por) values(a2,i_k,k,false,usuarios[2]),(a3,i_k,k,false,usuarios[2]);
   select versao into n from genesis_private.batismo_candidatos where candidato_id=cand_k;
   execute 'set local role authenticated';
+  perform set_config('request.jwt.claims',claims[4],true); perform public.alternar_modo_sessao(gen_random_uuid(),false);
+  perform public.batismo_aprovar(gen_random_uuid(),b,cand_k,n,'pastor');
+  perform set_config('request.jwt.claims',claims[2],true);
+  execute 'reset role'; select versao into n from genesis_private.batismo_candidatos where candidato_id=cand_k; execute 'set local role authenticated';
+  perform public.batismo_aprovar(gen_random_uuid(),b,cand_k,n,'lider');
+  execute 'reset role'; select versao into n from genesis_private.batismo_candidatos where candidato_id=cand_k; execute 'set local role authenticated';
+  perform public.batismo_candidato_atualizar(gen_random_uuid(),b,cand_k,n,'celebracao',jsonb_build_object('celebracao_id',cel));
+  execute 'reset role'; select versao into n from genesis_private.batismo_candidatos where candidato_id=cand_k; execute 'set local role authenticated';
   perform public.batismo_confirmar(gen_random_uuid(),b,cand_k,n,pessoas[4]);
   execute 'reset role';
   assert (select situacao='batizado' and batismo_id is null from genesis_private.batismo_candidatos where candidato_id=cand_k), 'K batizado sem cadastro';
@@ -314,13 +354,17 @@ begin
   assert exists(select 1 from jsonb_array_elements(public.batismo_historico(b,cand_m)) h where h->>'evento'='menor_autorizacao_revogada')
     and exists(select 1 from jsonb_array_elements(public.batismo_historico(b,cand_g)) h where h->>'evento'='batizado' and h->>'pastor'='Pessoa fictícia BAT 03'), 'histórico';
 
-  -- Encerramento com motivo e nova candidatura.
+  -- Encerramento com motivo e nova candidatura (inscrição pela Secretaria; encerramento pela liderança).
+  perform set_config('request.jwt.claims',claims[15],true);
   cand_y:=public.batismo_candidato_definir(gen_random_uuid(),b,jsonb_build_object('pessoa_id',pessoas[14],'curso_id',curso));
   execute 'reset role'; select versao, curriculo_id=cv2 into strict v, ok from genesis_private.batismo_candidatos where candidato_id=cand_y; execute 'set local role authenticated';
   assert ok, 'nova candidatura recebe a versão vigente (v2)';
+  perform set_config('request.jwt.claims',claims[2],true);
   begin perform public.batismo_candidato_atualizar(gen_random_uuid(),b,cand_y,v,'encerrar','{}'); raise exception 'Encerrado sem motivo'; exception when invalid_parameter_value then null; end;
   perform public.batismo_candidato_atualizar(gen_random_uuid(),b,cand_y,v,'encerrar',jsonb_build_object('motivo','Mudou de cidade'));
+  perform set_config('request.jwt.claims',claims[15],true);
   assert public.batismo_candidato_definir(gen_random_uuid(),b,jsonb_build_object('pessoa_id',pessoas[14],'curso_id',curso))<>cand_y, 'nova candidatura após encerramento';
+  perform set_config('request.jwt.claims',claims[2],true);
 
   -- Isolamento e modos.
   perform set_config('request.jwt.claims',claims[1],true); perform public.alternar_modo_sessao(gen_random_uuid(),false);

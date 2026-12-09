@@ -1,5 +1,13 @@
 # Histórico de versões
 
+## 0.5.8-rc.68 · homologação · Fechamento da Escola do Batismo
+
+- Inscrição só com ficha aprovada pela Secretaria, pelo próprio Genesiano (inclusive pela turma do curso) ou pela Secretaria; líder e contato sem cadastro não inscrevem mais; candidaturas antigas preservadas (DIR-BATISMO-FECHAMENTO-20261209, decisão 1).
+- Liberação por duas aprovações de pessoas distintas (Secretaria, pastor do campus, líder da Escola), com quem e quando; a mesma pessoa conta uma vez; aprovação não realiza o batismo (decisão 3).
+- Seleção para a celebração e confirmação exigem aulas concluídas e liberação; a celebração pode ser criada antes (decisão 6).
+- Alertas únicos ao líder da Escola do Batismo para cada movimentação, sem alerta da própria ação e sem texto de avaliação de menor (decisão 4). Aprovações e liberação aparecem na Escola e em Meu batismo, da mesma fonte (decisão 5).
+- Migração `20261209175724_batismo_fechamento`. Testes `batismo_fechamento.sql` 🟢; regressões Batismo, vinculação e Cursos 🟢; Chromium 🟢.
+
 ## 0.5.8-rc.67 · homologação · Fechamento do Connect
 
 - Retorno da própria pessoa (mesma chave de identidade, pelo acolhimento interno ou pelo QR Code) reabre automaticamente o acompanhamento encerrado sem resposta: sem nova identidade ou ciclo, histórico preservado, contagem zerada, responsável mantido (DIR-CONNECT-FECHAMENTO-20261209, decisão 3).

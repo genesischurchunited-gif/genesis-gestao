@@ -194,21 +194,26 @@ window.supabase={
           excecao_trilha:false,concluida:false,pode_assinar:!window.termoAssinado,termo_publicado:true,
           termo_texto:window.termoAssinado?null:{id:'tg1',versao:'teste',conteudo:'Texto fictício do Termo do Genesiano.'}}};
         // A15-18/19/20 · Escola do Batismo (dados fictícios).
-        if(name==='batismo_contexto')return {data:args.campus==='bahia'&&!window.modoRestrito?{papel:'lider',lider:true,admin:true,pessoa:'pp',
+        if(name==='batismo_contexto')return {data:args.campus==='bahia'&&!window.modoRestrito?{papel:'lider',lider:true,admin:true,pessoa:'pp',secretaria:true,aprovacao:['secretaria','lider'],
           cursos:[{curso_id:'cb1',titulo:'Escola fictícia do Batismo',curriculos:[{curriculo_id:'cv1',versao:1,aulas:2,chaves:['k1','k2'],definido_em:'2026-11-01T12:00:00Z'}],
             turmas:[{edicao_id:'eb1',identificacao:'Turma B1',situacao:'aberta',aulas:[{aula_id:'ab1',ordem:1,titulo:'Aula B1',chave:'k1'},
               {aula_id:'ab2',ordem:2,titulo:'Aula B2',chave:'k2'},{aula_id:'ab3',ordem:3,titulo:'Encontro extra fictício',chave:'k9'}]}]}],
           celebracoes:[{celebracao_id:'ce1',inicio:'2026-01-10T09:00:00',fim:'2026-01-10T11:00:00',local:'Templo fictício',situacao:'agendada',versao:1,candidatos:1,
             pastores:[{pessoa_id:'pb',nome:'Pastor fictício do Batismo'}]}],pastores:[{pessoa_id:'pb',nome:'Pastor fictício do Batismo'}]}:{}};
-        if(name==='batismo_painel')return {data:{lider:true,resumo:{agendado:1,interessado:1,nao_batizado:1},pessoas:[
+        if(name==='batismo_painel')return {data:{lider:true,completo:true,resumo:{agendado:1,apto:1,interessado:1,nao_batizado:1},pessoas:[
           {candidato_id:'bc1',pessoa_id:'bp1',contato_id:null,cadastro:true,curso_id:'cb1',fase:'agendado',versao:3,nome:'Candidato fictício',telefone:'75999990011',
             situacao_batismo:'nao_informado',progresso:{curriculo:true,curriculo_versao:1,exigidas:2,concluidas:2,pendentes:0,completo:true},idade:30,menor:false,
-            nascimento_registrado:true,menor_apto:null,menor_autorizado:false,celebracao:{id:'ce1',inicio:'2026-01-10T09:00:00',local:'Templo fictício',situacao:'agendada'}},
+            nascimento_registrado:true,menor_apto:null,menor_autorizado:false,celebracao:{id:'ce1',inicio:'2026-01-10T09:00:00',local:'Templo fictício',situacao:'agendada'},
+            liberado:true,liberado_em:'2025-12-20T13:00:00Z',aprovacoes:[{pessoa_id:'ps',nome:'Secretaria fictícia',papel:'secretaria',em:'2025-12-19T12:00:00Z'},
+              {pessoa_id:'pb',nome:'Pastor fictício do Batismo',papel:'pastor',em:'2025-12-20T13:00:00Z'}]},
+          {candidato_id:'bc4',pessoa_id:'bp4',contato_id:null,cadastro:true,curso_id:'cb1',fase:'apto',versao:5,nome:'Concluinte fictício',telefone:'75999990044',
+            situacao_batismo:'nao_informado',progresso:{curriculo:true,curriculo_versao:1,exigidas:2,concluidas:2,pendentes:0,completo:true},idade:40,menor:false,
+            nascimento_registrado:true,menor_apto:null,menor_autorizado:false,celebracao:null,liberado:false,liberado_em:null,aprovacoes:[]},
           {candidato_id:'bc2',pessoa_id:null,contato_id:'bk1',cadastro:false,curso_id:'cb1',fase:'interessado',versao:1,nome:'Contato fictício do Batismo',telefone:'75988880011',
             situacao_batismo:'nao_informado',progresso:{curriculo:true,curriculo_versao:1,exigidas:2,concluidas:0,pendentes:2,completo:false},idade:25,menor:false,
             nascimento_registrado:true,menor_apto:null,menor_autorizado:false,celebracao:null},
-          {candidato_id:null,pessoa_id:'bn1',contato_id:null,cadastro:true,fase:'nao_batizado',nome:'Não batizado fictício',situacao_batismo:'nao_batizado'}]}};
-        if(['batismo_confirmar','batismo_candidato_definir','batismo_celebracao_salvar','batismo_equivalencia_definir','batismo_menor_autorizar'].includes(name)){
+          {candidato_id:null,pessoa_id:'bn1',contato_id:null,cadastro:true,ficha_aprovada:true,fase:'nao_batizado',nome:'Não batizado fictício',situacao_batismo:'nao_batizado'}]}};
+        if(['batismo_confirmar','batismo_aprovar','batismo_candidato_definir','batismo_celebracao_salvar','batismo_equivalencia_definir','batismo_menor_autorizar'].includes(name)){
           testRequests.push([name,args]);if(name==='batismo_menor_autorizar')window.batismoAutorizado=args.autorizar;return {data:'ok'};}
         if(name==='batismo_minha')return {data:{situacao:'nao_batizado',fase:'preparacao',progresso:{curriculo:true,curriculo_versao:1,exigidas:2,concluidas:1,pendentes:1,completo:false},celebracao:null,realizado_em:null}};
         if(name==='batismo_minhas_autorizacoes')return {data:[{candidato_id:'bc3',nome:'Filho fictício',campus:'Gênesis Bahia',celebracao:null,autorizado:!!window.batismoAutorizado}]};
@@ -1136,7 +1141,14 @@ window.supabase={
   // A15-18/19/20 · Escola do Batismo: navegação por batismo_contexto, painel por fase, confirmação, inscrição, celebração e equivalência.
   await evaluate("window.confirm=()=>true;location.hash='#batismo'");
   await until("document.querySelector('.gn-connect-title h1')?.textContent==='Escola do Batismo'&&document.querySelector('.gn-connect-body').textContent.includes('Candidato fictício')");
-  assert.match(await evaluate("document.querySelector('.gn-connect-body').textContent"),/Celebração agendada.*2 de 2 aulas obrigatórias \(versão 1\).*Contato do Connect sem cadastro.*Informado não batizado/s);
+  assert.match(await evaluate("document.querySelector('.gn-connect-body').textContent"),/Celebração agendada.*2 de 2 aulas obrigatórias \(versão 1\).*Aprovações: Secretaria fictícia \(Secretaria\).*Pastor fictício do Batismo \(pastor do campus\).*Liberado para batismo em.*Contato do Connect sem cadastro.*Informado não batizado/s);
+  // DIR-BATISMO-FECHAMENTO: concluinte sem aprovações não tem seleção para celebração nem confirmação; aprovação por papel exercido.
+  assert.equal(await evaluate("[...document.querySelectorAll('.gn-connect-body [data-batismo=bc4] button')].some(b=>b.textContent==='Celebração'||b.textContent==='Confirmar batismo')"),false,'sem seleção antes da liberação');
+  assert.match(await evaluate("document.querySelector('.gn-connect-body [data-batismo=bc4]').textContent"),/Aguarda duas aprovações de pessoas distintas/);
+  assert.equal(await evaluate("document.querySelector('.gn-connect-body [data-batismo=bc2]').textContent.includes('Aprovar como')"),false,'sem aprovação com aulas pendentes');
+  await evaluate("[...document.querySelectorAll('.gn-connect-body [data-batismo=bc4] button')].find(b=>b.textContent==='Aprovar como líder da Escola do Batismo').click()");
+  await until("testRequests.some(([name,args])=>name==='batismo_aprovar'&&args.campus==='bahia'&&args.candidato==='bc4'&&args.versao===5&&args.papel==='lider')");
+  assert.equal(await evaluate("document.querySelector('.gn-connect-body').textContent.includes('Ou identificador do contato')"),false,'sem inscrição de contato');
   await evaluate("[...document.querySelectorAll('.gn-connect-body button')].find(b=>b.textContent==='Confirmar batismo').click()");
   await until("document.querySelector('.gn-connect-body [name=pastor]')");
   await evaluate("(()=>{const f=document.querySelector('.gn-connect-body [name=pastor]').form;f.elements.pastor.value='pb';f.requestSubmit()})()");
@@ -1144,7 +1156,7 @@ window.supabase={
   await evaluate("[...document.querySelectorAll('.gn-connect-body button')].find(b=>b.textContent==='Inscrever').click()");
   await until("document.querySelector('.gn-connect-body [data-batismo=bn1] form')");
   await evaluate("document.querySelector('.gn-connect-body [data-batismo=bn1] form').requestSubmit()");
-  await until("testRequests.some(([name,args])=>name==='batismo_candidato_definir'&&args.dados.pessoa_id==='bn1'&&args.dados.curso_id==='cb1'&&args.dados.contato_id===null)");
+  await until("testRequests.some(([name,args])=>name==='batismo_candidato_definir'&&args.dados.pessoa_id==='bn1'&&args.dados.curso_id==='cb1'&&!('contato_id' in args.dados))");
   await evaluate("[...document.querySelectorAll('.gn-module-tabs button')].find(b=>b.textContent==='Celebrações').click()");
   await until("document.querySelector('.gn-connect-body [name=inicio]')");
   await evaluate("(()=>{const f=document.querySelector('.gn-connect-body [name=inicio]').form;f.elements.inicio.value='2027-03-07T09:00';f.elements.fim.value='2027-03-07T11:00';f.elements.local.value='Rio fictício';f.querySelector('input[name=pastor]').checked=true;f.requestSubmit()})()");
@@ -1155,7 +1167,7 @@ window.supabase={
   await until("testRequests.some(([name,args])=>name==='batismo_equivalencia_definir'&&args.curriculo==='cv1'&&args.chave_exigida==='k1'&&args.aula==='ab3')");
   for(const width of [320,390]){await setViewport(width,900);assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true,'Batismo sem rolagem horizontal em '+width);}
   await setViewport(1440,900);
-  console.log('A15-18/19/20 · Escola do Batismo: navegação, painel por fase, contato sem cadastro, confirmação, inscrição, celebração e equivalência: OK');
+  console.log('A15-18/19/20/21 · Escola do Batismo: painel por fase, aprovações e liberação, confirmação, inscrição pela Secretaria, celebração e equivalência: OK');
 
   // A15-C01-R001 a R006 · Cadastro Base: pendências clicáveis, redes, canais, contribuições sem 2FA, histórico e alertas.
   await evaluate("location.hash='#inicio'");

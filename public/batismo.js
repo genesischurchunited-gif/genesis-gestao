@@ -1,14 +1,19 @@
 'use strict';
-// A15-18/19/20 · Escola do Batismo. Autorização integral no servidor (batismo_contexto, batismo_painel e RPCs batismo_*);
+// A15-18/19/20/21 · Escola do Batismo (DIR-BATISMO-FECHAMENTO: ficha aprovada, duas aprovações, seleção manual). Autorização integral no servidor (batismo_contexto, batismo_painel e RPCs batismo_*);
 // a tela só reflete o que o servidor devolve. O texto da avaliação de menor só é lido pela liderança, por batismo_menor_detalhe.
 (()=>{
-const fases={nao_batizado:'Informado não batizado',interessado:'Interessado',preparacao:'Em preparação',apto:'Aulas concluídas',agendado:'Celebração agendada',batizado:'Batizado'};
-const ordemFases=['apto','agendado','preparacao','interessado','nao_batizado','batizado'];
-const tons={apto:'orange',agendado:'blue',batizado:'green'};
+const fases={nao_batizado:'Informado não batizado',interessado:'Interessado',preparacao:'Em preparação',apto:'Aulas concluídas · aguardando aprovações',
+  liberado:'Liberado para batismo',agendado:'Celebração agendada',batizado:'Batizado'};
+const ordemFases=['liberado','apto','agendado','preparacao','interessado','nao_batizado','batizado'];
+const tons={liberado:'orange',agendado:'blue',batizado:'green'};
+const papeis={secretaria:'Secretaria',pastor:'pastor do campus',lider:'líder da Escola do Batismo'};
+const origens={proprio:'própria',secretaria:'Secretaria',lideranca:'liderança'};
+const dataHora=v=>v?new Date(v).toLocaleString('pt-BR-u-ca-gregory-nu-latn',{dateStyle:'short',timeStyle:'short'}):'';
+const aprovacoesTexto=l=>(l||[]).map(a=>(a.nome||'—')+' ('+(papeis[a.papel]||a.papel)+') em '+dataHora(a.em)).join(' · ');
 const situacoes={batizado:'Batizado na Gênesis',batizado_anterior:'Batismo anterior registrado',nao_batizado:'Não batizado',nao_informado:'Não informado'};
 const eventos={interessado:'Candidatura registrada',curriculo:'Versão do currículo alterada',celebracao:'Celebração alterada',encerrar:'Candidatura encerrada',
   batizado:'Batismo confirmado',menor_avaliado:'Avaliação de menor registrada',menor_autorizado:'Autorização do responsável',
-  menor_autorizacao_revogada:'Autorização revogada',transportado:'Registro levado ao Cadastro Único'};
+  menor_autorizacao_revogada:'Autorização revogada',transportado:'Registro levado ao Cadastro Único',aprovacao:'Aprovação registrada',liberado:'Liberado para batismo'};
 const localTime=v=>{if(!v)return 'Data a definir';const [d,t]=String(v).split('T');const [y,m,dd]=d.split('-');return dd+'/'+m+'/'+y+(t?' '+t.slice(0,5):'');};
 const textarea=(label,name,attrs={})=>{const t=document.createElement('textarea');t.name=name;Object.entries(attrs).forEach(([k,v])=>t.setAttribute(k,v));
   const l=document.createElement('label');l.className='gn-field';const s=document.createElement('span');s.textContent=label;l.append(s,t);return l;};
@@ -31,7 +36,7 @@ window.genesisBatismo=async function({target,campus,local,ui,service,isCurrent,s
   if(!isCurrent())return;
   const body=el('div',{class:'gn-connect-body'});
   target.replaceChildren(el('div',{class:'gn-connect-title'},[el('h1',{text:'Escola do Batismo'}),el('p',{class:'muted',text:local})]),body);
-  if(!ctx||!ctx.papel){body.append(panel('Escola do Batismo',[el('p',{class:'muted',text:'Sem liderança da Escola do Batismo ou administração neste campus.'})]));return;}
+  if(!ctx||!ctx.papel){body.append(panel('Escola do Batismo',[el('p',{class:'muted',text:'Sem liderança da Escola do Batismo, aprovação ou administração neste campus.'})]));return;}
   const cursos=ctx.cursos||[];
   const celebracoes=ctx.celebracoes||[];
   const tabs=[['painel','Acompanhamento','pessoas'],...(ctx.lider?[['celebracoes','Celebrações','agenda'],['curriculo','Currículo','agenda']]:[])];
@@ -112,19 +117,19 @@ window.genesisBatismo=async function({target,campus,local,ui,service,isCurrent,s
   const pessoas=painel.pessoas||[];
   const resumo=painel.resumo||{};
   body.append(metrics(ordemFases.map(f=>[fases[f],resumo[f]||0,tons[f]])));
-  if(ctx.lider){
-    const novo=panel('Registrar',[]);
-    novo.append(act('Nova candidatura',async()=>{
+  if(ctx.lider||ctx.secretaria){
+    const novo=panel('Registrar',ctx.secretaria?[el('p',{class:'muted',text:'Inscrição só para pessoa com ficha aprovada pela Secretaria neste campus. O próprio Genesiano também pode se inscrever pela turma.'})]:[]);
+    if(ctx.secretaria)novo.append(act('Nova candidatura',async()=>{
       const people=await getPeople(campus);
       if(!isCurrent())return;
       novo.querySelector('form')?.remove();
-      novo.append(form([sel('Pessoa com cadastro','pessoa_id',[['','Selecione'],...people.map(p=>[p.pessoa_id,p.nome])]),
-        field('Ou identificador do contato do Connect','contato_id','text','',{maxlength:36}),cursoSel()],'Registrar candidatura',v=>{
-        if(!v.pessoa_id===!v.contato_id)throw Error('Escolha uma pessoa ou informe um contato.');
+      novo.append(form([sel('Pessoa com ficha aprovada','pessoa_id',[['','Selecione'],...people.map(p=>[p.pessoa_id,p.nome])]),cursoSel()],'Registrar candidatura',v=>{
+        if(!v.pessoa_id)throw Error('Selecione a pessoa.');
         if(!v.curso_id)throw Error('Selecione o curso.');
-        return mutate('batismo_candidato_definir',{dados:{pessoa_id:v.pessoa_id||null,contato_id:(v.contato_id||'').trim()||null,curso_id:v.curso_id}},'Candidatura registrada.');
+        return mutate('batismo_candidato_definir',{dados:{pessoa_id:v.pessoa_id,curso_id:v.curso_id}},'Candidatura registrada.');
       }));
-    },false),act('Informar situação de batismo',async()=>{
+    },false));
+    if(ctx.lider)novo.append(act('Informar situação de batismo',async()=>{
       const people=await getPeople(campus);
       if(!isCurrent())return;
       novo.querySelector('form')?.remove();
@@ -138,6 +143,7 @@ window.genesisBatismo=async function({target,campus,local,ui,service,isCurrent,s
     }));
     body.append(novo);
   }
+  if(painel.completo===false)body.append(el('p',{class:'muted',text:'Recorte de aprovação: aparecem só candidaturas com todas as aulas obrigatórias concluídas.'}));
   const filtro=state.fase&&fases[state.fase]?state.fase:'';
   body.append(el('div',{class:'gn-connect-line'},[sel('Fase','fase',[['','Todas'],...ordemFases.map(f=>[f,fases[f]])],filtro)]));
   body.lastChild.querySelector('select').addEventListener('change',e=>{state.fase=e.target.value;reload();});
@@ -149,25 +155,31 @@ window.genesisBatismo=async function({target,campus,local,ui,service,isCurrent,s
     const cel=p.celebracao&&celebracoes.find(c=>c.celebracao_id===p.celebracao.id);
     const detalhes=[fases[p.fase]+' · '+(situacoes[p.situacao_batismo]||p.situacao_batismo),
       p.candidato_id?progressoTexto(p.progresso):null,
+      p.candidato_id&&(p.aprovacoes||[]).length?'Aprovações: '+aprovacoesTexto(p.aprovacoes):p.candidato_id&&p.progresso?.completo&&p.fase!=='batizado'?'Aguarda duas aprovações de pessoas distintas (Secretaria, pastor do campus ou líder).':null,
+      p.liberado?'Liberado para batismo em '+dataHora(p.liberado_em):null,
       (p.cadastro?'':'Contato do Connect sem cadastro')+(p.telefone?(p.cadastro?'':' · ')+p.telefone:''),
       p.menor?'Menor de idade · avaliação: '+(p.menor_apto===true?'favorável':p.menor_apto===false?'não favorável':'pendente')+' · responsável: '+(p.menor_autorizado?'autorizou':'autorização pendente'):null,
       p.candidato_id&&p.nascimento_registrado===false?'Data de nascimento não registrada: a confirmação fica bloqueada.':null,
       p.celebracao?'Celebração: '+localTime(p.celebracao.inicio)+(p.celebracao.local?' · '+p.celebracao.local:''):null,
       p.realizado_em?'Batizado em '+localTime(p.realizado_em)+(p.pastor?' por '+p.pastor:''):null];
     const acoes=[];
-    if(ctx.lider&&!p.candidato_id)acoes.push(act('Inscrever',()=>anexar(id,form([cursoSel()],'Registrar candidatura',v=>{
+    if(ctx.secretaria&&!p.candidato_id&&p.pessoa_id&&p.ficha_aprovada)acoes.push(act('Inscrever',()=>anexar(id,form([cursoSel()],'Registrar candidatura',v=>{
       if(!v.curso_id)throw Error('Selecione o curso.');
-      return mutate('batismo_candidato_definir',{dados:{pessoa_id:p.pessoa_id||null,contato_id:p.contato_id||null,curso_id:v.curso_id}},'Candidatura registrada.');}))));
+      return mutate('batismo_candidato_definir',{dados:{pessoa_id:p.pessoa_id,curso_id:v.curso_id}},'Candidatura registrada.');}))));
     const ativo=p.candidato_id&&p.fase!=='batizado';
+    const jaAprovei=(p.aprovacoes||[]).some(a=>a.pessoa_id===ctx.pessoa);
+    if(ativo&&p.progresso?.completo&&!p.liberado&&!jaAprovei)for(const papel of ctx.aprovacao||[])acoes.push(act('Aprovar como '+(papeis[papel]||papel),async()=>{
+      if(!confirm('Registrar sua aprovação de '+p.nome+' como '+(papeis[papel]||papel)+'? A liberação exige duas pessoas distintas; aprovar não realiza o batismo.'))return;
+      await mutate('batismo_aprovar',{candidato:p.candidato_id,versao:p.versao,papel},'Aprovação registrada.');},false));
     if(ctx.lider&&ativo){
-      acoes.push(act('Celebração',()=>anexar(id,form([sel('Celebração','celebracao_id',[['','Sem celebração'],...agendadas.map(c=>[c.celebracao_id,localTime(c.inicio)+(c.local?' · '+c.local:'')])],p.celebracao?.id||'')],
+      if(p.liberado||p.celebracao)acoes.push(act('Celebração',()=>anexar(id,form([sel('Celebração','celebracao_id',[['','Sem celebração'],...agendadas.map(c=>[c.celebracao_id,localTime(c.inicio)+(c.local?' · '+c.local:'')])],p.celebracao?.id||'')],
         'Salvar',v=>mutate('batismo_candidato_atualizar',{candidato:p.candidato_id,versao:p.versao,acao:'celebracao',dados:{celebracao_id:v.celebracao_id||null}},'Celebração atualizada.')))));
       const curso=cursos.find(c=>c.curso_id===p.curso_id);
       if((curso?.curriculos||[]).length>1)acoes.push(act('Versão do currículo',()=>anexar(id,form([sel('Versão','curriculo_id',curso.curriculos.map(q=>[q.curriculo_id,'Versão '+q.versao+' · '+q.aulas+' aulas']))],
         'Aplicar versão',v=>{if(!confirm('Alterar a versão do currículo desta candidatura? A mudança fica no histórico.'))return;
           return mutate('batismo_candidato_atualizar',{candidato:p.candidato_id,versao:p.versao,acao:'curriculo',dados:{curriculo_id:v.curriculo_id}},'Versão do currículo alterada.');}))));
-      if(cel&&new Date(String(cel.inicio))<=new Date())acoes.push(act('Confirmar batismo',()=>anexar(id,form([
-        el('p',{class:'muted',text:'Confirmação individual. O servidor exige todas as aulas obrigatórias e, para menor, avaliação favorável e autorização do responsável legal.'}),
+      if(p.liberado&&cel&&new Date(String(cel.inicio))<=new Date())acoes.push(act('Confirmar batismo',()=>anexar(id,form([
+        el('p',{class:'muted',text:'Confirmação individual. O servidor exige todas as aulas obrigatórias, as duas aprovações e, para menor, avaliação favorável e autorização do responsável legal.'}),
         sel('Pastor que realizou','pastor',[['','Selecione'],...(cel.pastores||[]).map(x=>[x.pessoa_id,x.nome])])],'Confirmar batismo',v=>{
           if(!v.pastor)throw Error('Selecione o pastor.');
           if(!confirm('Confirmar o batismo de '+p.nome+'?'))return;
@@ -190,6 +202,7 @@ window.genesisBatismo=async function({target,campus,local,ui,service,isCurrent,s
       const item=box.querySelector('[data-batismo="'+id+'"]');
       item?.querySelector('.gn-trilha-hist')?.remove();
       item?.append(el('div',{class:'gn-trilha-hist'},h.map(e=>el('p',{class:'muted',text:new Date(e.registrado_em).toLocaleString('pt-BR-u-ca-gregory-nu-latn')+' · '+(eventos[e.evento]||e.evento)+
+        (e.papel?' · '+(papeis[e.papel]||e.papel):'')+(e.origem?' · inscrição '+(origens[e.origem]||e.origem):'')+
         (e.pastor?' · '+e.pastor:'')+(e.data?' · '+localTime(e.data):'')+(e.autor?' · por '+e.autor:'')}))));
     }));
     const item=line(p.nome||'Sem nome',detalhes,acoes);
@@ -224,8 +237,10 @@ window.genesisMeuBatismo=async function({target,ui,service,isCurrent}) {
   if(m&&(m.fase||m.situacao==='batizado'||m.situacao==='batizado_anterior')){
     corpo.prepend(panel('Meu batismo',[el('p',{},[el('strong',{text:m.fase?fases[m.fase]||m.fase:situacoes[m.situacao]})]),
       m.fase&&m.fase!=='batizado'?el('p',{class:'muted',text:progressoTexto(m.progresso)}):null,
+      (m.aprovacoes||[]).length&&m.fase!=='batizado'?el('p',{class:'muted',text:'Aprovações: '+aprovacoesTexto(m.aprovacoes)}):null,
+      m.liberado&&m.fase!=='batizado'?el('p',{class:'muted',text:'Liberado para batismo em '+dataHora(m.liberado_em)+'. A data da celebração é definida pela liderança.'}):null,
       m.celebracao&&m.fase!=='batizado'?el('p',{class:'muted',text:'Celebração: '+localTime(m.celebracao.inicio)+(m.celebracao.local?' · '+m.celebracao.local:'')}):null,
-      m.realizado_em?el('p',{class:'muted',text:'Batizado em '+localTime(m.realizado_em)}):null].filter(Boolean)));
+      m.realizado_em?el('p',{class:'muted',text:'Batizado em '+localTime(m.realizado_em)+(m.pastor?' por '+m.pastor:'')}):null].filter(Boolean)));
   }
 };
 })();
