@@ -1,0 +1,197 @@
+[
+  {
+    "signature": "genesis_private.criar_pessoa_ficha(uuid,jsonb,uuid)",
+    "owner": "postgres",
+    "acl": [
+      "postgres"
+    ],
+    "securityDefiner": false,
+    "config": [
+      "search_path=\"\""
+    ]
+  },
+  {
+    "signature": "genesis_private.salvar_ficha_pessoa(uuid,jsonb,date,uuid)",
+    "owner": "postgres",
+    "acl": [
+      "postgres"
+    ],
+    "securityDefiner": false,
+    "config": [
+      "search_path=\"\""
+    ]
+  },
+  {
+    "signature": "genesis_private.validar_dados_pessoa(jsonb)",
+    "owner": "postgres",
+    "acl": [
+      "postgres"
+    ],
+    "securityDefiner": false,
+    "config": [
+      "search_path=\"\""
+    ]
+  },
+  {
+    "signature": "public.config_autocadastro(text,text)",
+    "owner": "postgres",
+    "acl": [
+      "anon",
+      "authenticated",
+      "postgres"
+    ],
+    "securityDefiner": true,
+    "config": [
+      "search_path=\"\""
+    ]
+  },
+  {
+    "signature": "public.enviar_autocadastro(uuid,text,jsonb,uuid,uuid,text)",
+    "owner": "postgres",
+    "acl": [
+      "authenticated",
+      "postgres"
+    ],
+    "securityDefiner": true,
+    "config": [
+      "search_path=\"\""
+    ]
+  },
+  {
+    "signature": "public.listar_autocadastros(uuid)",
+    "owner": "postgres",
+    "acl": [
+      "authenticated",
+      "postgres"
+    ],
+    "securityDefiner": true,
+    "config": [
+      "search_path=\"\""
+    ]
+  },
+  {
+    "signature": "public.resumo_autocadastros(uuid)",
+    "owner": "postgres",
+    "acl": [
+      "authenticated",
+      "postgres"
+    ],
+    "securityDefiner": true,
+    "config": [
+      "search_path=\"\""
+    ]
+  },
+  {
+    "signature": "public.revisar_autocadastro(uuid,uuid,uuid,boolean)",
+    "owner": "postgres",
+    "acl": [
+      "authenticated",
+      "postgres"
+    ],
+    "securityDefiner": true,
+    "config": [
+      "search_path=\"\""
+    ]
+  },
+  {
+    "signature": "genesis_private.ator()",
+    "owner": "postgres",
+    "acl": [
+      "postgres"
+    ],
+    "securityDefiner": true,
+    "config": [
+      "search_path=\"\""
+    ]
+  },
+  {
+    "signature": "genesis_private.auditar(text,uuid,jsonb,text,uuid,uuid,uuid)",
+    "owner": "postgres",
+    "acl": [
+      "postgres"
+    ],
+    "securityDefiner": true,
+    "config": [
+      "search_path=\"\""
+    ]
+  },
+  {
+    "signature": "genesis_private.curso_pessoa()",
+    "owner": "postgres",
+    "acl": [
+      "postgres"
+    ],
+    "securityDefiner": true,
+    "config": [
+      "search_path=\"\""
+    ]
+  },
+  {
+    "signature": "genesis_private.iniciar(text,uuid,jsonb)",
+    "owner": "postgres",
+    "acl": [
+      "postgres"
+    ],
+    "securityDefiner": true,
+    "config": [
+      "search_path=\"\""
+    ]
+  },
+  {
+    "signature": "genesis_private.pessoa_candidata(jsonb,date,uuid)",
+    "owner": "postgres",
+    "acl": [
+      "postgres"
+    ],
+    "securityDefiner": false,
+    "config": [
+      "search_path=\"\""
+    ]
+  },
+  {
+    "signature": "genesis_private.pessoas_admin(uuid)",
+    "owner": "postgres",
+    "acl": [
+      "postgres"
+    ],
+    "securityDefiner": true,
+    "config": [
+      "search_path=\"\""
+    ]
+  },
+  {
+    "signature": "genesis_private.responsavel_valido(uuid,uuid)",
+    "owner": "postgres",
+    "acl": [
+      "postgres"
+    ],
+    "securityDefiner": false,
+    "config": [
+      "search_path=\"\""
+    ]
+  },
+  {
+    "signature": "public.meus_autocadastros(text)",
+    "owner": "postgres",
+    "acl": [
+      "authenticated",
+      "postgres"
+    ],
+    "securityDefiner": true,
+    "config": [
+      "search_path=\"\""
+    ]
+  },
+  {
+    "signature": "genesis_private.permite(text,uuid)",
+    "owner": "postgres",
+    "acl": [
+      "authenticated",
+      "postgres"
+    ],
+    "securityDefiner": true,
+    "config": [
+      "search_path=\"\""
+    ]
+  }
+]

@@ -31,6 +31,21 @@ const rpc = {
   revisar_autocadastro:['op','solicitacao','campus_alvo','aprovar'],
   catalogo_aptidoes:[]
 };
+const observed = JSON.parse(await file('./approval-contract.json'));
+async function verifyApprovalContract(db) {
+  for (const expected of observed) {
+    const result = await db.query(`select pg_get_userbyid(p.proowner) owner, p.prosecdef as "securityDefiner",
+      p.proconfig config, (select jsonb_agg(grantee order by grantee) from (
+        select case when a.grantee=0 then 'PUBLIC' else pg_get_userbyid(a.grantee) end as grantee
+        from aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) a
+        where a.privilege_type='EXECUTE'
+      ) acl) acl from pg_proc p where p.oid=to_regprocedure($1)`,[expected.signature]);
+    assert.deepEqual(result.rows[0], {
+      owner:expected.owner, acl:expected.acl,
+      securityDefiner:expected.securityDefiner, config:expected.config
+    },expected.signature);
+  }
+}
 const browser = await chromium.launch({executablePath:await engine.executablePath(),args:engine.args});
 try {
   for (const scenario of ['base','candidata-vazia','candidata-com-aptidoes']) await test(scenario);
@@ -42,8 +57,9 @@ async function test(scenario) {
   const db = new PGlite();
   const val = async (q,p=[]) => Object.values((await db.query(q,p)).rows[0]||{})[0];
   await db.exec(sql.fixture+sql.enviar+sql.approval+approvalFunctions(sql.source));
+  await verifyApprovalContract(db);
   if (candidate) await db.exec(sql.apt);
-  const ids = Object.fromEntries(['public','secretaria','rio'].map(x=>[x,{sub:randomUUID(),session_id:randomUUID()}]));
+  const ids = Object.fromEntries(['public','secretaria','rio','sem-modo'].map(x=>[x,{sub:randomUUID(),session_id:randomUUID()}]));
   const x = await val("select campus_id from public.campus where codigo='bahia'");
   const y = await val("select campus_id from public.campus where codigo='rio'");
   const email='ficticio@example.invalid';
@@ -51,10 +67,12 @@ async function test(scenario) {
     await db.query('insert into auth.users values($1,$2,now())',[user.sub,role==='public'?email:role+'@example.invalid']);
     await db.query('insert into auth.sessions values($1,$2,null)',[user.session_id,user.sub]);
   }
-  for (const [role, campus] of [['secretaria',x],['rio',y]]) {
+  for (const [role, campus] of [['secretaria',x],['rio',y],['sem-modo',x]]) {
     const person=ids[role];
     await db.query('insert into genesis_private.usuarios(usuario_id,auth_user_id,ativo) values($1,$2,true)',[person.session_id,person.sub]);
-    await db.query('insert into genesis_private.perfis_secretaria values($1,$2)',[person.session_id,campus]);
+    await db.query(`insert into genesis_private.atribuicoes_acesso(usuario_id,campus_id,escopo,papel)
+      values($1,$2,'campus','admin_campus')`,[person.session_id,campus]);
+    if (role!=='sem-modo') await db.query('insert into genesis_private.sessoes_modo_gestao values($1)',[person.session_id]);
   }
   if(candidate) await db.query('insert into genesis_private.usuarios(auth_user_id,ativo) values($1,true)',[ids.public.sub]);
 
@@ -161,6 +179,8 @@ async function test(scenario) {
     assert.equal(duplicate.error.code,'23505');
     const no=await runRpc('rio','revisar_autocadastro',{op:randomUUID(),solicitacao:sent.data,campus_alvo:x,aprovar:true});
     assert.equal(no.error.code,'42501');
+    const wrongMode=await runRpc('sem-modo','revisar_autocadastro',{op:randomUUID(),solicitacao:sent.data,campus_alvo:x,aprovar:true});
+    assert.equal(wrongMode.error.code,'42501');
     assert.equal((await runRpc('rio','listar_autocadastros',{campus_alvo:y})).data.length,0);
 
     const backoffice=await context.newPage();

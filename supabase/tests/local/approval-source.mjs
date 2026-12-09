@@ -39,6 +39,7 @@ export function approvalFunctions(source) {
     create,
     find('public.listar_autocadastros'),
     review,
+    'revoke execute on function genesis_private.pessoa_candidata(jsonb,date,uuid), genesis_private.salvar_ficha_pessoa(uuid,jsonb,date,uuid), genesis_private.criar_pessoa_ficha(uuid,jsonb,uuid) from public,anon,authenticated,service_role;',
     'revoke execute on function public.listar_autocadastros(uuid), public.revisar_autocadastro(uuid,uuid,uuid,boolean) from public,anon;',
     'grant execute on function public.listar_autocadastros(uuid), public.revisar_autocadastro(uuid,uuid,uuid,boolean) to authenticated;'
   ].join('\n');
