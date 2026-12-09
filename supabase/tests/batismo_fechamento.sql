@@ -51,7 +51,7 @@ begin
   perform set_config('request.jwt.claims',claims[2],true); perform public.alternar_modo_sessao(gen_random_uuid(),false);
   perform public.batismo_curriculo_definir(gen_random_uuid(),b,curso,t1);
   cel:=public.batismo_celebracao_salvar(gen_random_uuid(),b,jsonb_build_object('inicio',to_char((now() at time zone fuso)+interval '3 days','YYYY-MM-DD"T"HH24:MI'),
-    'fim',to_char((now() at time zone fuso)+interval '3 days 2 hours','YYYY-MM-DD"T"HH24:MI'),'local','Templo Fictício','pastores',jsonb_build_array(pessoas[3]))));
+    'fim',to_char((now() at time zone fuso)+interval '3 days 2 hours','YYYY-MM-DD"T"HH24:MI'),'local','Templo Fictício','pastores',jsonb_build_array(pessoas[3])));
   -- (1) Líder não inscreve; inscrição pela turma do Batismo exige o próprio Genesiano ou a Secretaria.
   begin perform public.curso_inscrever(gen_random_uuid(),b,jsonb_build_object('edicao_id',t1,'pessoa_id',pessoas[5],'telefone','75999990005'));
     raise exception 'Líder inscreveu na turma do Batismo'; exception when insufficient_privilege then null; end;

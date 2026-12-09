@@ -39,7 +39,7 @@ window.genesisBatismo=async function({target,campus,local,ui,service,isCurrent,s
   if(!ctx||!ctx.papel){body.append(panel('Escola do Batismo',[el('p',{class:'muted',text:'Sem liderança da Escola do Batismo, aprovação ou administração neste campus.'})]));return;}
   const cursos=ctx.cursos||[];
   const celebracoes=ctx.celebracoes||[];
-  const tabs=[['painel','Acompanhamento','pessoas'],...(ctx.lider?[['celebracoes','Celebrações','agenda'],['curriculo','Currículo','agenda']]:[])];
+  const tabs=[['painel','Acompanhamento','pessoas'],...(ctx.lider?[['turmas','Turmas','agenda'],['celebracoes','Celebrações','agenda'],['curriculo','Currículo','agenda']]:[])];
   const active=tabs.some(([id])=>id===state.tab)?state.tab:'painel';
   body.before(moduleTabs('Áreas da Escola do Batismo',active,tabs,id=>{state.tab=id;reload();}));
   const cursoSel=()=>sel('Curso','curso_id',cursos.length===1?[[cursos[0].curso_id,cursos[0].titulo]]:[['','Selecione'],...cursos.map(c=>[c.curso_id,c.titulo])],cursos.length===1?cursos[0].curso_id:'');
@@ -76,6 +76,32 @@ window.genesisBatismo=async function({target,campus,local,ui,service,isCurrent,s
       body.append(box);
     }
     if(!cursos.length)body.append(panel('Currículo',[el('p',{class:'muted',text:'Nenhum curso ativo no ministério Batismo. Crie o curso em Cursos.'})]));
+    return;
+  }
+
+  // DIR-BATISMO-DIVULGACAO-FINAL: divulgação única por turma (avisos internos); remarcação e cancelamento avisam os inscritos automaticamente.
+  if(active==='turmas'){
+    const tiposAviso={divulgacao:'Divulgação',remarcacao:'Aviso de remarcação',cancelamento:'Aviso de cancelamento'};
+    const lista=panel('Divulgação das turmas',[el('p',{class:'muted',text:'Criar a turma não divulga. A divulgação avisa Genesianos com ficha aprovada e não batizados (menores somente pelo responsável legal) e os pastores do campus, sem inscrição automática e sem envio externo. Remarcação ou cancelamento gera novo aviso aos inscritos.'})]);
+    let total=0;
+    for(const curso of cursos)for(const t of curso.turmas||[]){
+      total++;
+      const d=t.divulgacao||{};const avisos=t.avisos||[];const divulgada=avisos.find(a=>a.tipo==='divulgacao');
+      const falta=d.faltando||[];
+      const encerrada=t.situacao==='cancelada'||t.situacao==='concluida';
+      const item=line(t.identificacao+' · '+curso.titulo,[d.texto||'',
+        divulgada?'Divulgada em '+dataHora(divulgada.em)+' · '+divulgada.destinatarios+' destinatário(s)'+(divulgada.sem_canal?' · '+divulgada.sem_canal+' sem canal interno':''):
+          encerrada?'Turma encerrada.':falta.length?'Para divulgar, complete: '+falta.join(', ')+'.':'Ainda não divulgada.',
+        ...avisos.filter(a=>a.tipo!=='divulgacao').map(a=>(tiposAviso[a.tipo]||a.tipo)+' em '+dataHora(a.em)+' · '+a.destinatarios+' destinatário(s)'+(a.sem_canal?' · '+a.sem_canal+' sem canal interno':''))],
+        !divulgada&&!encerrada&&!falta.length?[act('Divulgar turma',async()=>{
+          if(!confirm('Divulgar esta turma?\n\n'+d.texto+'\n\nA divulgação é única; alterações posteriores geram aviso próprio.'))return;
+          await mutate('batismo_turma_divulgar',{edicao:t.edicao_id},'Turma divulgada por aviso interno.');
+        },false)]:[]);
+      item.classList.add('gn-batismo-turma');
+      lista.append(item);
+    }
+    if(!total)lista.append(el('p',{class:'muted',text:'Nenhuma turma do Batismo neste campus. Crie a turma em Cursos.'}));
+    body.append(lista);
     return;
   }
 
@@ -221,9 +247,15 @@ window.genesisBatismo=async function({target,campus,local,ui,service,isCurrent,s
 window.genesisMeuBatismo=async function({target,ui,service,isCurrent}) {
   const {el,button,panel}=ui;
   const {rpc,notify,op,reload}=service;
-  const [m,aut]=await Promise.all([rpc('batismo_minha').catch(()=>null),rpc('batismo_minhas_autorizacoes').catch(()=>[])]);
+  const [m,aut,avisos]=await Promise.all([rpc('batismo_minha').catch(()=>null),rpc('batismo_minhas_autorizacoes').catch(()=>[]),rpc('batismo_avisos_meus').catch(()=>[])]);
   if(!isCurrent())return;
   const corpo=target.querySelector('.gn-connect-body')||target;
+  if(Array.isArray(avisos)&&avisos.length){
+    corpo.prepend(panel('Avisos da Escola do Batismo',avisos.map(a=>el('div',{class:'gn-connect-line gn-batismo-aviso'},[
+      el('div',{class:'gn-connect-grow'},[el('strong',{text:a.titulo}),el('p',{class:'muted',text:a.texto||''}),
+        el('p',{class:'muted',text:new Date(a.criado_em).toLocaleString('pt-BR-u-ca-gregory-nu-latn',{dateStyle:'short',timeStyle:'short'})+(a.lido?' · lido':'')})]),
+      a.lido?null:button('Marcar como lido',async()=>{try{await rpc('alerta_marcar_lido',{alerta:a.id});if(!isCurrent())return;await reload();}catch(error){if(isCurrent())notify(error.message);}})].filter(Boolean)))));
+  }
   if(Array.isArray(aut)&&aut.length){
     corpo.prepend(panel('Autorizações de batismo',aut.map(a=>el('div',{class:'gn-connect-line'},[
       el('div',{class:'gn-connect-grow'},[el('strong',{text:a.nome}),el('p',{class:'muted',text:a.campus+(a.celebracao?' · celebração em '+localTime(a.celebracao):' · celebração a definir')}),

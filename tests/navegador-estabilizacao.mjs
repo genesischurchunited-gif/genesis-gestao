@@ -201,7 +201,10 @@ window.supabase={
         if(name==='batismo_contexto')return {data:args.campus==='bahia'&&!window.modoRestrito?{papel:'lider',lider:true,admin:true,pessoa:'pp',secretaria:true,aprovacao:['secretaria','lider'],
           cursos:[{curso_id:'cb1',titulo:'Escola fictícia do Batismo',curriculos:[{curriculo_id:'cv1',versao:1,aulas:2,chaves:['k1','k2'],definido_em:'2026-11-01T12:00:00Z'}],
             turmas:[{edicao_id:'eb1',identificacao:'Turma B1',situacao:'aberta',aulas:[{aula_id:'ab1',ordem:1,titulo:'Aula B1',chave:'k1'},
-              {aula_id:'ab2',ordem:2,titulo:'Aula B2',chave:'k2'},{aula_id:'ab3',ordem:3,titulo:'Encontro extra fictício',chave:'k9'}]}]}],
+              {aula_id:'ab2',ordem:2,titulo:'Aula B2',chave:'k2'},{aula_id:'ab3',ordem:3,titulo:'Encontro extra fictício',chave:'k9'}],
+              divulgacao:{faltando:[],texto:'Escola fictícia do Batismo · Turma B1 · Campus Gênesis Bahia · 15/01/2027 às 19:30 · Local: Templo fictício · Sala 2 · Ministrante: Professor fictício'},avisos:[]},
+              {edicao_id:'eb2',identificacao:'Turma B2',situacao:'aberta',aulas:[],divulgacao:{faltando:['ministrante (professor da primeira aula ou coordenação)'],texto:'Turma B2 fictícia'},
+              avisos:[{tipo:'remarcacao',em:'2026-12-02T12:00:00Z',destinatarios:2,sem_canal:1},{tipo:'divulgacao',em:'2026-12-01T12:00:00Z',destinatarios:5,sem_canal:0}]}]}],
           celebracoes:[{celebracao_id:'ce1',inicio:'2026-01-10T09:00:00',fim:'2026-01-10T11:00:00',local:'Templo fictício',situacao:'agendada',versao:1,candidatos:1,
             pastores:[{pessoa_id:'pb',nome:'Pastor fictício do Batismo'}]}],pastores:[{pessoa_id:'pb',nome:'Pastor fictício do Batismo'}]}:{}};
         if(name==='batismo_painel')return {data:{lider:true,completo:true,resumo:{agendado:1,apto:1,interessado:1,nao_batizado:1},pessoas:[
@@ -217,7 +220,10 @@ window.supabase={
             situacao_batismo:'nao_informado',progresso:{curriculo:true,curriculo_versao:1,exigidas:2,concluidas:0,pendentes:2,completo:false},idade:25,menor:false,
             nascimento_registrado:true,menor_apto:null,menor_autorizado:false,celebracao:null},
           {candidato_id:null,pessoa_id:'bn1',contato_id:null,cadastro:true,ficha_aprovada:true,fase:'nao_batizado',nome:'Não batizado fictício',situacao_batismo:'nao_batizado'}]}};
-        if(['batismo_confirmar','batismo_aprovar','batismo_candidato_definir','batismo_celebracao_salvar','batismo_equivalencia_definir','batismo_menor_autorizar'].includes(name)){
+        if(name==='batismo_avisos_meus')return {data:[{id:'av1',titulo:'Escola do Batismo · Nova turma · 15/01/2027 19:30 · Gênesis Bahia',
+          texto:'Nova turma: Escola fictícia do Batismo · Turma B1 · Local: Templo fictício · Ministrante: Professor fictício',tipo:'divulgacao',criado_em:'2026-12-09T12:00:00Z',lido:!!window.avisoLido}]};
+        if(name==='alerta_marcar_lido'){testRequests.push([name,args]);window.avisoLido=true;return {data:true};}
+        if(['batismo_confirmar','batismo_aprovar','batismo_candidato_definir','batismo_celebracao_salvar','batismo_equivalencia_definir','batismo_menor_autorizar','batismo_turma_divulgar'].includes(name)){
           testRequests.push([name,args]);if(name==='batismo_menor_autorizar')window.batismoAutorizado=args.autorizar;return {data:'ok'};}
         if(name==='batismo_minha')return {data:{situacao:'nao_batizado',fase:'preparacao',progresso:{curriculo:true,curriculo_versao:1,exigidas:2,concluidas:1,pendentes:1,completo:false},celebracao:null,realizado_em:null}};
         if(name==='batismo_minhas_autorizacoes')return {data:[{candidato_id:'bc3',nome:'Filho fictício',campus:'Gênesis Bahia',celebracao:null,autorizado:!!window.batismoAutorizado}]};
@@ -1177,6 +1183,17 @@ window.supabase={
   await until("document.querySelector('.gn-connect-body [data-batismo=bn1] form')");
   await evaluate("document.querySelector('.gn-connect-body [data-batismo=bn1] form').requestSubmit()");
   await until("testRequests.some(([name,args])=>name==='batismo_candidato_definir'&&args.dados.pessoa_id==='bn1'&&args.dados.curso_id==='cb1'&&!('contato_id' in args.dados))");
+  // DIR-BATISMO-DIVULGACAO-FINAL: divulgação única, conteúdo padrão, pendências e avisos de remarcação.
+  await evaluate("[...document.querySelectorAll('.gn-module-tabs button')].find(b=>b.textContent==='Turmas').click()");
+  await until("document.querySelectorAll('.gn-batismo-turma').length===2");
+  const turmasTxt=await evaluate("document.querySelector('.gn-connect-body').textContent");
+  assert.ok(turmasTxt.includes('15/01/2027 às 19:30')&&turmasTxt.includes('Ministrante: Professor fictício')&&turmasTxt.includes('Ainda não divulgada'),'conteúdo padrão');
+  assert.ok(turmasTxt.includes('Divulgada em')&&turmasTxt.includes('5 destinatário(s)')&&turmasTxt.includes('Aviso de remarcação')&&turmasTxt.includes('1 sem canal interno'),'histórico de avisos');
+  assert.equal(await evaluate("[...document.querySelectorAll('.gn-batismo-turma')][1].querySelector('button')"),null,'turma divulgada sem novo botão');
+  await evaluate("[...document.querySelectorAll('.gn-batismo-turma')][0].querySelector('button').click()");
+  await until("testRequests.some(([name,args])=>name==='batismo_turma_divulgar'&&args.campus==='bahia'&&args.edicao==='eb1'&&args.op)");
+  for(const width of [320,390]){await setViewport(width,900);assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true,'Turmas do Batismo sem rolagem em '+width);}
+  await setViewport(1440,900);
   await evaluate("[...document.querySelectorAll('.gn-module-tabs button')].find(b=>b.textContent==='Celebrações').click()");
   await until("document.querySelector('.gn-connect-body [name=inicio]')");
   await evaluate("(()=>{const f=document.querySelector('.gn-connect-body [name=inicio]').form;f.elements.inicio.value='2027-03-07T09:00';f.elements.fim.value='2027-03-07T11:00';f.elements.local.value='Rio fictício';f.querySelector('input[name=pastor]').checked=true;f.requestSubmit()})()");
@@ -1187,7 +1204,7 @@ window.supabase={
   await until("testRequests.some(([name,args])=>name==='batismo_equivalencia_definir'&&args.curriculo==='cv1'&&args.chave_exigida==='k1'&&args.aula==='ab3')");
   for(const width of [320,390]){await setViewport(width,900);assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true,'Batismo sem rolagem horizontal em '+width);}
   await setViewport(1440,900);
-  console.log('A15-18/19/20/21 · Escola do Batismo: painel por fase, aprovações e liberação, confirmação, inscrição pela Secretaria, celebração e equivalência: OK');
+  console.log('A15-18/19/20/21 · Escola do Batismo: painel por fase, aprovações e liberação, confirmação, inscrição pela Secretaria, divulgação da turma, celebração e equivalência: OK');
 
   // A15-C01-R001 a R006 · Cadastro Base: pendências clicáveis, redes, canais, contribuições sem 2FA, histórico e alertas.
   await evaluate("location.hash='#inicio'");
@@ -1605,6 +1622,9 @@ window.supabase={
   await until("testRequests.some(([name,args])=>name==='trilha_termo_assinar'&&args.termo==='tg1'&&!('pessoa' in args))");
   await until("document.querySelector('.gn-connect-body').textContent.includes('Termo do Genesiano assinado')");
   await until("document.querySelector('.gn-connect-body').textContent.includes('Meu batismo')&&document.querySelector('.gn-connect-body').textContent.includes('1 de 2 aulas obrigatórias')");
+  assert.match(await evaluate("document.querySelector('.gn-batismo-aviso').textContent"),/Nova turma.*Ministrante: Professor fictício/);
+  await evaluate("document.querySelector('.gn-batismo-aviso button').click()");
+  await until("testRequests.some(([name,args])=>name==='alerta_marcar_lido'&&args.alerta==='av1')");
   await evaluate("window.confirm=()=>true;[...document.querySelectorAll('.gn-connect-body button')].find(b=>b.textContent==='Autorizar batismo').click()");
   await until("testRequests.some(([name,args])=>name==='batismo_menor_autorizar'&&args.candidato==='bc3'&&args.autorizar===true&&!('pessoa' in args)&&!('campus' in args))");
   await until("[...document.querySelectorAll('.gn-connect-body button')].some(b=>b.textContent==='Revogar autorização')");

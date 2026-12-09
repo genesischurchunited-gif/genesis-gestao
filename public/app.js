@@ -640,7 +640,7 @@ const batismoStates=new Map();
      if(!window.genesisMinhaTrilha)await import('/trilha.js?v=0.5.8-rc.70');
      if(isCurrent())await window.genesisMinhaTrilha({target:content,ui,service,isCurrent});
      if(!isCurrent())return;
-     if(!window.genesisMeuBatismo)await import('/batismo.js?v=0.5.8-rc.68');
+     if(!window.genesisMeuBatismo)await import('/batismo.js?v=0.5.8-rc.71');
      if(isCurrent())await window.genesisMeuBatismo({target:content,ui,service,isCurrent});
      return;
    }
@@ -717,7 +717,7 @@ const batismoStates=new Map();
    if(!document.getElementById('connect-css')){
      document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=a16-19'}));
    }
-   if(!window.genesisBatismo)await import('/batismo.js?v=0.5.8-rc.68');
+   if(!window.genesisBatismo)await import('/batismo.js?v=0.5.8-rc.71');
    if(token!==serial)return;
    if(!batismoStates.has(c))batismoStates.set(c,{});
    await window.genesisBatismo({target:content,campus:c,local,state:batismoStates.get(c),
