@@ -331,7 +331,7 @@ Prever indicadores e visualizações de:
 - Situação cadastral.
 - Faixa etária.
 - Sexo.
-- Evolução mensal. Decidido em 09/12/2026 (DIR-PAINEL-GENESIANOS-SERIE-MENSAL-20261209, opção C): duas séries — Genesianos ativos no fechamento de cada mês (estoque de pessoas distintas, mesmo conceito do indicador atual) e novos Genesianos ingressantes no mês (pessoas distintas com primeiro ingresso comprovado; transferência e reativação não contam). Últimos 12 meses; mês aberto parcial; mês sem histórico persistido = indisponível. Os seis cards abrem a Relação de Genesianos com o filtro correspondente (DIR-PAINEL-GENESIANOS-CARDS-FILTROS-20261209, opção B).
+- Evolução mensal. Decidido em 09/12/2026 (DIR-PAINEL-GENESIANOS-SERIE-MENSAL-20261209, opção C): duas séries — Genesianos ativos no fechamento de cada mês (estoque de pessoas distintas, mesmo conceito do indicador atual) e novos Genesianos ingressantes no mês (pessoas distintas com o primeiro registro como Genesiano no mês, inclusive cadastro feito já como Genesiano, decidido pelo Diretor em 09/12/2026; transferência e reativação não contam). Últimos 12 meses; mês aberto parcial; mês sem histórico persistido = indisponível. Os seis cards abrem a Relação de Genesianos com o filtro correspondente (DIR-PAINEL-GENESIANOS-CARDS-FILTROS-20261209, opção B).
 - Distribuição geográfica, quando houver dados suficientes.
 - Profissões.
 - Habilidades.

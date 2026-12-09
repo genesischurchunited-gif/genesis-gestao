@@ -10,13 +10,13 @@ Ordens DIR-PAINEL-GENESIANOS-SERIE-MENSAL-20261209 (opção C) e DIR-PAINEL-GENE
 | Janela | Últimos 12 meses, no fuso do campus. O mês atual é **parcial** até o momento da consulta. Mês encerrado usa o fechamento (00h do 1º dia do mês seguinte, fuso do campus). |
 | Cobertura | Começa no primeiro registro de situação persistido no sistema. Mês que termina antes disso é **indisponível** (`null`, exibido "—"), nunca zero. O mês que contém o início é marcado `cobertura_parcial`. |
 | (1) Ativos no fechamento | Pessoas distintas com vínculo ativo no campus no corte e cuja última situação registrada até o corte é Genesiano ou Genesiano membro. É o conceito de `painel_genesianos` (via `listar_pessoas_campus`) aplicado à data. No mês aberto, coincide com o card "Genesianos ativos" (teste de reconciliação). |
-| (2) Novos no mês | Pessoas distintas cuja **primeira** situação Genesiano (qualquer campus) foi registrada no mês **depois de uma situação anterior persistida** (passagem comprovada), com vínculo no campus a partir daquele momento. Transferência (novo vínculo) e reativação (volta a Genesiano) não contam. Registros repetidos contam uma vez. |
-| Cadastro direto como Genesiano | Quem foi cadastrado já como Genesiano (primeiro registro) não tem data de ingresso comprovada: o cadastro pode ser de um Genesiano antigo. Esses casos aparecem à parte ("sem data de ingresso comprovada") e **não** entram em "novos". |
+| (2) Novos no mês | Pessoas distintas cuja **primeira** situação Genesiano (qualquer campus) foi registrada no mês, inclusive quando é o primeiro registro da pessoa (cadastro direto), com vínculo no campus a partir daquele momento. Transferência (novo vínculo) e reativação (volta a Genesiano) não contam. Registros repetidos contam uma vez. |
+| Cadastro direto como Genesiano | Conta como novo ingresso no mês do registro (decisão do Diretor, 09/12/2026, rc.74). Na rc.73 aparecia à parte, sem data comprovada; o campo `sem_data_comprovada` foi removido. |
 | Permissão | Mesma do painel e da Relação: `permite('gestao', campus)`. United escolhe o campus no cabeçalho, como no painel. |
 
-### Decisão funcional pendente (registrada antes do recorte afetado)
+### Decisão funcional (rc.74)
 
-Os cadastros feitos diretamente como Genesiano (`cadastrar_pessoa`, `cadastrar_pessoa_completo`, `criar_pessoa_ficha`) não distinguem ingresso novo de Genesiano antigo. A ordem veda usar a data de cadastro como ingresso sem equivalência comprovada. Por isso a série "novos" conta só a passagem comprovada e mostra os cadastros diretos à parte. Cabe ao Diretor decidir se algum cadastro direto (por exemplo, a partir de uma data de corte) deve contar como ingresso.
+Os cadastros feitos diretamente como Genesiano (`cadastrar_pessoa`, `cadastrar_pessoa_completo`, `criar_pessoa_ficha`) não distinguem ingresso novo de Genesiano antigo. Na rc.73 a série mostrava esses casos à parte. Em 09/12/2026 o Diretor decidiu que o cadastro direto como Genesiano conta como novo ingresso (resposta "sim" ao item 3 da fila). Migração `20261209233330_painel_genesianos_serie_cadastro_direto`; reversão `supabase/homologacao/reverter-painel-genesianos-serie-cadastro-direto.sql` (restaura a função da rc.73). Teste atualizado: novos M-3 = 2 (reativação de P6 conta só uma vez; P2 cadastro direto conta), M-2 = 2; campo `sem_data_comprovada` ausente. SQL 🟢; Chromium 🟢; reversão ensaiada.
 
 ## 2. Cards com Relação filtrada (`painel_genesianos_relacao`)
 

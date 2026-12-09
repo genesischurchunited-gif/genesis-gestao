@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 0.5.8-rc.74 · homologação · Painel de Genesianos: cadastro direto conta como novo
+
+- Decisão do Diretor (09/12/2026): o cadastro feito já como Genesiano conta como novo ingresso no mês do registro. Transferência e reativação continuam fora; cada pessoa conta uma vez (DIR-PAINEL-GENESIANOS-SERIE-MENSAL-20261209).
+- Sai a nota e o campo "sem data de ingresso comprovada" da rc.73; a nota da série explica a nova regra.
+- Migração `20261209233330_painel_genesianos_serie_cadastro_direto` (substitui só `painel_genesianos_serie`). Teste `painel_genesianos_serie_filtros.sql` 🟢; Chromium 🟢; reversão ensaiada 🟢.
+
 ## 0.5.8-rc.73 · homologação · Painel de Genesianos: série mensal e cards com Relação filtrada
 
 - Duas séries mensais (últimos 12 meses): Genesianos ativos no fechamento do mês e novos Genesianos com ingresso comprovado; transferência e reativação não contam; mês aberto parcial; mês sem histórico = "—" (DIR-PAINEL-GENESIANOS-SERIE-MENSAL-20261209). Cadastros diretos como Genesiano aparecem à parte, sem data de ingresso comprovada (decisão pendente do Diretor).
