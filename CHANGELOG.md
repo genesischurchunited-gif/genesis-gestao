@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## 0.5.8-rc.72 · homologação · Consulta da Secretaria no Connect
+
+- Secretaria autorizada do campus (`secretaria_do_campus`) consulta, somente leitura, os contatos e o histórico do acompanhamento, inclusive observações, na própria tela do Connect (DIR-CONNECT-SECRETARIA-CONSULTA-20261209).
+- Sem escrita: tentativas, edição, distribuição, encerramento, reabertura, encaminhamentos, biblioteca, indicadores e exportações continuam negados no servidor. Outro campus e perfil sem autorização negados. Em leitura, o telefone não é enviado.
+- Integrante que também é Secretaria lê o campus, mas só escreve no próprio contato; seu painel conta só os próprios contatos.
+- Migração `20261209225646_connect_secretaria_consulta`. Teste `connect_secretaria_consulta.sql` 🟢; regressões `connect_fechamento` e `adendo15_connect_fluxos` 🟢; Chromium 🟢; reversão ensaiada 🟢.
+
 ## 0.5.8-rc.71 · homologação · Divulgação da turma da Escola do Batismo
 
 - Divulgação única por turma, só pela liderança do Batismo no campus, por aviso interno: Genesianos com ficha aprovada e não batizados, menores somente pelo responsável legal, e pastores do campus; sem inscrição automática e sem envio externo (DIR-BATISMO-DIVULGACAO-FINAL-20261209).
