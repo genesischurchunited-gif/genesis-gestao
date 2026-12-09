@@ -742,3 +742,6 @@ SOL-PROMOCAO-INTEGRAL-PREPARACAO-20261209 | 09/12/2026 Bahia | O Diretor prioriz
 
 
 SOL-PROMOCAO-INTEGRAL-PREPARACAO-20261209 | TROCA DE TITULAR | 09/12/2026 Bahia | Por instrução direta do Diretor, Engenheiro 02 assume como titular único da preparação integral da promoção da RC72; Engenheiro 01 dispensado desta frente para poupar consumo, sem alteração nas demais ordens. Reaproveitar evidências, com apoio da Arquitetura e revisões independentes nos termos do registro anterior. Atribuição imediata é somente preparação, sem SQL remoto, dados, deploy ou permissão nova. Indicação do Diretor é manter o 02 também como executor pretendido; Arquitetura deve conciliar a substituição com o PROTOCOLO/DEC-014, que hoje nomeia Claude como executor, e verificar se o 02 tem o acesso necessário antes de qualquer execução. A troca não autoriza publicar; manter autorização nominal da candidata e demais requisitos. Registrar INÍCIO/retorno no ENGENHEIRO-02.txt. R$ 0.
+
+
+SOL-PROMOCAO-INTEGRAL-PREPARACAO-20261209 | ACIONAMENTO CONFIRMADO | 09/12/2026 Bahia | A pedido do Diretor, ordem de início enviada à sessão original do Engenheiro 02; mensagem e processamento confirmados. Aguardam-se retorno sobre acesso, registro de INÍCIO e plano. Sem acionar o 01, nenhum SQL remoto, mudança de acesso ou produção. R$ 0.
