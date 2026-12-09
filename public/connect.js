@@ -20,7 +20,10 @@ window.genesisConnect=async function({target,campus,local,ui,service,isCurrent,s
   const title=el('div',{class:'gn-connect-title'},[
     el('h1',{text:'Connect'}),el('p',{class:'muted',text:local})
   ]);
+  // DIR-CONNECT-SECRETARIA-CONSULTA: Secretaria autorizada do campus consulta contatos e histórico, somente leitura.
+  const consulta=!data.papel&&!!data.secretaria;
   const tabs=[
+    ...(consulta?[['painel','Painel','geral'],['contatos','Contatos','pessoas'],['acompanhar','Acompanhamento','missao']]:[]),
     ...(data.papel?[['painel','Painel','geral'],['contatos','Contatos','pessoas'],['acompanhar','Acompanhamento','missao'],['cadastro','Queremos te conhecer','pessoas'],['biblioteca','Biblioteca','geral']]:[]),
     ...(data.papel==='lider'||data.admin?[['publico','Formulário e QR Code','geral']]:[]),
     ...(leadership||data.admin?[['indicadores','Indicadores','geral'],['equipe','Equipe','pessoas']]:[])
@@ -40,7 +43,10 @@ window.genesisConnect=async function({target,campus,local,ui,service,isCurrent,s
     return mutate('connect_acompanhar',{alvo:current.contato_id,versao:current.versao,acao:action,dados:values},message);
   }
   const current=data.contatos.find(row=>row.contato_id===state.contact);
-  const open=data.contatos.filter(c=>!c.encerrado_em);
+  // Contatos em leitura (Secretaria) não entram no painel de quem também tem papel no Connect.
+  const scope=data.papel?data.contatos.filter(c=>!c.leitura):data.contatos;
+  const open=scope.filter(c=>!c.encerrado_em);
+  const ownerOf=c=>c.responsavel?personNames.get(c.responsavel)||c.responsavel_nome||'Responsável designado':'Não atribuído';
   // Alertas calculados no servidor (A15-07): 24 h, semanal e avaliação ao fim do prazo.
   const alertOf=c=>c.primeiro_contato_atrasado?'Primeiro contato em atraso (24 h)':c.contato_semanal_atrasado?'Contato semanal em atraso':c.avaliar?'Avaliar encerramento ou prorrogação':null;
   const follow=row=>{state.contact=row.contato_id;state.tab='acompanhar';reload();};
@@ -56,17 +62,18 @@ window.genesisConnect=async function({target,campus,local,ui,service,isCurrent,s
   if(active==='painel'){
     const pending=open.filter(alertOf);
     const unassigned=open.filter(c=>!c.responsavel);
-    const awareness=data.contatos.filter(c=>c.ciencia_pendente);
+    const awareness=scope.filter(c=>c.ciencia_pendente);
     body.append(metrics([
-      ['Pessoas acolhidas',data.contatos.length],
-      ...categories.map(([id,text])=>[text,data.contatos.filter(c=>c.classificacao===id).length]),
+      ['Pessoas acolhidas',scope.length],
+      ...categories.map(([id,text])=>[text,scope.filter(c=>c.classificacao===id).length]),
       ['Em acompanhamento',open.length],['Com alerta',pending.length],
       ...(leadership?[['Aguardando distribuição',unassigned.length],['Ciência pendente',awareness.length]]:[]),
       ['Desejam integrar',open.filter(c=>c.intencao==='integrar').length]
     ]),panel('Pendências',[
-      ...pending.map(c=>line(c,alertOf(c)+(c.responsavel?' · '+(personNames.get(c.responsavel)||'Responsável designado'):''))),
+      ...pending.map(c=>line(c,alertOf(c)+(c.responsavel?' · '+ownerOf(c):''))),
       pending.length?null:el('p',{class:'muted',text:'Nenhuma pendência de contato no momento.'})
     ]));
+    if(consulta)body.append(el('p',{class:'muted gn-connect-consulta',text:'Consulta da Secretaria · somente leitura. Registro, distribuição e encerramento ficam com a equipe do Connect.'}));
     if(leadership){
       body.append(panel('Aguardando distribuição',[
         ...unassigned.map(c=>line(c,label(categories,c.classificacao)+' · '+label(intentions,c.intencao)+' · '+label(origins,c.origem)+(c.menor?' · Menor de idade':''))),
@@ -272,8 +279,8 @@ window.genesisConnect=async function({target,campus,local,ui,service,isCurrent,s
         return el('div',{class:'gn-connect-line'},[
           leadership&&!c.encerrado_em?pick:null,
           el('div',{class:'gn-connect-grow'},[el('strong',{text:c.nome}),el('p',{class:'muted',text:
-            label(categories,c.classificacao)+' · '+(c.responsavel?personNames.get(c.responsavel)||'Responsável designado':'Não atribuído')+(alertOf(c)?' · '+alertOf(c):'')})]),
-          el('span',{class:'gn-connect-tag',text:c.encerrado_em?'Encerrado':'Em acompanhamento'}),button('Abrir',()=>follow(c))
+            label(categories,c.classificacao)+' · '+ownerOf(c)+(alertOf(c)?' · '+alertOf(c):'')})]),
+          el('span',{class:'gn-connect-tag',text:(c.leitura?'Consulta · ':'')+(c.encerrado_em?'Encerrado':'Em acompanhamento')}),button('Abrir',()=>follow(c))
         ]);
       }),...(visible.length?[]:[el('p',{class:'muted',text:'Nenhum contato encontrado.'})]));
     };
@@ -296,10 +303,11 @@ window.genesisConnect=async function({target,campus,local,ui,service,isCurrent,s
       button('Abrir contatos',()=>{state.tab='contatos';reload();})]));
     return;
   }
+  const readOnly=!!current.leitura;
   const [history,referrals,libData]=await Promise.all([
     rpc('connect_detalhes',{campus,alvo:current.contato_id}),
-    rpc('connect_gc_opcoes',{campus,alvo:current.contato_id}),
-    rpc('connect_modelos',{campus}).catch(()=>({modelos:[],instagram:null}))
+    readOnly?null:rpc('connect_gc_opcoes',{campus,alvo:current.contato_id}),
+    readOnly?null:rpc('connect_modelos',{campus}).catch(()=>({modelos:[],instagram:null}))
   ]);
   if(!isCurrent())return;
   const lib={modelos:libData?.modelos||[],instagram:libData?.instagram||null};
@@ -308,14 +316,17 @@ window.genesisConnect=async function({target,campus,local,ui,service,isCurrent,s
     el('p',{text:current.cidade+' · '+current.bairro}),
     current.menor?el('p',{class:'gn-connect-tag',text:'Menor de idade · responsável legal declarado ciente'}):null,
     el('p',{text:current.encerrado_em?(current.motivo==='sem_retorno'?'':'Encerrado · ')+label(reasons,current.motivo)+(current.detalhe_motivo?' · '+current.detalhe_motivo:''):'Avaliação prevista · '+dayStamp.format(new Date(current.prazo_em))}),
-    alertOf(current)?el('p',{class:'gn-connect-alert',text:alertOf(current)}):null
+    alertOf(current)?el('p',{class:'gn-connect-alert',text:alertOf(current)}):null,
+    readOnly?el('p',{class:'gn-connect-tag gn-connect-consulta',text:'Consulta da Secretaria · somente leitura · Responsável: '+ownerOf(current)}):null
   ]);
   if(current.encerrado_automaticamente){
     summary.append(el('p',{class:'gn-connect-tag',text:'Encerrado automaticamente após três tentativas sem resposta'}));
   }else if(Number.isInteger(current.tentativas_sem_resposta)){
     summary.append(el('p',{class:'gn-connect-tag',text:current.tentativas_sem_resposta+' de 3 tentativas consecutivas sem resposta'}));
   }
-  if(!current.encerrado_em){
+  if(readOnly){
+    // Somente leitura: sem WhatsApp, tentativas, edição, prorrogação, encerramento, ciência, reabertura ou encaminhamentos.
+  }else if(!current.encerrado_em){
     // WhatsApp prepara a mensagem; o envio é manual e abrir o link não registra contato (A15-02, A15-07).
     const messages=lib.modelos.filter(m=>m.tipo==='mensagem'&&[current.classificacao,'geral'].includes(m.categoria));
     const first=current.nome.split(' ')[0];
@@ -355,8 +366,8 @@ window.genesisConnect=async function({target,campus,local,ui,service,isCurrent,s
   const eventLabels={acolhimento:'Acolhimento',atribuicao:'Alteração de responsável',contato:'Contato',revisao:'Atualização da classificação',encerramento:'Encerramento',reabertura:'Reabertura',prorrogacao:'Prorrogação',vinculacao:'Vínculo com Cadastro Único',ciencia:'Ciência da liderança',cafe:'Café de Recepção',trilha:'Encaminhamento à Trilha'};
   const cafeStates={convidado:'Convidado',confirmado:'Confirmou presença',recusou:'Não poderá participar',presente:'Participou',ausente:'Não participou'};
   const contactDetail=h=>label(channels,h.dados.canal)+' · '+(h.dados.resultado==='efetivo'?'Contato efetivo':'Sem resposta')+(h.dados.conta===false?' · mesma janela de 24 h':'');
-  const gc=panel('Encaminhamentos para GC',referrals.historico.map(item=>el('p',{text:item.gc+' · '+gcSituation(item)})));
-  if(!current.encerrado_em && referrals.grupos.length){
+  const gc=readOnly?null:panel('Encaminhamentos para GC',referrals.historico.map(item=>el('p',{text:item.gc+' · '+gcSituation(item)})));
+  if(!readOnly && !current.encerrado_em && referrals.grupos.length){
     gc.append(form([sel('Grupo','grupo',[['','Selecione'],...referrals.grupos.map(group=>[
       group.id,[group.nome,group.bairro,group.perfil,group.horario?.slice(0,5)].filter(Boolean).join(' · ')
     ])])],'Encaminhar ao GC',({grupo})=>{
@@ -364,15 +375,15 @@ window.genesisConnect=async function({target,campus,local,ui,service,isCurrent,s
       return mutate('connect_gc_enviar',{alvo:current.contato_id,grupo},'Encaminhamento registrado.');
     }));
   }
-  if(!referrals.historico.length&&!referrals.grupos.length)gc.append(el('p',{class:'muted',text:'Nenhum encaminhamento ou grupo disponível.'}));
+  if(!readOnly&&!referrals.historico.length&&!referrals.grupos.length)gc.append(el('p',{class:'muted',text:'Nenhum encaminhamento ou grupo disponível.'}));
   // A15-08: cuidado pastoral confidencial. O conteúdo vai somente à Equipe Pastoral; não aparece no Connect.
-  const care=panel('Cuidado pastoral',[el('p',{class:'muted',text:'O motivo fica restrito aos responsáveis da Equipe Pastoral e ao atendente designado. Ele não aparece no Connect.'}),form([
+  const care=readOnly?null:panel('Cuidado pastoral',[el('p',{class:'muted',text:'O motivo fica restrito aos responsáveis da Equipe Pastoral e ao atendente designado. Ele não aparece no Connect.'}),form([
     el('label',{class:'gn-field'},[el('span',{text:'Motivo do encaminhamento'}),el('textarea',{name:'motivo',maxlength:1000,minlength:3,rows:3,required:''})])
   ],'Encaminhar ao cuidado pastoral',({motivo})=>{
     if((motivo||'').trim().length<3)throw Error('Descreva o motivo do encaminhamento.');
     return mutate('pastoral_cuidado_solicitar',{contato:current.contato_id,motivo},'Encaminhado ao cuidado pastoral.');
   })]);
-  body.append(summary,gc,care,panel('Histórico',history.map(h=>el('article',{class:'gn-connect-line'},[
+  body.append(...[summary,gc,care].filter(Boolean),panel('Histórico',history.map(h=>el('article',{class:'gn-connect-line'},[
     el('div',{class:'gn-connect-grow'},[
       el('strong',{text:eventLabels[h.tipo]||h.tipo}),
       el('p',{class:'muted',text:[stamp.format(new Date(h.data)),h.autor||(h.dados.autoatendimento?'Autoatendimento (QR Code)':h.dados.automatico?'Sistema':null)].filter(Boolean).join(' · ')}),

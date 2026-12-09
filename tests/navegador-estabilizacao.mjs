@@ -120,6 +120,14 @@ window.supabase={
         if(name==='escala_planejamento')return {data:{editavel:true,funcoes:[{id:'f9',nome:'Vocal',ministerio:'Worship'}],necessidades:[]}};
         if(name==='escala_ciclo_mensal')return {data:{mes_servico:'2027-01-01',abertura:'2026-12-21',ajustes:'2026-12-25',publicar_ate:'2026-12-28',fuso:'America/Bahia'}};
         if(name==='connect_contexto')return {data:['bahia']};
+        if(name==='connect_painel'&&window.__connectSec)return {data:{papel:null,admin:false,secretaria:true,fuso:'America/Bahia',agora:'2026-12-04T13:00:00Z',
+          codigo:'bahia',aviso_publicado:true,publico:{ativo:true,configurado:true,instagram:null},equipe:[],
+          contatos:[{contato_id:'c3',nome:'Consulta fictícia',telefone:null,cidade:'Feira',bairro:'Centro',classificacao:'visitante',
+            intencao:'integrar',responsavel:'atendente',responsavel_nome:'Integrante fictício B',versao:2,iniciado_em:'2026-12-01T12:00:00Z',
+            prazo_em:'2026-12-22T12:00:00Z',tentativas_sem_resposta:0,origem:'recepcao',leitura:true}]}};
+        if(window.__connectSec&&['connect_gc_opcoes','connect_modelos'].includes(name))testRequests.push([name,args]);
+        if(name==='connect_detalhes'&&window.__connectSec)return {data:[{tipo:'contato',autor:'Integrante fictício B',data:'2026-12-02T12:00:00Z',
+          dados:{canal:'whatsapp',resultado:'efetivo',observacao:'Observação fictícia da consulta'}},{tipo:'acolhimento',autor:'Operador fictício',data:'2026-12-01T12:00:00Z',dados:{canal:'recepcao'}}]};
         if(name==='connect_painel')return {data:{papel:'lider',admin:true,fuso:'America/Bahia',agora:'2026-12-04T13:00:00Z',
           codigo:'bahia',aviso_publicado:true,publico:{ativo:true,configurado:true,instagram:null},
           equipe:[{pessoa:'atendente',nome:'Integrante fictício',papel:'integrante'}],
@@ -1058,6 +1066,32 @@ window.supabase={
   assert.equal(await evaluate("document.querySelector('.gn-connect-wa').href"),'https://wa.me/5575999999999?text=Ol%C3%A1%2C%20Pessoa!');
   assert.equal(await evaluate("testRequests.filter(([name,args])=>name==='connect_acompanhar'&&args.acao==='contato').length"),0);
   console.log('A15 Etapa 02 · alertas, ciência, QR Codes, biblioteca United/local, indicadores, exportação e WhatsApp manual: OK');
+  // DIR-CONNECT-SECRETARIA-CONSULTA: Secretaria sem papel no Connect consulta, somente leitura.
+  await evaluate("window.__connectSec=true;location.hash='#inicio'");
+  await evaluate("location.hash='#connect'");
+  await until("document.querySelector('.gn-connect-title')&&"+connect('Painel'));
+  await evaluate(connect('Painel')+".click()");
+  await until("!!document.querySelector('.gn-connect-body .gn-connect-consulta')");
+  assert.deepEqual(await evaluate("[...document.querySelectorAll('.gn-module-tabs button')].map(b=>b.textContent.trim())"),['Painel','Contatos','Acompanhamento'],'abas da consulta');
+  await evaluate(connect('Contatos')+".click()");
+  await until("document.querySelector('.gn-connect-body').textContent.includes('Consulta fictícia')");
+  assert.equal(await evaluate("!!document.querySelector('.gn-connect-body input[type=checkbox]')||[...document.querySelectorAll('button')].some(b=>b.textContent==='Atribuir selecionados')"),false,'sem distribuição');
+  assert.match(await evaluate("document.querySelector('.gn-connect-body').textContent"),/Integrante fictício B.*Consulta · Em acompanhamento/s);
+  await evaluate("[...document.querySelectorAll('.gn-connect-line')].find(x=>x.textContent.includes('Consulta fictícia')).querySelector('button').click()");
+  await until("document.querySelector('.gn-connect-body').textContent.includes('Observação fictícia da consulta')");
+  assert.equal(await evaluate("document.querySelectorAll('.gn-connect-body form').length"),0,'nenhum formulário de escrita');
+  assert.equal(await evaluate("!!document.querySelector('.gn-connect-wa')||[...document.querySelectorAll('.gn-connect-body button')].some(b=>/Reabrir|ciência|Encaminhar|Registrar|Encerrar|Prorrogar/.test(b.textContent))"),false,'sem ações');
+  assert.equal(await evaluate("[...document.querySelectorAll('.gn-panel h2')].some(h=>/Encaminhamentos para GC|Cuidado pastoral/.test(h.textContent))"),false);
+  assert.equal(await evaluate("testRequests.some(([n])=>n==='connect_gc_opcoes'||n==='connect_modelos')"),false,'sem leitura de encaminhamento ou biblioteca');
+  assert.equal(await evaluate("/null|undefined/.test(document.querySelector('.gn-connect-body').textContent)"),false);
+  for(const width of [320,390]){await setViewport(width,900);assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true,'Consulta do Connect sem rolagem em '+width);}
+  await setViewport(390,844);
+  await evaluate("window.__connectSec=false");
+  await evaluate(connect('Contatos')+".click()");
+  await until("[...document.querySelectorAll('.gn-connect-line')].some(x=>x.textContent.includes('Pessoa fictícia'))");
+  await evaluate("[...document.querySelectorAll('.gn-connect-line')].find(x=>x.textContent.includes('Pessoa fictícia')).querySelector('button').click()");
+  await until("document.querySelector('textarea[name=motivo]')");
+  console.log('DIR-CONNECT-SECRETARIA-CONSULTA · Secretaria consulta contatos e histórico com observação, sem ações de escrita: OK');
   // Etapa 03: encaminhamento confidencial a partir do Connect, sem exibir o conteúdo no Connect.
   await evaluate("(()=>{const f=document.querySelector('textarea[name=motivo]').form;f.elements.motivo.value='Pedido de oração fictício';f.requestSubmit()})()");
   await until("testRequests.some(([name,args])=>name==='pastoral_cuidado_solicitar'&&args.contato==='c1'&&args.motivo==='Pedido de oração fictício')");
