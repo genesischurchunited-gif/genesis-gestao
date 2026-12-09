@@ -109,7 +109,7 @@ try {
   await run("update genesis_private.catalogo_aptidoes set nome='Rótulo anterior fictício' where id='canto'");
   const finalCatalog = await rows('select * from genesis_private.catalogo_aptidoes order by id');
   await run(await sql('../../homologacao/reverter-catalogo-aptidoes-v01.sql'));
-  await run(await sql('./reverter.sql'));
+  await run(await sql('../../homologacao/reverter-catalogo-aptidoes-v01.sql'));
   assert.deepEqual(await identities(),original);
   assert.deepEqual(await rows('select * from genesis_private.cadastro_pessoal order by pessoa_id'),finalProfiles);
   assert.deepEqual(await rows('select * from genesis_private.autocadastros order by solicitacao_id'),finalRequests);
