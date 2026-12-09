@@ -1067,3 +1067,6 @@ CLAUDE-ADORACAO-ARTE-DANCA-20261209 | 09/12/2026 Bahia | INÍCIO e PASSAGEM (mes
 - Limites: sem vistoria autenticada com perfis fictícios; sem iPhone real; adendo15_batismo e adendo15_batismo_vinculacao não reexecutados (funções não alteradas além de batismo_ficha_aprovada, que mantém a mesma regra).
 - Pendências: (a) visual da Trilha aguarda HTML aprovado (Diretor). (b) exibição da ficha pessoal depende de public/pessoas.js (frente do 02). (c) vistoria Work e revisão Codex da rc.70. (d) Arquitetura: acesso da Secretaria no Connect e política de divulgação do Batismo.
 - Próximo passo: aguardar ordem nova, revisões e HTML. Próxima RC = rc.71 (reler HEAD). Produção intocada (DEC-014). R$ 0.
+
+[09/12/2026] INÍCIO · DIR-BATISMO-DIVULGACAO-FINAL-20261209 · Engenheiro 01 (Claude)
+- Origem: sessão manual ("Go" do Diretor). Ordem liberada ao 01 no ARQUITETURA.txt (782f8b4), complemento da frente Batismo existente. Delta lido: ARQUITETURA, CODEX (parecer RC70), SOL, WORK. Base HEAD 1f64f69 (rc.70). Escopo: divulgação da turma (responsáveis de menor, reaviso de remarcação/cancelamento, conteúdo padrão), verificação das fontes de indicadores anuais, somente Homologa, sem comunicação real. Sem publicação em produção.
