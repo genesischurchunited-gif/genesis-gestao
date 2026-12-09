@@ -280,6 +280,9 @@ window.supabase={
         if(name==='edicao_processo_institucional')return {data:null};
         if(name==='listar_pessoas_campus'&&location.hash==='#gcpainel')return {data:[{pessoa_id:'gc10-p',nome:'Pessoa fictícia P',situacao:'genesiano'}]};
         // CO-0007 V03 · dados simulados da Visão geral (somente quando o teste pede).
+        // SOL-ENG01-PAINEL-GENESIANOS-V02 · indicadores fictícios do painel.
+        if(name==='painel_genesianos')return {data:{total:124,batizados:93,menores_vinculados:18,sem_ficha:7,sem_email:12,sem_escolaridade:9,mes:12,
+          aniversariantes:[{dia:1,nome:'Pessoa Fictícia Aniversário Com Nome Bem Longo Para Quebra'},{dia:15,nome:'Pessoa Fictícia Dezembro'}]}};
         // SOL-ENG01-BUSCA · nomes acentuados para a busca interna sem acento.
         if(name==='listar_pessoas_campus'&&localStorage.getItem('teste-busca'))return {data:[
           {pessoa_id:'b1',nome:'João Fictício ZBA',situacao:'genesiano'},{pessoa_id:'b2',nome:'Joaquim Fictício',situacao:'genesiano'},
@@ -894,6 +897,35 @@ window.supabase={
   assert.equal((await busca('')).length,3,'busca vazia lista todos');
   await evaluate("localStorage.removeItem('teste-busca')");
   console.log('Busca interna de Genesianos sem acento (SOL-ENG01-BUSCA): OK');}
+  {await evaluate("[...document.querySelectorAll('.gn-nav button, .gn-nav a')].find(b=>b.textContent.trim()==='Painel de Genesianos').click()");
+  await until("document.querySelector('.gn-gp-card')");
+  const painel=()=>evaluate(`(()=>{const q=s=>[...document.querySelectorAll(s)];return {
+    cards:q('.gn-gp-card').map(c=>c.querySelector('.gn-gp-label').textContent+'='+c.querySelector('.gn-gp-number').textContent),
+    clicaveis:q('.gn-gp-card').filter(c=>c.closest('a,button')||c.querySelector('a,button')||c.onclick||c.tabIndex>=0).length,
+    numerosGrafico:q('.gn-gp-chart text').filter(t=>/[0-9]/.test(t.textContent)).length,
+    pendente:document.querySelector('.gn-gp-chart').textContent.includes('Série histórica pendente de aprovação'),
+    aniversarios:q('.gn-gp-person').map(x=>x.textContent),
+    abas:q('.gn-module-tabs button').map(b=>b.textContent.trim()),
+    rolagem:document.documentElement.scrollWidth<=innerWidth,
+    cortes:q('.gn-gp-card,.gn-gp-person,.gn-panel').filter(x=>x.scrollWidth>x.clientWidth+1).length,
+    nulos:/(^|[^a-z])null([^a-z]|$)|undefined|NaN/.test(document.getElementById('gn-content').innerText)}})()`);
+  for(const [w,h] of [[320,700],[390,844],[768,1024],[1440,900]]){
+    await setViewport(w,h); await sleep(150);
+    const r=await painel();
+    assert.deepEqual(r.cards,['Genesianos ativos=124','Membros batizados=93','Menores com responsável=18','Sem ficha=7','E-mail ausente=12','Escolaridade ausente=9'],'seis indicadores do RPC '+w);
+    assert.equal(r.clicaveis,0,'cards sem destino ficam sem clique '+w);
+    assert.equal(r.numerosGrafico,0,'gráfico sem números '+w);
+    assert.equal(r.pendente,true,'gráfico informa série pendente '+w);
+    assert.deepEqual(r.aniversarios,['01Pessoa Fictícia Aniversário Com Nome Bem Longo Para Quebra','15Pessoa Fictícia Dezembro'],'aniversariantes '+w);
+    assert.deepEqual(r.abas,['Visão geral','Relação de Genesianos'],'abas '+w);
+    assert.equal(r.rolagem,true,'sem rolagem horizontal '+w);
+    assert.equal(r.cortes,0,'sem cortes '+w);
+    assert.equal(r.nulos,false,'sem null/undefined/NaN '+w);
+  }
+  await evaluate("[...document.querySelectorAll('.gn-module-tabs button')].find(b=>b.textContent.trim()==='Relação de Genesianos').click()");
+  await until("document.querySelector('input[aria-label=\"Buscar Genesiano\"]')");
+  await setViewport(390,844);
+  console.log('Painel de Genesianos V02 · seis indicadores, cards sem clique, gráfico sem números, aniversariantes, aba para a Relação (320/390/768/1440 px, simulação): OK');}
   console.log('Agenda · mês inicial no celular, calendário mensal/semanal/diário, campus, atividade, ICS e nomenclatura: OK');
   await open('/#agenda');
   await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");

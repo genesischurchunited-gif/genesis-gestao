@@ -987,17 +987,50 @@ const batismoStates=new Map();
  }
  if(page==='painelgenesianos'){
    content.replaceChildren();
-   title('Painel de Genesianos',local);
-   if(c==='united'){content.append(el('p',{text:'Selecione um campus no cabeçalho para consultar os indicadores.'}));return;}
+   // SOL-ENG01-PAINEL-GENESIANOS-V02: somente visual. Números do RPC painel_genesianos; sem filtro ou série inventados.
+   const hoje=new Date();
+   title('Painel de Genesianos',local+' · posição em '+hoje.toLocaleDateString('pt-BR-u-ca-gregory-nu-latn'));
+   if(allowedPage('pessoas'))content.append(moduleTabs('Genesianos','painel',[['painel','Visão geral','geral'],['relacao','Relação de Genesianos','pessoas']],id=>{if(id==='relacao')go('pessoas');}));
+   if(c==='united'){content.append(el('p',{class:'gn-panel',text:'Selecione um campus no cabeçalho para consultar os indicadores.'}));return;}
    const dados=await rpc('painel_genesianos',{campus_alvo:c});
    if(token!==serial)return;
-   content.append(
-     metrics([['Genesianos ativos',dados.total],['Membros batizados',dados.batizados],['Menores com responsável',dados.menores_vinculados]]),
-     panel('Qualidade cadastral',[metrics([['Sem ficha',dados.sem_ficha],['E-mail ausente',dados.sem_email],['Escolaridade ausente',dados.sem_escolaridade]])]),
-     panel('Aniversariantes do mês',[
-       dados.aniversariantes.length?table(['Dia','Genesiano'],dados.aniversariantes.map(a=>[a.dia,a.nome])):
-         el('p',{text:'Nenhum aniversário registrado para o mês.'})
-     ])
+   const NS='http://www.w3.org/2000/svg';
+   const svgEl=(tag,attrs={},kids=[])=>{const x=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))x.setAttribute(k,String(v));x.append(...kids);return x;};
+   const simbolos={ativos:'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20v-1a6 6 0 0 1 12 0v1M16 11a3 3 0 1 0 0-6M22 20v-1a6 6 0 0 0-4-5.6',
+     batizados:'M5 12l5 5L20 7',menores:'M3 11l9-8 9 8v10H3zM9 21v-6h6v6',ficha:'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5',
+     email:'M3 6h18v12H3zM3 7l9 7 9-7',escolaridade:'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5'};
+   const simbolo=k=>el('span',{class:'gn-gp-symbol','aria-hidden':'true'},[svgEl('svg',{viewBox:'0 0 24 24'},[svgEl('path',{d:simbolos[k]})])]);
+   // Card sem destino válido com filtro correspondente: sem clique (div, não link).
+   const card=([k,rotulo,valor])=>el('div',{class:'gn-gp-card','data-indicador':k},[
+     simbolo(k),el('span',{class:'gn-gp-label',text:rotulo}),el('strong',{class:'gn-gp-number',text:String(valor??'—')})]);
+   const cartoes=(itens,classe)=>el('div',{class:'gn-gp-cards'+(classe?' '+classe:'')},itens.map(card));
+   // Gráfico: série histórica não aprovada (A04 §15 sem fórmula/fonte). Moldura com degradê e meses; nenhum número.
+   const nomesMes=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+   const meses=Array.from({length:6},(_,i)=>nomesMes[(hoje.getMonth()+6+i)%12].slice(0,3));
+   const grafico=svgEl('svg',{viewBox:'0 0 320 200',class:'gn-gp-chart',role:'img','aria-label':'Evolução de Genesianos ativos: série histórica pendente de aprovação; nenhum número exibido.'},[
+     svgEl('defs',{},[svgEl('linearGradient',{id:'gn-gp-fade',x1:0,y1:0,x2:0,y2:1},[svgEl('stop',{offset:0,'stop-color':'#16834b','stop-opacity':'.16'}),svgEl('stop',{offset:1,'stop-color':'#16834b','stop-opacity':'.02'})])]),
+     ...[30,78,126,174].map(y=>svgEl('line',{x1:24,x2:304,y1:y,y2:y,class:'gn-gp-grid'})),
+     svgEl('rect',{x:24,y:30,width:280,height:144,fill:'url(#gn-gp-fade)'}),
+     ...meses.map((m,i)=>svgEl('text',{x:48+i*48,y:192,'text-anchor':'middle',class:'gn-gp-axis'},[m])),
+     svgEl('text',{x:164,y:98,'text-anchor':'middle',class:'gn-gp-pending'},['Série histórica pendente de aprovação']),
+     svgEl('text',{x:164,y:116,'text-anchor':'middle',class:'gn-gp-hint'},['Sem números até a definição da Arquitetura'])]);
+   const aniversarios=dados.aniversariantes.length?el('div',{class:'gn-gp-people'},dados.aniversariantes.map(a=>el('div',{class:'gn-gp-person'},[
+       el('span',{class:'gn-gp-day',text:String(a.dia).padStart(2,'0')}),el('span',{text:a.nome})]))):
+     el('p',{class:'muted',text:'Nenhum aniversário registrado para o mês.'});
+   const mesNome=nomesMes[((Number(dados.mes)||hoje.getMonth()+1)-1)%12];
+   const raiz=el('div',{class:'gn-gp'});
+   content.append(raiz);
+   raiz.append(
+     el('h2',{class:'gn-gp-heading',text:'Resumo de Genesianos'}),
+     cartoes([['ativos','Genesianos ativos',dados.total],['batizados','Membros batizados',dados.batizados],['menores','Menores com responsável',dados.menores_vinculados]],'gn-gp-main'),
+     el('div',{class:'gn-gp-grid'},[
+       el('section',{class:'gn-panel gn-gp-evolucao'},[el('h2',{text:'Evolução de Genesianos ativos'}),
+         el('p',{class:'muted gn-gp-sub',text:'Posição ao final de cada mês'}),el('div',{class:'gn-gp-chartwrap'},[grafico]),
+         el('p',{class:'gn-gp-note',text:'Indicador, fórmula e fonte da série ainda não aprovados. O gráfico não exibe números.'})]),
+       el('section',{class:'gn-panel gn-gp-aniversarios'},[el('div',{class:'gn-gp-paneltitle'},[el('h2',{text:'Aniversariantes do mês'}),el('small',{class:'muted',text:mesNome})]),aniversarios])
+     ]),
+     el('section',{class:'gn-panel gn-gp-qualidade'},[el('h2',{text:'Qualidade cadastral'}),
+       cartoes([['ficha','Sem ficha',dados.sem_ficha],['email','E-mail ausente',dados.sem_email],['escolaridade','Escolaridade ausente',dados.sem_escolaridade]],'gn-gp-quality')])
    );
    return;
  }

@@ -1,5 +1,13 @@
 # Histórico de versões
 
+## 0.5.8-rc.64 · homologação · Visual do Painel de Genesianos (V02)
+
+- Painel de Genesianos no padrão da referência V02 (System 2.0): abas Visão geral e Relação de Genesianos, resumo em cards com ícone, aniversariantes com o dia em destaque e Qualidade cadastral em cards.
+- Mesmos seis indicadores e aniversariantes do RPC `painel_genesianos`; permissões, escopo por campus e busca da rc.63 inalterados.
+- Cards sem clique: nenhum indicador tem destino com filtro correspondente.
+- Gráfico de evolução com degradê e meses, sem números: a série histórica não tem indicador, fórmula e fonte aprovados (lacuna registrada à Arquitetura).
+- Sem migração. Navegador simulado em 320, 390, 768 e 1440 px e modo escuro 🟢; Safari em iPhone real não testado.
+
 ## 0.5.8-rc.63 · homologação · Busca interna sem acento
 
 - Busca interna da Gestão ignora acentos e cedilha: “Joao” encontra “João”; “conceicao” encontra “Conceição”. Vale para Genesianos do campus, consolidado United, fila de Autocadastros, contatos do Connect, lista de GC e, no servidor, para candidatos de Cursos, reposição e as buscas de pessoas da Zeladoria (empréstimo, limpeza e Obreiro).
