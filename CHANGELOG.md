@@ -1,5 +1,13 @@
 # Histórico de versões
 
+## 0.5.8-rc.65 · homologação · Arte Profética e Dança
+
+- Arte Profética e Dança passam a ter destino navegável no eixo Adoração & Presença (menu Gestão, modo Eixos, Visão geral do eixo e Mapa institucional), reaproveitando Equipes ministeriais e Escala do culto.
+- O link abre Equipes já no ministério clicado. Liderança, equipe e escala de cada ministério ficam separadas (o servidor já isolava; grupo de escala próprio).
+- Sem atalho vazio: o link só aparece quando o servidor libera aquele ministério no campus (`ministerio_equipes_contexto`); sem leitura, o nome fica sem ação.
+- Preservados: idade mínima nula em Dança e autorização do responsável para menor; Arte com 10 anos; fluxo Worship. Sem audições, ensaios novos, Teatro ou Intercessão.
+- Sem migração. Teste integrado `adoracao_arte_danca.sql` 🟢; navegador simulado 🟢; 14 suítes de regressão, inclusive Worship, 🟢.
+
 ## 0.5.8-rc.64 · homologação · Visual do Painel de Genesianos (V02)
 
 - Painel de Genesianos no padrão da referência V02 (System 2.0): abas Visão geral e Relação de Genesianos, resumo em cards com ícone, aniversariantes com o dia em destaque e Qualidade cadastral em cards.

@@ -1,6 +1,6 @@
 'use strict';
 
-window.exibirMapaInstitucional = function ({target, data, campus, el, panel, button, rpc, go, isCurrent, notify, refresh, canOpen, componentPages, icon}) {
+window.exibirMapaInstitucional = function ({target, data, campus, el, panel, button, rpc, go, isCurrent, notify, refresh, canOpen, componentPages, icon, abrirComponente=null}) {
   const {eixos, processos, edicao_united} = data;
   const view = el('div',{class:'gn-map-view'});
   const search = el('input',{type:'search','aria-label':'Buscar no Mapa Institucional',
@@ -135,7 +135,7 @@ window.exibirMapaInstitucional = function ({target, data, campus, el, panel, but
       el('h3',{text:'Documentos e processos'}),
       related.length?null:el('p',{class:'muted',text:'Nenhum processo disponível para este eixo.'}),
       ...related.map(processo=>button(processo.nome,()=>showProcess(processo))),
-      destination&&canOpen(destination[0])?button(destination[1],()=>go(destination[0])):null
+      destination&&canOpen(destination[0],item)?button(destination[1],()=>abrirComponente?abrirComponente(item):go(destination[0])):null
     ]));
   }
 

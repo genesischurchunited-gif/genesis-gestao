@@ -75,7 +75,8 @@ window.supabase={
         resetPasswordForEmail:async(mail,opts)=>{testRequests.push(['recovery',mail,opts]);return {};}},
       from(name){return {select:()=>({order:async()=>({data:localStorage.getItem('teste-ministerios')?(name==='eixos'?
         [{eixo_id:'axis',codigo:'adoracao',nome:'Adoração & Presença'},{eixo_id:'acol',codigo:'acolhimento',nome:'Acolhimento e Integração'}]:
-        [{eixo_id:'axis',codigo:'worship',nome:'Genesis Worship'},{eixo_id:'acol',codigo:'batismo',nome:'Batismo'},{eixo_id:'acol',codigo:'connect',nome:'Connect'},
+        [{eixo_id:'axis',codigo:'worship',nome:'Genesis Worship'},{componente_id:'c-danca',eixo_id:'axis',codigo:'danca',nome:'Dança',ativo:true},
+         {componente_id:'c-arte',eixo_id:'axis',codigo:'arte',nome:'Arte Profética',ativo:true},{eixo_id:'acol',codigo:'batismo',nome:'Batismo'},{eixo_id:'acol',codigo:'connect',nome:'Connect'},
          {eixo_id:'acol',codigo:'gc',nome:'GC (Grupo de Crescimento)'},{eixo_id:'acol',codigo:'trilha',nome:'Trilha'}]):name==='eixos'?
         [{eixo_id:'axis',codigo:'adoracao',nome:'Adoração & Presença'}]:[{eixo_id:'axis',codigo:'worship',nome:'Genesis Worship'}]})})};},
       rpc:async function(name,args){
@@ -280,6 +281,9 @@ window.supabase={
         if(name==='edicao_processo_institucional')return {data:null};
         if(name==='listar_pessoas_campus'&&location.hash==='#gcpainel')return {data:[{pessoa_id:'gc10-p',nome:'Pessoa fictícia P',situacao:'genesiano'}]};
         // CO-0007 V03 · dados simulados da Visão geral (somente quando o teste pede).
+        // SOL-ENG01-ADORACAO-ARTE-DANCA · servidor libera Worship Vocal e Arte neste campus; Dança não (sem atalho vazio).
+        if(name==='ministerio_equipes_contexto'&&localStorage.getItem('teste-ministerios'))return {data:[{componente_id:'c-vocal',nome:'Worship Vocal',pode_gerir:true},{componente_id:'c-arte',nome:'Arte Profética',pode_gerir:true}]};
+        if(name==='ministerio_equipe'&&localStorage.getItem('teste-ministerios'))return {data:{componente:{componente_id:args.componente,nome:args.componente==='c-arte'?'Arte Profética':'Worship Vocal'},pode_gerir:true,integrantes:[],candidatos:[],funcoes:[]}};
         // SOL-ENG01-PAINEL-GENESIANOS-V02 · indicadores fictícios do painel.
         if(name==='painel_genesianos')return {data:{total:124,batizados:93,menores_vinculados:18,sem_ficha:7,sem_email:12,sem_escolaridade:9,mes:12,
           aniversariantes:[{dia:1,nome:'Pessoa Fictícia Aniversário Com Nome Bem Longo Para Quebra'},{dia:15,nome:'Pessoa Fictícia Dezembro'}]}};
@@ -1280,11 +1284,25 @@ window.supabase={
     assert.equal(await sub('Área Pastoral'),'Equipe Pastoral=#pastoral|Trilha e Gabinete=#trilha');
     assert.equal(await sub('Grupos de Crescimento'),'Painel de GCs=#gcpainel|Organograma de GCs=#gcorganograma|Cadastro e relação de GCs=#gcs|Buscar GCs=#gcdiretorio');
     assert.equal(await sub('Acolhimento e Integração'),'Visão geral=#eixo/acol|Batismo=#batismo|Connect=#connect|Trilha=#trilha','eixo com entradas autorizadas, sem GC duplicado');
-    assert.equal(await sub('Adoração & Presença'),'Visão geral=#eixo/axis','componente sem rota não vira link na Gestão');
+    assert.equal(await sub('Adoração & Presença'),'Visão geral=#eixo/axis|Arte Profética=#equipes','Arte com leitura vira link; Dança sem leitura e componente sem rota não');
     // DIR-ARQ-NAVEGACAO-EQUIPES §2: componente do catálogo sem área implantada aparece como texto, sem ação.
-    assert.equal(await evaluate("[...document.querySelectorAll('.gn-nav .gn-nav-pending')].map(x=>x.textContent.trim()+'|'+x.tagName).join(',')"),'Genesis Worship|SPAN','componente sem área visível sem link');
+    assert.equal(await evaluate("[...document.querySelectorAll('.gn-nav .gn-nav-pending')].map(x=>x.textContent.trim()+'|'+x.tagName).join(',')"),'Dança|SPAN,Genesis Worship|SPAN','sem área ou sem leitura no campus: texto sem link');
     // Worship B1: Equipes ministeriais dentro de Ministérios (sem novo item no primeiro nível).
     assert.equal(await evaluate("(()=>{const d=document.querySelector('.gn-nav-ministerios > details');return [...d.querySelectorAll(':scope > .gn-nav-sub > a')].map(x=>x.textContent.trim()+'='+x.getAttribute('href')).join('|')})()"),'Equipes ministeriais=#equipes|Escala do culto=#escalaculto|Repertório do culto=#repertorio|Ensaios do Worship=#ensaios');
+    // SOL-ENG01-ADORACAO-ARTE-DANCA: o link de Arte abre Equipes já no ministério Arte (não no primeiro da lista).
+    await evaluate("[...document.querySelectorAll('.gn-nav a')].find(x=>x.textContent.trim()==='Arte Profética').click()");
+    await until("location.hash==='#equipes'&&document.querySelector('.gn-module-tabs [aria-current=page]')");
+    assert.equal(await evaluate("document.querySelector('.gn-module-tabs [aria-current=page]').textContent.trim()"),'Arte Profética','Equipes abre no ministério clicado');
+    assert.match(await evaluate("document.querySelector('.gn-equipe').textContent"),/Arte Profética · equipe/);
+    assert.equal(await evaluate("document.querySelector('.gn-equipe').textContent.includes('Worship Vocal · equipe')"),false,'sem misturar ministérios');
+    // Visão geral do eixo: card de Arte abre Arte; Dança fica sem ação.
+    await evaluate("[...document.querySelectorAll('.gn-nav a')].find(x=>x.getAttribute('href')==='#eixo/axis').click()");
+    await until("document.querySelector('.gn-component-card')");
+    assert.equal(await evaluate("[...document.querySelectorAll('.gn-component-card')].map(x=>x.querySelector('strong').textContent+'='+x.tagName).join('|')"),
+      'Arte Profética=BUTTON|Dança=LI|Genesis Worship=LI','cards do eixo: Arte navegável; Dança e legado sem ação');
+    await evaluate("[...document.querySelectorAll('button.gn-component-card')].find(x=>x.textContent.includes('Arte Profética')).click()");
+    await until("location.hash==='#equipes'&&document.querySelector('.gn-module-tabs [aria-current=page]')?.textContent.trim()==='Arte Profética'");
+    console.log('Adoração · Arte Profética e Dança: link e card só com leitura no campus; Equipes abre no ministério clicado: OK');
     // Navegar pelo submenu usa a mesma rota e guarda.
     await evaluate("[...document.querySelectorAll('.gn-nav-ministerios a')].find(x=>x.getAttribute('href')==='#batismo').click()");
     await until("location.hash==='#batismo'&&document.querySelector('.gn-nav-ministerios details[open]')");

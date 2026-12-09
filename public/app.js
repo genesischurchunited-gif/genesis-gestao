@@ -296,7 +296,30 @@ const batismoStates=new Map();
    ['trilha',['trilha','Abrir Trilha e Gabinete']],['batismo',['batismo','Abrir Escola do Batismo']],
    ['zeladoria',['zeladoria','Abrir Zeladoria']],
    // DIR-ARQ-NAVEGACAO-EQUIPES §2: Worship Vocal e Instrumental já têm área própria (equipe, escala, repertório e ensaios).
-   ['worship_vocal',['equipes','Abrir Equipes ministeriais']],['worship_instrumental',['equipes','Abrir Equipes ministeriais']]]);
+   ['worship_vocal',['equipes','Abrir Equipes ministeriais']],['worship_instrumental',['equipes','Abrir Equipes ministeriais']],
+   // SOL-ENG01-ADORACAO-ARTE-DANCA: Arte Profética e Dança usam Equipes e Escalas com liderança, equipe e escala próprias (grupo de escala por ministério no servidor).
+   ['arte',['equipes','Abrir Equipes ministeriais']],['danca',['equipes','Abrir Equipes ministeriais']]]);
+ // Ministérios que o servidor libera em Equipes no campus que a tela usará (ministerio_equipes_contexto). null = consulta falhou:
+ // mantém o comportamento anterior. O link de um ministério sem leitura vira nome sem ação (sem atalho vazio).
+ const equipesLeitura=new Map();
+ // Mesmo campus que a tela de Equipes adotará (syncCampuses): o atual, se elegível; senão o de vínculo; senão o primeiro.
+ const campusEquipes=campus=>{const sites=cursosSites();
+   return (sites.find(x=>x.campus_id===campus)||sites.find(x=>x.campus_id===initialCampus?.campus_id)||sites[0])?.campus_id||null;};
+ const equipesLegiveis=(atual,refresh=false)=>{
+   const campus=campusEquipes(atual);
+   if(!campus||!allowedPage('equipes'))return Promise.resolve(null);
+   if(refresh)equipesLeitura.delete(campus);
+   if(!equipesLeitura.has(campus))equipesLeitura.set(campus,rpc('ministerio_equipes_contexto',{campus})
+     .then(lista=>new Set((Array.isArray(lista)?lista:[]).map(m=>m.componente_id))).catch(()=>{equipesLeitura.delete(campus);return null;}));
+   return equipesLeitura.get(campus);
+ };
+ const componenteUtil=(entry,legiveis)=>{const d=componentPages.get(entry.codigo);
+   return !!d&&allowedPage(d[0])&&(d[0]!=='equipes'||!legiveis||legiveis.has(entry.componente_id));};
+ // Abre o destino do ministério; em Equipes, já seleciona o ministério clicado (sem misturar com outro ministério).
+ const abrirComponente=(entry,campus=current?.campus_id)=>{const d=componentPages.get(entry.codigo);if(!d)return;
+   const alvo=d[0]==='equipes'?campusEquipes(campus):null;
+   if(alvo&&entry.componente_id){if(!equipesStates.has(alvo))equipesStates.set(alvo,{});equipesStates.get(alvo).componente=entry.componente_id;}
+   go(d[0]);};
  const componentName=entry=>({gc:'Grupos de Crescimento',midia:'Comunicação',voluntarios:'Serviço Voluntário'})[entry.codigo]||entry.nome;
  function currentRoute(){
    return page==='eixo'?'#eixo/'+axisId:'#'+page;
@@ -405,16 +428,18 @@ const batismoStates=new Map();
        top('cursos','Cursos','agenda'),top('cadastrobase','Cadastro Base','estrutura'),top('configuracoes','Configurações','usuario')
      ].filter(Boolean));
      // Ministérios: catálogo real agrupado pelos eixos, só entradas autorizadas; GC fica no próprio grupo (sem duplicação).
-     if(allowedPage('eixo'))fetchCatalog(refresh).then(({axes,components})=>{
+     if(allowedPage('eixo'))Promise.all([fetchCatalog(refresh),equipesLegiveis(current?.campus_id,refresh)]).then(([{axes,components},legiveis])=>{
        if(token!==navSerial||!shell.isConnected)return;
        const axisIcons=['musica','producao','estrutura','pessoas','missao','culto'];
        const axisGroups=axes.map((axis,index)=>{
          // DIR-ARQ-NAVEGACAO-EQUIPES §2: o eixo lista todos os componentes ativos do catálogo (GC fica no próprio grupo).
          // Com área implantada e autorizada: link; sem área: nome sem ação, sem simular funcionalidade nem ampliar acesso.
          const entries=components.filter(x=>x.eixo_id===axis.eixo_id&&x.codigo!=='gc').map(entry=>[entry,componentPages.get(entry.codigo)]);
-         const usable=([,destination])=>destination&&allowedPage(destination[0]);
+         const usable=([entry])=>componenteUtil(entry,legiveis);
+         const link=([entry,destination])=>{const a=navItem(componentName(entry),destination[0]);
+           a.onclick=event=>{if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;event.preventDefault();abrirComponente(entry);};return a;};
          return navGroup('ministerio-'+axis.eixo_id,axis.nome,axisIcons[index]||'estrutura',
-           [navItem('Visão geral','eixo',axis.eixo_id),...entries.map(item=>usable(item)?navItem(componentName(item[0]),item[1][0]):
+           [navItem('Visão geral','eixo',axis.eixo_id),...entries.map(item=>usable(item)?link(item):
              el('span',{class:'gn-nav-pending',title:'Área ministerial ainda não implantada',text:componentName(item[0])}))],
            axisId===axis.eixo_id||entries.some(item=>usable(item)&&item[1][0]===page));
        });
@@ -427,7 +452,7 @@ const batismoStates=new Map();
    }
    nav.replaceChildren(el('p',{class:'muted',text:'Carregando eixos…'}));
    try{
-     const {axes,components}=await fetchCatalog(refresh);
+     const [{axes,components},legiveis]=await Promise.all([fetchCatalog(refresh),equipesLegiveis(current?.campus_id,refresh)]);
      if(token!==navSerial||!shell.isConnected)return;
      const axisIcons=['musica','producao','estrutura','pessoas','missao','culto'];
      nav.replaceChildren(el('p',{class:'gn-nav-label',text:'Estrutura ministerial'}),...axes.map((axis,index)=>{
@@ -436,8 +461,10 @@ const batismoStates=new Map();
          navItem('Visão geral','eixo',axis.eixo_id),
          ...entries.map(entry=>{
            const destination=componentPages.get(entry.codigo);
-           return destination&&allowedPage(destination[0])?navItem(componentName(entry),destination[0]):
-             el('span',{class:'gn-nav-pending',text:componentName(entry)});
+           if(!componenteUtil(entry,legiveis))return el('span',{class:'gn-nav-pending',text:componentName(entry)});
+           const a=navItem(componentName(entry),destination[0]);
+           a.onclick=event=>{if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;event.preventDefault();abrirComponente(entry);};
+           return a;
          })
        ],axisId===axis.eixo_id||entries.some(entry=>componentPages.get(entry.codigo)?.[0]===page));
      }));
@@ -1179,8 +1206,11 @@ const batismoStates=new Map();
    if(token!==serial)return;
    content.replaceChildren();
    title('Mapa institucional',local);
+   const legiveisMapa=await equipesLegiveis(c);
+   if(token!==serial)return;
    window.exibirMapaInstitucional({target:content,data,campus:local,el,panel,button,rpc,go,notify,icon,componentPages,
-     canOpen:id=>allowedPage(id)&&(id==='connect'?connectSites().some(site=>site.campus_id===c):id==='comunicacao'?communicationSites().some(site=>site.campus_id===c):
+     abrirComponente:item=>abrirComponente(item,c),
+     canOpen:(id,item)=>(id!=='equipes'||!item||!legiveisMapa||legiveisMapa.has(item.componente_id))&&allowedPage(id)&&(id==='connect'?connectSites().some(site=>site.campus_id===c):id==='comunicacao'?communicationSites().some(site=>site.campus_id===c):
        id==='voluntario'?serviceSites().some(site=>site.campus_id===c):id==='gcpainel'?mapSites.some(site=>site.campus_id===c):
        campusList.some(site=>site.campus_id===c)),
      isCurrent:()=>token===serial&&shell.isConnected,refresh:render});
@@ -1221,13 +1251,13 @@ const batismoStates=new Map();
      ['Lideranças',leaders?.length||null,'neutral'],['Integrantes',null,'neutral']
    ]));
    // DIR-ARQ-NAVEGACAO-EQUIPES §2: liderança ministerial por componente, pela mesma consulta autorizada do Mapa institucional.
-   const mapaEixo=c==='united'?null:await rpc('mapa_institucional',{campus_alvo:c}).catch(()=>null);
+   const [mapaEixo,legiveisEixo]=await Promise.all([c==='united'?null:rpc('mapa_institucional',{campus_alvo:c}).catch(()=>null),equipesLegiveis(c)]);
    if(token!==serial)return;
    const lideresDe=codigo=>mapaEixo?.eixos?.find(x=>x.eixo_id===axis.eixo_id)?.componentes?.find(x=>x.codigo===codigo)?.liderancas;
    const nomeLider=l=>l.classe==='principal'?l.nome+' · Líder principal':l.classe==='compartilhada'?l.nome+' · Liderança compartilhada':l.nome;
    const cards=entries.map(entry=>{
      const destination=componentPages.get(entry.codigo);
-     const available=destination&&allowedPage(destination[0]);
+     const available=componenteUtil(entry,legiveisEixo);
      const lideres=lideresDe(entry.codigo);
      const body=el('div',{},[
        el('strong',{text:componentName(entry)}),
@@ -1236,7 +1266,7 @@ const batismoStates=new Map();
        el('p',{class:'muted',text:entry.idade_minima_servico==null?'Sem idade mínima específica · a liderança avalia':'Serviço a partir de '+entry.idade_minima_servico+' anos'})
      ]);
      if(!available)return el('li',{class:'gn-component-card'},[body]);
-     return el('li',{},[el('button',{type:'button',class:'gn-component-card',onclick:()=>go(destination[0])},
+     return el('li',{},[el('button',{type:'button',class:'gn-component-card',onclick:()=>abrirComponente(entry,c)},
        [body,el('span',{class:'gn-component-link',text:destination[1]+' ›'})])]);
    });
    content.append(el('section',{class:'gn-section'},[
