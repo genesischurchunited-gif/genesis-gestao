@@ -1140,3 +1140,7 @@ CLAUDE-ADORACAO-ARTE-DANCA-20261209 | 09/12/2026 Bahia | INÍCIO e PASSAGEM (mes
 - Reversão: supabase/homologacao/reverter-painel-genesianos-serie-cadastro-direto.sql (restaura função da rc.73) + reverter 5e1abc8.
 - Teatro e Intercessão V01: aceite visual registrado pela Arquitetura (DIR-ACEITE-VISUAL-TEATRO-INTERCESSAO-V01-20261209) e confirmado ao 01 pelo Diretor ("1- autorizado"). Engenharia continua aguardando a liberação específica (Arquitetura/Sol), conforme a própria entrada. Sem início de código.
 - Aguardando do Diretor: fonte do início efetivo das turmas do Batismo, Trilha V02 no GitHub, perfis fictícios ("vou fazer ainda"). Vistoria Work e revisão Codex rc.63–rc.74. Próxima RC = rc.75 (reler HEAD). Produção intocada (DEC-014). R$ 0.
+
+[09/12/2026] INÍCIO · SOL-ENG01-FILA-CONTINUA-20261209 (1ef2b2b) · Engenheiro 01 (Claude)
+- Origem: sessão manual; ordem direta do Diretor nesta conversa ("lê o commit 1ef2b2b ... começa por Teatro e segue com Intercessão no Homologa ... entrada pública de Intercessão fechada ... Trilha recupera o HTML aprovado ... Batismo encaminha recomendação à Arquitetura"). Delta lido: d7d5200, 491bf3d, 1ef2b2b.
+- HEAD Homologa cbdeef1 (rc.74). Ordem: Teatro → Intercessão (sem entrada pública) → Trilha V02 (localizar original) → Batismo (recomendação) → roteiro de perfis com Work. Item bloqueado é anotado e pulado. Sem produção, sem frente do 02, sem dados reais, R$ 0.
