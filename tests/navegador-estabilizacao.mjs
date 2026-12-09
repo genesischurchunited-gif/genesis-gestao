@@ -311,6 +311,12 @@ window.supabase={
         // SOL-ENG01-PAINEL-GENESIANOS-V02 · indicadores fictícios do painel.
         if(name==='painel_genesianos')return {data:{total:124,batizados:93,menores_vinculados:18,sem_ficha:7,sem_email:12,sem_escolaridade:9,mes:12,
           aniversariantes:[{dia:1,nome:'Pessoa Fictícia Aniversário Com Nome Bem Longo Para Quebra'},{dia:15,nome:'Pessoa Fictícia Dezembro'}]}};
+        // DIR-PAINEL-GENESIANOS-SERIE-MENSAL · série fictícia: 8 meses sem histórico (indisponível), cobertura parcial e mês aberto.
+        if(name==='painel_genesianos_serie')return {data:{cobertura_inicio:'2026-09-03T12:00:00Z',fuso:'America/Bahia',referencia:'2026-12-09T12:00:00Z',
+          meses:Array.from({length:12},(_,i)=>{const mes='2026-'+String(i+1).padStart(2,'0');if(i<8)return {mes,parcial:false,disponivel:false,cobertura_parcial:false,ativos:null,novos:null,sem_data_comprovada:null};
+            return {mes,parcial:i===11,disponivel:true,cobertura_parcial:i===8,ativos:[100,110,118,124][i-8],novos:[3,5,4,2][i-8],sem_data_comprovada:[10,0,0,0][i-8]};})}};
+        // DIR-PAINEL-GENESIANOS-CARDS-FILTROS · identificadores devolvidos pelo servidor para cada card.
+        if(name==='painel_genesianos_relacao'){testRequests.push([name,args]);return {data:args.indicador==='batizados'?['b3']:args.indicador==='ativos'?['b1','b2','b3']:[]};}
         // SOL-ENG01-BUSCA · nomes acentuados para a busca interna sem acento.
         if(name==='listar_pessoas_campus'&&localStorage.getItem('teste-busca'))return {data:[
           {pessoa_id:'b1',nome:'João Fictício ZBA',situacao:'genesiano'},{pessoa_id:'b2',nome:'Joaquim Fictício',situacao:'genesiano'},
@@ -930,8 +936,12 @@ window.supabase={
   const painel=()=>evaluate(`(()=>{const q=s=>[...document.querySelectorAll(s)];return {
     cards:q('.gn-gp-card').map(c=>c.querySelector('.gn-gp-label').textContent+'='+c.querySelector('.gn-gp-number').textContent),
     clicaveis:q('.gn-gp-card').filter(c=>c.closest('a,button')||c.querySelector('a,button')||c.onclick||c.tabIndex>=0).length,
-    numerosGrafico:q('.gn-gp-chart text').filter(t=>/[0-9]/.test(t.textContent)).length,
-    pendente:document.querySelector('.gn-gp-chart').textContent.includes('Série histórica pendente de aprovação'),
+    links:q('a.gn-gp-card').map(a=>a.getAttribute('href')),
+    ativosSerie:q('.gn-gp-serie[data-serie=ativos] .gn-gp-value').map(t=>t.textContent).join(','),
+    novosSerie:q('.gn-gp-serie[data-serie=novos] .gn-gp-value').map(t=>t.textContent).join(','),
+    parcial:q('.gn-gp-serie .gn-gp-hint').filter(t=>t.textContent==='parcial').length,
+    semData:document.querySelector('.gn-gp-evolucao').textContent.includes('10 cadastro(s) feito(s) já como Genesiano'),
+    pendente:document.querySelector('.gn-gp-evolucao').textContent.includes('pendente'),
     aniversarios:q('.gn-gp-person').map(x=>x.textContent),
     abas:q('.gn-module-tabs button').map(b=>b.textContent.trim()),
     rolagem:document.documentElement.scrollWidth<=innerWidth,
@@ -941,19 +951,49 @@ window.supabase={
     await setViewport(w,h); await sleep(150);
     const r=await painel();
     assert.deepEqual(r.cards,['Genesianos ativos=124','Membros batizados=93','Menores com responsável=18','Sem ficha=7','E-mail ausente=12','Escolaridade ausente=9'],'seis indicadores do RPC '+w);
-    assert.equal(r.clicaveis,0,'cards sem destino ficam sem clique '+w);
-    assert.equal(r.numerosGrafico,0,'gráfico sem números '+w);
-    assert.equal(r.pendente,true,'gráfico informa série pendente '+w);
+    assert.equal(r.clicaveis,6,'seis cards clicáveis '+w);
+    assert.deepEqual(r.links,['#pessoas/ativos','#pessoas/batizados','#pessoas/menores','#pessoas/ficha','#pessoas/email','#pessoas/escolaridade'],'rota existente com filtro '+w);
+    assert.equal(r.ativosSerie,'—,—,—,—,—,—,—,—,100,110,118,124','série de ativos com rótulos; sem histórico = — '+w);
+    assert.equal(r.novosSerie,'—,—,—,—,—,—,—,—,3,5,4,2','série de novos com rótulos '+w);
+    assert.equal(r.parcial,2,'mês aberto identificado como parcial nas duas séries '+w);
+    assert.equal(r.semData,true,'cadastros sem data comprovada à parte '+w);
+    assert.equal(r.pendente,false,'sem aviso de série pendente '+w);
     assert.deepEqual(r.aniversarios,['01Pessoa Fictícia Aniversário Com Nome Bem Longo Para Quebra','15Pessoa Fictícia Dezembro'],'aniversariantes '+w);
     assert.deepEqual(r.abas,['Visão geral','Relação de Genesianos'],'abas '+w);
     assert.equal(r.rolagem,true,'sem rolagem horizontal '+w);
     assert.equal(r.cortes,0,'sem cortes '+w);
     assert.equal(r.nulos,false,'sem null/undefined/NaN '+w);
   }
-  await evaluate("[...document.querySelectorAll('.gn-module-tabs button')].find(b=>b.textContent.trim()==='Relação de Genesianos').click()");
-  await until("document.querySelector('input[aria-label=\"Buscar Genesiano\"]')");
+  // Cards → Relação filtrada (DIR-PAINEL-GENESIANOS-CARDS-FILTROS).
+  await evaluate("localStorage.setItem('teste-busca','1')");
+  const linhas=()=>evaluate("[...document.querySelectorAll('input[aria-label=\"Buscar Genesiano\"] ~ div td:first-child')].map(td=>td.textContent)");
+  const chip=()=>evaluate("document.querySelector('.gn-rel-chip')?.textContent||null");
   await setViewport(390,844);
-  console.log('Painel de Genesianos V02 · seis indicadores, cards sem clique, gráfico sem números, aniversariantes, aba para a Relação (320/390/768/1440 px, simulação): OK');}
+  await evaluate("document.querySelector('a.gn-gp-card[data-indicador=batizados]').click()");
+  await until("location.hash==='#pessoas/batizados'&&document.querySelector('.gn-rel-chip')&&document.querySelector('input[aria-label=\"Buscar Genesiano\"]')");
+  assert.equal(await chip(),'Filtro: Membros batizados · 1');
+  assert.deepEqual(await linhas(),['Conceição Fictícia'],'filtro do servidor aplicado');
+  assert.ok(await evaluate("testRequests.some(([n,a])=>n==='painel_genesianos_relacao'&&a.indicador==='batizados')"));
+  await evaluate("(()=>{const s=document.querySelector('input[aria-label=\"Buscar Genesiano\"]');s.value='joao';s.dispatchEvent(new Event('input'));})()");
+  assert.deepEqual(await linhas(),['Nenhum registro encontrado.'],'busca dentro do filtro');
+  for(const width of [320,390]){await setViewport(width,900);assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true,'Relação filtrada sem rolagem em '+width);}
+  await setViewport(390,844);
+  await evaluate("[...document.querySelectorAll('.gn-rel-filtro button')].find(b=>b.textContent==='Remover filtro').click()");
+  await until("location.hash==='#pessoas'&&!document.querySelector('.gn-rel-chip')&&document.querySelectorAll('input[aria-label=\"Buscar Genesiano\"] ~ div td:first-child').length===3");
+  await evaluate("history.back()");
+  await until("location.hash==='#pessoas/batizados'&&document.querySelector('.gn-rel-chip')");
+  await evaluate("history.back()");
+  await until("location.hash==='#painelgenesianos'&&document.querySelector('a.gn-gp-card')");
+  await evaluate("document.querySelector('a.gn-gp-card[data-indicador=email]').click()");
+  await until("location.hash==='#pessoas/email'&&document.querySelector('.gn-rel-chip')");
+  assert.equal(await chip(),'Filtro: E-mail ausente · 0');
+  assert.deepEqual(await linhas(),['Nenhum registro encontrado.'],'filtro com zero resultados');
+  await evaluate("localStorage.removeItem('teste-busca')");
+  await evaluate("history.back()");
+  await until("location.hash==='#painelgenesianos'&&document.querySelector('a.gn-gp-card')");
+  await evaluate("[...document.querySelectorAll('.gn-module-tabs button')].find(b=>b.textContent.trim()==='Relação de Genesianos').click()");
+  await until("location.hash==='#pessoas'&&document.querySelector('input[aria-label=\"Buscar Genesiano\"]')&&!document.querySelector('.gn-rel-chip')");
+  console.log('Painel de Genesianos V02 · seis indicadores clicáveis com Relação filtrada (busca, remoção, voltar, zero), séries mensais com rótulos e mês parcial, aniversariantes (320/390/768/1440 px, simulação): OK');}
   console.log('Agenda · mês inicial no celular, calendário mensal/semanal/diário, campus, atividade, ICS e nomenclatura: OK');
   await open('/#agenda');
   await until("document.getElementById('enter')&&!document.getElementById('enter').disabled");

@@ -37,6 +37,7 @@ const trilhaSites=()=>[...new Map([...mapSites,...campusList].map(site=>[site.ca
  const availableCampuses=()=>page==='voluntario'?serviceSites():page==='legacykids'?campusList:page==='connect'?connectSites():page==='pastoral'?pastoralSites():page==='cadastrobase'?cadastroSites():page==='comunicacao'?communicationSites():(page==='cursos'||page==='equipes'||page==='escalaculto'||page==='repertorio'||page==='ensaios'||page==='zeladoria')?cursosSites():page==='trilha'?trilhaSites():page==='batismo'?batismoSites():(page==='atribuicoescomunicacao'||page==='meuscursos'||page==='minhajornada'||page==='minhaescala')?[]:(['disponibilidade','gcpainel','gcorganograma','gcdiretorio','gclembretes'].includes(page))?mapSites:(page==='agenda'||page==='minhaagenda'||page==='mapa')?(global?[united,...mapSites]:mapSites):options;
  const initialCampus=[...options,...mapSites].find(site=>site.campus_id===ctx.ficha?.campus_vinculo);
  const fallbackCampus=options[0]||mapSites[0]||{campus_id:'proprio',nome:'Minha igreja'};
+ let relacaoFiltro=null;
  let current=initialCampus||fallbackCampus, page=defaultPage, axisId=null, equipesRota=null, equipesRotaAplicada=null, serial=0, gcAbrir=null, filaRetorno=null;
  let mode='gestao', navSerial=0, catalogRequest, sidebarOpen=!window.matchMedia('(max-width: 850px)').matches;
  const agendaState={};
@@ -323,19 +324,25 @@ const batismoStates=new Map();
  // Endereço do ministério para nova aba: #equipes/<componente_id> (a tela valida o ministério pelo servidor).
  const rotaComponente=entry=>{const d=componentPages.get(entry.codigo);return d?.[0]==='equipes'&&entry.componente_id?'#equipes/'+entry.componente_id:null;};
  const componentName=entry=>({gc:'Grupos de Crescimento',midia:'Comunicação',voluntarios:'Serviço Voluntário'})[entry.codigo]||entry.nome;
+ // Indicadores do Painel de Genesianos que abrem a Relação filtrada (mesmos critérios de painel_genesianos no servidor).
+ const relacaoFiltros=new Map([['ativos','Genesianos ativos'],['batizados','Membros batizados'],['menores','Menores com responsável'],
+   ['ficha','Sem ficha'],['email','E-mail ausente'],['escolaridade','Escolaridade ausente']]);
  function currentRoute(){
-   return page==='eixo'?'#eixo/'+axisId:page==='equipes'&&equipesRota?'#equipes/'+equipesRota:'#'+page;
+   return page==='eixo'?'#eixo/'+axisId:page==='equipes'&&equipesRota?'#equipes/'+equipesRota:page==='pessoas'&&relacaoFiltro?'#pessoas/'+relacaoFiltro:'#'+page;
  }
  function readRoute(){
-   const match=location.hash.match(/^#([a-z]+)(?:\/([0-9a-f-]{36}))?$/i);
-   const id=match?.[1];
-   if(id&&allowedPage(id)&&(id==='eixo'?Boolean(match[2]):id==='equipes'||!match[2])){
+   // DIR-PAINEL-GENESIANOS-CARDS-FILTROS: #pessoas/<indicador> abre a Relação com o filtro do card.
+   const match=location.hash.match(/^#([a-z]+)(?:\/([0-9a-f-]{36}|[a-z]+))?$/i);
+   const id=match?.[1], uuid=/^[0-9a-f-]{36}$/i.test(match?.[2]||'');
+   if(id&&allowedPage(id)&&(id==='eixo'?uuid:id==='equipes'?!match[2]||uuid:id==='pessoas'?!match[2]||relacaoFiltros.has(match[2]):!match[2])){
      page=id;axisId=id==='eixo'?match[2]:null;equipesRota=id==='equipes'?match[2]||null:null;equipesRotaAplicada=null;
-   }else{page=defaultPage;axisId=null;equipesRota=null;equipesRotaAplicada=null;}
+     relacaoFiltro=id==='pessoas'?match[2]||null:null;
+   }else{page=defaultPage;axisId=null;equipesRota=null;equipesRotaAplicada=null;relacaoFiltro=null;}
  }
  function go(id,axis=null,componente=null){
    if(!allowedPage(id))return;
    page=id;axisId=axis;equipesRota=id==='equipes'?componente:null;equipesRotaAplicada=null;
+   relacaoFiltro=id==='pessoas'&&relacaoFiltros.has(componente)?componente:null;
    if(location.hash!==currentRoute())history.pushState(null,'',currentRoute());
    userMenu.open=false;
    if(mobile.matches)setSidebar(false);
@@ -1022,12 +1029,14 @@ const batismoStates=new Map();
  }
  if(page==='painelgenesianos'){
    content.replaceChildren();
-   // SOL-ENG01-PAINEL-GENESIANOS-V02: somente visual. Números do RPC painel_genesianos; sem filtro ou série inventados.
+   // SOL-ENG01-PAINEL-GENESIANOS-V02: números do RPC painel_genesianos. Série mensal (DIR-PAINEL-GENESIANOS-SERIE-MENSAL) e
+   // cards que abrem a Relação filtrada (DIR-PAINEL-GENESIANOS-CARDS-FILTROS) vêm do servidor; nada é estimado no navegador.
    const hoje=new Date();
    title('Painel de Genesianos',local+' · posição em '+hoje.toLocaleDateString('pt-BR-u-ca-gregory-nu-latn'));
    if(allowedPage('pessoas'))content.append(moduleTabs('Genesianos','painel',[['painel','Visão geral','geral'],['relacao','Relação de Genesianos','pessoas']],id=>{if(id==='relacao')go('pessoas');}));
    if(c==='united'){content.append(el('p',{class:'gn-panel',text:'Selecione um campus no cabeçalho para consultar os indicadores.'}));return;}
-   const dados=await rpc('painel_genesianos',{campus_alvo:c});
+   const [dados,serie]=await Promise.all([rpc('painel_genesianos',{campus_alvo:c}),
+     rpc('painel_genesianos_serie',{campus_alvo:c}).catch(()=>null)]);
    if(token!==serial)return;
    const NS='http://www.w3.org/2000/svg';
    const svgEl=(tag,attrs={},kids=[])=>{const x=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))x.setAttribute(k,String(v));x.append(...kids);return x;};
@@ -1035,20 +1044,49 @@ const batismoStates=new Map();
      batizados:'M5 12l5 5L20 7',menores:'M3 11l9-8 9 8v10H3zM9 21v-6h6v6',ficha:'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5',
      email:'M3 6h18v12H3zM3 7l9 7 9-7',escolaridade:'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5'};
    const simbolo=k=>el('span',{class:'gn-gp-symbol','aria-hidden':'true'},[svgEl('svg',{viewBox:'0 0 24 24'},[svgEl('path',{d:simbolos[k]})])]);
-   // Card sem destino válido com filtro correspondente: sem clique (div, não link).
-   const card=([k,rotulo,valor])=>el('div',{class:'gn-gp-card','data-indicador':k},[
-     simbolo(k),el('span',{class:'gn-gp-label',text:rotulo}),el('strong',{class:'gn-gp-number',text:String(valor??'—')})]);
+   // Card abre a Relação com o filtro correspondente só quando a Relação é permitida; sem permissão, fica informativo (sem link).
+   const filtroDe={ativos:'ativos',batizados:'batizados',menores:'menores',ficha:'ficha',email:'email',escolaridade:'escolaridade'};
+   const card=([k,rotulo,valor])=>{
+     const kids=[simbolo(k),el('span',{class:'gn-gp-label',text:rotulo}),el('strong',{class:'gn-gp-number',text:String(valor??'—')})];
+     if(!allowedPage('pessoas')||!filtroDe[k])return el('div',{class:'gn-gp-card','data-indicador':k},kids);
+     return el('a',{class:'gn-gp-card gn-gp-link','data-indicador':k,href:'#pessoas/'+filtroDe[k],'aria-label':rotulo+': '+(valor??'—')+'. Abrir a Relação filtrada',
+       onclick:e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.button)return;e.preventDefault();go('pessoas',null,filtroDe[k]);}},kids);
+   };
    const cartoes=(itens,classe)=>el('div',{class:'gn-gp-cards'+(classe?' '+classe:'')},itens.map(card));
-   // Gráfico: série histórica não aprovada (A04 §15 sem fórmula/fonte). Moldura com degradê e meses; nenhum número.
+   // Série mensal: estoque no fechamento (linha) e novos ingressos comprovados (barras). Mês sem fonte = "—" (nunca zero).
    const nomesMes=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
-   const meses=Array.from({length:6},(_,i)=>nomesMes[(hoje.getMonth()+6+i)%12].slice(0,3));
-   const grafico=svgEl('svg',{viewBox:'0 0 320 200',class:'gn-gp-chart',role:'img','aria-label':'Evolução de Genesianos ativos: série histórica pendente de aprovação; nenhum número exibido.'},[
-     svgEl('defs',{},[svgEl('linearGradient',{id:'gn-gp-fade',x1:0,y1:0,x2:0,y2:1},[svgEl('stop',{offset:0,'stop-color':'#16834b','stop-opacity':'.16'}),svgEl('stop',{offset:1,'stop-color':'#16834b','stop-opacity':'.02'})])]),
-     ...[30,78,126,174].map(y=>svgEl('line',{x1:24,x2:304,y1:y,y2:y,class:'gn-gp-grid'})),
-     svgEl('rect',{x:24,y:30,width:280,height:144,fill:'url(#gn-gp-fade)'}),
-     ...meses.map((m,i)=>svgEl('text',{x:48+i*48,y:192,'text-anchor':'middle',class:'gn-gp-axis'},[m])),
-     svgEl('text',{x:164,y:98,'text-anchor':'middle',class:'gn-gp-pending'},['Série histórica pendente de aprovação']),
-     svgEl('text',{x:164,y:116,'text-anchor':'middle',class:'gn-gp-hint'},['Sem números até a definição da Arquitetura'])]);
+   const rotuloMes=m=>nomesMes[Number(m.mes.slice(5,7))-1].slice(0,3);
+   const meses=serie?.meses||[];
+   const grafico=(chave,tipo,aria)=>{
+     const W=360,H=210,x0=20,larg=W-2*x0,passo=meses.length?larg/meses.length:larg,base=170,topo=40;
+     const vals=meses.map(m=>m.disponivel?Number(m[chave]):null);
+     const max=Math.max(1,...vals.filter(v=>v!=null));
+     const y=v=>base-(v/max)*(base-topo);
+     const cx=i=>x0+passo*(i+.5);
+     const marcas=[];
+     if(tipo==='linha'){
+       let trecho=[];const trechos=[];
+       vals.forEach((v,i)=>{if(v==null){if(trecho.length)trechos.push(trecho);trecho=[];}else trecho.push([cx(i),y(v)]);});
+       if(trecho.length)trechos.push(trecho);
+       trechos.forEach(t=>{
+         marcas.push(svgEl('path',{d:'M'+t.map(p=>p.join(' ')).join(' L')+' L'+t[t.length-1][0]+' '+base+' L'+t[0][0]+' '+base+' Z',fill:'url(#gn-gp-fade)'}));
+         marcas.push(svgEl('polyline',{points:t.map(p=>p.join(',')).join(' '),class:'gn-gp-line'}));
+       });
+       vals.forEach((v,i)=>{if(v!=null)marcas.push(svgEl('circle',{cx:cx(i),cy:y(v),r:3,class:'gn-gp-dot'+(meses[i].parcial?' gn-gp-partial':'')}));});
+     }else{
+       vals.forEach((v,i)=>{if(v!=null)marcas.push(svgEl('rect',{x:cx(i)-passo*.3,y:y(v),width:passo*.6,height:Math.max(0,base-y(v)),rx:2,class:'gn-gp-bar'+(meses[i].parcial?' gn-gp-partial':'')}));});
+     }
+     return svgEl('svg',{viewBox:'0 0 '+W+' '+H,class:'gn-gp-chart gn-gp-serie','data-serie':chave,role:'img','aria-label':aria+': '+meses.map((m,i)=>rotuloMes(m)+' '+(vals[i]??'indisponível')+(m.parcial?' (parcial)':'')).join(', ')},[
+       tipo!=='linha'?'':svgEl('defs',{},[svgEl('linearGradient',{id:'gn-gp-fade',x1:0,y1:0,x2:0,y2:1},[svgEl('stop',{offset:0,'stop-color':'#16834b','stop-opacity':'.16'}),svgEl('stop',{offset:1,'stop-color':'#16834b','stop-opacity':'.02'})])]),
+       ...[topo,(topo+base)/2,base].map(yy=>svgEl('line',{x1:x0,x2:W-x0,y1:yy,y2:yy,class:'gn-gp-grid'})),
+       ...marcas,
+       ...vals.map((v,i)=>svgEl('text',{x:cx(i),y:v==null?base-6:y(v)-7,'text-anchor':'middle',class:'gn-gp-value'+(v==null?' gn-gp-na':'')},[v==null?'—':String(v)])),
+       ...meses.map((m,i)=>svgEl('text',{x:cx(i),y:188,'text-anchor':'middle',class:'gn-gp-axis'},[rotuloMes(m)])),
+       ...meses.map((m,i)=>m.parcial?svgEl('text',{x:cx(i),y:202,'text-anchor':'middle',class:'gn-gp-hint'},['parcial']):null).filter(Boolean)]);
+   };
+   const semData=meses.reduce((t,m)=>t+(m.disponivel?Number(m.sem_data_comprovada)||0:0),0);
+   const inicioCobertura=serie?.cobertura_inicio?new Date(serie.cobertura_inicio).toLocaleDateString('pt-BR-u-ca-gregory-nu-latn',{timeZone:serie.fuso}):null;
+   const notaCobertura=inicioCobertura?'Histórico registrado no sistema desde '+inicioCobertura+'. Meses sem histórico aparecem como "—" (indisponível, não zero).':'Sem histórico registrado.';
    const aniversarios=dados.aniversariantes.length?el('div',{class:'gn-gp-people'},dados.aniversariantes.map(a=>el('div',{class:'gn-gp-person'},[
        el('span',{class:'gn-gp-day',text:String(a.dia).padStart(2,'0')}),el('span',{text:a.nome})]))):
      el('p',{class:'muted',text:'Nenhum aniversário registrado para o mês.'});
@@ -1060,8 +1098,12 @@ const batismoStates=new Map();
      cartoes([['ativos','Genesianos ativos',dados.total],['batizados','Membros batizados',dados.batizados],['menores','Menores com responsável',dados.menores_vinculados]],'gn-gp-main'),
      el('div',{class:'gn-gp-grid'},[
        el('section',{class:'gn-panel gn-gp-evolucao'},[el('h2',{text:'Evolução de Genesianos ativos'}),
-         el('p',{class:'muted gn-gp-sub',text:'Posição ao final de cada mês'}),el('div',{class:'gn-gp-chartwrap'},[grafico]),
-         el('p',{class:'gn-gp-note',text:'Indicador, fórmula e fonte da série ainda não aprovados. O gráfico não exibe números.'})]),
+         el('p',{class:'muted gn-gp-sub',text:'Total no fechamento de cada mês · últimos 12 meses'}),
+         serie?el('div',{class:'gn-gp-chartwrap'},[grafico('ativos','linha','Genesianos ativos no fechamento do mês')]):el('p',{class:'muted',text:'Série indisponível no momento.'}),
+         el('p',{class:'muted gn-gp-sub gn-gp-sub2',text:'Novos Genesianos por mês'}),
+         serie?el('div',{class:'gn-gp-chartwrap'},[grafico('novos','barras','Novos Genesianos ingressantes no mês')]):null,
+         el('p',{class:'gn-gp-note',text:'Ativos: vínculo com o campus e situação Genesiano ou membro no fechamento do mês. Novos: pessoas distintas com a primeira passagem registrada para Genesiano no mês; transferências e reativações não contam. O mês atual é parcial até hoje. '+notaCobertura}),
+         semData?el('p',{class:'gn-gp-note',text:semData+' cadastro(s) feito(s) já como Genesiano no período, sem data de ingresso comprovada: não entram em "novos".'}):null]),
        el('section',{class:'gn-panel gn-gp-aniversarios'},[el('div',{class:'gn-gp-paneltitle'},[el('h2',{text:'Aniversariantes do mês'}),el('small',{class:'muted',text:mesNome})]),aniversarios])
      ]),
      el('section',{class:'gn-panel gn-gp-qualidade'},[el('h2',{text:'Qualidade cadastral'}),
@@ -1498,9 +1540,19 @@ const batismoStates=new Map();
  }else if(page==='pessoas'||page==='vida'){
  const p=await getPeople(c);if(token!==serial)return;content.replaceChildren();title(page==='pessoas'?'Genesianos':'Vida eclesiástica',local+' · cadastro e histórico real');
  if(page==='pessoas'&&admins.has(c))content.append(panel('Cadastro',[button('+ Novo cadastro',()=>{go('cadastro')},false)]));
+ // DIR-PAINEL-GENESIANOS-CARDS-FILTROS: filtro do card aplicado pelo servidor (mesmos critérios do painel), visível e removível.
+ const filtroAtivo=page==='pessoas'&&relacaoFiltro?relacaoFiltro:null;
+ let filtroIds=null;
+ if(filtroAtivo){
+   try{filtroIds=new Set(await rpc('painel_genesianos_relacao',{campus_alvo:c,indicador:filtroAtivo}));}
+   catch(error){if(token!==serial)return;notify(error.message);go('pessoas');return;}
+   if(token!==serial)return;
+ }
  const search=el('input',{type:'search',placeholder:'Buscar Genesiano por nome','aria-label':'Buscar Genesiano'});const grid=el('div');const details=el('div');
- const draw=()=>grid.replaceChildren(table(['Nome','Situação','Ações'],p.filter(x=>buscaNorm(x.nome).includes(buscaNorm(search.value.trim()))).map(x=>[x.nome,statusNames[x.situacao]||'Sem registro',button('Detalhar',async()=>{try{const d=await rpc('detalhar_pessoa',{alvo:x.pessoa_id});if(!d)throw Error('Pessoa indisponível.');const cadastro=admins.has(c)?await rpc('ficha_pessoa',{alvo:x.pessoa_id,campus_alvo:c}):null;details.replaceChildren(personDetail(d,c,local,cadastro));details.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){notify(e.message)}})])));
- search.oninput=draw;draw();content.append(panel('Genesianos do campus',[search,grid]),details);
+ const filtroBarra=filtroAtivo?el('div',{class:'gn-rel-filtro'},[el('span',{class:'gn-rel-chip',text:'Filtro: '+relacaoFiltros.get(filtroAtivo)+' · '+filtroIds.size}),
+   button('Remover filtro',()=>go('pessoas'),false)]):null;
+ const draw=()=>grid.replaceChildren(table(['Nome','Situação','Ações'],p.filter(x=>!filtroIds||filtroIds.has(x.pessoa_id)).filter(x=>buscaNorm(x.nome).includes(buscaNorm(search.value.trim()))).map(x=>[x.nome,statusNames[x.situacao]||'Sem registro',button('Detalhar',async()=>{try{const d=await rpc('detalhar_pessoa',{alvo:x.pessoa_id});if(!d)throw Error('Pessoa indisponível.');const cadastro=admins.has(c)?await rpc('ficha_pessoa',{alvo:x.pessoa_id,campus_alvo:c}):null;details.replaceChildren(personDetail(d,c,local,cadastro));details.scrollIntoView({behavior:'smooth',block:'start'})}catch(e){notify(e.message)}})])));
+ search.oninput=draw;draw();content.append(panel('Genesianos do campus',[filtroBarra,search,grid].filter(Boolean)),details);
  if(page==='vida')content.append(panel('Fluxos pendentes',[el('p',{text:'Batismo, aprovação da Trilha, consentimento LGPD e exceções eclesiásticas dependem de implementação e homologação. A alteração direta de situação não está liberada nesta interface.'})]));
  }else if(page==='gcs'){
  const [g,p]=await Promise.all([getGcs(c),getPeople(c)]);if(token!==serial)return;content.replaceChildren();title('Grupos de Crescimento',local+' · cadastro, liderança, dia, horário e localização');
