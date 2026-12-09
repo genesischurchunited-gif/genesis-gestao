@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 0.5.8-rc.69 · homologação · Correção focal de Arte Profética e Dança
+
+- Revisão do Codex na rc.65: com a consulta de acesso indisponível, ministérios com destino em Equipes não viram atalho (menu, card do eixo e Mapa).
+- Link do ministério com endereço próprio (`#equipes/<ministério>`): nova aba, abertura direta e voltar abrem o ministério certo; a troca de aba atualiza o endereço.
+- Sem mudança no servidor. Chromium (navegador-estabilizacao e suítes de Equipes/Worship) 🟢.
+
 ## 0.5.8-rc.68 · homologação · Fechamento da Escola do Batismo
 
 - Inscrição só com ficha aprovada pela Secretaria, pelo próprio Genesiano (inclusive pela turma do curso) ou pela Secretaria; líder e contato sem cadastro não inscrevem mais; candidaturas antigas preservadas (DIR-BATISMO-FECHAMENTO-20261209, decisão 1).

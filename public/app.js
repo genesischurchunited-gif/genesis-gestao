@@ -37,7 +37,7 @@ const trilhaSites=()=>[...new Map([...mapSites,...campusList].map(site=>[site.ca
  const availableCampuses=()=>page==='voluntario'?serviceSites():page==='legacykids'?campusList:page==='connect'?connectSites():page==='pastoral'?pastoralSites():page==='cadastrobase'?cadastroSites():page==='comunicacao'?communicationSites():(page==='cursos'||page==='equipes'||page==='escalaculto'||page==='repertorio'||page==='ensaios'||page==='zeladoria')?cursosSites():page==='trilha'?trilhaSites():page==='batismo'?batismoSites():(page==='atribuicoescomunicacao'||page==='meuscursos'||page==='minhajornada'||page==='minhaescala')?[]:(['disponibilidade','gcpainel','gcorganograma','gcdiretorio','gclembretes'].includes(page))?mapSites:(page==='agenda'||page==='minhaagenda'||page==='mapa')?(global?[united,...mapSites]:mapSites):options;
  const initialCampus=[...options,...mapSites].find(site=>site.campus_id===ctx.ficha?.campus_vinculo);
  const fallbackCampus=options[0]||mapSites[0]||{campus_id:'proprio',nome:'Minha igreja'};
- let current=initialCampus||fallbackCampus, page=defaultPage, axisId=null, serial=0, gcAbrir=null, filaRetorno=null;
+ let current=initialCampus||fallbackCampus, page=defaultPage, axisId=null, equipesRota=null, equipesRotaAplicada=null, serial=0, gcAbrir=null, filaRetorno=null;
  let mode='gestao', navSerial=0, catalogRequest, sidebarOpen=!window.matchMedia('(max-width: 850px)').matches;
  const agendaState={};
  const communicationState={};
@@ -300,7 +300,7 @@ const batismoStates=new Map();
    // SOL-ENG01-ADORACAO-ARTE-DANCA: Arte Profética e Dança usam Equipes e Escalas com liderança, equipe e escala próprias (grupo de escala por ministério no servidor).
    ['arte',['equipes','Abrir Equipes ministeriais']],['danca',['equipes','Abrir Equipes ministeriais']]]);
  // Ministérios que o servidor libera em Equipes no campus que a tela usará (ministerio_equipes_contexto). null = consulta falhou:
- // mantém o comportamento anterior. O link de um ministério sem leitura vira nome sem ação (sem atalho vazio).
+ // sem confirmação não há atalho por ministério (revisão Codex rc.65). O link de um ministério sem leitura vira nome sem ação.
  const equipesLeitura=new Map();
  // Mesmo campus que a tela de Equipes adotará (syncCampuses): o atual, se elegível; senão o de vínculo; senão o primeiro.
  const campusEquipes=campus=>{const sites=cursosSites();
@@ -314,26 +314,28 @@ const batismoStates=new Map();
    return equipesLeitura.get(campus);
  };
  const componenteUtil=(entry,legiveis)=>{const d=componentPages.get(entry.codigo);
-   return !!d&&allowedPage(d[0])&&(d[0]!=='equipes'||!legiveis||legiveis.has(entry.componente_id));};
+   return !!d&&allowedPage(d[0])&&(d[0]!=='equipes'||(!!legiveis&&legiveis.has(entry.componente_id)));};
  // Abre o destino do ministério; em Equipes, já seleciona o ministério clicado (sem misturar com outro ministério).
  const abrirComponente=(entry,campus=current?.campus_id)=>{const d=componentPages.get(entry.codigo);if(!d)return;
    const alvo=d[0]==='equipes'?campusEquipes(campus):null;
    if(alvo&&entry.componente_id){if(!equipesStates.has(alvo))equipesStates.set(alvo,{});equipesStates.get(alvo).componente=entry.componente_id;}
-   go(d[0]);};
+   go(d[0],null,alvo?entry.componente_id||null:null);};
+ // Endereço do ministério para nova aba: #equipes/<componente_id> (a tela valida o ministério pelo servidor).
+ const rotaComponente=entry=>{const d=componentPages.get(entry.codigo);return d?.[0]==='equipes'&&entry.componente_id?'#equipes/'+entry.componente_id:null;};
  const componentName=entry=>({gc:'Grupos de Crescimento',midia:'Comunicação',voluntarios:'Serviço Voluntário'})[entry.codigo]||entry.nome;
  function currentRoute(){
-   return page==='eixo'?'#eixo/'+axisId:'#'+page;
+   return page==='eixo'?'#eixo/'+axisId:page==='equipes'&&equipesRota?'#equipes/'+equipesRota:'#'+page;
  }
  function readRoute(){
    const match=location.hash.match(/^#([a-z]+)(?:\/([0-9a-f-]{36}))?$/i);
    const id=match?.[1];
-   if(id&&allowedPage(id)&&(id==='eixo')===Boolean(match[2])){
-     page=id;axisId=match[2]||null;
-   }else{page=defaultPage;axisId=null;}
+   if(id&&allowedPage(id)&&(id==='eixo'?Boolean(match[2]):id==='equipes'||!match[2])){
+     page=id;axisId=id==='eixo'?match[2]:null;equipesRota=id==='equipes'?match[2]||null:null;equipesRotaAplicada=null;
+   }else{page=defaultPage;axisId=null;equipesRota=null;equipesRotaAplicada=null;}
  }
- function go(id,axis=null){
+ function go(id,axis=null,componente=null){
    if(!allowedPage(id))return;
-   page=id;axisId=axis;
+   page=id;axisId=axis;equipesRota=id==='equipes'?componente:null;equipesRotaAplicada=null;
    if(location.hash!==currentRoute())history.pushState(null,'',currentRoute());
    userMenu.open=false;
    if(mobile.matches)setSidebar(false);
@@ -436,7 +438,7 @@ const batismoStates=new Map();
          // Com área implantada e autorizada: link; sem área: nome sem ação, sem simular funcionalidade nem ampliar acesso.
          const entries=components.filter(x=>x.eixo_id===axis.eixo_id&&x.codigo!=='gc').map(entry=>[entry,componentPages.get(entry.codigo)]);
          const usable=([entry])=>componenteUtil(entry,legiveis);
-         const link=([entry,destination])=>{const a=navItem(componentName(entry),destination[0]);
+         const link=([entry,destination])=>{const a=navItem(componentName(entry),destination[0]);const rota=rotaComponente(entry);if(rota)a.href=rota;
            a.onclick=event=>{if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;event.preventDefault();abrirComponente(entry);};return a;};
          return navGroup('ministerio-'+axis.eixo_id,axis.nome,axisIcons[index]||'estrutura',
            [navItem('Visão geral','eixo',axis.eixo_id),...entries.map(item=>usable(item)?link(item):
@@ -463,6 +465,7 @@ const batismoStates=new Map();
            const destination=componentPages.get(entry.codigo);
            if(!componenteUtil(entry,legiveis))return el('span',{class:'gn-nav-pending',text:componentName(entry)});
            const a=navItem(componentName(entry),destination[0]);
+           const rota=rotaComponente(entry);if(rota)a.href=rota;
            a.onclick=event=>{if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;event.preventDefault();abrirComponente(entry);};
            return a;
          })
@@ -653,6 +656,11 @@ const batismoStates=new Map();
    if(!window.genesisEquipes)await import('/equipes.js?v=0.5.8-rc.54');
    if(token!==serial)return;
    if(!equipesStates.has(c))equipesStates.set(c,{});
+   // Endereço #equipes/<ministério>: aplicado na navegação (link, nova aba, voltar); a troca de aba depois atualiza o endereço.
+   const estadoEquipes=equipesStates.get(c);
+   if(equipesRota&&equipesRota!==equipesRotaAplicada)estadoEquipes.componente=equipesRota;
+   else if(estadoEquipes.componente&&estadoEquipes.componente!==equipesRota){equipesRota=estadoEquipes.componente;history.replaceState(null,'',currentRoute());}
+   equipesRotaAplicada=equipesRota;
    content.replaceChildren();
    await window.genesisEquipes({target:content,campus:c,local,state:equipesStates.get(c),
      isCurrent:()=>token===serial&&shell.isConnected,
@@ -1210,7 +1218,7 @@ const batismoStates=new Map();
    if(token!==serial)return;
    window.exibirMapaInstitucional({target:content,data,campus:local,el,panel,button,rpc,go,notify,icon,componentPages,
      abrirComponente:item=>abrirComponente(item,c),
-     canOpen:(id,item)=>(id!=='equipes'||!item||!legiveisMapa||legiveisMapa.has(item.componente_id))&&allowedPage(id)&&(id==='connect'?connectSites().some(site=>site.campus_id===c):id==='comunicacao'?communicationSites().some(site=>site.campus_id===c):
+     canOpen:(id,item)=>(id!=='equipes'||!item||(!!legiveisMapa&&legiveisMapa.has(item.componente_id)))&&allowedPage(id)&&(id==='connect'?connectSites().some(site=>site.campus_id===c):id==='comunicacao'?communicationSites().some(site=>site.campus_id===c):
        id==='voluntario'?serviceSites().some(site=>site.campus_id===c):id==='gcpainel'?mapSites.some(site=>site.campus_id===c):
        campusList.some(site=>site.campus_id===c)),
      isCurrent:()=>token===serial&&shell.isConnected,refresh:render});

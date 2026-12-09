@@ -47,3 +47,16 @@ Limite: não há contas fictícias de Arte ou Dança no Homologa. A criação de
 ## 5. Reversão
 
 Reverter o commit da rc.65. Não há dado nem migração envolvidos.
+
+## 6. Correção focal da revisão do Codex (rc.69)
+
+A revisão independente da rc.65 apontou dois pontos de interface. Nenhum envolvia concessão de acesso no servidor.
+
+| Ponto | Correção |
+| --- | --- |
+| Consulta de acesso indisponível deixava aparecer atalho sem confirmação | Com falha em `ministerio_equipes_contexto`, nenhum ministério com destino em Equipes vira link (menu, card do eixo e Mapa). O nome fica sem ação. Equipes ministeriais continua acessível pelo submenu de Ministérios, e a tela valida no servidor. |
+| Nova aba do menu perdia o ministério | O link passa a ser `#equipes/<componente_id>`. A rota é lida na abertura, em nova aba e no voltar. A troca de aba dentro de Equipes atualiza o endereço. Ministério sem leitura no servidor cai no primeiro liberado (`equipes.js`). |
+
+Testes: `tests/navegador-estabilizacao.mjs` (endereço com o ministério, abertura direta pelo endereço depois de outra aba, troca de aba atualiza o endereço, falha da consulta sem atalho) 🟢; `equipes-ministeriais`, `escala-ministerial`, `ensaios-worship`, `repertorio-worship` e `whatsapp-worship` 🟢. Com API simulada. Sem mudança no servidor.
+
+Reversão: reverter o commit da rc.69.
