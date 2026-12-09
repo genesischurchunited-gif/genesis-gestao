@@ -1111,3 +1111,22 @@ CLAUDE-ADORACAO-ARTE-DANCA-20261209 | 09/12/2026 Bahia | INÍCIO e PASSAGEM (mes
 - Delta lido até bf7ebb2 (SOL, ARQUITETURA, ENGENHEIRO-02). SOL-PROMOCAO-EIXOS-RECORTE: superado pela SOL-PROMOCAO-INTEGRAL-PREPARACAO, cuja titularidade passou ao Engenheiro 02 com o 01 dispensado ("não acionar nem duplicar o 01"). Não executo levantamento paralelo.
 - DIR-DOIS-EIXOS-CONSOLIDACAO: documental (sem código/banco/deploy); aguarda pacotes da Arquitetura. Teatro e Intercessão V01 (ARQ-TEATRO-INTERCESSAO-PACOTES-V01): aceite visual pendente e engenharia não liberada; novas deliberações seguem DIR-ENG02-NOVAS-DELIBERACOES.
 - Sem ordem nova liberada ao 01. Aguardando: decisão do Diretor (cadastro direto como ingresso; fonte de início efetivo das turmas; Trilha V02 no GitHub; perfis fictícios), vistoria Work e revisão Codex rc.63–rc.73. Próxima RC = rc.74. R$ 0.
+
+[09/12/2026] LEITURA ANTECIPADA · SOL-ENG01-TEATRO-INTERCESSAO-PASSAGEM-20261209 · Engenheiro 01 (Claude)
+- Origem: sessão manual ("Go" do Diretor) + passagem 06451d9. Somente leitura: nenhum código, banco, branch ou deploy alterado. Implementação aguarda aceite visual expresso e liberação da Arquitetura.
+- Quatro blobs lidos (ARQ-TEATRO-INTERCESSAO-PACOTES-V01): teatro-v01.md 1bfc329 (T01–T15), teatro-v01.html f3afaf0, intercessao-v01.md 828d40d (I01–I19), intercessao-v01.html 910a2fe. Fora das árvores publicadas; não incorporados ao repositório.
+- Conferência de contratos no Homologa (HEAD 1af468a, rc.73):
+  TEATRO
+  (a) Componente `teatro` existe, ativo, idade_minima_servico NULL (coerente com "sem idade mínima específica"; menor segue autorização/requisitos vigentes). Liderança/integrantes reaproveitam Equipes/Escalas (ministerio_equipe, ministerio_equipes_contexto, escala_editor), como Arte/Dança na RC65/69.
+  (b) Ensaio: motor existe (ensaio_salvar, ensaio_convocados, ensaio_materializar, ensaio_presenca, meus_ensaios, ensaios_painel), mas ensaio_salvar aceita só worship_vocal/worship_instrumental (lista fixa no servidor). T11 exige habilitar Dança e Teatro sem quebrar o conjunto Worship: extensão do motor existente, não tabela nova. Dança também não está habilitada hoje.
+  (c) Apresentação pontual: não há tabela própria. Candidato técnico = ocorrência única em agenda_atividades (frequencia 'unica') + elenco por convocação do motor de ensaio/escala, sem escala recorrente (T02/T03). Contrato a fechar no início da engenharia.
+  (d) Reserva/conflito: agenda_reservar, agenda_liberar_reserva, igrejas_proteger_horario_reservado, agenda_revalidar_reservas e bloqueio de suspensão da Zeladoria existem; atendem T07–T09 por reaproveitamento.
+  INTERCESSÃO
+  (e) Componente `intercessao` existe (idade mínima 12). Não há tabela nem RPC de pedidos, ciclos, marcas, testemunhos ou encorajamento: tudo novo, no padrão genesis_private + RPC SECURITY DEFINER + auditoria + idempotência (iniciar/auditar).
+  (f) Entrada pública: reaproveitar o padrão do formulário público do Connect (aviso LGPD por finalidade em termos_lgpd, limite por IP, sem listar pessoas). Exige aviso publicado (A01 §30) e revisão de privacidade de dado sensível antes do uso real (I18).
+  (g) Ciclo de 15 dias: não há pg_cron no Homologa. Seguir o padrão do Connect (situação calculada no servidor na leitura + gatilho), sem agendador paralelo; atende I10/I11.
+  (h) Escalas e momentos de oração (I17): reaproveitar Escalas e Agenda/reserva existentes.
+  SYSTEM 2.0
+  (i) A cor proposta #a24b19 não é token do app. Tokens vigentes: --gn-orange-ink #ad4d14 (claro) / #ffac70 (escuro), destaque #e98236, cabeçalho #151515. Na implementação usar os tokens vigentes, salvo decisão em contrário.
+- Lacunas técnicas a registrar no início: contrato da apresentação pontual (c); extensão do ensaio a Dança/Teatro (b); nome/finalidade do aviso LGPD da Intercessão (f).
+- Pendências: aceite visual humano dos dois HTMLs, liberação da Arquitetura e confirmação de titularidade pela Sol. Ao iniciar: reler HEAD, rc.74, sem misturar com a RC72 candidata de produção (frente do 02). R$ 0.
