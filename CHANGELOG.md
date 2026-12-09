@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 0.5.8-rc.73 · homologação · Painel de Genesianos: série mensal e cards com Relação filtrada
+
+- Duas séries mensais (últimos 12 meses): Genesianos ativos no fechamento do mês e novos Genesianos com ingresso comprovado; transferência e reativação não contam; mês aberto parcial; mês sem histórico = "—" (DIR-PAINEL-GENESIANOS-SERIE-MENSAL-20261209). Cadastros diretos como Genesiano aparecem à parte, sem data de ingresso comprovada (decisão pendente do Diretor).
+- Os seis cards abrem a Relação de Genesianos com o filtro do servidor (mesmos critérios do painel), visível e removível, com busca e voltar; sem permissão, o card fica informativo (DIR-PAINEL-GENESIANOS-CARDS-FILTROS-20261209).
+- Migração `20261209230930_painel_genesianos_serie_filtros` (duas funções novas, só leitura). Teste `painel_genesianos_serie_filtros.sql` 🟢; Chromium 🟢; reversão ensaiada 🟢.
+
 ## 0.5.8-rc.72 · homologação · Consulta da Secretaria no Connect
 
 - Secretaria autorizada do campus (`secretaria_do_campus`) consulta, somente leitura, os contatos e o histórico do acompanhamento, inclusive observações, na própria tela do Connect (DIR-CONNECT-SECRETARIA-CONSULTA-20261209).
