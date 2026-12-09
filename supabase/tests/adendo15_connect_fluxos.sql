@@ -101,7 +101,8 @@ begin
   insert into genesis_private.gc_liderancas(gc_id,pessoa_id,inicio) values(grupo,pessoas[3],now()-interval '1 hour');
   execute 'set local role authenticated';
   perform set_config('request.jwt.claims',claims[4],true);
-  assert jsonb_array_length(public.connect_gc_opcoes(b,contato)->'grupos')=1;
+  -- Outros GCs fictícios do Homologa podem existir no campus: confere a presença do GC do teste.
+  assert exists(select 1 from jsonb_array_elements(public.connect_gc_opcoes(b,contato)->'grupos') g where g->>'id'=grupo::text);
   encaminhamento:=public.connect_gc_enviar(gen_random_uuid(),b,contato,grupo);
   assert public.connect_gc_enviar(gen_random_uuid(),b,contato,grupo)=encaminhamento;
   assert public.connect_gc_recebidos(b)='[]'::jsonb;

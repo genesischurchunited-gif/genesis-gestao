@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## 0.5.8-rc.67 · homologação · Fechamento do Connect
+
+- Retorno da própria pessoa (mesma chave de identidade, pelo acolhimento interno ou pelo QR Code) reabre automaticamente o acompanhamento encerrado sem resposta: sem nova identidade ou ciclo, histórico preservado, contagem zerada, responsável mantido (DIR-CONNECT-FECHAMENTO-20261209, decisão 3).
+- Rótulo final do motivo passa a "Encerrado sem resposta"; o histórico identifica a reabertura automática.
+- Distribuição manual, observação opcional e restrição das observações à equipe Connect comprovadas por teste; acesso da Secretaria pendente de definição.
+- Migração `20261209170112_connect_reabertura_retorno`. Teste integrado `connect_fechamento.sql` 🟢; regressões Connect SQL e Chromium 🟢.
+
 ## 0.5.8-rc.66 · homologação · Aptidões V01
 
 - Catálogo facultativo com 44 aptidões por ID no autocadastro e apresentação dos rótulos na fila da Secretaria.

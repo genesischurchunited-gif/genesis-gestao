@@ -100,6 +100,8 @@ Clayton enviou o [Adendo 15](docs/adendos/15-connect-cursos-jornada.md) para imp
 
 **Regra das três tentativas, decidida por Clayton em 04/12/2026:** contam três tentativas sem resposta **consecutivas** (um contato efetivo zera a contagem); tentativas com menos de **24 horas** entre si contam como uma; a **reabertura** inicia novo ciclo com contagem zerada, preservando o histórico.
 
+**Fechamento do Connect, decidido por Clayton em 09/12/2026 (DIR-CONNECT-FECHAMENTO-20261209):** (1) distribuição exclusivamente manual pela liderança, individual ou em lote; (2) rótulo final **Encerrado sem resposta** após três tentativas consecutivas válidas, com intervalo mínimo de 24 h e reinício após contato efetivo; (3) novo contato da própria pessoa, identificado com segurança, reabre automaticamente o encerrado sem resposta, sem duplicar identidade ou ciclo, preservando histórico, zerando a contagem e mantendo a atribuição manual; (4) observação opcional; (5) observações só para a equipe Connect e a Secretaria autorizadas, no recorte de campus e atribuição.
+
 **Em validação (A15 §11):** URLs oficiais de Instagram por campus; design e concessão de medalhas; equivalência curricular entre versões; texto de privacidade e demais campos do cadastro inicial.
 
 **Condição de publicação do formulário público:** por coletar dados pessoais e religiosos sem login, aplicam-se as condições do A01 §30 (aviso oficial de privacidade, testes de abuso, tratamento de menores e autorização específica) antes da liberação em produção.

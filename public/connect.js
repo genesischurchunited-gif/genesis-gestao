@@ -9,7 +9,7 @@ window.genesisConnect=async function({target,campus,local,ui,service,isCurrent,s
   const leadership=['lider','auxiliar'].includes(data.papel);
   const categories=[['novo_convertido','Novo convertido'],['filho_prodigo','Filho pródigo'],['visitante','Visitante'],['nao_enturmado','Não enturmado']];
   const intentions=[['integrar','Deseja integrar a Gênesis'],['visitando','Está visitando'],['indeciso','Ainda não decidiu']];
-  const reasons=[['integrado','Integrado'],['sem_integracao','Acompanhado sem integração'],['sem_retorno','Sem retorno'],['nao_deseja','Não deseja continuar'],['outro','Outro']];
+  const reasons=[['integrado','Integrado'],['sem_integracao','Acompanhado sem integração'],['sem_retorno','Encerrado sem resposta'],['nao_deseja','Não deseja continuar'],['outro','Outro']];
   const origins=[['recepcao','Recepção geral'],['sala_pastoral','Sala Pastoral'],['connect','Connect'],['outro','Outro canal']];
   const roles=[['lider','Líder'],['auxiliar','Auxiliar da liderança'],['integrante','Integrante']];
   const channels=[['whatsapp','WhatsApp'],['ligacao','Telefone'],['presencial','Presencial'],['outro','Outro']];
@@ -72,7 +72,7 @@ window.genesisConnect=async function({target,campus,local,ui,service,isCurrent,s
         ...unassigned.map(c=>line(c,label(categories,c.classificacao)+' · '+label(intentions,c.intencao)+' · '+label(origins,c.origem)+(c.menor?' · Menor de idade':''))),
         unassigned.length?null:el('p',{class:'muted',text:'Todos os contatos em acompanhamento têm integrante de referência.'})
       ]),panel('Encerramentos aguardando ciência da liderança',[
-        ...awareness.map(c=>line(c,(c.encerrado_automaticamente?'Encerrado automaticamente · ':'')+label(reasons,c.motivo)+(c.detalhe_motivo?' · '+c.detalhe_motivo:''))),
+        ...awareness.map(c=>line(c,label(reasons,c.motivo)+(c.encerrado_automaticamente?' · automático':'')+(c.detalhe_motivo?' · '+c.detalhe_motivo:''))),
         awareness.length?null:el('p',{class:'muted',text:'Nenhum encerramento pendente de ciência.'})
       ]));
     }
@@ -307,7 +307,7 @@ window.genesisConnect=async function({target,campus,local,ui,service,isCurrent,s
     el('p',{class:'muted',text:label(categories,current.classificacao)+' · '+label(intentions,current.intencao)+' · Origem: '+label(origins,current.origem)}),
     el('p',{text:current.cidade+' · '+current.bairro}),
     current.menor?el('p',{class:'gn-connect-tag',text:'Menor de idade · responsável legal declarado ciente'}):null,
-    el('p',{text:current.encerrado_em?'Encerrado · '+label(reasons,current.motivo)+(current.detalhe_motivo?' · '+current.detalhe_motivo:''):'Avaliação prevista · '+dayStamp.format(new Date(current.prazo_em))}),
+    el('p',{text:current.encerrado_em?(current.motivo==='sem_retorno'?'':'Encerrado · ')+label(reasons,current.motivo)+(current.detalhe_motivo?' · '+current.detalhe_motivo:''):'Avaliação prevista · '+dayStamp.format(new Date(current.prazo_em))}),
     alertOf(current)?el('p',{class:'gn-connect-alert',text:alertOf(current)}):null
   ]);
   if(current.encerrado_automaticamente){
@@ -379,6 +379,8 @@ window.genesisConnect=async function({target,campus,local,ui,service,isCurrent,s
       h.tipo==='acolhimento'?el('p',{text:label(origins,h.dados.canal)+(h.dados.celebracao?' · '+h.dados.celebracao:'')+(h.dados.atuacao==='equipe_pastoral'?' · Equipe Pastoral':'')}):null,
       h.tipo==='cafe'?el('p',{text:cafeStates[h.dados.estado]||h.dados.estado}):null,
       h.tipo==='contato'?el('p',{text:contactDetail(h)}):null,
+      // DIR-CONNECT-FECHAMENTO: retorno da própria pessoa reabre o encerrado sem resposta; responsável mantido.
+      h.tipo==='reabertura'&&h.dados.origem==='retorno'?el('p',{text:'Reaberto automaticamente pelo retorno da pessoa · contagem de tentativas zerada'}):null,
       h.tipo==='encerramento'&&h.dados.motivo?el('p',{text:label(reasons,h.dados.motivo)+(h.dados.detalhe?' · '+h.dados.detalhe:'')}):null,
       h.dados.observacao?el('p',{text:h.dados.observacao}):null
     ])
