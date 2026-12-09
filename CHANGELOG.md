@@ -1,5 +1,10 @@
 # Histórico de versões
 
+## 0.5.8-rc.66 · homologação · Aptidões V01
+
+- Catálogo facultativo com 44 aptidões por ID no autocadastro e apresentação dos rótulos na fila da Secretaria.
+- Campos e histórico existentes preservados. Aprovação com 2FA em sessão hospedada não foi homologada nesta entrega.
+
 ## 0.5.8-rc.65 · homologação · Arte Profética e Dança
 
 - Arte Profética e Dança passam a ter destino navegável no eixo Adoração & Presença (menu Gestão, modo Eixos, Visão geral do eixo e Mapa institucional), reaproveitando Equipes ministeriais e Escala do culto.
