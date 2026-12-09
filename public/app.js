@@ -637,7 +637,7 @@ const batismoStates=new Map();
    if(page==='meuscursos'){
      await window.genesisMeusCursos({target:content,ui,service,isCurrent});
      if(!isCurrent())return;
-     if(!window.genesisMinhaTrilha)await import('/trilha.js?v=0.5.8-rc.14');
+     if(!window.genesisMinhaTrilha)await import('/trilha.js?v=0.5.8-rc.70');
      if(isCurrent())await window.genesisMinhaTrilha({target:content,ui,service,isCurrent});
      if(!isCurrent())return;
      if(!window.genesisMeuBatismo)await import('/batismo.js?v=0.5.8-rc.68');
@@ -705,7 +705,7 @@ const batismoStates=new Map();
    if(!document.getElementById('connect-css')){
      document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=a16-19'}));
    }
-   if(!window.genesisTrilha)await import('/trilha.js?v=0.5.8-rc.14');
+   if(!window.genesisTrilha)await import('/trilha.js?v=0.5.8-rc.70');
    if(token!==serial)return;
    if(!trilhaStates.has(c))trilhaStates.set(c,{});
    await window.genesisTrilha({target:content,campus:c,local,state:trilhaStates.get(c),

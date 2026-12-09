@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## 0.5.8-rc.70 · homologação · Fechamento da Trilha (servidor)
+
+- Inscrição na Trilha só para pessoa com ficha aprovada no campus; contato do Connect não é mais inscrito diretamente; inscrições antigas preservadas (DIR-TRILHA-FECHAMENTO-20261209, decisão 1).
+- Mentor designado pela liderança da Trilha, com troca, encerramento, histórico e pendência "sem mentor" no painel; o mentor não ganha acesso (decisão 2).
+- Conclusão integral registrada com data e atendimento, uma vez, sem liberar outra etapa (decisão 3). Linha do tempo única para painel, Minha Trilha e Minha Jornada (decisão 4). Extrato para WhatsApp com envio manual (decisão 5).
+- Visual aguarda o HTML aprovado (decisão 7). Migração `20261209202329_trilha_fechamento`. Teste `trilha_fechamento.sql` 🟢; regressões Trilha, Cursos, Batismo e Jornada 🟢; Chromium 🟢.
+
 ## 0.5.8-rc.69 · homologação · Correção focal de Arte Profética e Dança
 
 - Revisão do Codex na rc.65: com a consulta de acesso indisponível, ministérios com destino em Equipes não viram atalho (menu, card do eixo e Mapa).

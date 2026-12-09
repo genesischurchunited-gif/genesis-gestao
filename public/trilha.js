@@ -1,5 +1,5 @@
 'use strict';
-// A15-15/16/17 · Trilha, Gabinete Pastoral e requisitos para servir. Autorização integral no servidor
+// A15-15/16/17 e DIR-TRILHA-FECHAMENTO · Trilha, Gabinete Pastoral e requisitos para servir. Autorização integral no servidor
 // (trilha_contexto, trilha_painel e RPCs trilha_*/gabinete_*/servir_requisitos); a tela só reflete o que o servidor devolve.
 // O parecer do Gabinete é confidencial: só o pastor autor o lê, por gabinete_parecer.
 (()=>{
@@ -8,6 +8,31 @@ const ordemFases=['aguarda_gabinete','gabinete_agendado','duas','uma','nao_inici
 const tons={aguarda_gabinete:'orange',gabinete_agendado:'blue',concluida:'green'};
 const eventos={aberto:'Pendência aberta',agendado:'Agendado',reagendado:'Reagendado',cancelado:'Agendamento cancelado',realizado:'Gabinete realizado'};
 const estados={atendido:'Atendido',pendente:'Pendente',dispensado:'Dispensado (autorização excepcional)',alerta:'Alerta',nao_aplicavel:'Não se aplica'};
+const eventosLinha={aula:'Aula',termo:'Termo do Genesiano assinado',gabinete_aberto:'Gabinete: pendência aberta',gabinete_agendado:'Gabinete agendado',
+  gabinete_reagendado:'Gabinete reagendado',gabinete_cancelado:'Gabinete: agendamento cancelado',gabinete_realizado:'Gabinete realizado',
+  mentor_designado:'Mentor designado',mentor_encerrado:'Mentoria encerrada',concluida:'Trilha concluída (conclusão integral registrada)'};
+const dataHora=v=>v?new Date(v).toLocaleString('pt-BR-u-ca-gregory-nu-latn',{dateStyle:'short',timeStyle:'short'}):'';
+const textoLinha=e=>dataHora(e.quando)+' · '+(eventosLinha[e.evento]||e.evento)+(e.evento==='aula'?' '+e.aula+(e.turma?' · '+e.turma:'')+(e.reposicao?' (reposição)':''):'')+
+  (e.pastor?' · '+e.pastor:'')+(e.mentor?' · '+e.mentor:'')+(e.autor?' · por '+e.autor:'');
+// DIR-TRILHA-FECHAMENTO (5): extrato para envio manual pelo WhatsApp; nada é enviado automaticamente.
+function extratoTrilha(p,local){
+  const g=p.gabinete,faltam=[1,2,3].filter(n=>!(p.aulas||[]).includes(n));
+  return ['*GÊNESIS | TRILHA*',local,'','Olá, '+String(p.nome||'').split(' ')[0]+'!','*Sua Trilha:* '+(fases[p.fase]||p.fase),
+    'Aulas concluídas: '+((p.aulas||[]).join(', ')||'nenhuma')+' de 3'+(faltam.length&&p.fase!=='concluida'?' · faltam: '+faltam.join(', '):''),
+    p.termo?'Termo do Genesiano: assinado':'Termo do Genesiano: pendente (assinado ao final das três aulas)',
+    g?('Gabinete Pastoral: '+(g.situacao==='agendado'?'agendado em '+localTime(g.inicio):g.situacao==='realizado'?'realizado':'aguardando agendamento')):null,
+    p.mentor?'Mentor: '+p.mentor.nome:null,'','Acompanhe em Meus cursos no Gênesis | Gestão:',location.origin+'/#meuscursos'].filter(v=>v!==null).join('\n');
+}
+function painelExtrato(el,button,notify,texto,telefone){
+  const area=el('textarea',{readonly:'',rows:Math.min(14,texto.split('\n').length+1),class:'gn-whatsapp-texto','aria-label':'Mensagem para o WhatsApp'});
+  area.value=texto;
+  const fone=String(telefone||'').replace(/\D/g,'');
+  const destino=fone.length>=10&&fone.length<=11?'55'+fone:fone.length>=12?fone:'';
+  return el('div',{class:'gn-whatsapp gn-trilha-extrato'},[area,el('div',{class:'gn-actions'},[
+    el('a',{class:'gn-whatsapp-abrir',href:'https://wa.me/'+destino+'?text='+encodeURIComponent(texto),target:'_blank',rel:'noopener noreferrer',text:'Abrir no WhatsApp'}),
+    button('Copiar texto',async()=>{try{await navigator.clipboard.writeText(texto);notify('Texto copiado.');}catch{area.select();notify('Selecione e copie o texto.');}})]),
+    el('p',{class:'muted',text:'Envio manual: confira o texto antes de enviar. Nenhuma mensagem é disparada pelo sistema.'})]);
+}
 const localTime=v=>{if(!v)return 'Data a definir';const [d,t]=String(v).split('T');const [y,m,dd]=d.split('-');return dd+'/'+m+'/'+y+(t?' '+t.slice(0,5):'');};
 const textarea=(label,name,attrs={})=>{const t=document.createElement('textarea');t.name=name;Object.entries(attrs).forEach(([k,v])=>t.setAttribute(k,v));
   const l=document.createElement('label');l.className='gn-field';const s=document.createElement('span');s.textContent=label;l.append(s,t);return l;};
@@ -108,7 +133,7 @@ window.genesisTrilha=async function({target,campus,local,ui,service,isCurrent,st
   if(!isCurrent())return;
   const pessoas=painel.pessoas||[];
   const resumo=painel.resumo||{};
-  body.append(metrics(ordemFases.map(f=>[fases[f],resumo[f]||0,tons[f]])));
+  body.append(metrics([...ordemFases.map(f=>[fases[f],resumo[f]||0,tons[f]]),['Sem mentor',painel.sem_mentor||0,'orange']]));
   const filtro=state.fase&&fases[state.fase]?state.fase:'';
   body.append(el('div',{class:'gn-connect-line'},[sel('Fase','fase',[['','Todas'],...ordemFases.map(f=>[f,fases[f]])],filtro)]));
   body.lastChild.querySelector('select').addEventListener('change',e=>{state.fase=e.target.value;reload();});
@@ -119,6 +144,8 @@ window.genesisTrilha=async function({target,campus,local,ui,service,isCurrent,st
     const detalhes=[fases[p.fase]+' · aulas concluídas: '+((p.aulas||[]).join(', ')||'nenhuma'),
       (p.cadastro?'':'Contato do Connect sem cadastro · ')+(p.termo?'Termo assinado':'Termo pendente')+(p.telefone?' · '+p.telefone:''),
       g?('Gabinete: '+(g.situacao==='agendado'?'agendado com '+g.pastor+' em '+localTime(g.inicio):g.situacao==='realizado'?'realizado com '+g.pastor:'aguardando agendamento')):null,
+      p.mentor?'Mentor: '+p.mentor.nome:(p.sem_mentor?'Pendência: sem mentor designado':null),
+      p.concluida_em?'Conclusão integral registrada em '+dataHora(p.concluida_em):null,
       p.excecao_trilha?'Autorização excepcional de Trilha ativa':null,
       p.dispensa_gabinete?'Gabinete dispensado por autorização excepcional (aviso permanente)':null];
     const acoes=[];
@@ -144,6 +171,22 @@ window.genesisTrilha=async function({target,campus,local,ui,service,isCurrent,st
         (e.pastor?' · '+e.pastor:'')+(e.inicio?' · '+localTime(e.inicio):'')+(e.motivo?' · '+e.motivo:'')+(e.autor?' · por '+e.autor:'')}))));
     }));
     if(ctx.admin&&p.cadastro)acoes.push(act('Autorização excepcional',()=>abrirExcecao(p)));
+    if(ctx.lider&&p.fase!=='concluida')acoes.push(act(p.mentor?'Trocar mentor':'Designar mentor',()=>abrirMentor(p)));
+    if(ctx.lider&&p.mentor)acoes.push(act('Encerrar mentoria',()=>{
+      if(!confirm('Encerrar a mentoria de '+p.nome+' com '+p.mentor.nome+'?'))return;
+      return mutate('trilha_mentor_definir',{pessoa:p.pessoa_id,contato:p.pessoa_id?null:p.contato_id,mentor:null},'Mentoria encerrada.');}));
+    acoes.push(act('Linha do tempo',async()=>{
+      const h=await rpc('trilha_historico',{campus,pessoa:p.pessoa_id,contato:p.pessoa_id?null:p.contato_id});
+      if(!isCurrent())return;
+      const item=box.querySelector('[data-pessoa="'+(p.pessoa_id||p.contato_id)+'"]');
+      item?.querySelector('.gn-trilha-linha')?.remove();
+      item?.append(el('div',{class:'gn-trilha-linha'},h.length?h.map(e=>el('p',{class:'muted',text:textoLinha(e)})):[el('p',{class:'muted',text:'Nenhum registro.'})]));
+    }));
+    acoes.push(act('Extrato WhatsApp',()=>{
+      const item=box.querySelector('[data-pessoa="'+(p.pessoa_id||p.contato_id)+'"]');
+      item?.querySelector('.gn-trilha-extrato')?.remove();
+      item?.append(painelExtrato(el,button,notify,extratoTrilha(p,local),p.telefone));
+    }));
     const item=line(p.nome,detalhes,acoes);
     item.dataset.pessoa=p.pessoa_id||p.contato_id;
     box.append(item);
@@ -171,6 +214,14 @@ window.genesisTrilha=async function({target,campus,local,ui,service,isCurrent,st
       textarea('Parecer confidencial (opcional)','parecer',{maxlength:'5000',rows:'3'})],'Confirmar realização',v=>
       mutate('gabinete_realizar',{atendimento:g.id,versao:g.versao,parecer:(v.parecer||'').trim()||null},'Gabinete registrado.')));
   }
+  function abrirMentor(p){
+    const opcoes=(painel.mentores||[]).filter(m=>m.pessoa_id!==p.pessoa_id&&m.pessoa_id!==p.mentor?.pessoa_id);
+    anexar(p,form([el('p',{class:'muted',text:'O mentor acompanha o participante. A designação não concede acesso ao painel nem a dados pastorais.'}),
+      sel('Mentor (Genesiano do campus)','mentor',[['','Selecione'],...opcoes.map(m=>[m.pessoa_id,m.nome])])],'Salvar mentor',v=>{
+      if(!v.mentor)throw Error('Selecione o mentor.');
+      return mutate('trilha_mentor_definir',{pessoa:p.pessoa_id,contato:p.pessoa_id?null:p.contato_id,mentor:v.mentor},'Mentor designado.');
+    }));
+  }
   function abrirExcecao(p){
     anexar(p,form([el('p',{class:'muted',text:'Exige verificação em duas etapas recente. A autorização não marca o requisito como cumprido. O Termo do Genesiano nunca é dispensado.'}),
       sel('Tipo','tipo',[['trilha','Antecipar etapas da Trilha'],['gabinete','Dispensar o Gabinete (aviso permanente)']]),
@@ -189,7 +240,10 @@ window.genesisMinhaTrilha=async function({target,ui,service,isCurrent}) {
   const itens=[el('p',{},[el('strong',{text:fases[t.fase]||t.fase})]),
     el('p',{class:'muted',text:'Aulas concluídas: '+((t.aulas||[]).join(', ')||'nenhuma')+' de 3'}),
     el('p',{class:'muted',text:t.termo?'Termo do Genesiano assinado.':'Termo do Genesiano pendente: ele é assinado ao final das três aulas, antes do Gabinete.'}),
-    g?el('p',{class:'muted',text:'Gabinete Pastoral: '+(g.situacao==='agendado'?'agendado com '+g.pastor+' em '+localTime(g.inicio):g.situacao==='realizado'?'realizado':'aguardando agendamento')}):null];
+    g?el('p',{class:'muted',text:'Gabinete Pastoral: '+(g.situacao==='agendado'?'agendado com '+g.pastor+' em '+localTime(g.inicio):g.situacao==='realizado'?'realizado':'aguardando agendamento')}):null,
+    t.mentor?el('p',{class:'muted',text:'Mentor: '+t.mentor.nome}):null,
+    t.concluida_em?el('p',{class:'muted',text:'Conclusão integral registrada em '+dataHora(t.concluida_em)}):null,
+    (t.historico||[]).length?el('details',{},[el('summary',{text:'Linha do tempo'}),...t.historico.map(e=>el('p',{class:'muted',text:textoLinha(e)}))]):null];
   if(!t.termo&&!t.termo_publicado&&(t.aulas||[]).length===3)itens.push(el('p',{class:'muted',text:'O texto oficial do Termo ainda não foi publicado. Procure a liderança da Trilha.'}));
   if(t.pode_assinar&&t.termo_texto){
     const texto=el('pre',{class:'gn-extract',text:t.termo_texto.conteudo});

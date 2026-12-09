@@ -184,14 +184,18 @@ window.supabase={
           cursos:[{curso_id:'cu1',titulo:'Trilha fictícia',curriculo:[],turmas:[{edicao_id:'ed1',identificacao:'Turma 1',situacao:'aberta',
             aulas:[{aula_id:'au1',ordem:1,titulo:'Aula fictícia 1',numero:null},{aula_id:'au2',ordem:2,titulo:'Aula fictícia 2',numero:null},{aula_id:'au3',ordem:3,titulo:'Aula fictícia 3',numero:null}]}]}],
           pastores:[{pessoa_id:'pg',nome:'Pastor fictício do Gabinete'}]}:{}};
-        if(name==='trilha_painel')return {data:{pastor_atual:false,pessoa:'pp',resumo:{aguarda_gabinete:1,uma:1},pessoas:[
+        if(name==='trilha_painel')return {data:{pastor_atual:false,pessoa:'pp',resumo:{aguarda_gabinete:1,uma:1},sem_mentor:2,mentores:[{pessoa_id:'pm',nome:'Mentor fictício'}],pessoas:[
           {pessoa_id:'g1',contato_id:null,nome:'Aluno fictício',telefone:'75999990005',cadastro:true,aulas:[1,2,3],termo:false,fase:'aguarda_gabinete',
-            gabinete:{id:'ga1',situacao:'aberto',versao:1,pastor:null,pastor_id:null,inicio:null},excecao_trilha:false,dispensa_gabinete:false,concluida:false},
+            gabinete:{id:'ga1',situacao:'aberto',versao:1,pastor:null,pastor_id:null,inicio:null},excecao_trilha:false,dispensa_gabinete:false,concluida:false,mentor:null,sem_mentor:true},
           {pessoa_id:null,contato_id:'c7',nome:'Contato fictício da Trilha',telefone:'75988880001',cadastro:false,aulas:[2],termo:false,fase:'uma',
-            gabinete:null,excecao_trilha:false,dispensa_gabinete:false,concluida:false}]}};
+            gabinete:null,excecao_trilha:false,dispensa_gabinete:false,concluida:false,mentor:null,sem_mentor:true}]}};
+        if(name==='trilha_mentor_definir'){testRequests.push([name,args]);return {data:'m1'};}
+        if(name==='trilha_historico'){testRequests.push([name,args]);return {data:[{quando:'2026-12-01T12:00:00Z',evento:'aula',aula:2,turma:'Turma 1',reposicao:false},
+          {quando:'2026-12-02T12:00:00Z',evento:'aula',aula:1,turma:'Turma 2',reposicao:true},{quando:'2026-12-03T12:00:00Z',evento:'mentor_designado',mentor:'Mentor fictício',autor:'Líder fictício'}]};}
         if(name==='trilha_curriculo_definir'||name==='gabinete_agendar'||name==='trilha_termo_assinar'){testRequests.push([name,args]);if(name==='trilha_termo_assinar')window.termoAssinado=true;return {data:'ok'};}
         if(name==='trilha_minha')return {data:{aulas:[1,2,3],termo:!!window.termoAssinado,fase:'aguarda_gabinete',gabinete:{id:'ga1',situacao:'aberto',versao:1},
-          excecao_trilha:false,concluida:false,pode_assinar:!window.termoAssinado,termo_publicado:true,
+          excecao_trilha:false,concluida:false,pode_assinar:!window.termoAssinado,termo_publicado:true,mentor:{pessoa_id:'pm',nome:'Mentor fictício'},
+          historico:[{quando:'2026-12-01T12:00:00Z',evento:'aula',aula:2,turma:'Turma 1',reposicao:false}],
           termo_texto:window.termoAssinado?null:{id:'tg1',versao:'teste',conteudo:'Texto fictício do Termo do Genesiano.'}}};
         // A15-18/19/20 · Escola do Batismo (dados fictícios).
         if(name==='batismo_contexto')return {data:args.campus==='bahia'&&!window.modoRestrito?{papel:'lider',lider:true,admin:true,pessoa:'pp',secretaria:true,aprovacao:['secretaria','lider'],
@@ -707,7 +711,7 @@ window.supabase={
     await call('Input.dispatchKeyEvent',{type:'keyUp',key:'Enter',code:'Enter',windowsVirtualKeyCode:13});
     await until("document.getElementById('jornada-termo').open&&document.activeElement===document.querySelector('#jornada-termo summary')");
     assert.match(await evaluate("document.querySelectorAll('.gn-walk-node')[3].getAttribute('aria-label')"),/Termo Genesiano: Pendente/,'estado em texto além da cor');
-    assert.match(await evaluate("document.getElementById('jornada-trilha').innerText"),/Aulas concluídas: 1, 2, 3 de 3[\s\S]*Li e aceito o Termo do Genesiano/,'Termo pelo fluxo existente da Trilha');
+    assert.match(await evaluate("document.getElementById('jornada-trilha').innerText"),/Aulas concluídas: 1, 2, 3 de 3[\s\S]*Mentor: Mentor fictício[\s\S]*Li e aceito o Termo do Genesiano/,'Termo pelo fluxo existente da Trilha');
     assert.match(await evaluate("[...document.querySelectorAll('.gn-panel h2')].find(h=>h.textContent==='Acolhimento e comunhão').parentNode.innerText"),/Connect[\s\S]*Café[\s\S]*GC/);
     assert.equal(await evaluate("/Sala Pastoral|dispensa|null|undefined/.test(document.querySelector('.gn-content').innerText)"),false,'sem dado pastoral confidencial');
     assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true,'Minha jornada sem rolagem horizontal '+width);
@@ -1127,6 +1131,21 @@ window.supabase={
   await evaluate("window.confirm=()=>true;location.hash='#trilha'");
   await until("document.querySelector('.gn-connect-title h1')?.textContent==='Trilha e Gabinete'&&document.querySelector('.gn-connect-body').textContent.includes('Aluno fictício')");
   assert.match(await evaluate("document.querySelector('.gn-connect-body').textContent"),/Aguarda Gabinete.*Contato do Connect sem cadastro/s);
+  // DIR-TRILHA-FECHAMENTO: pendência sem mentor, designação pela liderança, linha do tempo única e extrato manual.
+  assert.match(await evaluate("document.querySelector('.gn-connect-body').textContent"),/Sem mentor.*Pendência: sem mentor designado/s);
+  await evaluate("[...document.querySelectorAll('.gn-connect-body [data-pessoa=g1] button')].find(b=>b.textContent==='Designar mentor').click()");
+  await until("document.querySelector('.gn-connect-body [data-pessoa=g1] [name=mentor]')");
+  await evaluate("(()=>{const f=document.querySelector('.gn-connect-body [data-pessoa=g1] [name=mentor]').form;f.elements.mentor.value='pm';f.requestSubmit()})()");
+  await until("testRequests.some(([name,args])=>name==='trilha_mentor_definir'&&args.campus==='bahia'&&args.pessoa==='g1'&&args.contato===null&&args.mentor==='pm')");
+  await evaluate("[...document.querySelectorAll('.gn-connect-body [data-pessoa=g1] button')].find(b=>b.textContent==='Linha do tempo').click()");
+  await until("document.querySelector('.gn-connect-body [data-pessoa=g1] .gn-trilha-linha')");
+  assert.match(await evaluate("document.querySelector('.gn-connect-body [data-pessoa=g1] .gn-trilha-linha').textContent"),/Aula 2 · Turma 1.*Aula 1 · Turma 2 \(reposição\).*Mentor designado · Mentor fictício · por Líder fictício/s);
+  const antesExtrato=await evaluate("testRequests.length");
+  await evaluate("[...document.querySelectorAll('.gn-connect-body [data-pessoa=g1] button')].find(b=>b.textContent==='Extrato WhatsApp').click()");
+  await until("document.querySelector('.gn-connect-body [data-pessoa=g1] .gn-trilha-extrato textarea')");
+  assert.match(await evaluate("document.querySelector('.gn-connect-body [data-pessoa=g1] .gn-trilha-extrato textarea').value"),/GÊNESIS \| TRILHA[\s\S]*Aulas concluídas: 1, 2, 3 de 3[\s\S]*Termo do Genesiano: pendente[\s\S]*#meuscursos/);
+  assert.match(await evaluate("document.querySelector('.gn-connect-body [data-pessoa=g1] .gn-trilha-extrato a').href"),/^https:\/\/wa\.me\/5575999990005\?text=/);
+  assert.equal(await evaluate("testRequests.length"),antesExtrato,'extrato não dispara nada');
   await evaluate("[...document.querySelectorAll('.gn-connect-body button')].find(b=>b.textContent==='Agendar').click()");
   await until("document.querySelector('.gn-connect-body [name=pastor_id]')");
   await evaluate("(()=>{const f=document.querySelector('.gn-connect-body [name=pastor_id]').form;f.elements.pastor_id.value='pg';f.elements.inicio.value='2027-02-01T09:00';f.elements.fim.value='2027-02-01T10:00';f.elements.local.value='Sala fictícia';f.requestSubmit()})()");
@@ -1137,7 +1156,7 @@ window.supabase={
   await until("testRequests.some(([name,args])=>name==='trilha_curriculo_definir'&&args.curso==='cu1'&&args.edicao==='ed1'&&args.campus==='bahia')");
   for(const width of [320,390]){await setViewport(width,900);assert.equal(await evaluate("document.documentElement.scrollWidth===document.documentElement.clientWidth"),true,'Trilha sem rolagem horizontal em '+width);}
   await setViewport(1440,900);
-  console.log('A15-15/16 · Trilha e Gabinete: navegação, painel por fase, contato sem cadastro, agendamento e currículo: OK');
+  console.log('A15-15/16 · Trilha e Gabinete: navegação, painel por fase, contato sem cadastro, mentor, linha do tempo, extrato manual, agendamento e currículo: OK');
 
   // A15-18/19/20 · Escola do Batismo: navegação por batismo_contexto, painel por fase, confirmação, inscrição, celebração e equivalência.
   await evaluate("window.confirm=()=>true;location.hash='#batismo'");

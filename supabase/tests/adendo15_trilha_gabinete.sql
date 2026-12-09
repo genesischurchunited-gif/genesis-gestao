@@ -298,6 +298,7 @@ begin
   perform set_config('request.jwt.claims',claims[5],true);
   minha:=public.trilha_minha();
   assert minha->>'fase'='concluida' and (minha->>'concluida')::boolean and minha::text not like '%Parecer fictício%', 'Trilha concluída';
+  assert minha->>'concluida_em' is not null and exists(select 1 from jsonb_array_elements(minha->'historico') x where x->>'evento'='concluida'), 'conclusão registrada';
   assert public.gabinete_parecer(b,atend) is null, 'atendido não lê o parecer';
 
   -- Autorizações excepcionais: admin com 2FA recente; sem autoconcessão; liderança sem gestão recusada.

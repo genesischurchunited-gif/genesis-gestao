@@ -1,4 +1,4 @@
--- Reversão de DIR-BATISMO-FECHAMENTO-20261209 (migração 20261209190000_batismo_fechamento).
+-- Reversão de DIR-BATISMO-FECHAMENTO-20261209 (migração 20261209175724_batismo_fechamento).
 -- Restaura as funções da Etapa 06 (rc.9) e de Cursos, remove aprovações, alertas por gatilho e helpers novos.
 -- Aprovações gravadas são descartadas com a tabela: exporte-as antes, se for preciso preservar a evidência.
 -- Inscrições com origem 'secretaria' passam a 'lideranca' antes de restaurar a restrição antiga.

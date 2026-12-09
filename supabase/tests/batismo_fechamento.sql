@@ -146,6 +146,8 @@ begin
   minha:=public.batismo_minha();
   assert (minha->>'liberado')::boolean and minha->>'fase'='liberado' and jsonb_array_length(minha->'aprovacoes')=2
     and minha->>'liberado_em'=linha->>'liberado_em', 'Meu batismo com a mesma decisão: '||minha;
+  assert exists(select 1 from jsonb_array_elements(public.jornada_minha()->'ramos') rr, jsonb_array_elements(rr->'etapas') e
+    where rr->>'nome'='Escola do Batismo' and e->>'etapa'='Liberação por duas aprovações' and e->>'situacao'='realizada'), 'Jornada com liberação';
 
   -- (6) Seleção manual pela liderança, depois da liberação.
   perform set_config('request.jwt.claims',claims[2],true);

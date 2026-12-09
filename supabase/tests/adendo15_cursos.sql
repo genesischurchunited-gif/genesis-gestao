@@ -14,7 +14,8 @@ declare
 begin
   select campus_id,fuso_iana into strict b,fuso from public.campus where codigo='bahia';
   select campus_id into strict r from public.campus where codigo='rio';
-  select componente_id into strict trilha from public.componentes_institucionais where codigo='trilha';
+  -- Motor genérico de Cursos em ministério sem regra própria (a Trilha exige ficha aprovada: DIR-TRILHA-FECHAMENTO, teste trilha_fechamento).
+  select componente_id into strict trilha from public.componentes_institucionais where codigo='escola';
   select componente_id into strict batismo from public.componentes_institucionais where codigo='batismo';
   passado:=to_char((now() at time zone fuso)-interval '2 hours','YYYY-MM-DD"T"HH24:MI');
   passado_fim:=to_char((now() at time zone fuso)-interval '1 hour','YYYY-MM-DD"T"HH24:MI');
