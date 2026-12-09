@@ -1106,3 +1106,8 @@ CLAUDE-ADORACAO-ARTE-DANCA-20261209 | 09/12/2026 Bahia | INÍCIO e PASSAGEM (mes
 - Reversão: supabase/homologacao/reverter-painel-genesianos-serie-filtros.sql + reverter ca89890.
 - Limites: Homologa tem histórico só desde 01/12/2026; sem visão consolidada United (painel por campus, como na RC64).
 - Pendências: decisão do Diretor sobre cadastro direto; vistoria Work e revisão Codex da rc.73 (e rc.63–rc.72). Próximo passo: levantamento somente leitura SOL-PROMOCAO-EIXOS-RECORTE / DIR-DOIS-EIXOS-CONSOLIDACAO. Próxima RC = rc.74 (reler HEAD). Produção intocada (DEC-014). R$ 0.
+
+[09/12/2026] LEITURA · fila do Engenheiro 01 após rc.73 · Engenheiro 01 (Claude)
+- Delta lido até bf7ebb2 (SOL, ARQUITETURA, ENGENHEIRO-02). SOL-PROMOCAO-EIXOS-RECORTE: superado pela SOL-PROMOCAO-INTEGRAL-PREPARACAO, cuja titularidade passou ao Engenheiro 02 com o 01 dispensado ("não acionar nem duplicar o 01"). Não executo levantamento paralelo.
+- DIR-DOIS-EIXOS-CONSOLIDACAO: documental (sem código/banco/deploy); aguarda pacotes da Arquitetura. Teatro e Intercessão V01 (ARQ-TEATRO-INTERCESSAO-PACOTES-V01): aceite visual pendente e engenharia não liberada; novas deliberações seguem DIR-ENG02-NOVAS-DELIBERACOES.
+- Sem ordem nova liberada ao 01. Aguardando: decisão do Diretor (cadastro direto como ingresso; fonte de início efetivo das turmas; Trilha V02 no GitHub; perfis fictícios), vistoria Work e revisão Codex rc.63–rc.73. Próxima RC = rc.74. R$ 0.
