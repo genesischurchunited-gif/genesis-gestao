@@ -1048,3 +1048,13 @@ CLAUDE-ADORACAO-ARTE-DANCA-20261209 | 09/12/2026 Bahia | INÍCIO e PASSAGEM (mes
 - Limites: sem vistoria autenticada com perfis fictícios; sem iPhone real. Secretaria e pastor só abrem a Escola se a sessão já for elegível ao Modo Gestão; nenhum acesso novo criado.
 - Pendências: (a) decisão 5 na ficha administrativa depende de public/pessoas.js (frente do 02); fonte no servidor pronta. (b) criação de celebração e registro de presença não geram evento/alerta. (c) Divulgação e indicadores do Batismo fora desta ordem. (d) Vistoria do Work e revisão do Codex da rc.68.
 - Próximo passo: correção focal do Codex na rc.65 (Arte/Dança: atalho quando a consulta de acesso falha; nova aba perde o identificador), salvo ordem nova. Próxima RC = rc.69 (reler HEAD). Produção intocada (DEC-014). R$ 0.
+
+[09/12/2026] ENTREGA · Correção focal do Codex na RC65 (SOL-ENG01-ADORACAO-ARTE-DANCA-20261209) · Engenheiro 01 (Claude)
+- Origem: sessão manual (Diretor: "segue para fazer todas as suas tarefas"). Pendência registrada no SOL.txt (revisão Codex da RC65: atalho sem confirmação quando a consulta de acesso falha; nova aba perde o identificador). Base 6e0f3e0 (rc.68), fast-forward.
+- Versão/commit: 0.5.8-rc.69 · código 7d4f03d · STATUS 684ad18 · homologacao-adendo-15 = 684ad18. Cloudflare success; rodapé rc.69; index.html e app.js servidos = Git (sha256). Sem migração e sem mudança no servidor.
+- Correção: falha em ministerio_equipes_contexto não libera atalho por ministério (menu, card do eixo, Mapa); link #equipes/<componente_id> lido na abertura, em nova aba e no voltar; troca de aba atualiza o endereço; ministério sem leitura cai no primeiro liberado (equipes.js).
+- Testes: navegador-estabilizacao OK (endereço com ministério, abertura direta após outra aba, troca de aba atualiza endereço, falha da consulta sem atalho); equipes-ministeriais, escala-ministerial, ensaios-worship, repertorio-worship, whatsapp-worship OK. API simulada.
+- Reversão: reverter 7d4f03d. Pendências: vistoria Work (perfis fictícios de Arte/Dança dependem do Diretor) e revisão Codex.
+
+[09/12/2026] INÍCIO · DIR-TRILHA-FECHAMENTO-20261209 · Engenheiro 01 (Claude)
+- Origem: sessão manual. Ordem encaminhada ao 01 no ARQUITETURA.txt (frente existente). Escopo desta sessão: só deltas de servidor independentes do visual (ficha aprovada, mentor, conclusão, histórico na mesma fonte, extrato manual, motor de Cursos compartilhado). Implementação visual aguarda HTML aprovado. Sem duplicar execução; base 684ad18 (rc.69).
