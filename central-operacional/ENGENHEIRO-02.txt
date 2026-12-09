@@ -23,3 +23,117 @@ DIR-CATALOGO-APTIDOES-V01-20261208 | PREFLIGHT CONCLUÍDO EM LEITURA; REVISÃO F
 DIR-CATALOGO-APTIDOES-V01-20261208 | PUBLICADO NO HOMOLOGA | 09/12/2026 Bahia | Parecer focal favorável 34df620. RC66 código 444d07a608a368a88bdc719cf202dd1e39616055, STATUS 4b8d1842c92b4f5045e02602db503cd279a83473, https://homologacao-adendo-15.genesis-gestao.pages.dev/autocadastro/ . Rodapé RC66 e seis ativos servidos conferidos byte a byte com Git. Aplicada somente a migração não destrutiva 20261209150000_catalogo_aptidoes_v01.sql via conector do projeto Homologa parpcubvauslnoxszdis, lançamento 20261209161317. Leitura pós-aplicação 44 opções/6 categorias, sem leitura direta da tabela nem escrita anônima, RPC da aprovação mantida. Focal isolado f276f5d8323d474901d1bd61844d55904d86ae07: matriz de grants, seis negativas (outro campus, sem modo Gestão, atribuição revogada, sessão vencida/incompatível e papel operador), idempotência e auditoria com hash, ator e campus. Matriz publicada da RC12 registra AAL1 na aprovação ordinária; preflight observou esse comportamento e o parecer manda manter o reforço de 2FA separado. Esta publicação não é aceite da aprovação com 2FA em ambiente hospedado nem autoriza uso real; Work pode retomar após comprovado isolamento e sessão fictícia autorizada. Reversão preservadora já ensaiada. Alerta antigo sem ação. Sem produção, outros módulos ou custo adicional.
 
 SOL-PROMOCAO-INTEGRAL-PREPARACAO-20261209 | INÍCIO | 09/12/2026 Bahia | Acionamento manual do Diretor e transferência 5b61aaf confirmados. Engenheiro 02 titular único. Leitura institucional da Central e do PROTOCOLO confirmada no HEAD f4769be809444e6317c931af60a8b2861de9b2cd. Candidata fixada em RC72 960e453/a43a6f3, STATUS 721cf9c; base dos ativos de produção 0.5.6/6c24d7b. Levantamento documental e Git; sem SQL, dados pessoais, mudanças de acesso, produção ou duplicação do 01. R$ 0.
+
+
+SOL-PROMOCAO-INTEGRAL-PREPARACAO-20261209 | PASSAGEM: PLANO ENTREGUE, PROMOÇÃO BLOQUEADA | 09/12/2026 Bahia
+Titularidade: Engenheiro 02, exclusivamente preparação, transferência 5b61aaf e INÍCIO 2ce8ba36463e7ecb114a4a3acf1fa52bd48bfb69. Acesso institucional ao GitHub confirmado. Não acionar nem duplicar o 01. Candidata congelada: STATUS 721cf9c37c24a7851514f9e557ea04f985a2571d, ativos a43a6f39989e7d6506fbb2742eaa4c835dffb74e, código 960e453. Produção registrada 0.5.6/6c24d7b8d90b450dc1d7262d4a0587470056ae6a; main 762815e1ca01b26d4c708cee72e6363480e8791c está 2 commits à frente dos ativos (6 arquivos documentais, nenhuma migração). O plano não transforma um HEAD documental em prova do estado do banco.
+
+1. PRIMEIRO BLOQUEIO E INVENTÁRIO
+O banco de produção não tem, nas fontes consultadas, extrato contemporâneo de versões aplicadas, equivalências e esquema-base sem dados para o ensaio do lote. A publicação 0.5.6 documenta 20261203232112/32115/32117; a 0.5.5 documenta 20261203223353. A auditoria de isolamento de 07/12 registra 32117 como última naquela leitura, sem comprovar todos os itens anteriores ou o estado de agora. Os quatro renomes no Git têm blobs idênticos aos da base 0.5.6. A migração histórica 20261129172623 mudou só pela remoção de um ponto e vírgula isolado após comentário; preservar o histórico. A 20261203185258 (pacote 0.5.0), 20261203195113 e 20261203214049 aparecem como novas no Git, mas antecedem o marco documentado. Confirmar se cada efeito já existe, por versão, equivalência e esquema; não reaplicar por data/nome nem presumir que estão aplicadas. A RC66 de Aptidões tem o arquivo Git 20261209150000 e o evento de homologação 20261209161317, conforme entrega. Tratar como alias a reconciliar, sem duplicar a carga.
+Comparação completa por segmentos 6c24d7b..739c716 (293 arquivos, 59 caminhos de migração), 739c716..fa27ee9 (89, 18), fa27ee9..a43a6f3 (58, 10). A comparação única atingiu 300 arquivos e omitiu caminhos. Seguem 87 blobs conferidos no SHA fixado: 1 modificado histórico, 4 renomes já documentados, 3 adições anteriores ao marco a reconciliar, 3 exclusivos de homologação e 76 posteriores candidatas, sujeitas ao histórico efetivo e à revisão de dependências. A ordem abaixo é o inventário proposto, não uma lista pronta para execução. Além das exclusões, há cinco candidatas com DROP/DELETE no nível superior, marcadas; o alerta estático não determina se removem dados e não cobre DML dentro de blocos. Inspecionar esses impactos e os blocos DO, grants, RLS, funções reescritas e objetos dependentes antes de liberar.
+
+2. SEQUÊNCIA E CONTROLES DE PROMOÇÃO
+a) Congelar exatamente os SHAs e obter, pelo detentor institucional autorizado em etapa distinta, metadados do catálogo de versões, esquema sem dados, configuração efetiva e versão do motor/ extensões, sem senhas no Git ou chat. Classificar cada linha do inventário: aplicada/equivalente, pendente, exclusiva Homologa ou divergente. Não editar o registro de migrações para simular aplicação. Alias e estratégia de histórico para as excluídas precisam de decisão da Arquitetura. Confirmar R$ 0 com a capacidade existente e não criar ambiente pago.
+b) Construir pacote por dependência sobre cópia descartável do esquema de produção e fixtures sintéticas. Reusar supabase/isolamento/verificar-migracoes.py, verificar-pacote.mjs e o roteiro sintético; o ensaio antigo não tinha a base completa. Validar a ordem de cada dependência antes do manifesto final. Após a reconciliação inicial: (i) Connect inicial, pastoral e Cadastro Base; (ii) Cursos antes de Trilha/Gabinete, Batismo e Jornada, com designações e revisão Codex; (iii) GC/autocadastro e Worship B4→B1→B2/modo→B3→B5a→B5b, mantendo os DDL de marcação sem sementes; (iv) Nomeações e Zeladoria Z1→Z2→Z3→Master/alertas e Z4/correções→Z5→ambientes→limpeza→mutirões/frequência/painel; (v) catálogo de Adoração/idade, autocadastro/dados jurídicos, busca e Aptidões; (vi) Connect RC67, Batismo RC68, Trilha RC70, 3 migrações do Batismo RC71 em ordem (220353→220519→220644) e Connect RC72. As quatro trocas do A14 ficam na base, se equivalência comprovada. Manter a ordem fina por versão após as dependências, sem saltar correções intermediárias.
+c) Ensaiar cada lote transacional quando compatível, com tempo/locks, verificações de definição, ausência dos cenários excluídos e invariantes agregados da base sintética. Fechar teste de regressão no preparador, aceite do Work em ambiente fictício isolado e nova revisão independente do Codex apenas no delta e lacunas. RC70 tinha parecer parcial e nenhum aceite autenticado. RC71/72 têm evidência de Engenharia, ainda sem aceite independente nesta passagem. Revisar escopo de campus, precedência dos acessos, 2FA aplicável e proteção/privacidade de leitura da Secretaria, além de Batismo, Trilha, Worship e navegação. A aprovação do autocadastro e as lacunas de 2FA não ficam validadas por esta preparação.
+d) Montar pacote de ativos com política de domínio fechada; preservar o projeto Supabase de produção, chaves públicas próprias, CSP, URLs de confirmação/recuperação e serviços/entrega de e-mail, cookies, segredos e permissões do destino. Conferir produção, Homologa e domínio desconhecido com o teste config-ambientes. Nada de incorporar configuração privilegiada, dados de teste, previews ou acessos do Homologa. Congelar também versão do deploy anterior e capturar identidade dos ativos. Em etapa autorizada, aplicar esquema compatível primeiro e publicar os ativos depois, somente quando os gates abaixo estiverem verdes, com verificação de versão, hashes e invariantes sanitizados após cada etapa. A atualização futura continua no Homologa com autorização nominal distinta.
+
+3. CONTAS, CADASTROS, HISTÓRICO E EXCLUSÃO
+Produção é a fonte dos registros existentes. Preservar IDs e relacionamentos Auth→usuário→pessoa, perfis/campus, sessões/MFA conforme seus contratos, aceites e versões, documentos, históricos e auditoria. Nenhum dump de Homologa como origem do banco de produção; nenhum upsert cego, truncamento, recriação de contas existentes, sobreposição de autoridade ou elevação de permissões. Testar recuperação do login e negativa entre campi com perfis sintéticos antes de qualquer abertura. Reconciliação de cadastros humanos existentes somente no Homologa é um lote separado, condicionado à decisão e base autorizada. Prévia sem escrita deve classificar já existente, exclusivo validado e conflito; correspondência por identificador confiável e validado, sem inferir por nome ou e-mail sozinho. Manter ID de produção para correspondentes, mapear FKs explicitamente e preservar histórico por evento/origem e idempotência; conflito, aceite incompatível, identidade incerta ou duplicidade ficam em quarentena para validação. Para exclusivos, comprovar vinculação/migração de identidade por mecanismo suportado, sem recadastro quando viável e sem copiar sessões, senhas em claro, tokens, MFA ou privilégios. Se o mecanismo não for comprovado, não migrar essas identidades até decisão. Nenhuma leitura de dados pessoais nesta rodada.
+Excluir do pacote 20261207110523, 20261207110847, 20261207115052, cenários, credenciais e scripts de supabase/homologacao ou tests como forward. 20261207051706 só adiciona a marcação e deve iniciar vazia em produção. Para qualquer lote seletivo, permitir exclusivamente registros humanos validados, verificar marca estruturada e fechar toda dependência (Auth/identidades, vínculo, fichas, aceites, histórico, escalas, termos, permissões e demais derivados). O levantamento histórico aponta também contas fictícias antigas sem marca; domínio e nome servem só para sinalizar, nunca para decidir exclusão. IDs incertos e derivados ficam fora. Preservar auditoria preexistente, não limpar Homologa nem apagar registros em produção por inferência. Antes/depois conferir contagens por classe/campus e ausência de cenário, credenciais e marcas de teste no destino, sem retornar PII. 
+
+4. BACKUP, RESTAURAÇÃO E ABORTO
+Antes de uma execução nominal, comprovar backup consistente e cifrado em custódia institucional, com integridade registrada e cobertura de banco, Auth (incluindo identidades/fatores quando suportados), Storage/objetos e configuração fora do dump, além do SHA/deploy anterior. Verificar disponibilidade dentro de R$ 0; aprovar RPO/RTO e janela de corte conforme tempo real do ensaio, sem prometer tempo nem presumir que o backup cobre Auth, Storage ou segredos. Ensaiar restauração em destino descartável separado, demonstrar logins sintéticos, integridade de IDs/FKs, histórico, permissões e contagens. Se restauro completo de parte crítica não for comprovado, abortar antes do corte.
+Se o deploy falhar após esquema aditivo compatível, restaurar primeiro os ativos 0.5.6 e preservar o estado do banco; validar compatibilidade antes. Se houver escrita nova, congelar alterações na janela autorizada, registrar delta com autoria/hora, preferir correção compatível ou reversão que mantenha dados e harmonize o cliente. A reversão versionada de Trilha exclui mentorias, conclusões e histórico. É vedada como rollback direto após uso: manter as estruturas ou preservar e ensaiar reaplicação dos registros e vínculos antes de alterar DDL. Snapshot não deve sobrescrever transações posteriores: se restauração integral for indispensável, restaurar primeiro em destino separado e demonstrar resgate/reconciliação do delta. Sem prova, abortar promoção. Critérios de interrupção: deriva de manifestos, falha de restauração, alteração de identidade/contagem inesperada, acesso cruzado, falha de 2FA aplicável, dados de teste ou erro de migração/ativo.
+
+5. RESPONSÁVEIS E PRÓXIMA PASSAGEM
+Arquitetura/Sol: validar o manifesto reconciliado e exclusões, regras e trilha de auditoria, confirmar o executor nominal (DEC-014/PROTOCOLO ainda nomeiam Claude; titularidade do 02 hoje só abrange preparação), acesso mínimo e autorização específica do Diretor à versão/SHA/destino após as evidências. Codex/Work: aproveitar o RC70; atualizar parecer e aceite para RC72 com foco em RC71/72 e lacunas, sem repetir a rodada ampla. Primeiro insumo objetivo: evidência institucional atual do catálogo efetivo de migrações e esquema-base sem dados, por canal seguro e em etapa autorizada. Depois, manifesto executável e ensaio de restauração preservadora. Evidências existentes: docs/producao-0.5.5.md, docs/producao-0.5.6.md, docs/isolamento-dados-ficticios-producao.md, supabase/isolamento/, STATUS 721cf9c, CODEX.txt e WORK.txt (triagem RC70), CLAUDE.txt (RC71/72) e reverter-trilha-fechamento.sql. Nenhum SQL remoto, dados reais, conta, permissão ou deploy nesta rodada. R$ 0.
+
+INVENTÁRIO RC72 CONTRA ATIVOS 0.5.6 | caminho em supabase/migrations/ | blob Git RC72 | classificação proposta
+01 20261129172623_incremento_01_perfis_consentimento_batismo.sql | c5868a6e0ffe674f76bbbbc83e1b025f45fe0ba8 | HISTÓRICO-NÃO REAPLICAR
+02 20261203185258_promocao_0_5_0.sql | 1704b9bb73fca9d066bd6208fd6d77756d731f72 | RECONCILIAR BASE
+03 20261203195113_adendo12_servico_voluntario_contagem.sql | a1d470c070e531ef4d88d6ee14e2a0bd91445508 | RECONCILIAR BASE
+04 20261203214049_meu_cadastro_listas_e_atualizacao_parcial.sql | 3c256617b0b048b9a099ea8fd4e5ac8e1219dc25 | RECONCILIAR BASE
+05 20261203223353_adendo14_campus_vinculo_inicial.sql | ab53e1bda39c4010588bbba4d0391a057021b8b1 | RENOME-JÁ REGISTRADO | origem 20261203223208_adendo14_campus_vinculo_inicial.sql
+06 20261203232112_adendo14_mapa_e_visibilidade_agenda.sql | 313f65e490b6f8dbf0c3b9d13e8d180e1cb64836 | RENOME-JÁ REGISTRADO | origem 20261203224322_adendo14_mapa_e_visibilidade_agenda.sql
+07 20261203232115_adendo14_consulta_escalas_comunicacao.sql | 873400388cc63a2072adeba6e2eff5dbd3626999 | RENOME-JÁ REGISTRADO | origem 20261203224425_adendo14_consulta_escalas_comunicacao.sql
+08 20261203232117_adendo14_alertas_revisao_processos.sql | 1212bcfabce36c1c97494519b4fb5aeda991bfc4 | RENOME-JÁ REGISTRADO | origem 20261203224812_adendo14_alertas_revisao_processos.sql
+09 20261204202802_adendo15_connect_interno.sql | a2517f572724947987eb70bafade2aa0d55c7b08 | CANDIDATA
+10 20261204204441_adendo15_connect_tres_tentativas.sql | bfce31fc1e2c13cf2befb4a6b121e48f863da1d9 | CANDIDATA
+11 20261204204456_adendo15_connect_tentativas_horario.sql | 8a0f19b3af3dbf2ddd54de94418cf8888558656b | CANDIDATA
+12 20261204213239_adendo15_connect_encaminhamentos_gc.sql | 4bed434c4b993226a052f5c238dd98fc43365be1 | CANDIDATA
+13 20261204231851_adendo15_connect_publico_biblioteca.sql | 483b0faed35f41f63927da5918eaa93555a13a84 | CANDIDATA
+14 20261204234348_adendo15_connect_publico_janela.sql | a5d2845536ec25b6229d25d568d89ca9cc14d420 | CANDIDATA
+15 20261204234855_adendo15_connect_origem.sql | 822eb4ffacbb88a49ae688c8640c559c08fcdd3c | CANDIDATA
+16 20261205002705_adendo15_equipe_pastoral_cafe.sql | e83cc6975fc43c178b44e2a492aa7a769eeb5728 | CANDIDATA
+17 20261205002916_adendo15_pastoral_nulos.sql | 6424d9c26c5df93aa32615ba0bb7840cb27fedd4 | CANDIDATA
+18 20261205004455_a15c01_preparo_instagram.sql | cbc238ce652c92141e8ab2ee4d238721f4109997 | CANDIDATA
+19 20261205004456_a15c01_cadastro_base.sql | 918df841de0c71a4068e1779947f79a82409866f | CANDIDATA
+20 20261205004942_a15c01_redes_url.sql | c369190e349cd0a8a397ecf508b7de8e2fd3b203 | CANDIDATA
+21 20261205005222_a15c01_alerta_titulo.sql | 111d6b2d914a062f834aa2545dbe5baf3224c4cd | CANDIDATA
+22 20261205005839_a15c01_connect_canais.sql | 57d6c1ad5032fd7c33f222ed2697518342e1f0a7 | CANDIDATA
+23 20261205010605_a15c01_redes_campus.sql | 4fdc2bfcbdda758f0a7e95b0f7d2c4c9667ebcf2 | CANDIDATA
+24 20261205012900_adendo15_cursos.sql | e184944f720e728f65f80059d6990df0df544172 | CANDIDATA
+25 20261205122246_adendo15_cursos_variaveis.sql | 3074ccfd7055bf6b7dc18b5f430769d80147ab3f | CANDIDATA
+26 20261205122804_adendo15_cursos_inscricao_propria.sql | fa0815989a485e115c5887aab2d3d29262d13d9a | CANDIDATA
+27 20261205131013_oe02_correcoes_codex.sql | 49db6fb241537871d0ea7600c92cfe410e57e6a7 | CANDIDATA · DESTRUTIVO A REVISAR
+28 20261205133702_adendo15_trilha_gabinete.sql | f10587d183b7f0b7bad2c85f14e96702789aff8e | CANDIDATA
+29 20261205160001_adendo15_batismo.sql | 606c2d0fdd4dd2f35670d71e0315182498138009 | CANDIDATA
+30 20261205202136_co0006_liderancas.sql | c3b9c2ce4081701f0a581358b15fa8c4ca7743b1 | CANDIDATA · DESTRUTIVO A REVISAR
+31 20261205202556_co0006_modo_lideranca_ministerial.sql | 296f5e0c93099125a3bb71a960fcffb8c5e289d1 | CANDIDATA
+32 20261205204736_adendo15_jornada.sql | 3c86555006c873035bfbcbda5d03b54a98e8c28a | CANDIDATA
+33 20261206042756_comunicacao_gestao_sem_pessoa.sql | 731a77f1c0da4693196edcadc8222a6322c2d21c | CANDIDATA
+34 20261206101339_adendo15_connect_indicadores_consolidado.sql | 9e22c128916f3209c7df878c3482e72e552081f6 | CANDIDATA
+35 20261206103756_adendo15_connect_indicadores_filtros.sql | ca6938590b8edcc08c0e445498f5c66629a31dcb | CANDIDATA · DESTRUTIVO A REVISAR
+36 20261206105907_gc_inclusao_sem_concordancia.sql | 7705c30ad20bed2d8c1388f287800e1bed102db4 | CANDIDATA
+37 20261206110754_gc10_acumulo_pastor_supervisor.sql | 18b21845271f6305f49b50dc4dfabe19e8cbc399 | CANDIDATA
+38 20261206122523_gc_quero_participar.sql | a964f94f21bf6ea1b1ba496909ec114f68bd046b | CANDIDATA
+39 20261206130608_gc_organograma_ids_papel.sql | 801e052a9facffc6bcc4b58b4d4a652cbedd2530 | CANDIDATA
+40 20261206134806_autocadastro_conta_sem_ficha.sql | 12e37d6090c55f8232f425718238b7d7705758a1 | CANDIDATA
+41 20261206153049_worship_b4_catalogo_vocal_instrumental.sql | 6871a1d70fba5aefa69baaf3b7c45346dc29fd47 | CANDIDATA
+42 20261206154143_worship_b1_vinculos_funcoes.sql | 99a67a7a989e06b76eb85e63ecee94104d3c4ebb | CANDIDATA
+43 20261206155612_worship_b2_escala_ministerial.sql | adcf8a0ed80ac2658f8f3435b365c6f96d654569 | CANDIDATA
+44 20261206160129_worship_b2_escala_modo_genesiano.sql | a25f2100aaa67dd56620d365519817efb8b4a7c9 | CANDIDATA
+45 20261206161904_worship_b3_permutas.sql | 123f46fd449b3bfb3d122394cbbb0e7b5b4a8f54 | CANDIDATA
+46 20261206163618_worship_b5a_catalogo_repertorio.sql | 0cc078619837f315e9be08bc40937a7312578ff9 | CANDIDATA
+47 20261206164043_worship_b5a_homologar_parametro.sql | 4b88c6e0b8a7ea5aee3921054d710580f4d31598 | CANDIDATA
+48 20261206165906_worship_b5b_ensaios.sql | 486510f3014aa8ceb41b25003312d2a9d4d5aea5 | CANDIDATA
+49 20261207051706_registros_ficticios_marca.sql | 49a69bdea63d5157126183e92c9df894bff9b250 | CANDIDATA
+50 20261207110523_piloto_worship_cenario_ficticio.sql | 946f88ead258f7c0e2410efad99931a757465752 | EXCLUIR
+51 20261207110847_piloto_worship_unifica_marcador_ficticio.sql | 719ba9ca320599e83abd8f87a7ddd15447175290 | EXCLUIR
+52 20261207115052_contas_teste_credenciais.sql | f81db4ff651111cfefd7f66c30875db0e6d27cdf | EXCLUIR
+53 20261207124310_nomeacoes_gestao.sql | 64fba21ac2b776f5fe15e141401283d4d94fe25d | CANDIDATA
+54 20261207132816_gc_quero_participar_menores.sql | ce2a57bbd116e14987e65c1686d65e962a44505a | CANDIDATA
+55 20261207134321_zeladoria_z1_estoque.sql | 4afde65ca35813a44dd6fb682240fea65af04455 | CANDIDATA
+56 20261207144300_zeladoria_z1_designado_idempotencia.sql | 292d5541822d4176a57dfa1c2c57a2fdf8b431ba | CANDIDATA
+57 20261207150234_zeladoria_z2_patrimonio.sql | ec8eb3edd67d8b6ace926343b0e54bca58998841 | CANDIDATA
+58 20261207161939_nomeacoes_secretaria_permissao.sql | 5b61139d18cb6c1459cc5d6a922432fb0dd6dbbf | CANDIDATA
+59 20261207175050_zeladoria_z3_inventario.sql | 3bdf2ac0ded233dbf801829e33c51d73de11cddb | CANDIDATA
+60 20261207181257_zeladoria_master_alertas.sql | c2b1cb676746aa3c56ffcbb2ae8ff32faeb9b34c | CANDIDATA
+61 20261207182252_zeladoria_z4_emprestimos.sql | 54289ac27cc0a218e3ddc647b9005adfeb19c9b2 | CANDIDATA
+62 20261207182521_zeladoria_z4_devolver_correcao.sql | 10220c41809adee16cc44afe11d4e38d65051e54 | CANDIDATA
+63 20261207182800_zeladoria_z4_contexto_entrega.sql | 4bbbbd457279fa791bb9910498f9c524be525ae0 | CANDIDATA
+64 20261207191914_nomeacoes_secretaria_revogacao_automatica.sql | 00e217483f70bbac59b5ea86aba28bb65d7430ba | CANDIDATA
+65 20261207200536_zeladoria_z5_manutencao.sql | 592574fecd854c400b496af99fae6c70d3134403 | CANDIDATA
+66 20261207203715_zeladoria_z5_alinhamento.sql | 937015834d2349ba42e38f1efd06d8efe2f8aee4 | CANDIDATA · DESTRUTIVO A REVISAR
+67 20261207211336_zeladoria_a16_14_ambientes.sql | da5199d84f34d1ed9ea6e125d225a75e74fe4dbf | CANDIDATA
+68 20261207211912_zeladoria_a16_14_titulo_publico.sql | e2c03d0a43cd7857b5263671e93741fefe466fe1 | CANDIDATA
+69 20261207215944_zeladoria_a16_15_limpeza.sql | d5a39f9c3b95a8e7837a9b7ea2f53f2292dca6de | CANDIDATA
+70 20261207223000_zeladoria_a16_16_mutirao.sql | 9206ef0e1a875570a2a732d934e5630d9ef4c932 | CANDIDATA
+71 20261208031024_zeladoria_a16_17_frequencia.sql | 750fbccce05ec53346155332303bb01b8b1055a8 | CANDIDATA
+72 20261208034033_zeladoria_a16_19_painel.sql | 0d0435add105d8c6b1e325eaa61475c2dc7df1c4 | CANDIDATA
+73 20261208034145_catalogo_adoracao_danca_teatro.sql | ac89b77285985334a39f97a154438cc0ccd50fd1 | CANDIDATA
+74 20261208151622_catalogo_adoracao_natureza_ministerio.sql | aff6b084f12fa18ec355f6f17c4a80f68878d12f | CANDIDATA
+75 20261208183733_obrigatorios_autocadastro_publico.sql | d710bd1194ec9ba9a8e2b33e8c9890ec3a430487 | CANDIDATA
+76 20261208184845_autocadastro_busca_familiar.sql | 628c7644fab26444ca4a085d9eed3fd5319693be | CANDIDATA
+77 20261208185946_busca_familiar_retorno.sql | d6525a812f74536a4a9ef388f1ef6e1ca59476ec | CANDIDATA
+78 20261208190605_campus_dados_juridicos.sql | 04aca5cb88869ef22ced503dfc966e83c6a505ff | CANDIDATA
+79 20261208193947_busca_interna_sem_acento.sql | c2fca3f162fda296c288091647bac090e3dbca76 | CANDIDATA
+80 20261209150000_catalogo_aptidoes_v01.sql | f991c4f7365b8c419c96f3b3e97245338705c3a4 | CANDIDATA · ALIAS HOMOLOGA 20261209161317
+81 20261209170112_connect_reabertura_retorno.sql | 288f50bc6ab81047af1cd6e37242016867fe53f8 | CANDIDATA · DESTRUTIVO A REVISAR
+82 20261209175724_batismo_fechamento.sql | 52f629e0ec0d318076d138729b400240381d057b | CANDIDATA
+83 20261209202329_trilha_fechamento.sql | 661530b3b80a4474989de654c66df8b051f235bc | CANDIDATA
+84 20261209220353_batismo_divulgacao.sql | 7f3edac9db5436f56e59328774ad080feaddc222 | CANDIDATA
+85 20261209220519_batismo_divulgacao_ajuste.sql | cbc5e70bd52751d9ce685b48220815ad0aa71aab | CANDIDATA
+86 20261209220644_batismo_divulgacao_remarcacao.sql | 1dbd9e17ad66534cdcfb038848eebbf39bdd9339 | CANDIDATA
+87 20261209225646_connect_secretaria_consulta.sql | 8494f735272aae54da044700bd053815e49753e8 | CANDIDATA
