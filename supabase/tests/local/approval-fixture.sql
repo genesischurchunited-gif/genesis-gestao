@@ -21,7 +21,7 @@ alter table genesis_private.vinculos_pessoa_campus add column vinculo_id uuid de
 create table genesis_private.liderancas_eixo(pessoa_id uuid,vinculo_local_id uuid,inicio_em timestamptz,fim_em timestamptz);
 create table genesis_private.gcs(gc_id uuid,campus_id uuid);
 create table genesis_private.gc_liderancas(pessoa_id uuid,gc_id uuid,inicio timestamptz,fim timestamptz);
-create table genesis_private.gc_coordenacoes(coordenador uuid,supervisao uuid,inicio timestamptz,fim timestamptz);
+create table genesis_private.gc_coordenacoes(coordenador uuid,supervisao uuid,campus_id uuid,inicio timestamptz,fim timestamptz);
 create table genesis_private.gc_supervisoes(id uuid,pastor uuid,supervisor uuid,campus_id uuid,inicio timestamptz,fim timestamptz);
 create table genesis_private.comunicacao_equipe(pessoa_id uuid,campus_id uuid,papel text,inicio timestamptz,fim timestamptz);
 create table genesis_private.connect_equipe(pessoa_id uuid,campus_id uuid,inicio_em timestamptz,fim_em timestamptz);
@@ -101,36 +101,7 @@ begin
   return null;
 end $function$;
 
-CREATE OR REPLACE FUNCTION genesis_private.permite(acao text, alvo uuid)
- RETURNS boolean
- LANGUAGE sql
- STABLE SECURITY DEFINER
- SET search_path TO ''
-AS $function$
-select not genesis_private.modo_genesiano_ativo()
- and exists (select 1 from auth.sessions s where s.id::text=auth.jwt()->>'session_id' and s.user_id=auth.uid()
-   and (s.not_after is null or s.not_after>statement_timestamp()))
- and exists (
- select 1 from genesis_private.atribuicoes_acesso a
- where a.usuario_id=genesis_private.ator() and a.revogado_em is null
- and a.inicio_em <= statement_timestamp()
- and (alvo is null or exists(select 1 from public.campus c where c.campus_id=alvo and c.ativo))
- and ((acao='catalogo' and alvo is null) or a.escopo='global' or (alvo=a.campus_id and exists(select 1 from public.campus c where c.campus_id=a.campus_id and c.ativo)))
- and case acao
- when 'catalogo' then alvo is not null or a.escopo='global' or exists(select 1 from public.campus c where c.campus_id=a.campus_id and c.ativo)
- when 'ler' then a.papel in ('visualizador','operador','admin_campus','united_gestao','united_leitura')
- when 'escrever' then a.papel in ('operador','admin_campus','united_gestao')
- when 'gestao' then a.papel='united_gestao'
- when 'acessos' then a.papel='united_acessos'
- when 'auditar' then a.papel='auditor'
- else false end
- and (acao not in ('gestao','acessos','auditar') or (
- coalesce(auth.jwt()->>'aal' in ('aal1','aal2'),false) and exists (
- select 1 from auth.sessions s where s.id::text=auth.jwt()->>'session_id'
- and s.user_id=auth.uid() and (s.not_after is null or s.not_after>statement_timestamp())
- )))
-)
-$function$;
+
 
 CREATE OR REPLACE FUNCTION genesis_private.sessao_elegivel_para_modo()
  RETURNS uuid
@@ -193,6 +164,37 @@ CREATE OR REPLACE FUNCTION genesis_private.modo_genesiano_ativo()
 AS $function$
  select not exists(select 1 from genesis_private.sessoes_modo_gestao m
    where m.sessao_id=genesis_private.sessao_elegivel_para_modo())
+$function$;
+
+CREATE OR REPLACE FUNCTION genesis_private.permite(acao text, alvo uuid)
+ RETURNS boolean
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+select not genesis_private.modo_genesiano_ativo()
+ and exists (select 1 from auth.sessions s where s.id::text=auth.jwt()->>'session_id' and s.user_id=auth.uid()
+   and (s.not_after is null or s.not_after>statement_timestamp()))
+ and exists (
+ select 1 from genesis_private.atribuicoes_acesso a
+ where a.usuario_id=genesis_private.ator() and a.revogado_em is null
+ and a.inicio_em <= statement_timestamp()
+ and (alvo is null or exists(select 1 from public.campus c where c.campus_id=alvo and c.ativo))
+ and ((acao='catalogo' and alvo is null) or a.escopo='global' or (alvo=a.campus_id and exists(select 1 from public.campus c where c.campus_id=a.campus_id and c.ativo)))
+ and case acao
+ when 'catalogo' then alvo is not null or a.escopo='global' or exists(select 1 from public.campus c where c.campus_id=a.campus_id and c.ativo)
+ when 'ler' then a.papel in ('visualizador','operador','admin_campus','united_gestao','united_leitura')
+ when 'escrever' then a.papel in ('operador','admin_campus','united_gestao')
+ when 'gestao' then a.papel='united_gestao'
+ when 'acessos' then a.papel='united_acessos'
+ when 'auditar' then a.papel='auditor'
+ else false end
+ and (acao not in ('gestao','acessos','auditar') or (
+ coalesce(auth.jwt()->>'aal' in ('aal1','aal2'),false) and exists (
+ select 1 from auth.sessions s where s.id::text=auth.jwt()->>'session_id'
+ and s.user_id=auth.uid() and (s.not_after is null or s.not_after>statement_timestamp())
+ )))
+)
 $function$;
 
 CREATE OR REPLACE FUNCTION genesis_private.pessoas_admin(cid uuid)
