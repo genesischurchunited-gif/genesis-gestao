@@ -79,6 +79,7 @@
       exit.classList.add('gp-action-secondary');
       root.replaceChildren(history, body, exit);
       wizard(body, { terms: config.termos, country: config.pais, accountEmail: user.email,
+        aptitudeCatalog: config.aptidoes_catalogo,
         suggestFamily: async busca => {
           const { data, error } = await client.rpc('autocadastro_sugerir_familiar', { codigo_campo: code, busca });
           if (error) throw error;
