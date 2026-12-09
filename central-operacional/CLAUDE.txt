@@ -1130,3 +1130,13 @@ CLAUDE-ADORACAO-ARTE-DANCA-20261209 | 09/12/2026 Bahia | INÍCIO e PASSAGEM (mes
   (i) A cor proposta #a24b19 não é token do app. Tokens vigentes: --gn-orange-ink #ad4d14 (claro) / #ffac70 (escuro), destaque #e98236, cabeçalho #151515. Na implementação usar os tokens vigentes, salvo decisão em contrário.
 - Lacunas técnicas a registrar no início: contrato da apresentação pontual (c); extensão do ensaio a Dança/Teatro (b); nome/finalidade do aviso LGPD da Intercessão (f).
 - Pendências: aceite visual humano dos dois HTMLs, liberação da Arquitetura e confirmação de titularidade pela Sol. Ao iniciar: reler HEAD, rc.74, sem misturar com a RC72 candidata de produção (frente do 02). R$ 0.
+
+[09/12/2026] ENTREGA · rc.74 · DIR-PAINEL-GENESIANOS-SERIE-MENSAL-20261209 · decisão do Diretor sobre cadastro direto · Engenheiro 01 (Claude)
+- Origem: sessão manual; resposta direta do Diretor à fila do 01 ("3- sim": cadastro feito já como Genesiano conta como novo ingresso). Delta da Central lido até 60e98a3 (ARQUITETURA 5daa3cf, SOL 60e98a3).
+- Regra: "novos" = pessoas distintas com o primeiro registro Genesiano no mês, inclusive cadastro direto (sequencia=1), com vínculo no campus. Transferência e reativação continuam fora. Campo e nota "sem data de ingresso comprovada" da rc.73 removidos. Ativos e cards filtrados sem mudança.
+- Migração 20261209233330_painel_genesianos_serie_cadastro_direto (substitui só painel_genesianos_serie; grants preservados: anon sem execução, authenticated com execução).
+- SHA: código 5e1abc8, docs c67e708, STATUS cbdeef1 = homologacao-adendo-15 = claude/adoring-ride-js7vw0. Deploy conferido: rodapé rc.74; index e app.js com sha256 igual ao Git.
+- Testes: painel_genesianos_serie_filtros.sql TESTE_OK (novos M-3 = 2: reativado P6 uma vez + cadastro direto P2; M-2 = 2; campo removido; demais casos e negativas mantidos); navegador-estabilizacao exit 0 (sem bloco do autocadastro do 02); reversão REVERSAO_OK, estado conferido intacto. Safari real ⚪.
+- Reversão: supabase/homologacao/reverter-painel-genesianos-serie-cadastro-direto.sql (restaura função da rc.73) + reverter 5e1abc8.
+- Teatro e Intercessão V01: aceite visual registrado pela Arquitetura (DIR-ACEITE-VISUAL-TEATRO-INTERCESSAO-V01-20261209) e confirmado ao 01 pelo Diretor ("1- autorizado"). Engenharia continua aguardando a liberação específica (Arquitetura/Sol), conforme a própria entrada. Sem início de código.
+- Aguardando do Diretor: fonte do início efetivo das turmas do Batismo, Trilha V02 no GitHub, perfis fictícios ("vou fazer ainda"). Vistoria Work e revisão Codex rc.63–rc.74. Próxima RC = rc.75 (reler HEAD). Produção intocada (DEC-014). R$ 0.
