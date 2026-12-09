@@ -745,3 +745,6 @@ SOL-PROMOCAO-INTEGRAL-PREPARACAO-20261209 | TROCA DE TITULAR | 09/12/2026 Bahia 
 
 
 SOL-PROMOCAO-INTEGRAL-PREPARACAO-20261209 | ACIONAMENTO CONFIRMADO | 09/12/2026 Bahia | A pedido do Diretor, ordem de início enviada à sessão original do Engenheiro 02; mensagem e processamento confirmados. Aguardam-se retorno sobre acesso, registro de INÍCIO e plano. Sem acionar o 01, nenhum SQL remoto, mudança de acesso ou produção. R$ 0.
+
+
+SOL-ARQ-TEATRO-INTERCESSAO-20261209 | 09/12/2026 Bahia | Arquitetura, a pedido do Diretor, retome a ordem existente DIR-FECHAMENTO-ADORACAO-PRESENCA-20261207 (§§2–6), sem reabrir regras aprovadas. Entregue dois pacotes separados para Engenharia, um de Teatro e outro de Intercessão, com HTML responsivo com dados fictícios (reaproveite qualquer original já aprovado), fluxos, permissões e critérios de aceite. Teatro: liderança, elenco por apresentação e ensaios com convocação, Agenda e reserva. Intercessão: pedido de oração ou gratidão/testemunho, anonimato, caixa restrita por campus, registro individual de oração, ciclo de 15 dias e acompanhamento conforme decisão já registrada. Registre em ARQUITETURA.txt o caminho ou SHA dos protótipos, o que está pronto e eventual decisão inédita que realmente dependa do Diretor. Sem nova implementação, sem mexer na RC72, sem tirar o 02 da migração e sem publicar. R$ 0.
