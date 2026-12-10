@@ -1144,3 +1144,30 @@ CLAUDE-ADORACAO-ARTE-DANCA-20261209 | 09/12/2026 Bahia | INÍCIO e PASSAGEM (mes
 [09/12/2026] INÍCIO · SOL-ENG01-FILA-CONTINUA-20261209 (1ef2b2b) · Engenheiro 01 (Claude)
 - Origem: sessão manual; ordem direta do Diretor nesta conversa ("lê o commit 1ef2b2b ... começa por Teatro e segue com Intercessão no Homologa ... entrada pública de Intercessão fechada ... Trilha recupera o HTML aprovado ... Batismo encaminha recomendação à Arquitetura"). Delta lido: d7d5200, 491bf3d, 1ef2b2b.
 - HEAD Homologa cbdeef1 (rc.74). Ordem: Teatro → Intercessão (sem entrada pública) → Trilha V02 (localizar original) → Batismo (recomendação) → roteiro de perfis com Work. Item bloqueado é anotado e pulado. Sem produção, sem frente do 02, sem dados reais, R$ 0.
+
+[10/12/2026] ENTREGA · rc.78 · Teatro V01 · SOL-ENG01-FILA-CONTINUA-20261209 · Engenheiro 01 (Claude)
+- Origem: sessão manual; ordem direta do Diretor (fila contínua 1ef2b2b, "Go"). Delta da Central lido até a3daece (perfis e atribuições = Arquitetura; sem ordem nova ao 01).
+- Numeração: o 02 publicou rc.75–77 (4d6d31e) durante a execução; Teatro rebaseado sobre 4d6d31e e renumerado para rc.78. Frente do 02 intocada.
+- Entrega: apresentação pontual (vinculada à Agenda sem duplicar ou atividade única interna), elenco elegível com histórico, ensaios de Dança/Teatro com reserva interna ou local externo, tela Teatro (6 abas), "Minhas apresentações" em Minha escala. Sem audição, sem escala recorrente.
+- Migração 20261210000731_teatro_apresentacoes_ensaios (Homologa). RLS nas tabelas novas, RPCs só authenticated, anon revogado.
+- SHA: código f4743c3, docs f5a5420, STATUS 32cad52, docs extras aa2725d = homologacao-adendo-15 = claude/adoring-ride-js7vw0. Deploy conferido: rodapé rc.78; sha256 de /, app.js, teatro.js e ensaios.js iguais ao Git.
+- Testes: teatro_v01.sql TESTE_OK (T01–T13); worship_b5b_ensaios.sql TESTE_OK (isolamento dos vínculos piloto); tests/teatro-v01.mjs 🟢 iPhone 13/320/390/1440; tests/ensaios-worship.mjs 🟢; navegador-estabilizacao exit 0 (sem bloco do autocadastro do 02).
+- Matriz: docs/homologacao-teatro-v01.md. T05 autorizado BLOQUEADO (não há registro de autorização do responsável para serviço; servico_pendencias sempre pende para menor) → Arquitetura. T14 Safari físico e T15 CI08 → Work.
+- Reversão: supabase/homologacao/reverter-teatro-apresentacoes-ensaios.sql (para se houver dados do Teatro; restaura funções do Worship B5b). Ensaio em transação PENDENTE: a ferramenta do Supabase pediu confirmação ao Diretor e não houve resposta; nada foi aplicado.
+
+[10/12/2026] ENCAMINHAMENTO À ARQUITETURA · Batismo · fonte do início efetivo da turma · Engenheiro 01 (Claude)
+- Documento: docs/batismo-inicio-efetivo-recomendacao.md (aa2725d). Regra mantida; nenhuma migração.
+- Fato: não há campo de início em curso_edicoes; a única prova persistida é curso_presencas, que pode ser apagada.
+- Opções: A primeira presença válida (sem migração, histórico frágil); B registro próprio (passo manual, sem retroativo); C híbrida (servidor grava início uma vez na primeira presença válida, correção só com motivo, retroativo derivado das presenças).
+- Recomendação: C. Alternativa sem migração: A com aviso no painel. Aguardando escolha da Arquitetura (com aceite do Diretor se couber) e liberação no Homologa.
+
+[10/12/2026] PEDIDO À ARQUITETURA/SOL · Trilha V02 · HTML original · Engenheiro 01 (Claude)
+- Busca em todas as branches do GitHub e no diretório de pacotes da Central: HTML aprovado da Trilha V02 não encontrado. Nenhum substituto gerado.
+- Necessário: o arquivo original aprovado (ou o caminho/commit), para implementar só o delta liberado.
+
+[10/12/2026] ROTEIRO · Perfis fictícios para a vistoria do Work · Engenheiro 01 (Claude)
+- Documento: docs/homologacao-roteiro-perfis-ficticios.md (aa2725d). Dez perfis mínimos (campus A/B) e roteiro do Teatro. Sem criação de contas e sem concessão.
+- Bloqueio real: contas fictícias e atribuições dependem do Diretor ("vou fazer ainda").
+
+[10/12/2026] SITUAÇÃO DA FILA · Engenheiro 01 (Claude)
+- Intercessão V01 (Homologa, entrada pública fechada): próxima na fila; parada só porque a ferramenta do Supabase aguarda confirmação do Diretor nesta sessão. Retomo ao receber a resposta. Sem produção. R$ 0. Próxima RC = rc.79 (reler HEAD).
