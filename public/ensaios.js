@@ -29,15 +29,18 @@ window.genesisEnsaios=async function({target,campus,local,ui,service,isCurrent})
   let painel;
   try{painel=await rpc('ensaios_painel',{campus});}
   catch(error){if(isCurrent())target.replaceChildren(el('div',{class:'gn-connect-title'},[el('h1',{text:'Ensaios do Worship'}),el('p',{class:'muted',text:local})]),
-    panel('Ensaios do Worship',[el('p',{class:'muted',text:'Os ensaios são geridos pelas lideranças do Worship Vocal e Instrumental. Quem está convocado vê os ensaios em Minha escala.'})]));return;}
+    panel('Ensaios do Worship',[el('p',{class:'muted',text:'Os ensaios são geridos pelas lideranças do Worship Vocal e Instrumental, da Dança e do Teatro. Quem está convocado vê os ensaios em Minha escala.'})]));return;}
   const agenda=await rpc('agenda_consultar',{campus_alvo:campus,de:hoje,ate}).catch(()=>null);
   if(!isCurrent())return;
   const raiz=el('div',{class:'gn-equipe gn-escala gn-ensaios'});
-  target.replaceChildren(el('div',{class:'gn-connect-title'},[el('h1',{text:'Ensaios do Worship'}),el('p',{class:'muted',text:local})]),raiz);
+  // Teatro V01: ensaios habilitados para Worship Vocal, Instrumental, Dança e Teatro (servidor: ensaio_habilitado).
+  const todos=lista(painel.componentes);
+  const soWorship=todos.every(c=>String(c.codigo).startsWith('worship_'));
+  target.replaceChildren(el('div',{class:'gn-connect-title'},[el('h1',{text:soWorship?'Ensaios do Worship':'Ensaios ministeriais'}),el('p',{class:'muted',text:local})]),raiz);
   const agir=(texto,fn,mensagem,secundario=true)=>button(texto,async()=>{
     try{await fn();if(!isCurrent())return;await reload();notify(mensagem);}catch(error){if(isCurrent())notify(error.message);}
   },secundario);
-  const comps=lista(painel.componentes);
+  const comps=todos.filter(c=>String(c.codigo).startsWith('worship_'));
   if(comps.length){
     const cultos=lista(agenda?.ocorrencias).filter(o=>!['cancelada','realizada'].includes(o.estado)&&!String(o.titulo||'').startsWith('Ensaio · ')&&Date.parse(o.inicio_utc||o.inicio_local)>Date.now());
     const marca=(codigo,nome)=>{const i=el('input',{type:'checkbox',name:'m_'+codigo});i.checked=comps.some(c=>c.codigo===codigo);
@@ -60,6 +63,31 @@ window.genesisEnsaios=async function({target,campus,local,ui,service,isCurrent})
     });
     raiz.append(panel('Novo ensaio',[f,el('p',{class:'muted',text:'O ensaio é interno: não aparece na agenda pública. Um local ocupado no mesmo horário impede o cadastro.'})]));
   }
+  // Dança: convocação nominal entre os integrantes com vínculo ativo (ministerio_equipe); local interno com reserva ou externo.
+  for(const m of todos.filter(c=>c.codigo==='danca')){
+    const ctx=await rpc('ministerio_equipes_contexto',{campus}).catch(()=>[]);
+    const comp=lista(ctx).find(x=>x.nome===m.nome);
+    const eq=comp?await rpc('ministerio_equipe',{campus,componente:comp.componente_id}).catch(()=>null):null;
+    if(!isCurrent())return;
+    const integrantes=lista(eq?.integrantes);
+    const espacos=lista(painel.espacos);
+    raiz.append(panel('Novo ensaio · '+m.nome,[integrantes.length?form([
+      field('Título (opcional)','titulo','text','',{maxlength:120}),
+      field('Data','data','date','',{required:'',min:hoje}),field('Início','inicio','time','',{required:''}),field('Término','fim','time','',{required:''}),
+      sel('Local','local',[['','Sem local definido'],...espacos.map(s=>[s.id,s.nome+' · reserva do espaço']),['externo','Local externo (informe abaixo)']]),
+      field('Endereço externo (se local externo)','local_externo','text','',{maxlength:200}),
+      el('fieldset',{class:'gn-ensaio-ministerios'},[el('legend',{text:'Convocados'}),...integrantes.map(i=>el('label',{class:'gn-repertorio-caixa'},[el('input',{type:'checkbox',name:'c_'+i.pessoa_id}),el('span',{text:i.nome})]))]),
+      field('Observações (opcional)','observacoes','text','',{maxlength:1000})
+    ],'Registrar ensaio e convocar',async v=>{
+      const convocados=integrantes.filter(i=>v['c_'+i.pessoa_id]==='on').map(i=>i.pessoa_id);
+      if(!convocados.length)throw Error('Selecione os convocados.');
+      if(v.local==='externo'&&!String(v.local_externo||'').trim())throw Error('Informe o local externo.');
+      await rpc('ensaio_salvar',{op:op(),campus,dados:{componentes:[m.codigo],...horario(v),titulo:v.titulo||null,observacoes:v.observacoes||null,convocados,
+        espaco_id:v.local&&v.local!=='externo'?v.local:null,local_externo:v.local==='externo'?String(v.local_externo).trim():null,frequencia:'unica'}});
+      if(!isCurrent())return;await reload();notify('Ensaio registrado. Ele entrou na Agenda e os convocados o veem em Minha escala.');
+    }):el('p',{class:'muted',text:'Nenhum integrante com vínculo ativo. A liderança vincula em Equipes ministeriais.'})]));
+  }
+  if(todos.some(c=>c.codigo==='teatro'))raiz.append(panel('Teatro',[el('p',{class:'muted',text:'Ensaios do Teatro, ligados ou não a uma apresentação, são registrados na área do Teatro. Presença e cancelamento também aparecem aqui.'})]));
   const ensaios=lista(painel.ensaios);
   if(!ensaios.length){raiz.append(panel('Ensaios',[el('p',{class:'muted',text:'Nenhum ensaio previsto.'})]));return;}
   raiz.append(panel('Ensaios',[el('div',{class:'gn-equipe-lista'},ensaios.map(e=>{
@@ -81,7 +109,7 @@ window.genesisEnsaios=async function({target,campus,local,ui,service,isCurrent})
         el('strong',{text:e.titulo}),
         el('p',{class:'gn-escala-estado','data-estado':e.estado==='homologado'?'publicada':e.estado==='proposto'?'pendente':'recusada',text:ESTADOS[e.estado]||e.estado}),
         el('p',{text:quando(e)+(e.frequencia==='semanal'?' · toda semana até '+fmtDia(e.limite_dia):'')}),
-        el('p',{class:'muted',text:[lista(e.ministerios).join(' + '),e.local?'Local: '+e.local:'Sem reserva de espaço',e.culto?'Culto: '+e.culto.titulo+' · '+fmtDia(e.culto.dia):null].filter(Boolean).join(' · ')}),
+        el('p',{class:'muted',text:[lista(e.ministerios).join(' + '),e.local?(e.local_externo?'Local externo: ':'Local: ')+e.local:'Sem reserva de espaço',e.culto?'Culto: '+e.culto.titulo+' · '+fmtDia(e.culto.dia):null,e.apresentacao?'Apresentação: '+e.apresentacao.titulo:null].filter(Boolean).join(' · ')}),
         e.observacoes?el('p',{class:'muted',text:e.observacoes}):null,
         el('p',{class:'muted',text:'Proposto por '+(e.proposto_por||'—')+(e.homologado_por?' · homologado por '+e.homologado_por:'')+(e.estado==='homologado'?' · '+e.convocados+' convocado(s)':'')}),
         e.motivo?el('p',{class:'muted',text:'Motivo: '+e.motivo}):null,
@@ -98,16 +126,22 @@ window.genesisEnsaios=async function({target,campus,local,ui,service,isCurrent})
 window.genesisMeusEnsaios=async function({target,ui,service,isCurrent,abrirRepertorio}){
   const {el,button,panel,form,field}=ui;
   const {rpc,notify,op,reload}=service;
-  let itens;
-  try{itens=lista(await rpc('meus_ensaios',{}));}catch(error){itens=[];}
+  let itens,apres;
+  [itens,apres]=await Promise.all([rpc('meus_ensaios',{}).then(lista).catch(()=>[]),rpc('minhas_apresentacoes',{}).then(lista).catch(()=>[])]);
   if(!isCurrent())return;
-  if(!itens.length){target.replaceChildren();return;}
-  target.replaceChildren(el('div',{class:'gn-equipe gn-escala'},[panel('Meus ensaios',[el('div',{class:'gn-equipe-lista'},itens.map(x=>{
+  if(!itens.length&&!apres.length){target.replaceChildren();return;}
+  // Teatro V01: apresentações em que a pessoa está no elenco (somente consulta).
+  const painelApres=apres.length?panel('Minhas apresentações',[el('div',{class:'gn-equipe-lista'},apres.map(a=>el('div',{class:'gn-equipe-item','data-apresentacao':'1'},[
+    el('div',{class:'gn-connect-grow'},[el('strong',{text:a.titulo}),el('p',{class:'muted',text:quando({dia:a.inicio_local,inicio_local:a.inicio_local,fim_local:a.fim_local})+' · '+a.campus}),
+      el('p',{text:[a.ministerio,a.vinculo?'Em: '+a.vinculo:null].filter(Boolean).join(' · ')}),a.observacoes?el('p',{class:'muted',text:a.observacoes}):null])]))),
+    el('p',{class:'muted',text:'Apresentação pontual: não é escala recorrente.'})]):null;
+  if(!itens.length){target.replaceChildren(el('div',{class:'gn-equipe gn-escala'},[painelApres]));return;}
+  target.replaceChildren(el('div',{class:'gn-equipe gn-escala'},[painelApres,panel('Meus ensaios',[el('div',{class:'gn-equipe-lista'},itens.map(x=>{
     const slot=el('div',{class:'gn-equipe-slot'});
     return el('div',{class:'gn-equipe-item','data-ensaio':x.proposta?'proposta':'convocado'},[
       el('div',{class:'gn-connect-grow'},[el('strong',{text:x.titulo}),
         el('p',{class:'muted',text:quando(x)+' · '+x.campus}),
-        el('p',{text:[lista(x.ministerios).join(' + '),x.local?'Local: '+x.local:null].filter(Boolean).join(' · ')}),
+        el('p',{text:[lista(x.ministerios).join(' + '),x.local?'Local: '+x.local:null,x.apresentacao?'Apresentação: '+x.apresentacao:null].filter(Boolean).join(' · ')}),
         x.observacoes?el('p',{class:'muted',text:x.observacoes}):null,
         x.proposta?el('p',{class:'gn-escala-estado','data-estado':x.estado==='proposto'?'pendente':'recusada',text:(ESTADOS[x.estado]||x.estado)+(x.motivo?' · '+x.motivo:'')}):null,
         x.justificativa?el('p',{class:'gn-escala-estado','data-estado':'pendente',text:'Ausência justificada: '+x.justificativa}):null]),

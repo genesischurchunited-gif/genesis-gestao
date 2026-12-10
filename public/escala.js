@@ -151,7 +151,7 @@ window.genesisMinhaEscala=async function({target,ui,service,isCurrent}){
           }),
           // Worship B5b: o Condutor do Culto propõe o ensaio do próprio culto (A10 §14; deliberação 8). O servidor confere a função.
           !d.iniciada&&d.resposta!=='recusada'&&d.funcao==='Condutor do Culto'?button('Propor ensaio',async()=>{
-            try{if(!window.genesisProporEnsaio)await import('/ensaios.js?v=0.5.8-rc.36');if(!isCurrent())return;
+            try{if(!window.genesisProporEnsaio)await import('/ensaios.js?v=0.5.8-rc.78');if(!isCurrent())return;
               await window.genesisProporEnsaio({target:slot,d,ui,service,isCurrent});}
             catch(error){if(isCurrent())notify(error.message);}
           }):null
@@ -167,7 +167,7 @@ window.genesisMinhaEscala=async function({target,ui,service,isCurrent}){
       await window.genesisRepertorioCulto({target:alvo,campus,ocorrencia,dia,ui,service,isCurrent});alvo.scrollIntoView({block:'nearest'});}
     catch(error){if(isCurrent())notify(error.message);}
   };
-  try{if(!window.genesisMeusEnsaios)await import('/ensaios.js?v=0.5.8-rc.36');if(!isCurrent())return;
+  try{if(!window.genesisMeusEnsaios)await import('/ensaios.js?v=0.5.8-rc.78');if(!isCurrent())return;
     await window.genesisMeusEnsaios({target:ensaiosAlvo,ui:{...ui,field:ui.field||((l,n,t='text',v='',a={})=>el('label',{class:'gn-field'},[el('span',{text:l}),el('input',{name:n,type:t,value:v,...a})]))},service,isCurrent,abrirRepertorio});}
   catch(error){}
   const outras=(permutas||[]).filter(x=>!(x.estado==='pendente'&&x.recebida));

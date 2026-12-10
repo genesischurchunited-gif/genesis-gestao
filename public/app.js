@@ -34,7 +34,7 @@ const trilhaSites=()=>[...new Map([...mapSites,...campusList].map(site=>[site.ca
    .filter(site=>cursosCampuses.has(site.campus_id));
  const communicationSites=()=>[...new Map([...mapSites,...campusList].map(site=>[site.campus_id,site])).values()]
    .filter(site=>communicationCampuses.has(site.campus_id));
- const availableCampuses=()=>page==='voluntario'?serviceSites():page==='legacykids'?campusList:page==='connect'?connectSites():page==='pastoral'?pastoralSites():page==='cadastrobase'?cadastroSites():page==='comunicacao'?communicationSites():(page==='cursos'||page==='equipes'||page==='escalaculto'||page==='repertorio'||page==='ensaios'||page==='zeladoria')?cursosSites():page==='trilha'?trilhaSites():page==='batismo'?batismoSites():(page==='atribuicoescomunicacao'||page==='meuscursos'||page==='minhajornada'||page==='minhaescala')?[]:(['disponibilidade','gcpainel','gcorganograma','gcdiretorio','gclembretes'].includes(page))?mapSites:(page==='agenda'||page==='minhaagenda'||page==='mapa')?(global?[united,...mapSites]:mapSites):options;
+ const availableCampuses=()=>page==='voluntario'?serviceSites():page==='legacykids'?campusList:page==='connect'?connectSites():page==='pastoral'?pastoralSites():page==='cadastrobase'?cadastroSites():page==='comunicacao'?communicationSites():(page==='cursos'||page==='equipes'||page==='escalaculto'||page==='repertorio'||page==='ensaios'||page==='teatro'||page==='zeladoria')?cursosSites():page==='trilha'?trilhaSites():page==='batismo'?batismoSites():(page==='atribuicoescomunicacao'||page==='meuscursos'||page==='minhajornada'||page==='minhaescala')?[]:(['disponibilidade','gcpainel','gcorganograma','gcdiretorio','gclembretes'].includes(page))?mapSites:(page==='agenda'||page==='minhaagenda'||page==='mapa')?(global?[united,...mapSites]:mapSites):options;
  const initialCampus=[...options,...mapSites].find(site=>site.campus_id===ctx.ficha?.campus_vinculo);
  const fallbackCampus=options[0]||mapSites[0]||{campus_id:'proprio',nome:'Minha igreja'};
  let relacaoFiltro=null;
@@ -47,6 +47,7 @@ const trilhaSites=()=>[...new Map([...mapSites,...campusList].map(site=>[site.ca
  const cursosStates=new Map();
  const equipesStates=new Map();
  const zeladoriaStates=new Map();
+ const teatroStates=new Map();
  let termosZeladoria=null; // A16 Z4: termos de empréstimo pendentes (null = verificar no servidor)
  const escalaStates=new Map();
 const trilhaStates=new Map();
@@ -266,7 +267,7 @@ const batismoStates=new Map();
  const op=()=>crypto.randomUUID();
  function allowedPage(id){
    if(id==='meu'||id==='configuracoes'||id==='meugc'||id==='genesiano'||id==='contribuicoes'||id==='meuscursos'||id==='minhajornada'||id==='minhaescala')return true;
-   if(id==='cursos'||id==='equipes'||id==='escalaculto'||id==='repertorio'||id==='ensaios')return !ctx.modoSessao?.genesiano&&cursosSites().length>0;
+   if(id==='cursos'||id==='equipes'||id==='escalaculto'||id==='repertorio'||id==='ensaios'||id==='teatro')return !ctx.modoSessao?.genesiano&&cursosSites().length>0;
    // A16 Z1: a liderança e a supervisão entram pelo eixo (Modo Gestão); o integrante designado conta na área pessoal. O servidor decide.
    if(id==='zeladoria')return cursosSites().length>0;
    if(id==='trilha')return !ctx.modoSessao?.genesiano&&trilhaSites().length>0;
@@ -299,7 +300,9 @@ const batismoStates=new Map();
    // DIR-ARQ-NAVEGACAO-EQUIPES §2: Worship Vocal e Instrumental já têm área própria (equipe, escala, repertório e ensaios).
    ['worship_vocal',['equipes','Abrir Equipes ministeriais']],['worship_instrumental',['equipes','Abrir Equipes ministeriais']],
    // SOL-ENG01-ADORACAO-ARTE-DANCA: Arte Profética e Dança usam Equipes e Escalas com liderança, equipe e escala próprias (grupo de escala por ministério no servidor).
-   ['arte',['equipes','Abrir Equipes ministeriais']],['danca',['equipes','Abrir Equipes ministeriais']]]);
+   ['arte',['equipes','Abrir Equipes ministeriais']],['danca',['equipes','Abrir Equipes ministeriais']],
+   // Teatro V01: área própria (apresentações, elenco, ensaios, agenda e histórico); atalho só com leitura confirmada em Equipes.
+   ['teatro',['teatro','Abrir Teatro']]]);
  // Ministérios que o servidor libera em Equipes no campus que a tela usará (ministerio_equipes_contexto). null = consulta falhou:
  // sem confirmação não há atalho por ministério (revisão Codex rc.65). O link de um ministério sem leitura vira nome sem ação.
  const equipesLeitura=new Map();
@@ -315,7 +318,7 @@ const batismoStates=new Map();
    return equipesLeitura.get(campus);
  };
  const componenteUtil=(entry,legiveis)=>{const d=componentPages.get(entry.codigo);
-   return !!d&&allowedPage(d[0])&&(d[0]!=='equipes'||(!!legiveis&&legiveis.has(entry.componente_id)));};
+   return !!d&&allowedPage(d[0])&&((d[0]!=='equipes'&&d[0]!=='teatro')||(!!legiveis&&legiveis.has(entry.componente_id)));};
  // Abre o destino do ministério; em Equipes, já seleciona o ministério clicado (sem misturar com outro ministério).
  const abrirComponente=(entry,campus=current?.campus_id)=>{const d=componentPages.get(entry.codigo);if(!d)return;
    const alvo=d[0]==='equipes'?campusEquipes(campus):null;
@@ -674,6 +677,20 @@ const batismoStates=new Map();
      ui:{el,button,panel,field,sel,form,moduleTabs,metrics},service:{rpc,notify,op,reload:render,getPeople}});
    return;
  }
+ if(page==='teatro'){
+   // Teatro V01: autorização no servidor (teatro_painel; liderança vigente do campus).
+   if(!document.getElementById('connect-css')){
+     document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=a16-19'}));
+   }
+   if(!window.genesisTeatro)await import('/teatro.js?v=0.5.8-rc.78');
+   if(token!==serial)return;
+   if(!teatroStates.has(c))teatroStates.set(c,{});
+   content.replaceChildren();
+   await window.genesisTeatro({target:content,campus:c,local,state:teatroStates.get(c),
+     isCurrent:()=>token===serial&&shell.isConnected,
+     ui:{el,button,panel,field,sel,form,moduleTabs,metrics},service:{rpc,notify,op,reload:render}});
+   return;
+ }
  if(page==='zeladoria'){
    // A16 Z1: estoque, conferência mensal e extrato de necessidade; autorização no servidor (zeladoria_contexto).
    if(!document.getElementById('connect-css')){
@@ -693,9 +710,9 @@ const batismoStates=new Map();
    if(!document.getElementById('connect-css')){
      document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=a16-19'}));
    }
-   if(!window.genesisEscala)await import('/escala.js?v=0.5.8-rc.37');
+   if(!window.genesisEscala)await import('/escala.js?v=0.5.8-rc.78');
    if(page==='repertorio'&&!window.genesisRepertorio)await import('/repertorio.js?v=0.5.8-rc.36');
-   if(page==='ensaios'&&!window.genesisEnsaios)await import('/ensaios.js?v=0.5.8-rc.36');
+   if(page==='ensaios'&&!window.genesisEnsaios)await import('/ensaios.js?v=0.5.8-rc.78');
    if(token!==serial)return;
    content.replaceChildren();
    const isCurrent=()=>token===serial&&shell.isConnected;
@@ -1258,7 +1275,7 @@ const batismoStates=new Map();
    if(token!==serial)return;
    window.exibirMapaInstitucional({target:content,data,campus:local,el,panel,button,rpc,go,notify,icon,componentPages,
      abrirComponente:item=>abrirComponente(item,c),
-     canOpen:(id,item)=>(id!=='equipes'||!item||(!!legiveisMapa&&legiveisMapa.has(item.componente_id)))&&allowedPage(id)&&(id==='connect'?connectSites().some(site=>site.campus_id===c):id==='comunicacao'?communicationSites().some(site=>site.campus_id===c):
+     canOpen:(id,item)=>((id!=='equipes'&&id!=='teatro')||!item||(!!legiveisMapa&&legiveisMapa.has(item.componente_id)))&&allowedPage(id)&&(id==='connect'?connectSites().some(site=>site.campus_id===c):id==='comunicacao'?communicationSites().some(site=>site.campus_id===c):
        id==='voluntario'?serviceSites().some(site=>site.campus_id===c):id==='gcpainel'?mapSites.some(site=>site.campus_id===c):
        campusList.some(site=>site.campus_id===c)),
      isCurrent:()=>token===serial&&shell.isConnected,refresh:render});

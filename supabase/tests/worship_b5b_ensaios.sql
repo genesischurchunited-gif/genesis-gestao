@@ -39,6 +39,8 @@ begin
   insert into genesis_private.atribuicoes_acesso(usuario_id,escopo,campus_id,papel,concedido_por_usuario_id) values(us[1],'campus',b,'admin_campus',us[1]);
   -- Isolamento: o Homologa pode ter liderança principal real vigente; encerrada só nesta transação (ROLLBACK desfaz).
   update genesis_private.ministerio_liderancas set fim_em=statement_timestamp() where campus_id=b and componente_id in (vocal,instr) and fim_em is null;
+  -- Idem para vínculos preexistentes (cenário piloto fictício do Homologa): a contagem de convocados considera só os do teste.
+  update genesis_private.ministerio_vinculos set fim_em=statement_timestamp(),encerrado_por=us[1],motivo_encerramento='Isolamento do teste fictício' where campus_id=b and componente_id in (vocal,instr) and fim_em is null;
   insert into genesis_private.ministerio_liderancas(campus_id,componente_id,pessoa_id,autor,classe) values
     (b,vocal,pessoas[2],us[1],'principal'),(b,instr,pessoas[3],us[1],'principal');
   insert into genesis_private.funcoes_ministeriais(componente_id,nome) values(vocal,'Voz fictícia WB5B') returning funcao_id into f_voz;
