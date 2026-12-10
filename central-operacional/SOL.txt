@@ -793,3 +793,6 @@ SOL-ARQ-PERFIS-ATRIBUICOES-20261210 | DELTA V02 DO DIRETOR | 10/12/2026 Bahia | 
 
 
 SOL-ARQ-PERFIS-ATRIBUICOES-20261210 | V02 LIBERADA PARA PROTOTIPAGEM | 10/12/2026 Bahia | O Diretor aprovou a direção V02 registrada em 0d918a2 e determinou executar. Titular: Arquitetura. Ajustar a V01 existente, mostrar Permissões como matriz com ações fixas e perfis roláveis, Usuários com edição múltipla por ficha e escopo, prototipar a soma restrita a Worship e Comunicação e remoção sem apagar outros vínculos. Anexar HTML navegável e evidências de teste em uso móvel/desktop na sessão de origem; registrar em ARQUITETURA.txt caminho/SHA e limites. Dados fictícios, nenhuma mudança de produto, banco, acessos, produção ou rotina. R$ 0. Registro não comprova acionamento direto.
+
+
+SOL-ARQ-PERFIS-ATRIBUICOES-20261210 | V02 EM EXECUÇÃO VISUAL | 10/12/2026 Bahia | Sessão original da Arquitetura atingiu o limite. Designer de Produto acionado em sua sessão existente, mensagem enviada e processamento observado, exclusivamente para entregar o HTML interativo do delta diretor em 0d918a2/5f6153c; validação de regras e contratos permanece com Arquitetura antes de engenharia. V01 indicada como base. Sem dados reais, alterações no produto, ambiente, banco, permissões ou produção. R$ 0.
