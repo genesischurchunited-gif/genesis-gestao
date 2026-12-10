@@ -784,3 +784,6 @@ SOL-ARQ-PERFIS-ATRIBUICOES-20261210 | DELTA DE USABILIDADE | Pedido do Diretor: 
 
 
 SOL-ARQ-PERFIS-ATRIBUICOES-20261210 | PRODUÇÃO DO PROTÓTIPO AUTORIZADA PELO DIRETOR | 10/12/2026 Bahia | Autoriza HTML navegável, sem produto. Dar peso igual às duas abas: ver perfis e o que permitem; atribuir um ou vários perfis à mesma ficha sem substituir os anteriores. Aplicar o delta de usabilidade, System 2.0 e dados fictícios; entregar HTML único para abrir no iPhone, documentar caminho/SHA e distinguir simulação de funcionamento real. Sem implementar, mexer em contas ou publicar. R$ 0.
+
+
+SOL-ARQ-PERFIS-ATRIBUICOES-20261210 | V01 ENVIADO PARA ACEITE VISUAL | 10/12/2026 Bahia | Entrega ARQ-PERFIS-ATRIBUICOES-V01-20261210 (6c02387) conferida com o HTML original acessível no acervo privado, 19099 bytes, enviado ao Diretor para avaliação. Contém duas abas, dados fictícios e atribuição múltipla; testes Chromium constam no registro, sem Safari/iPhone físico. Aguardam-se aceite visual, confrontação técnica da matriz e arquivo canônico antes de eventual engenharia. Sem alteração de sistema, acessos, banco ou produção. R$ 0.
