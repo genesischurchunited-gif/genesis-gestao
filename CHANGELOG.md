@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## 0.5.8-rc.78 · homologação · Teatro V01: apresentações, elenco e ensaios
+
+- Apresentação pontual do Teatro, sem escala recorrente: vinculada a culto ou evento existente (sem duplicar a Agenda) ou atividade única interna; edição com controle de versão; cancelamento com motivo (ARQ-TEATRO-INTERCESSAO-PACOTES-V01-20261209).
+- Elenco por apresentação com pessoas elegíveis do ministério (vínculo ativo, sem pendência de serviço); saída preservada no histórico.
+- Ensaios de Dança e Teatro no motor do Worship: liderança vigente, apresentação opcional, convocados ou elenco, espaço interno com reserva ou local externo. Ensaio conjunto continua só Vocal + Instrumental.
+- Tela Teatro (Painel, Apresentações, Elenco, Ensaios, Agenda, Histórico); Minha escala mostra "Minhas apresentações".
+- Migração `20261210000731_teatro_apresentacoes_ensaios`. Teste `teatro_v01.sql` 🟢; regressão `worship_b5b_ensaios` 🟢; Chromium 🟢. T05 (menor autorizado) bloqueado por falta de registro de autorização; Safari físico ⚪.
 ## 0.5.8-rc.77 · homologação · Orientação da busca familiar
 
 - Aviso informa que a pendência pode seguir e que a busca depende da aprovação no campo.
