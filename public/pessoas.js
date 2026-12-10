@@ -223,8 +223,8 @@ window.GenesisPessoas = (() => {
     const familyRelations = [['','Selecione'],'Cônjuge','Pai','Mãe','Filho(a)','Responsável legal'];
     const familyName = field('Nome do familiar', 'familiar', 'text', { maxlength: 160 });
     const relation = field('Relação familiar', 'vinculo_familiar', 'select', {}, familyRelations);
-    const familyMembership = field('É Genesiano?', 'familiar_genesiano', 'select', {}, [['','Selecione'],['sim','Sim'],['nao','Não']]);
-    const familyPending = field('Registro do familiar', 'familiar_registro', 'select', {},
+    const familyMembership = field('Familiar em Gênesis?', 'familiar_genesiano', 'select', {}, [['','Selecione'],['sim','Sim'],['nao','Não']]);
+    const familyPending = field('Localizar familiar', 'familiar_registro', 'select', {},
       [['','Selecione'],['nao_registrado','Não encontrei meu familiar']]);
     const familySearch = field('Buscar familiar no campo escolhido', 'busca_familiar', 'search', {
       maxlength: 160, autocomplete: 'off', 'aria-describedby': 'gp-family-search-status'
@@ -233,7 +233,7 @@ window.GenesisPessoas = (() => {
     const familySuggestions = element('ul', '', { class: 'gp-family-suggestions', 'aria-label': 'Nomes sugeridos' });
     familySuggestions.hidden = true;
     const publicFamily = element('div', '', { class: 'gp-family-public' });
-    publicFamily.append(relation, familyMembership, familyName, familySearch, familyHint, familySuggestions, familyPending);
+    publicFamily.append(familyMembership, relation, familyName, familySearch, familyHint, familySuggestions, familyPending);
 
     const sections = [
       ['Identificação', [
@@ -371,11 +371,11 @@ window.GenesisPessoas = (() => {
       };
       let familyAccess;
       const updateFamily = async () => {
-        toggle(membership, Boolean(familyRelation.value), true);
-        toggle(name, membership.value === 'nao', true);
-        const looking = membership.value === 'sim' && typeof suggestFamily === 'function';
+        toggle(familyRelation, Boolean(membership.value), true);
+        toggle(name, membership.value === 'nao' && Boolean(familyRelation.value), true);
+        const looking = membership.value === 'sim' && Boolean(familyRelation.value) && typeof suggestFamily === 'function';
         toggle(search, false);
-        toggle(pending, membership.value === 'sim');
+        if (!looking) toggle(pending, false);
         familyHint.hidden = !looking;
         clearTimeout(timer);
         const sequence = ++request;
@@ -387,8 +387,9 @@ window.GenesisPessoas = (() => {
           const access = await familyAccess;
           if (sequence !== request) return;
           toggle(search, access.habilitada);
+          toggle(pending, access.habilitada);
           familyHint.textContent = access.habilitada ? 'Digite pelo menos três letras do nome ou sobrenome.'
-            : 'A busca está disponível após a aprovação da sua ficha neste campo. Você pode continuar com “Não encontrei meu familiar”.';
+            : 'Você pode continuar sem localizar seu familiar. Após a aprovação do cadastro, acesse Meu cadastro para buscar seu familiar neste campo.';
         } catch {
           if (sequence === request) familyHint.textContent = 'Busca temporariamente indisponível. Você pode continuar sem selecionar um nome.';
         }
@@ -498,6 +499,7 @@ window.GenesisPessoas = (() => {
       const entries = new FormData(form);
       const data = Object.fromEntries(entries);
       for (const key of ['responsavel','autorizado','sistema','genesiano','busca_familiar']) delete data[key];
+      if (!administrative && !data.familiar_genesiano) delete data.familiar_genesiano;
       if (data.familiar_registro?.startsWith('nome:')) {
         data.familiar = data.familiar_registro.slice(5);
         data.familiar_registro = 'localizado';
