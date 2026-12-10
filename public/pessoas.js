@@ -389,7 +389,7 @@ window.GenesisPessoas = (() => {
           toggle(search, access.habilitada);
           toggle(pending, access.habilitada);
           familyHint.textContent = access.habilitada ? 'Digite pelo menos três letras do nome ou sobrenome.'
-            : 'Você pode continuar sem localizar seu familiar. Após a aprovação do cadastro, acesse Meu cadastro para buscar seu familiar neste campo.';
+            : 'Você pode continuar sem localizar seu familiar. A busca fica disponível após a aprovação da sua ficha neste campo.';
         } catch {
           if (sequence === request) familyHint.textContent = 'Busca temporariamente indisponível. Você pode continuar sem selecionar um nome.';
         }
