@@ -796,3 +796,6 @@ SOL-ARQ-PERFIS-ATRIBUICOES-20261210 | V02 LIBERADA PARA PROTOTIPAGEM | 10/12/202
 
 
 SOL-ARQ-PERFIS-ATRIBUICOES-20261210 | V02 EM EXECUÇÃO VISUAL | 10/12/2026 Bahia | Sessão original da Arquitetura atingiu o limite. Designer de Produto acionado em sua sessão existente, mensagem enviada e processamento observado, exclusivamente para entregar o HTML interativo do delta diretor em 0d918a2/5f6153c; validação de regras e contratos permanece com Arquitetura antes de engenharia. V01 indicada como base. Sem dados reais, alterações no produto, ambiente, banco, permissões ou produção. R$ 0.
+
+
+SOL-ARQ-CONTINUIDADE-20261210 | NOVA SESSÃO ABERTA E ACIONAMENTO CONFIRMADO | 10/12/2026 Bahia | A pedido do Diretor, Arquitetura 03 | Gênesis substitui operacionalmente a sessão 02 que atingiu o limite, preservando seu histórico. Contexto de retomada enviado no projeto do Gênesis e início observado. Primeira tarefa: conferência da matriz e dos contratos de Perfis e Permissões (Adendo 01 e delta V02), em paralelo ao HTML do Designer; sem duplicar tarefas nem reabrir decisões. A Central permanece a referência; nenhum acesso, banco, produto, rotina ou produção alterados. R$ 0.
