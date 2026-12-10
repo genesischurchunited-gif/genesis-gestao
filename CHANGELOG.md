@@ -1,5 +1,17 @@
 # Histórico de versões
 
+## 0.5.8-rc.77 · homologação · Orientação da busca familiar
+
+- Aviso informa que a pendência pode seguir e que a busca depende da aprovação no campo.
+
+## 0.5.8-rc.76 · homologação · Família no autocadastro
+
+- Pergunta “Familiar em Gênesis?” seguida da relação e dos campos aplicáveis na própria etapa.
+
+## 0.5.8-rc.75 · homologação · Lista suspensa de Aptidões
+
+- Lista múltipla e pesquisável, com seleção facultativa das mesmas 44 opções por ID.
+
 ## 0.5.8-rc.74 · homologação · Painel de Genesianos: cadastro direto conta como novo
 
 - Decisão do Diretor (09/12/2026): o cadastro feito já como Genesiano conta como novo ingresso no mês do registro. Transferência e reativação continuam fora; cada pessoa conta uma vez (DIR-PAINEL-GENESIANOS-SERIE-MENSAL-20261209).
