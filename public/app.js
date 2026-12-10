@@ -6,6 +6,7 @@ window.mountGenesis = function(client,ctx,root) {
  const days=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
  const campusList=(ctx.campus||[]).filter(c=>c.ler);
  const united={campus_id:'united',nome:'Gênesis United'};const admins=new Set(ctx.ficha?.admin||[]);
+ let perfisAvailable=false, perfisMount=null;
  const global=ctx.gestao===true, options=global?[united,...campusList]:campusList;
  const mapSites=Array.isArray(ctx.campusMapa)?ctx.campusMapa:[];
  const defaultPage=ctx.modoSessao?.genesiano?'genesiano':campusList.length?'inicio':mapSites.length?'mapa':'genesiano';
@@ -266,6 +267,7 @@ const batismoStates=new Map();
  const getCultos=(c)=>rpc('listar_cultos',{campus_alvo:c});
  const op=()=>crypto.randomUUID();
  function allowedPage(id){
+   if(id==='perfis')return !ctx.modoSessao?.genesiano&&perfisAvailable===true;
    if(id==='meu'||id==='configuracoes'||id==='meugc'||id==='genesiano'||id==='contribuicoes'||id==='meuscursos'||id==='minhajornada'||id==='minhaescala')return true;
    if(id==='cursos'||id==='equipes'||id==='escalaculto'||id==='repertorio'||id==='ensaios'||id==='teatro')return !ctx.modoSessao?.genesiano&&cursosSites().length>0;
    // A16 Z1: a liderança e a supervisão entram pelo eixo (Modo Gestão); o integrante designado conta na área pessoal. O servidor decide.
@@ -413,6 +415,7 @@ const batismoStates=new Map();
      if(allowedPage('cursos'))nav.append(primaryNav('Cursos','cursos','agenda'));
      if(allowedPage('trilha'))nav.append(primaryNav('Trilha e Gabinete','trilha','pessoas'));
      if(allowedPage('batismo'))nav.append(primaryNav('Escola do Batismo','batismo','pessoas'));
+     if(allowedPage('perfis'))nav.append(primaryNav('Perfis e permissões','perfis','usuario'));
      nav.append(navItem('Meus cursos','meuscursos'),navItem('Minha jornada','minhajornada'),navItem('Minha escala','minhaescala'));
      if(allowedPage('cadastrobase'))nav.append(primaryNav('Cadastro Base','cadastrobase','estrutura'));
      if(allowedPage('comunicacao'))nav.append(navItem('Comunicação · Demandas','comunicacao'));
@@ -437,7 +440,7 @@ const batismoStates=new Map();
          ['mapa','Mapa institucional'],['processos','Processos institucionais'],['funcoes','Funções ministeriais']]),
        group('gcs','Grupos de Crescimento','comunidade',[['gcpainel','Painel de GCs'],['gcorganograma','Organograma de GCs'],['gcs','Cadastro e relação de GCs'],['gcdiretorio','Buscar GCs']]),
        ministries,
-       top('cursos','Cursos','agenda'),top('cadastrobase','Cadastro Base','estrutura'),top('configuracoes','Configurações','usuario')
+       top('cursos','Cursos','agenda'),top('cadastrobase','Cadastro Base','estrutura'),top('perfis','Perfis e permissões','usuario'),top('configuracoes','Configurações','usuario')
      ].filter(Boolean));
      // Ministérios: catálogo real agrupado pelos eixos, só entradas autorizadas; GC fica no próprio grupo (sem duplicação).
      if(allowedPage('eixo'))Promise.all([fetchCatalog(refresh),equipesLegiveis(current?.campus_id,refresh)]).then(([{axes,components},legiveis])=>{
@@ -502,7 +505,7 @@ const batismoStates=new Map();
    cp.value=current.campus_id;
  }
  cp.onchange=()=>{current=availableCampuses().find(c=>c.campus_id===cp.value)||current;render()};
- async function render(){syncCampuses();syncBottomNav();const token=++serial,c=current?.campus_id,local=current?.nome||'Campus';navRender();notify('');content.replaceChildren(el('p',{text:'Carregando…'}));if(!c){content.replaceChildren(el('p',{text:'Nenhum campus autorizado.'}));return}
+ async function render(){perfisMount?.invalidate();perfisMount=null;syncCampuses();syncBottomNav();const token=++serial,c=current?.campus_id,local=current?.nome||'Campus';navRender();notify('');content.replaceChildren(el('p',{text:'Carregando…'}));if(!c){content.replaceChildren(el('p',{text:'Nenhum campus autorizado.'}));return}
  try{
  // A16 Z4 (A16-10): termo de empréstimo pendente bloqueia qualquer página até aceite ou contestação do próprio responsável.
  if(termosZeladoria===null){try{termosZeladoria=(await rpc('zeladoria_meus_emprestimos'))?.pendentes||[];}catch{termosZeladoria=[];}if(token!==serial)return;}
@@ -513,6 +516,17 @@ const batismoStates=new Map();
    window.genesisZeladoriaTermo({target:content,pendentes:termosZeladoria,ui:{el,button,panel,field,form},service:{rpc,notify,op},
      concluir:()=>{termosZeladoria=null;render();},sair:()=>document.getElementById('logout')?.click()});
    return;
+ }
+ if(page==='perfis'){
+   if(!allowedPage('perfis')){content.replaceChildren(el('p',{text:'Acesso indisponível neste contexto.'}));return;}
+   if(!document.getElementById('perfis-v02-css'))document.head.append(el('link',{id:'perfis-v02-css',rel:'stylesheet',href:'/perfis-v02.css'}));
+   await import('/perfis-v02.js');
+   const {mountIntegratedPerfis}=await import('/perfis-v02-integration.mjs');
+   if(token!==serial||!root.contains(shell))return;
+   const target=el('div');content.replaceChildren(target);
+   const m=await mountIntegratedPerfis(target,rpc);
+   if(token!==serial||!root.contains(shell)){m.invalidate();return;}
+   perfisMount=m;return;
  }
  if(page==='voluntario'){
    content.replaceChildren();title('Serviço Voluntário',local);
@@ -1768,10 +1782,22 @@ const batismoStates=new Map();
      else navRender();
    }).catch(()=>{});
  }
+ const directPerfis=location.hash==='#perfis';
+ // Never derive governance access from old labels. Absence/error means closed.
+ if(!ctx.modoSessao?.genesiano){
+   const initialPage=page;
+   rpc('perfis_v02_disponivel').then(allowed=>{
+     if(!root.contains(shell))return;
+     perfisAvailable=allowed===true;
+     if(directPerfis&&page===initialPage&&allowedPage('perfis'))go('perfis');
+     else navRender();
+   }).catch(()=>{perfisAvailable=false;});
+ }
  readRoute();
  history.replaceState(null,'',currentRoute());
  render();
  return ()=>{
+   perfisMount?.invalidate();perfisMount=null;
    totp.destroy();
    ++serial;
    ++navSerial;
