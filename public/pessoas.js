@@ -124,22 +124,29 @@ window.GenesisPessoas = (() => {
 
   function aptitudePicker(catalog) {
     const box = element('div', '', { class: 'gp-aptid' });
-    const choices = new Map();
-    const groups = new Map();
-    const search = element('input', '', { type: 'search', 'aria-label': 'Buscar aptidão' });
+    const dropdown = element('details', '', { class: 'gp-aptid-dropdown' });
+    const trigger = element('summary', 'Selecione as aptidões');
+    const panel = element('div', '', { class: 'gp-aptid-panel' });
+    const options = element('div', '', { class: 'gp-aptid-options' });
+    const search = element('input', '', { type: 'search', 'aria-label': 'Buscar aptidão', placeholder: 'Buscar aptidão', autocomplete: 'off' });
     const count = element('p', '0 selecionadas', { role: 'status' });
     const selected = element('ul', '', { 'aria-label': 'Aptidões selecionadas' });
+    selected.hidden = true;
     const empty = element('p', 'Nenhuma aptidão encontrada.', { hidden: '' });
+    const choices = new Map();
+    const groups = new Map();
     const normalize = text => text.toLocaleLowerCase('pt-BR').normalize('NFD').replace(/\p{Diacritic}/gu, '');
+
     function update() {
       const picked = [...choices.values()].filter(({ input }) => input.checked);
       count.textContent = picked.length === 1 ? '1 selecionada' : picked.length + ' selecionadas';
+      selected.hidden = picked.length === 0;
       selected.replaceChildren(...picked.map(({ input, name }) => {
         const row = element('li');
         const remove = button('Remover', () => {
           input.checked = false;
           update();
-          search.focus();
+          trigger.focus();
         });
         remove.setAttribute('aria-label', 'Remover ' + name);
         row.append(element('span', name), remove);
@@ -148,9 +155,10 @@ window.GenesisPessoas = (() => {
     }
     for (const { id, nome, categoria } of catalog) {
       if (!groups.has(categoria)) {
-        const group = element('details');
-        group.append(element('summary', categoria));
+        const group = element('div', '', { role: 'group', 'aria-label': categoria });
+        group.append(element('p', categoria, { class: 'gp-aptid-category' }));
         groups.set(categoria, group);
+        options.append(group);
       }
       const input = element('input', '', { type: 'checkbox' });
       const label = element('label');
@@ -158,31 +166,33 @@ window.GenesisPessoas = (() => {
       input.addEventListener('change', update);
       const group = groups.get(categoria);
       group.append(label);
-      choices.set(id, { input, label, name: nome, group });
+      choices.set(id, { input, label, name: nome, group, key: normalize(nome + ' ' + categoria) });
     }
-    search.addEventListener('keydown', event => {
-      if (event.key === 'Enter') event.preventDefault();
+    dropdown.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && dropdown.open) {
+        event.preventDefault();
+        dropdown.open = false;
+        trigger.focus();
+      }
+      if (event.target === search && event.key === 'Enter') event.preventDefault();
     });
     search.addEventListener('input', () => {
       const term = normalize(search.value.trim());
       const visible = new Set();
-      for (const { label, name, group } of choices.values()) {
-        label.hidden = !normalize(name + ' ' + group.firstChild.textContent).includes(term);
+      for (const { label, group, key } of choices.values()) {
+        label.hidden = !key.includes(term);
         if (!label.hidden) visible.add(group);
       }
-      for (const group of groups.values()) {
-        group.hidden = !visible.has(group);
-        if (!group.hidden && term) group.open = true;
-      }
+      for (const group of groups.values()) group.hidden = !visible.has(group);
       empty.hidden = visible.size > 0;
+      options.scrollTop = 0;
     });
-    const setOpen = open => {
-      for (const group of groups.values()) if (!group.hidden) group.open = open;
-    };
-    box.append(search, button('Expandir todas', () => setOpen(true)), button('Recolher todas', () => setOpen(false)),
-      count, selected, empty, ...groups.values());
+    panel.append(search, empty, options);
+    dropdown.append(trigger, panel);
+    box.append(dropdown, count, selected);
     return {
       box,
+      close: () => { dropdown.open = false; },
       ids: () => [...choices].filter(([, { input }]) => input.checked).map(([id]) => id).sort(),
       labels: () => [...choices.values()].filter(({ input }) => input.checked).map(({ name }) => name)
     };
@@ -270,7 +280,8 @@ window.GenesisPessoas = (() => {
       // DIR-WORSHIP-ESCALA-INTEGRADA-APTIDOES-20261206: o autocadastro não pede interesse ministerial (sem candidatura).
       // O cadastro administrativo e os registros já existentes ficam como estão.
       [administrative ? 'Aptidões e interesses' : 'Aptidões e Habilidades', [
-        aptitudes?.box ?? field('Aptidões que deseja declarar', 'aptidoes', 'text', { maxlength: 500 }),
+        administrative ? field('Aptidões que deseja declarar', 'aptidoes', 'text', { maxlength: 500 })
+          : aptitudes?.box ?? element('p', 'A lista de aptidões está indisponível. Você pode prosseguir sem selecionar.'),
         administrative ? field('Ministérios de interesse', 'interesses', 'text', { maxlength: 500 }) : null
       ].filter(Boolean)],
       [terms ? 'Termos e revisão' : 'Autorização e revisão', [review, ...accept]]
@@ -498,6 +509,7 @@ window.GenesisPessoas = (() => {
     }
 
     function showStep(index, focus = true) {
+      aptitudes?.close();
       step = index;
       const minor = isMinor(form.elements.nascimento.value);
       guardian.hidden = !minor;
