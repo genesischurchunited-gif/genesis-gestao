@@ -62,6 +62,12 @@ begin
    execute format('revoke all on pa_v02.%I from public',t);
  end loop;
 end $$;
+-- Projeção privada de custódia, vazia até a integração autorizada. Sem sessão do observador.
+create view pa_v02.origem_master_verificada as
+ select null::uuid assignment_id, null::uuid titular, null::text evidencia,
+        null::timestamptz inicio, null::timestamptz fim, null::timestamptz revogada
+ where false;
+revoke all on pa_v02.origem_master_verificada from public;
 create function pa_v02.live(a pa_v02.assignment, at_time timestamptz) returns boolean
 language sql stable set search_path='' as $$
  select a.revoked is null and a.begins<=at_time and (a.ends is null or a.ends>at_time)
@@ -198,7 +204,18 @@ begin
    update pa_v02.profile set version=new_version where id=pid;
   end if;
  end loop;
- if not exists(select 1 from pa_v02.assignment x join pa_v02.profile pp on pp.id=x.profile join pa_v02.scope ss on ss.id=x.scope where pp.kind='master' and ss.kind='united' and pa_v02.live(x,tm) and x.ends is null)
+ if not exists (
+   select 1
+   from pa_v02.assignment x
+   join pa_v02.profile pp on pp.id=x.profile and pp.owner_scope=x.scope
+   join pa_v02.scope ss on ss.id=x.scope
+   join pa_v02.canonical_origin o on o.assignment_id=x.id
+   join pa_v02.origem_master_verificada v
+     on v.assignment_id=o.assignment_id and v.titular=x.person and v.evidencia=o.evidence_ref
+   where pp.kind='master' and ss.kind='united'
+     and ss.campus is null and ss.component is null and pa_v02.live(x,tm)
+     and x.ends is null and v.inicio<=tm and v.fim is null and v.revogada is null
+ )
  then raise exception 'último Master United' using errcode='42501'; end if;
  post:=(select coalesce(jsonb_agg(jsonb_build_object('person',pe.id,'rights',(select coalesce(jsonb_agg(to_jsonb(r) order by r.action,r.target),'[]'::jsonb) from pa_v02.rights(pe.id,tm) r)) order by pe.id),'[]'::jsonb)
         from pa_v02.person pe where affected @> jsonb_build_array(pe.id));
