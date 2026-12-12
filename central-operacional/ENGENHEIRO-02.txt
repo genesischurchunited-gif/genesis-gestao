@@ -245,3 +245,69 @@ SOL fa0d4e3 | Adaptador inativo 47205e7 e reversão no pacote 07d912e9dcdecf2887
 SOL bf553cc / ARQUITETURA 26304d1 | Pacote único privado 27451310b81e174fdb5e7b255f311134c889ba97 (instalação 5bfac40, reversão sem uso). Base uma vez, state=false, person/bound_session, prova/controle=false, guardas e adaptador fechado. PG17.5 local: falta da assinatura de auditoria reverteu a transação; instalação limpa com privilégios default adversos, ACL efetiva dos três papéis, ownership local, RLS/zero políticas e search_path de definer; relações de negócio vazias; atualização sintética de cadastro concluída com controle ocupado; reversão recusou registro existente, depois removeu pacote vazio inclusive triggers do cadastro, sem CASCADE. Função sentinela de auditoria não foi chamada. Fonte faltante para aceite nativo: DDL efetivo de genesis_private.auditar para a chamada RC78 (ação, UUID da operação, JSONB, entidade, UUID da referência, campus e argumento final), suas dependências na escrita de genesis_private.eventos_auditoria, propriedade/ACL e gatilhos nativos do cadastro no mesmo catálogo. Chamada ministerial versionada não prova semântica, autoria, atomicidade nem comportamento dos triggers do alvo. Evidência parcial para revisão; nenhum acesso remoto, instalação real ou concessão.
 
 SOL f7d281a | Aceitação privada focal do SQL 2745131 sem alteração da migração. Teste f32dff8739f6ca1bcce52217ece8519c5b6574c5. PG17.5 descartável, corpo SQL de auditar e catálogo focal observados às 08h45 Bahia, owner postgres, ACL restrita e RLS; defaults/constraints não observados não foram inferidos. Sessão, função de resolução de ator, mandato, UUIDs e falha injetada são fixtures. Ator interno distinto do auth.uid e do beneficiário correlacionado ao journal; ação, entidade, operação, registro, campus nulos e hash SHA-256 do comando conferidos contra o recibo e a atribuição. Violação de constraint sintética no INSERT do evento desfez atribuição, origem, prova, journal, recibo e revisão. Rollback explícito desfez evento. Retry devolveu mesmo UUID e deixou um evento. Instalação e reversão sem uso não geraram evento. Sem falha do pacote nesse delta. Parecer para Arquitetura, sem validação da operadora real, mandato real, TOTP real ou efeito no destino; nenhuma conexão ao Homologa/produção.
+
+SOL 811799a / ARQUITETURA 39a070e | Engenharia 02 conduz e valida. get_project apenas para o Homologa negado ao conector institucional (MCP -32600 permission); sem leitura SQL do destino. Detentor autorizado do SQL Editor do projeto parpcubvauslnoxszdis faz apenas a pré-checagem agora. Confirmar referência no URL, RC78/última migração 20261210000731_teatro_apresentacoes_ensaios no histórico, blobs Git a5e286cb7996a8e35382d1589ed31b4bae35eb09 e edb06ad52335073673afd31ab0d11de4bb4a16dd (install/reverse), commit 27451310b81e174fdb5e7b255f311134c889ba97. Sem solicitar OAuth ou identidade pessoal. SELECT prévio:
+WITH colunas(rel, nome, tipo, fk) AS (VALUES
+ ('genesis_private.usuarios','usuario_id','uuid',true),
+ ('genesis_private.usuarios','auth_user_id','uuid',false),
+ ('genesis_private.usuarios','ativo','boolean',false),
+ ('public.campus','campus_id','uuid',true),
+ ('public.componentes_institucionais','componente_id','uuid',true),
+ ('auth.sessions','id','uuid',false), ('auth.sessions','user_id','uuid',false),
+ ('auth.sessions','not_after','timestamp with time zone',false)
+), funcoes(sig, retorno) AS (VALUES
+ ('auth.uid()','uuid'),('genesis_private.ator()','uuid'),
+ ('genesis_private.sessao_elegivel_para_modo()','uuid'),
+ ('genesis_private.modo_genesiano_ativo()','boolean'),
+ ('genesis_private.exigir_totp_recente()','void'),
+ ('genesis_private.auditar(text,uuid,jsonb,text,uuid,uuid,uuid)','void')
+)
+SELECT current_user AS papel_sql,
+ to_regnamespace('pa_v02') IS NULL AS esquema_livre,
+ NOT EXISTS (SELECT FROM pg_trigger WHERE tgrelid=to_regclass('genesis_private.usuarios')
+   AND tgname IN ('preservar_titular','preservar_titular_update')) AS nomes_livres,
+ has_database_privilege(current_database(),'CREATE') AS pode_criar_schema,
+ has_table_privilege(to_regclass('genesis_private.usuarios'),'TRIGGER') AS pode_criar_trigger,
+ (SELECT bool_and(coalesce(has_schema_privilege(to_regnamespace(n),'USAGE'),false))
+  FROM unnest(ARRAY['auth','genesis_private','public']) n) AS uso_schemas,
+ NOT EXISTS (SELECT FROM colunas c LEFT JOIN pg_attribute a
+   ON a.attrelid=to_regclass(c.rel) AND a.attname=c.nome AND NOT a.attisdropped
+   WHERE a.atttypid IS DISTINCT FROM to_regtype(c.tipo) OR
+   (c.fk AND (NOT has_column_privilege(a.attrelid,a.attnum,'REFERENCES') OR NOT EXISTS
+     (SELECT FROM pg_index i WHERE i.indrelid=a.attrelid AND i.indisunique AND i.indisvalid
+      AND i.indimmediate AND i.indpred IS NULL AND i.indnkeyatts=1 AND i.indkey[0]=a.attnum)))) AS colunas_e_fks_ok,
+ NOT EXISTS (SELECT FROM funcoes f LEFT JOIN pg_proc p ON p.oid=to_regprocedure(f.sig)
+   WHERE p.prorettype IS DISTINCT FROM to_regtype(f.retorno)
+      OR NOT has_function_privilege(p.oid,'EXECUTE')) AS contratos_ok,
+ NOT EXISTS (SELECT FROM pg_locks WHERE relation=to_regclass('genesis_private.usuarios')
+   AND pid IS DISTINCT FROM pg_backend_pid() AND
+   (NOT granted OR mode NOT IN ('AccessShareLock','RowShareLock'))) AS janela_livre_agora,
+ current_setting('lock_timeout') AS lock_timeout,
+ current_setting('statement_timeout') AS statement_timeout;
+Se alguma condição falhar ou vier NULL, parar; se pa_v02 existe, nunca reaplicar. Confirmar janela, limites de timeout (0 significa sem limite), executor legitimamente autorizado, sem inferir de postgres/Developer. Somente em passagem futura para escrita: executar o arquivo integral uma vez, aceitar a confirmação nativa específica quando apresentada; não habilitar state nem chamar a entrada. Guardar contagem de referência imediatamente antes da escrita futura com SELECT count(*) FROM genesis_private.eventos_auditoria WHERE acao='master_inaugural'; verificar mesma contagem após. Pós, mesma sessão/role de instalação, somente após commit:
+SELECT
+ (SELECT count(*)=1 AND bool_and(NOT enabled AND revision=0) FROM pa_v02.state) AS estado_ok,
+ (SELECT count(*)=1 AND bool_and(NOT iniciado) FROM pa_v02.controle_titular) AS controle_ok,
+ NOT EXISTS(SELECT FROM pa_v02.assignment UNION ALL SELECT FROM pa_v02.scope
+ UNION ALL SELECT FROM pa_v02.profile UNION ALL SELECT FROM pa_v02.journal
+ UNION ALL SELECT FROM pa_v02.canonical_origin UNION ALL SELECT FROM pa_v02.prova_titular
+ UNION ALL SELECT FROM pa_v02.recibo_inaugural_homologa UNION ALL SELECT FROM pa_v02.mandato_inaugural
+ UNION ALL SELECT FROM pa_v02.custodia_inaugural) AS vazio,
+ (SELECT count(*)=2 AND bool_and(tgenabled='O' AND tgfoid='pa_v02.rechecar_titular()'::regprocedure)
+  FROM pg_trigger WHERE tgrelid='genesis_private.usuarios'::regclass
+  AND tgname IN ('preservar_titular','preservar_titular_update')) AS triggers_ok,
+ NOT EXISTS(SELECT FROM pg_roles r WHERE r.rolname IN ('anon','authenticated','service_role')
+ AND (has_schema_privilege(r.oid,'pa_v02','USAGE,CREATE')
+ OR EXISTS(SELECT FROM pg_class c WHERE c.relnamespace='pa_v02'::regnamespace AND c.relkind IN ('r','v')
+ AND has_table_privilege(r.oid,c.oid,'SELECT,INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER'))
+ OR EXISTS(SELECT FROM pg_proc p WHERE p.pronamespace='pa_v02'::regnamespace
+ AND has_function_privilege(r.oid,p.oid,'EXECUTE')))) AS acl_fechada,
+ NOT EXISTS(SELECT FROM pg_class WHERE relnamespace='pa_v02'::regnamespace AND
+ (relowner<>current_user::regrole OR (relkind='r' AND NOT relrowsecurity))) AS owner_rls_ok,
+ NOT EXISTS(SELECT FROM pg_policy pol JOIN pg_class c ON c.oid=pol.polrelid
+ WHERE c.relnamespace='pa_v02'::regnamespace) AS sem_politicas,
+ NOT EXISTS(SELECT FROM pg_proc p WHERE p.pronamespace='pa_v02'::regnamespace AND
+ (p.proowner<>current_user::regrole OR (p.prosecdef AND NOT coalesce(p.proconfig @> ARRAY['search_path=""'],false)))) AS funcoes_ok,
+ to_regprocedure('public.aplicar_ato_inaugural()') IS NULL AS sem_rpc_publica,
+ (SELECT count(*) FROM genesis_private.eventos_auditoria WHERE acao='master_inaugural') AS eventos_inaugurais;
+Se houve erro durante instalação, conferir rollback e resíduos. Se a instalação está íntegra, inativa e sem uso, reversão apenas pelo arquivo fixo, após checar dependentes e confirmação técnica aplicável. Se há uso ou dependência, preservar estado. Nenhuma execução no alvo nesta etapa.
