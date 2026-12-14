@@ -1,0 +1,21 @@
+import {PGlite} from '@electric-sql/pglite';import assert from 'node:assert/strict';import fs from 'node:fs';
+const db=new PGlite();await db.exec("create role anon;create role authenticated;create role service_role;create schema auth;create schema genesis_private;\ncreate table auth.sessions(id uuid primary key,user_id uuid,not_after timestamptz);\ncreate table genesis_private.usuarios(usuario_id uuid primary key,ativo boolean,auth_user_id uuid);\ncreate table public.campus(campus_id uuid primary key);create table public.componentes_institucionais(componente_id uuid primary key);\ncreate function auth.uid() returns uuid language sql as $$select null::uuid$$;\ncreate function auth.jwt() returns jsonb language sql as $$select null::jsonb$$;\ncreate function genesis_private.ator() returns uuid language sql as $$select null::uuid$$;\ncreate function genesis_private.sessao_elegivel_para_modo() returns uuid language sql as $$select null::uuid$$;\ncreate function genesis_private.modo_genesiano_ativo() returns boolean language sql as $$select false$$;\ncreate function genesis_private.exigir_totp_recente() returns void language plpgsql as $$begin raise insufficient_privilege; end$$;\ncreate function genesis_private.auditar(text,uuid,jsonb,text,uuid,uuid,uuid) returns void language plpgsql as $$begin raise exception 'unexpected audit';end$$;\n");
+await db.exec(fs.readFileSync(process.env.PA_BASE_2745131,'utf8'));
+await db.exec(fs.readFileSync(new URL('./delta.sql',import.meta.url),'utf8'));
+await db.exec("set role authenticated");
+assert.equal((await db.query("select public.meu_titular_united() ok")).rows[0].ok,false);
+await assert.rejects(()=>db.query("select public.confirmar_ato_954415a()"),e=>e.code==='P0002'||e.code==='42501');
+await assert.rejects(()=>db.query("select pa_v02.receber_designacao_inaugural('{}',null)"),e=>e.code==='42501');
+await db.exec('reset role');
+assert.deepEqual((await db.query("select enabled,(select count(*)::int from pa_v02.assignment) n,(select count(*)::int from pa_v02.designacao_inaugural) d from pa_v02.state")).rows[0],{enabled:false,n:0,d:0});
+// Nenhum JWT é criado. Exercita apenas a emissão privada com identificadores fictícios.
+await db.exec("create temp table documento_teste as select '954415a'::text ato,'parpcubvauslnoxszdis'::text projeto,gen_random_uuid() operadora,gen_random_uuid() titular,gen_random_uuid() sessao,now()-interval '1 minute' inicio,now()+interval '1 minute' vence,sha256('teste'::bytea) evidencia,false revogado,false impedido");
+const doc="select to_jsonb(d) documento,sha256(convert_to(jsonb_build_array(ato,projeto,operadora,titular,sessao,extract(epoch from inicio),extract(epoch from vence),encode(evidencia,'hex'))::text,'UTF8')) digest from documento_teste d";
+const issue="select pa_v02.receber_designacao_inaugural(documento,digest) from ("+doc+") q";
+await assert.rejects(()=>db.query(issue),e=>e.code==='42501');
+await db.exec("insert into pa_v02.custodia_inaugural select '954415a',digest from ("+doc+") q");
+await db.exec(issue);
+assert.equal((await db.query("select count(*)::int n from pa_v02.designacao_inaugural")).rows[0].n,1);
+assert.equal((await db.query("select count(*)::int n from pa_v02.assignment")).rows[0].n,0);
+console.log('PASS instalação incremental, chamadas sem sessão negadas, produtor privado, zero autoridade ativa');
+await db.close();
