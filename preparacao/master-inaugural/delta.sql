@@ -110,4 +110,34 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path='' AS $$
 $$;
 REVOKE ALL ON FUNCTION public.meu_titular_united() FROM PUBLIC,anon,authenticated,service_role;
 GRANT EXECUTE ON FUNCTION public.meu_titular_united() TO authenticated;
+-- Protege a definição de Gestão versionada contra substituição de uma revisão divergente.
+DO $verify$
+BEGIN
+ IF (SELECT prosrc FROM pg_proc WHERE oid=to_regprocedure('genesis_private.lideranca_nomeador(uuid)'))
+ IS DISTINCT FROM $rc78$
+  select campus is not null and genesis_private.connect_pessoa() is not null
+    and exists(select 1 from public.campus c where c.campus_id=campus and c.ativo) and (
+    genesis_private.pessoas_admin(campus)
+    or ((genesis_private.base_funcao(campus,'pastor_responsavel')
+         or genesis_private.secretaria_nomeadora(genesis_private.connect_pessoa(),campus))
+      and not genesis_private.modo_genesiano_ativo()
+      and coalesce(auth.jwt()->>'aal' in ('aal1','aal2'),false)
+      and exists(select 1 from auth.sessions s where s.user_id=auth.uid() and s.id::text=auth.jwt()->>'session_id'
+        and (s.not_after is null or s.not_after>statement_timestamp()))))
+$rc78$
+ THEN RAISE EXCEPTION 'Contrato RC78 de lideranca_nomeador divergente'; END IF;
+END $verify$;
+create or replace function genesis_private.lideranca_nomeador(campus uuid) returns boolean
+language sql stable security definer set search_path='' as $$
+  select campus is not null and genesis_private.connect_pessoa() is not null
+    and exists(select 1 from public.campus c where c.campus_id=campus and c.ativo) and (
+    genesis_private.pessoas_admin(campus)
+    or public.meu_titular_united()
+    or ((genesis_private.base_funcao(campus,'pastor_responsavel')
+         or genesis_private.secretaria_nomeadora(genesis_private.connect_pessoa(),campus))
+      and not genesis_private.modo_genesiano_ativo()
+      and coalesce(auth.jwt()->>'aal' in ('aal1','aal2'),false)
+      and exists(select 1 from auth.sessions s where s.user_id=auth.uid() and s.id::text=auth.jwt()->>'session_id'
+        and (s.not_after is null or s.not_after>statement_timestamp()))))
+$$;
 COMMIT;
