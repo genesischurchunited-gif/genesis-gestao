@@ -1,0 +1,76 @@
+diff --git a/public/index.html b/public/index.html
+index a4e3fb2..2a76980 100644
+--- a/public/index.html
++++ b/public/index.html
+@@ -32,4 +32,4 @@ body:not(.dashboard) .panel{border-top:3px solid var(--accent);padding:24px}.gl-
+ </div></main>
+ <section id="loadingScreen" class="gl-loading" hidden><div><div class="gl-brand">gênesis <span>| gestão</span></div><div class="gl-track" role="progressbar" aria-label="Carregamento" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="loadingBar"></span></div><small id="loadingStep" aria-live="polite">Preparando seu ambiente</small></div></section>
+ <script src="/vendor/supabase-js-2.119.2.js"></script>
+-<script src="/config.js?v=0.5.8-rc.7"></script><script src="/atualizacao.js?v=0.5.8-rc.27"></script><script src="pessoas.js?v=0.5.8-rc.29"></script><script src="totp.js?v=0.5.0-rc.4"></script><script src="mapa.js?v=0.5.8-rc.65"></script><script src="agenda.js?v=0.5.8-rc.49"></script><script src="gc-painel.js?v=0.5.8-rc.63"></script><script src="comunicacao.js?v=0.5.8-rc.14"></script><script src="voluntario.js?v=0.5.1"></script><script src="app.js?v=0.5.8-rc.78"></script><script src="login.js?v=0.5.8-rc.39"></script></body></html>
++<script src="/config.js?v=0.5.8-rc.7"></script><script src="/atualizacao.js?v=0.5.8-rc.27"></script><script src="pessoas.js?v=0.5.8-rc.29"></script><script src="totp.js?v=0.5.0-rc.4"></script><script src="mapa.js?v=0.5.8-rc.65"></script><script src="agenda.js?v=0.5.8-rc.49"></script><script src="gc-painel.js?v=0.5.8-rc.63"></script><script src="comunicacao.js?v=0.5.8-rc.14"></script><script src="voluntario.js?v=0.5.1"></script><script src="app.js?v=0.5.8-rc.78"></script><script src="login.js?v=0.5.8-rc.78-master-inaugural-r1"></script></body></html>
+diff --git a/public/login.js b/public/login.js
+index ab6ff63..cb93ae8 100644
+--- a/public/login.js
++++ b/public/login.js
+@@ -51,7 +51,7 @@ function loading(step){
+ let client=null;
+ let unmountDashboard;
+ let changingMode=false,pendingMode=null;
+-function clearPrivate(){$('retryContext').hidden=true;unmountDashboard?.();unmountDashboard=undefined;document.body.classList.remove('dashboard');$('dashboardRoot').replaceChildren();$('password').value='';setPasswordVisible(false);$('identity').textContent='';$('campuses').replaceChildren();$('access').textContent=''}
++function clearPrivate(){document.getElementById('ato954415a')?.remove();$('retryContext').hidden=true;unmountDashboard?.();unmountDashboard=undefined;document.body.classList.remove('dashboard');$('dashboardRoot').replaceChildren();$('password').value='';setPasswordVisible(false);$('identity').textContent='';$('campuses').replaceChildren();$('access').textContent=''}
+ async function proceed(){
+ let u;
+ try{
+@@ -66,7 +66,16 @@ try{
+   if(resultContexto.error||!resultContexto.data?.modo||!resultContexto.data?.pessoas)
+     throw Error('Não foi possível carregar suas permissões. Tente novamente.');
+   loading(2);
++  const titular=await client.rpc('meu_titular_united');
++  // Uma falha na leitura do novo perfil mantém as permissões legadas do contexto.
+   openContext(resultContexto.data);
++  if(!titular.error && titular.data===true){
++    $('welcome').textContent='Master United';
++    $('identity').textContent=(u.email||'Conta autenticada')+' · Master United';
++    const modoAtual=document.querySelector('.gn-current-mode');
++    if(modoAtual)modoAtual.textContent+=' · Master United';
++  }
++  if(new URLSearchParams(location.search).get('ato')==='954415a') mostrarAtoInaugural();
+   await new Promise(done=>requestAnimationFrame(()=>done()));
+   loading(null);
+ }catch(error){
+@@ -78,6 +87,35 @@ try{
+   $('retryContext').hidden=false;
+ }
+ }
++function mostrarAtoInaugural(){
++  document.getElementById('ato954415a')?.remove();
++  const area=document.createElement('section');
++  area.id='ato954415a';
++  const button=document.createElement('button');
++  button.type='button';
++  button.textContent='Confirmar ato inaugural 954415a';
++  const status=document.createElement('p');
++  status.setAttribute('role','status');
++  area.append(button,status);
++  $('home').prepend(area);
++  button.onclick=async()=>{
++    button.disabled=true;
++    const verifier=window.genesisTotp(client.auth);
++    let completed=false;
++    try{
++      if(!await verifier.confirm())return;
++      const response=await client.rpc('confirmar_ato_954415a');
++      if(response.error)throw response.error;
++      completed=true;
++      status.textContent='Ato registrado. Recibo: '+response.data;
++    }catch{
++      status.textContent='A confirmação não foi concluída. Confira a sessão e a validade do mandato.';
++    }finally{
++      verifier.destroy();
++      button.disabled=completed;
++    }
++  };
++}
+ function openContext(contexto){
+ $('access').textContent='';
+ const {pessoas:c,ficha,campus_mapa:campusMapa,modo:modoSessao}=contexto;
