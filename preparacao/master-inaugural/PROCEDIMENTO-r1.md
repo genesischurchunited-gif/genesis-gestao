@@ -28,7 +28,8 @@ Projeto Supabase: homologação `parpcubvauslnoxszdis`. Produção fora do escop
 
 | Arquivo | Uso |
 | --- | --- |
-| `delta-r1.sql` | Instalação do delta sobre a base 2745131. |
+| `diagnostico-base.sql` | Conferência somente leitura da base antes do delta. |
+| `delta-r1.sql` | Instalação do delta sobre a base 2745131. A integridade de `aplicar_ato_inaugural` admite só diferença de finais de linha e espaços no fim das linhas. |
 | `custodia.sql` | Designação da operadora e da sessão (validade de 30 min). |
 | `verificar.sql` | Conferência somente leitura. |
 | `encerrar.sql` | Retira o botão depois da concessão. |
@@ -40,6 +41,7 @@ Projeto Supabase: homologação `parpcubvauslnoxszdis`. Produção fora do escop
 | # | Quem | Onde | Ação | Resultado esperado |
 | --- | --- | --- | --- | --- |
 | 0 | Diretor → Engenheiro 01 | Chat | Autoriza publicar o cliente r1 no Cloudflare de homologação. | Engenheiro 01 informa o SHA publicado e o hash de `login.js`. |
+| 1a | Diretor | SQL Editor do Homologa | Executa `diagnostico-base.sql` (somente leitura). | `normalizado_confere = true`. Se `false`, pare e me envie a linha. |
 | 1 | Diretor | SQL Editor do Homologa | Cola **todo** o `delta-r1.sql` e executa. | `Success. No rows returned`. Qualquer erro reverte tudo; pare e me envie a mensagem. |
 | 2 | Operadora | Celular ou computador, **um único aparelho** | Abre `https://homologacao-adendo-15.genesis-gestao.pages.dev/?ato=954415a`, entra com e-mail e senha e mantém a tela aberta. | Vê o botão **Confirmar ato inaugural 954415a**. Não clica ainda. |
 | 3 | Diretor | SQL Editor | Abre `custodia.sql`. Troca só os dois textos entre « »: o e-mail da operadora e o e-mail da sua conta pessoal. Executa. Não salva o arquivo preenchido. | Uma linha com `954415a`, `valida_ate` (+30 min), `operadora_distinta = true` e `designacao_ativa = true`. Guarde o print. |

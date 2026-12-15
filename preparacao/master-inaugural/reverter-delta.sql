@@ -65,7 +65,7 @@ BEGIN
     OR to_regprocedure('pa_v02.receber_designacao_inaugural(jsonb,bytea)') IS NOT NULL
     OR md5((SELECT prosrc FROM pg_proc WHERE oid='genesis_private.sessao_elegivel_para_modo()'::regprocedure))<>'ec912b62e940c9122417c567a91065d7'
     OR md5((SELECT prosrc FROM pg_proc WHERE oid='genesis_private.lideranca_nomeador(uuid)'::regprocedure))<>'654dbda64344c015e0a95b62ac5dcb21'
-    OR md5((SELECT prosrc FROM pg_proc WHERE oid='pa_v02.aplicar_ato_inaugural()'::regprocedure))<>'ddb1a44c32817c37a42719f4de6c6559'
+    OR (SELECT md5(btrim(regexp_replace(replace(prosrc,E'\r\n',E'\n'),E'[ \t\r]+(\n|$)',E'\\1','g'),E' \t\r\n')) FROM pg_proc WHERE oid='pa_v02.aplicar_ato_inaugural()'::regprocedure)<>'663aa32ab2e32434f65312b97df4e417'
     OR to_regclass('pa_v02.custodia_inaugural') IS NULL OR to_regclass('pa_v02.titular_vigente') IS NULL THEN
    RAISE EXCEPTION 'Estado pós-reversão inesperado';
  END IF;

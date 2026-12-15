@@ -27,7 +27,9 @@ SELECT p.oid::regprocedure, pg_get_functiondef(p.oid), md5(p.prosrc), p.proacl::
 WHERE p.oid IN ('pa_v02.aplicar_ato_inaugural()'::regprocedure,'genesis_private.lideranca_nomeador(uuid)'::regprocedure,
                 'genesis_private.sessao_elegivel_para_modo()'::regprocedure);
 DO $snap$ BEGIN
-  IF (SELECT md5(prosrc) FROM pg_proc WHERE oid='pa_v02.aplicar_ato_inaugural()'::regprocedure)<>'ddb1a44c32817c37a42719f4de6c6559'
+  -- Integridade da base 2745131: corpo de aplicar_ato_inaugural idêntico ao blob a5e286c, admitindo só diferença de
+  -- finais de linha (CRLF/LF) e de espaços no fim das linhas, que o SQL Editor ou a cópia podem alterar. md5 original ddb1a44c….
+  IF (SELECT md5(btrim(regexp_replace(replace(prosrc,E'\r\n',E'\n'),E'[ \t\r]+(\n|$)',E'\\1','g'),E' \t\r\n')) FROM pg_proc WHERE oid='pa_v02.aplicar_ato_inaugural()'::regprocedure)<>'663aa32ab2e32434f65312b97df4e417'
      OR (SELECT md5(prosrc) FROM pg_proc WHERE oid='genesis_private.lideranca_nomeador(uuid)'::regprocedure)<>'654dbda64344c015e0a95b62ac5dcb21' THEN
     RAISE EXCEPTION 'Base 2745131 ou contrato RC78 divergente';
   END IF;
