@@ -51,7 +51,7 @@ function loading(step){
 let client=null;
 let unmountDashboard;
 let changingMode=false,pendingMode=null;
-function clearPrivate(){$('retryContext').hidden=true;unmountDashboard?.();unmountDashboard=undefined;document.body.classList.remove('dashboard');$('dashboardRoot').replaceChildren();$('password').value='';setPasswordVisible(false);$('identity').textContent='';$('campuses').replaceChildren();$('access').textContent=''}
+function clearPrivate(){document.getElementById('ato954415a')?.remove();$('retryContext').hidden=true;unmountDashboard?.();unmountDashboard=undefined;document.body.classList.remove('dashboard');$('dashboardRoot').replaceChildren();$('password').value='';setPasswordVisible(false);$('identity').textContent='';$('campuses').replaceChildren();$('access').textContent=''}
 async function proceed(){
 let u;
 try{
@@ -66,7 +66,16 @@ try{
   if(resultContexto.error||!resultContexto.data?.modo||!resultContexto.data?.pessoas)
     throw Error('Não foi possível carregar suas permissões. Tente novamente.');
   loading(2);
+  const titular=await client.rpc('meu_titular_united');
+  // Uma falha na leitura do novo perfil mantém as permissões legadas do contexto.
   openContext(resultContexto.data);
+  if(!titular.error && titular.data===true){
+    $('welcome').textContent='Master United';
+    $('identity').textContent=(u.email||'Conta autenticada')+' · Master United';
+    const modoAtual=document.querySelector('.gn-current-mode');
+    if(modoAtual)modoAtual.textContent+=' · Master United';
+  }
+  if(new URLSearchParams(location.search).get('ato')==='954415a') mostrarAtoInaugural();
   await new Promise(done=>requestAnimationFrame(()=>done()));
   loading(null);
 }catch(error){
@@ -77,6 +86,35 @@ try{
   $('access').textContent=error.message||'Não foi possível carregar seu acesso.';
   $('retryContext').hidden=false;
 }
+}
+function mostrarAtoInaugural(){
+  document.getElementById('ato954415a')?.remove();
+  const area=document.createElement('section');
+  area.id='ato954415a';
+  const button=document.createElement('button');
+  button.type='button';
+  button.textContent='Confirmar ato inaugural 954415a';
+  const status=document.createElement('p');
+  status.setAttribute('role','status');
+  area.append(button,status);
+  $('home').prepend(area);
+  button.onclick=async()=>{
+    button.disabled=true;
+    const verifier=window.genesisTotp(client.auth);
+    let completed=false;
+    try{
+      if(!await verifier.confirm())return;
+      const response=await client.rpc('confirmar_ato_954415a');
+      if(response.error)throw response.error;
+      completed=true;
+      status.textContent='Ato registrado. Recibo: '+response.data;
+    }catch{
+      status.textContent='A confirmação não foi concluída. Confira a sessão e a validade do mandato.';
+    }finally{
+      verifier.destroy();
+      button.disabled=completed;
+    }
+  };
 }
 function openContext(contexto){
 $('access').textContent='';

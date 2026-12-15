@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 0.5.8-rc.79 · homologação · Botão do ato inaugural 954415a e rótulo Master United
+
+- Somente cliente (`login.js`), sem migração. O contexto consulta `meu_titular_united()`; se a RPC não existir, nada muda para o usuário.
+- Com `?ato=954415a`, a operadora designada vê **Confirmar ato inaugural 954415a**; o clique exige o código TOTP e chama `confirmar_ato_954415a`.
+- Titular Master United em Modo Gestão: cabeçalho **Modo Gestão · Master United**.
+- Origem: pacote 40a02e2 (Engenheiro 02) revisado em r1 (`preparacao/master-inaugural/`, b61a75b). Ensaio isolado com Supabase Auth real e TOTP real 54/54; regressão de login no Chromium 🟢. SQL do Homologa: execução pelo Diretor.
 ## 0.5.8-rc.78 · homologação · Teatro V01: apresentações, elenco e ensaios
 
 - Apresentação pontual do Teatro, sem escala recorrente: vinculada a culto ou evento existente (sem duplicar a Agenda) ou atividade única interna; edição com controle de versão; cancelamento com motivo (ARQ-TEATRO-INTERCESSAO-PACOTES-V01-20261209).
