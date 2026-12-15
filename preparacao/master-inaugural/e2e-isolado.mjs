@@ -174,7 +174,7 @@ async function main() {
 
   const rv = sqlArquivo(readFileSync(join(AQUI, 'reverter-delta.sql'), 'utf8'));
   check('reversão do delta recusada após uso', !rv.ok && /já usado/.test(rv.out));
-  const enc = sqlArquivo(execFileSync('git', ['-C', AQUI, 'show', '40a02e2:preparacao/master-inaugural/encerrar.sql'], {encoding: 'utf8'}));
+  const enc = sqlArquivo(readFileSync(join(AQUI, 'encerrar.sql'), 'utf8'));
   check('encerramento (encerrar.sql de 40a02e2) aceito após conciliação', enc.ok, enc.ok ? '' : enc.out.slice(0, 200));
   const sem = await rpc(tOp, 'confirmar_ato_954415a');
   check('após encerramento: confirmar removido', sem.status === 404 || sem.data?.code === '42883', String(sem.status));
