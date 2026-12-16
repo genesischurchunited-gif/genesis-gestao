@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## 0.5.8-rc.80 · homologação · Intercessão V01 (entrada autenticada)
+
+- Pedido de oração ou Gratidão/testemunho, identificado ou anônimo, pela área autenticada. Atalho **Pedido de oração** no Início Genesiano. Entrada pública fechada até a validação de privacidade.
+- Caixa de oração por campus para intercessores ativos, sem autor; registro "Orei por este pedido" individual e idempotente; ciclo de 15 dias calculado no servidor.
+- Liderança (Modo Gestão): painel por período e categoria sem ranking, testemunhos, histórico, reativação, extrato anonimizado com aviso literal e encorajamento ao autor identificado.
+- Anônimo sem autor e sem auditoria ligada ao pedido. Admin e Master sem acesso ao conteúdo.
+- Migração `20261216120000_intercessao_v01`; reversão `supabase/homologacao/reverter-intercessao-v01.sql`. Teste `intercessao_v01.sql` 🟢; Chromium isolado 23/23 🟢; regressões 🟢. Matriz em `docs/homologacao-intercessao-v01.md`.
 ## 0.5.8-rc.79 · homologação · Botão do ato inaugural 954415a e rótulo Master United
 
 - Somente cliente (`login.js`), sem migração. O contexto consulta `meu_titular_united()`; se a RPC não existir, nada muda para o usuário.

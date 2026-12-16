@@ -866,3 +866,12 @@ a.gn-gp-link:focus-visible { outline:2px solid var(--gn-orange-ink); outline-off
   .gn-gp-chart.gn-gp-serie .gn-gp-axis { font-size:11px; }
   .gn-gp-chart.gn-gp-serie .gn-gp-hint { font-size:10px; }
 }
+/* Intercessão V01: cartões de pedido, ações e encorajamentos (Design System 2.1). */
+.gn-intercessao .gn-card { border-top:1px solid #e6e1da; padding:14px 0 6px; margin:0; }
+.gn-intercessao .gn-card:first-of-type { border-top:0; }
+.gn-intercessao .gn-card p { margin:6px 0; overflow-wrap:anywhere; }
+.gn-intercessao .gn-actions { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0; }
+.gn-intercessao .gn-actions button { margin:0; }
+.gn-intercessao .gn-encorajamento { margin:8px 0; padding:8px 12px; border-left:3px solid #e98236; background:#fdf6ef; border-radius:4px; }
+.gn-intercessao textarea { width:100%; box-sizing:border-box; font:inherit; }
+.gn-intercessao form.gn-inline { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; align-items:end; }

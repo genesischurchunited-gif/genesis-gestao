@@ -34,7 +34,7 @@ const trilhaSites=()=>[...new Map([...mapSites,...campusList].map(site=>[site.ca
    .filter(site=>cursosCampuses.has(site.campus_id));
  const communicationSites=()=>[...new Map([...mapSites,...campusList].map(site=>[site.campus_id,site])).values()]
    .filter(site=>communicationCampuses.has(site.campus_id));
- const availableCampuses=()=>page==='voluntario'?serviceSites():page==='legacykids'?campusList:page==='connect'?connectSites():page==='pastoral'?pastoralSites():page==='cadastrobase'?cadastroSites():page==='comunicacao'?communicationSites():(page==='cursos'||page==='equipes'||page==='escalaculto'||page==='repertorio'||page==='ensaios'||page==='teatro'||page==='zeladoria')?cursosSites():page==='trilha'?trilhaSites():page==='batismo'?batismoSites():(page==='atribuicoescomunicacao'||page==='meuscursos'||page==='minhajornada'||page==='minhaescala')?[]:(['disponibilidade','gcpainel','gcorganograma','gcdiretorio','gclembretes'].includes(page))?mapSites:(page==='agenda'||page==='minhaagenda'||page==='mapa')?(global?[united,...mapSites]:mapSites):options;
+ const availableCampuses=()=>page==='voluntario'?serviceSites():page==='legacykids'?campusList:page==='connect'?connectSites():page==='pastoral'?pastoralSites():page==='cadastrobase'?cadastroSites():page==='comunicacao'?communicationSites():(page==='cursos'||page==='equipes'||page==='escalaculto'||page==='repertorio'||page==='ensaios'||page==='teatro'||page==='zeladoria')?cursosSites():page==='trilha'?trilhaSites():page==='batismo'?batismoSites():(page==='atribuicoescomunicacao'||page==='meuscursos'||page==='minhajornada'||page==='minhaescala'||page==='intercessao')?[]:(['disponibilidade','gcpainel','gcorganograma','gcdiretorio','gclembretes'].includes(page))?mapSites:(page==='agenda'||page==='minhaagenda'||page==='mapa')?(global?[united,...mapSites]:mapSites):options;
  const initialCampus=[...options,...mapSites].find(site=>site.campus_id===ctx.ficha?.campus_vinculo);
  const fallbackCampus=options[0]||mapSites[0]||{campus_id:'proprio',nome:'Minha igreja'};
  let relacaoFiltro=null;
@@ -48,6 +48,7 @@ const trilhaSites=()=>[...new Map([...mapSites,...campusList].map(site=>[site.ca
  const equipesStates=new Map();
  const zeladoriaStates=new Map();
  const teatroStates=new Map();
+ const intercessaoState={};
  let termosZeladoria=null; // A16 Z4: termos de empréstimo pendentes (null = verificar no servidor)
  const escalaStates=new Map();
 const trilhaStates=new Map();
@@ -266,7 +267,7 @@ const batismoStates=new Map();
  const getCultos=(c)=>rpc('listar_cultos',{campus_alvo:c});
  const op=()=>crypto.randomUUID();
  function allowedPage(id){
-   if(id==='meu'||id==='configuracoes'||id==='meugc'||id==='genesiano'||id==='contribuicoes'||id==='meuscursos'||id==='minhajornada'||id==='minhaescala')return true;
+   if(id==='meu'||id==='configuracoes'||id==='meugc'||id==='genesiano'||id==='contribuicoes'||id==='meuscursos'||id==='minhajornada'||id==='minhaescala'||id==='intercessao')return true;
    if(id==='cursos'||id==='equipes'||id==='escalaculto'||id==='repertorio'||id==='ensaios'||id==='teatro')return !ctx.modoSessao?.genesiano&&cursosSites().length>0;
    // A16 Z1: a liderança e a supervisão entram pelo eixo (Modo Gestão); o integrante designado conta na área pessoal. O servidor decide.
    if(id==='zeladoria')return cursosSites().length>0;
@@ -302,7 +303,9 @@ const batismoStates=new Map();
    // SOL-ENG01-ADORACAO-ARTE-DANCA: Arte Profética e Dança usam Equipes e Escalas com liderança, equipe e escala próprias (grupo de escala por ministério no servidor).
    ['arte',['equipes','Abrir Equipes ministeriais']],['danca',['equipes','Abrir Equipes ministeriais']],
    // Teatro V01: área própria (apresentações, elenco, ensaios, agenda e histórico); atalho só com leitura confirmada em Equipes.
-   ['teatro',['teatro','Abrir Teatro']]]);
+   ['teatro',['teatro','Abrir Teatro']],
+   // Intercessão V01: área própria; a tela libera Caixa e Painel conforme o servidor (intercessao_contexto).
+   ['intercessao',['intercessao','Abrir Intercessão']]]);
  // Ministérios que o servidor libera em Equipes no campus que a tela usará (ministerio_equipes_contexto). null = consulta falhou:
  // sem confirmação não há atalho por ministério (revisão Codex rc.65). O link de um ministério sem leitura vira nome sem ação.
  const equipesLeitura=new Map();
@@ -413,7 +416,7 @@ const batismoStates=new Map();
      if(allowedPage('cursos'))nav.append(primaryNav('Cursos','cursos','agenda'));
      if(allowedPage('trilha'))nav.append(primaryNav('Trilha e Gabinete','trilha','pessoas'));
      if(allowedPage('batismo'))nav.append(primaryNav('Escola do Batismo','batismo','pessoas'));
-     nav.append(navItem('Meus cursos','meuscursos'),navItem('Minha jornada','minhajornada'),navItem('Minha escala','minhaescala'));
+     nav.append(navItem('Meus cursos','meuscursos'),navItem('Minha jornada','minhajornada'),navItem('Minha escala','minhaescala'),navItem('Intercessão','intercessao'));
      if(allowedPage('cadastrobase'))nav.append(primaryNav('Cadastro Base','cadastrobase','estrutura'));
      if(allowedPage('comunicacao'))nav.append(navItem('Comunicação · Demandas','comunicacao'));
      if(allowedPage('gcpainel'))nav.append(navItem('Painel de GCs','gcpainel'));
@@ -691,6 +694,20 @@ const batismoStates=new Map();
      ui:{el,button,panel,field,sel,form,moduleTabs,metrics},service:{rpc,notify,op,reload:render}});
    return;
  }
+ if(page==='intercessao'){
+   // Intercessão V01: autorização e privacidade no servidor (intercessao_*); entrada pública fechada.
+   if(!document.getElementById('connect-css')){
+     document.head.append(el('link',{id:'connect-css',rel:'stylesheet',href:'/connect.css?v=a16-19'}));
+   }
+   if(!window.genesisIntercessao)await import('/intercessao.js?v=0.5.8-rc.80');
+   if(token!==serial)return;
+   content.replaceChildren();
+   content.dataset.page=page;
+   await window.genesisIntercessao({target:content,state:intercessaoState,
+     isCurrent:()=>token===serial&&shell.isConnected,
+     ui:{el,button,panel,field,sel,form,moduleTabs,metrics},service:{rpc,notify,op,reload:render}});
+   return;
+ }
  if(page==='zeladoria'){
    // A16 Z1: estoque, conferência mensal e extrato de necessidade; autorização no servidor (zeladoria_contexto).
    if(!document.getElementById('connect-css')){
@@ -827,6 +844,7 @@ const batismoStates=new Map();
      shortcut('Meus cursos','meuscursos','agenda'),
      shortcut('Minha jornada','minhajornada','pessoas'),
      shortcut('Minha escala','minhaescala','agenda'),
+     shortcut('Pedido de oração','intercessao','missao'),
      shortcut('Buscar GCs','gcdiretorio','comunidade'),
      shortcut('Minha Agenda','minhaagenda','agenda'),
      shortcut('Disponibilidade','disponibilidade','agenda'),
